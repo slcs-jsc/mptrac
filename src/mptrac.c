@@ -13952,16 +13952,17 @@ float stddev(
   if (n <= 0)
     return 0;
 
-  float mean = 0, var = 0;
+  double mean = 0, var = 0;
 
   for (int i = 0; i < n; ++i) {
-    mean += data[i];
-    var += SQR(data[i]);
+    const double value = (double) data[i];
+    mean += value;
+    var += value * value;
   }
 
-  var = var / (float) n - SQR(mean / (float) n);
+  var = var / (double) n - SQR(mean / (double) n);
 
-  return (var > 0 ? sqrtf(var) : 0);
+  return (var > 0 ? (float) sqrt(var) : 0);
 }
 
 /*****************************************************************************/
