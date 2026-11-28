@@ -350,7 +350,7 @@ $(function(){ initResizable(false); });
 <div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>        <span class="comment">/* Interpolate meteo data... */</span></div>
 <div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>        <a class="code hl_define" href="mptrac_8h.html#a2db66d3f79b89cb80d81f0ff4b8104be">INTPOL_SPACE_ALL</a>(p0, lons[ix], lats[iy]);</div>
 <div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span> </div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>        <span class="comment">/* Averaging... */</span></div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>        <span class="comment">/* Accumulate fields for the temporal mean at this grid point. */</span></div>
 <div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>        timem[iy * nx + ix] += met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>;</div>
 <div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>        zm[iy * nx + ix] += z;</div>
 <div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>        pm[iy * nx + ix] += p0;</div>
@@ -380,195 +380,196 @@ $(function(){ initResizable(false); });
 <div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>        pctm[iy * nx + ix] += pct;</div>
 <div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>        pcbm[iy * nx + ix] += pcb;</div>
 <div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>        clm[iy * nx + ix] += cl;</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        <span class="keywordflow">if</span> (isfinite(plfc) &amp;&amp; isfinite(pel) &amp;&amp; cape &gt;= ctl.<a class="code hl_variable" href="structctl__t.html#a18c1107433d1e9c7867025e8a0fbe6d2">conv_cape</a></div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>            &amp;&amp; (ctl.<a class="code hl_variable" href="structctl__t.html#ad6e15e5c23446b0ac2f5f48f70f575a1">conv_cin</a> &lt;= 0 || cin &lt; ctl.<a class="code hl_variable" href="structctl__t.html#ad6e15e5c23446b0ac2f5f48f70f575a1">conv_cin</a>)) {</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>          plclm[iy * nx + ix] += plcl;</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>          plfcm[iy * nx + ix] += plfc;</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>          pelm[iy * nx + ix] += pel;</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>          capem[iy * nx + ix] += cape;</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>          cinm[iy * nx + ix] += cin;</div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>          npc[iy * nx + ix]++;</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>        }</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>        <span class="keywordflow">if</span> (isfinite(pt)) {</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>          ptm[iy * nx + ix] += pt;</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>          ztm[iy * nx + ix] += zt;</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>          ttm[iy * nx + ix] += tt;</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>          h2otm[iy * nx + ix] += h2ot;</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>          npt[iy * nx + ix]++;</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>        }</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>        o3cm[iy * nx + ix] += o3c;</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>        hno3m[iy * nx + ix] += <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#a4fdb5d9229fc193f2e526a6aebf97558">hno3</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0);</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>        tnatm[iy * nx + ix] +=</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>          <a class="code hl_function" href="mptrac_8c.html#a623b433e01381315e5d49fc4c2bc3548">nat_temperature</a>(p0, h2o,</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>                          <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#a4fdb5d9229fc193f2e526a6aebf97558">hno3</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0));</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>        ohm[iy * nx + ix] +=</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>          <a class="code hl_function" href="mptrac_8c.html#a9ba00889eeb600010467d8b62de94a36">clim_oh</a>(&amp;ctl, clim, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lons[ix], lats[iy], p0);</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>        h2o2m[iy * nx + ix] += <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#ab7f787719be51524b1389bb0bf347934">h2o2</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0);</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>        ho2m[iy * nx + ix] += <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#a2ba0d75a451d9382ba20ec54d1784e05">ho2</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0);</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>        o1dm[iy * nx + ix] += <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#a9a7486ab639da63d6ac55d6cbacdcf0e">o1d</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0);</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        rhm[iy * nx + ix] += <a class="code hl_define" href="mptrac_8h.html#ab72fd70a37f29f2192b751999b6c7cc2">RH</a>(p0, t, h2o);</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>        rhicem[iy * nx + ix] += <a class="code hl_define" href="mptrac_8h.html#a9431567784929c9e462e16f393e04088">RHICE</a>(p0, t, h2o);</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>        tdewm[iy * nx + ix] += <a class="code hl_define" href="mptrac_8h.html#accf0b870a4ce9e19153c59f88898543a">TDEW</a>(p0, h2o);</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>        ticem[iy * nx + ix] += <a class="code hl_define" href="mptrac_8h.html#a879f63fc7d15755d06ff79084410b6c9">TICE</a>(p0, h2o);</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>        np[iy * nx + ix]++;</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>      }</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>  }</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span> </div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>  <span class="comment">/* Create output file... */</span></div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>  <a class="code hl_define" href="mptrac_8h.html#acaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;Write meteorological data file: %s&quot;</span>, argv[2]);</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>  <span class="keywordflow">if</span> (!(out = fopen(argv[2], <span class="stringliteral">&quot;w&quot;</span>)))</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>    <a class="code hl_define" href="mptrac_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot create file!&quot;</span>);</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span> </div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>  <span class="comment">/* Write header... */</span></div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>  <a class="code hl_define" href="mptrac_8h.html#a7efc33e26d9ab0d99a61ade0e7f15893">MET_HEADER</a>;</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span> </div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>  <span class="comment">/* Write data... */</span></div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> iy = 0; iy &lt; ny; iy++) {</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    fprintf(out, <span class="stringliteral">&quot;\n&quot;</span>);</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> ix = 0; ix &lt; nx; ix++)</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>      fprintf(out,</div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>              <span class="stringliteral">&quot;%.2f %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g&quot;</span></div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>              <span class="stringliteral">&quot; %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g&quot;</span></div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>              <span class="stringliteral">&quot; %g %g %g %g %g %g %g %g %g %g %g %g %g %g %d %d %d\n&quot;</span>,</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>              timem[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>              <a class="code hl_define" href="mptrac_8h.html#a58b4f1573922a1f73dd4bf014fd441bf">Z</a>(pm[iy * nx + ix] / np[iy * nx + ix]), lons[ix], lats[iy],</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>              pm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>              tm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>              um[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>              vm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>              wm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>              h2om[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>              o3m[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>              zm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>              pvm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>              psm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>              tsm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>              zsm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>              usm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>              vsm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>              essm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>              nssm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>              shfm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>              lsmm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>              sstm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>              ptm[iy * nx + ix] / npt[iy * nx + ix],</div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>              ztm[iy * nx + ix] / npt[iy * nx + ix],</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>              ttm[iy * nx + ix] / npt[iy * nx + ix],</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>              h2otm[iy * nx + ix] / npt[iy * nx + ix],</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>              lwcm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>              rwcm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>              iwcm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>              swcm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>              ccm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>              clm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>              pctm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>              pcbm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>              plclm[iy * nx + ix] / npc[iy * nx + ix],</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>              plfcm[iy * nx + ix] / npc[iy * nx + ix],</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>              pelm[iy * nx + ix] / npc[iy * nx + ix],</div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>              capem[iy * nx + ix] / npc[iy * nx + ix],</div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>              cinm[iy * nx + ix] / npc[iy * nx + ix],</div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>              rhm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>              rhicem[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>              tdewm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>              ticem[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>              tnatm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>              hno3m[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>              ohm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>              h2o2m[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>              ho2m[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>              o1dm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>              pblm[iy * nx + ix] / np[iy * nx + ix],</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>              o3cm[iy * nx + ix] / np[iy * nx + ix], np[iy * nx + ix],</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>              npt[iy * nx + ix], npc[iy * nx + ix]);</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>  }</div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span> </div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>  <span class="comment">/* Close file... */</span></div>
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>  fclose(out);</div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span> </div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>  <span class="comment">/* Free... */</span></div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>  <a class="code hl_function" href="mptrac_8c.html#a51a28bb68cb5d0575d982cc87b19d3ef">mptrac_free</a>(NULL, NULL, clim, met, NULL, NULL, NULL, dd);</div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>  free(timem);</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>  free(psm);</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>  free(tsm);</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>  free(zsm);</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>  free(usm);</div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>  free(vsm);</div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>  free(essm);</div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>  free(nssm);</div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>  free(shfm);</div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>  free(lsmm);</div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>  free(sstm);</div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>  free(pblm);</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>  free(ptm);</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>  free(pm);</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>  free(tm);</div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>  free(um);</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>  free(vm);</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>  free(wm);</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>  free(h2om);</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>  free(h2otm);</div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>  free(o3m);</div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>  free(hno3m);</div>
-<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>  free(ohm);</div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>  free(h2o2m);</div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>  free(ho2m);</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>  free(o1dm);</div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>  free(tdewm);</div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>  free(ticem);</div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>  free(tnatm);</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>  free(lwcm);</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>  free(rwcm);</div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>  free(iwcm);</div>
-<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>  free(swcm);</div>
-<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>  free(ccm);</div>
-<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>  free(zm);</div>
-<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>  free(pvm);</div>
-<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>  free(ztm);</div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>  free(ttm);</div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>  free(pctm);</div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>  free(pcbm);</div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>  free(clm);</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>  free(plclm);</div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>  free(plfcm);</div>
-<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>  free(pelm);</div>
-<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>  free(capem);</div>
-<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>  free(cinm);</div>
-<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>  free(o3cm);</div>
-<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>  free(rhm);</div>
-<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>  free(rhicem);</div>
-<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>  free(np);</div>
-<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>  free(npc);</div>
-<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>  free(npt);</div>
-<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span> </div>
-<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>  <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
-<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>}</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        <span class="comment">/* Count valid convection and tropopause diagnostics separately. */</span></div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>        <span class="keywordflow">if</span> (isfinite(plfc) &amp;&amp; isfinite(pel) &amp;&amp; cape &gt;= ctl.<a class="code hl_variable" href="structctl__t.html#a18c1107433d1e9c7867025e8a0fbe6d2">conv_cape</a></div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>            &amp;&amp; (ctl.<a class="code hl_variable" href="structctl__t.html#ad6e15e5c23446b0ac2f5f48f70f575a1">conv_cin</a> &lt;= 0 || cin &lt; ctl.<a class="code hl_variable" href="structctl__t.html#ad6e15e5c23446b0ac2f5f48f70f575a1">conv_cin</a>)) {</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>          plclm[iy * nx + ix] += plcl;</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>          plfcm[iy * nx + ix] += plfc;</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>          pelm[iy * nx + ix] += pel;</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>          capem[iy * nx + ix] += cape;</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>          cinm[iy * nx + ix] += cin;</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>          npc[iy * nx + ix]++;</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>        }</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>        <span class="keywordflow">if</span> (isfinite(pt)) {</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>          ptm[iy * nx + ix] += pt;</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>          ztm[iy * nx + ix] += zt;</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>          ttm[iy * nx + ix] += tt;</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>          h2otm[iy * nx + ix] += h2ot;</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>          npt[iy * nx + ix]++;</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>        }</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>        o3cm[iy * nx + ix] += o3c;</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>        hno3m[iy * nx + ix] += <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#a4fdb5d9229fc193f2e526a6aebf97558">hno3</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0);</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>        tnatm[iy * nx + ix] +=</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>          <a class="code hl_function" href="mptrac_8c.html#a623b433e01381315e5d49fc4c2bc3548">nat_temperature</a>(p0, h2o,</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>                          <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#a4fdb5d9229fc193f2e526a6aebf97558">hno3</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0));</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>        ohm[iy * nx + ix] +=</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>          <a class="code hl_function" href="mptrac_8c.html#a9ba00889eeb600010467d8b62de94a36">clim_oh</a>(&amp;ctl, clim, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lons[ix], lats[iy], p0);</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>        h2o2m[iy * nx + ix] += <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#ab7f787719be51524b1389bb0bf347934">h2o2</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0);</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>        ho2m[iy * nx + ix] += <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#a2ba0d75a451d9382ba20ec54d1784e05">ho2</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0);</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        o1dm[iy * nx + ix] += <a class="code hl_function" href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a>(&amp;clim-&gt;<a class="code hl_variable" href="structclim__t.html#a9a7486ab639da63d6ac55d6cbacdcf0e">o1d</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>, lats[iy], p0);</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>        rhm[iy * nx + ix] += <a class="code hl_define" href="mptrac_8h.html#ab72fd70a37f29f2192b751999b6c7cc2">RH</a>(p0, t, h2o);</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>        rhicem[iy * nx + ix] += <a class="code hl_define" href="mptrac_8h.html#a9431567784929c9e462e16f393e04088">RHICE</a>(p0, t, h2o);</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>        tdewm[iy * nx + ix] += <a class="code hl_define" href="mptrac_8h.html#accf0b870a4ce9e19153c59f88898543a">TDEW</a>(p0, h2o);</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>        ticem[iy * nx + ix] += <a class="code hl_define" href="mptrac_8h.html#a879f63fc7d15755d06ff79084410b6c9">TICE</a>(p0, h2o);</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>        np[iy * nx + ix]++;</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>      }</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>  }</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span> </div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>  <span class="comment">/* Create output file... */</span></div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>  <a class="code hl_define" href="mptrac_8h.html#acaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;Write meteorological data file: %s&quot;</span>, argv[2]);</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>  <span class="keywordflow">if</span> (!(out = fopen(argv[2], <span class="stringliteral">&quot;w&quot;</span>)))</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>    <a class="code hl_define" href="mptrac_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot create file!&quot;</span>);</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span> </div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>  <span class="comment">/* Write header... */</span></div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>  <a class="code hl_define" href="mptrac_8h.html#a7efc33e26d9ab0d99a61ade0e7f15893">MET_HEADER</a>;</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span> </div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>  <span class="comment">/* Write data... */</span></div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> iy = 0; iy &lt; ny; iy++) {</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    fprintf(out, <span class="stringliteral">&quot;\n&quot;</span>);</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> ix = 0; ix &lt; nx; ix++)</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>      fprintf(out,</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>              <span class="stringliteral">&quot;%.2f %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g&quot;</span></div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>              <span class="stringliteral">&quot; %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g %g&quot;</span></div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>              <span class="stringliteral">&quot; %g %g %g %g %g %g %g %g %g %g %g %g %g %g %d %d %d\n&quot;</span>,</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>              timem[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>              <a class="code hl_define" href="mptrac_8h.html#a58b4f1573922a1f73dd4bf014fd441bf">Z</a>(pm[iy * nx + ix] / np[iy * nx + ix]), lons[ix], lats[iy],</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>              pm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>              tm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>              um[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>              vm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>              wm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>              h2om[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>              o3m[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>              zm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>              pvm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>              psm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>              tsm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>              zsm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>              usm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>              vsm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>              essm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>              nssm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>              shfm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>              lsmm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>              sstm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>              ptm[iy * nx + ix] / npt[iy * nx + ix],</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>              ztm[iy * nx + ix] / npt[iy * nx + ix],</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>              ttm[iy * nx + ix] / npt[iy * nx + ix],</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>              h2otm[iy * nx + ix] / npt[iy * nx + ix],</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>              lwcm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>              rwcm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>              iwcm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>              swcm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>              ccm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>              clm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>              pctm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>              pcbm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>              plclm[iy * nx + ix] / npc[iy * nx + ix],</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>              plfcm[iy * nx + ix] / npc[iy * nx + ix],</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>              pelm[iy * nx + ix] / npc[iy * nx + ix],</div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>              capem[iy * nx + ix] / npc[iy * nx + ix],</div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>              cinm[iy * nx + ix] / npc[iy * nx + ix],</div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>              rhm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>              rhicem[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>              tdewm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>              ticem[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>              tnatm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>              hno3m[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>              ohm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>              h2o2m[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>              ho2m[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>              o1dm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>              pblm[iy * nx + ix] / np[iy * nx + ix],</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>              o3cm[iy * nx + ix] / np[iy * nx + ix], np[iy * nx + ix],</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>              npt[iy * nx + ix], npc[iy * nx + ix]);</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>  }</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span> </div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>  <span class="comment">/* Close file... */</span></div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>  fclose(out);</div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span> </div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>  <span class="comment">/* Free... */</span></div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>  <a class="code hl_function" href="mptrac_8c.html#a51a28bb68cb5d0575d982cc87b19d3ef">mptrac_free</a>(NULL, NULL, clim, met, NULL, NULL, NULL, dd);</div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>  free(timem);</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>  free(psm);</div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>  free(tsm);</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>  free(zsm);</div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>  free(usm);</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>  free(vsm);</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>  free(essm);</div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>  free(nssm);</div>
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>  free(shfm);</div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>  free(lsmm);</div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>  free(sstm);</div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>  free(pblm);</div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>  free(ptm);</div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>  free(pm);</div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>  free(tm);</div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>  free(um);</div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>  free(vm);</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>  free(wm);</div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>  free(h2om);</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>  free(h2otm);</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>  free(o3m);</div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>  free(hno3m);</div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>  free(ohm);</div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>  free(h2o2m);</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>  free(ho2m);</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>  free(o1dm);</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>  free(tdewm);</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>  free(ticem);</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>  free(tnatm);</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>  free(lwcm);</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>  free(rwcm);</div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>  free(iwcm);</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>  free(swcm);</div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>  free(ccm);</div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>  free(zm);</div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>  free(pvm);</div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>  free(ztm);</div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>  free(ttm);</div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>  free(pctm);</div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>  free(pcbm);</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>  free(clm);</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>  free(plclm);</div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>  free(plfcm);</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>  free(pelm);</div>
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>  free(capem);</div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>  free(cinm);</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>  free(o3cm);</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>  free(rhm);</div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>  free(rhicem);</div>
+<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>  free(np);</div>
+<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>  free(npc);</div>
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>  free(npt);</div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span> </div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>  <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>}</div>
 </div>
-<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span> </div>
-<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span><span class="comment">/*****************************************************************************/</span></div>
-<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span> </div>
-<div class="foldopen" id="foldopen00456" data-start="{" data-end="}">
-<div class="line"><a id="l00456" name="l00456"></a><span class="lineno"><a class="line" href="met__map_8c.html#ae8605e2b78cd4a81b6c6b5c30cb7366a">  456</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="met__map_8c.html#ae8605e2b78cd4a81b6c6b5c30cb7366a">usage</a>(</div>
-<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>  <span class="keywordtype">void</span>) {</div>
-<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span> </div>
-<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>  printf(<span class="stringliteral">&quot;\nMPTRAC met_map tool.\n\n&quot;</span>);</div>
-<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>  printf(<span class="stringliteral">&quot;Extract maps from meteorological data.\n&quot;</span>);</div>
-<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>  printf(<span class="stringliteral">&quot;\n&quot;</span>);</div>
-<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>  printf(<span class="stringliteral">&quot;Usage:\n&quot;</span>);</div>
-<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>  printf(<span class="stringliteral">&quot;  met_map &lt;ctl&gt; &lt;map.tab&gt; &lt;met0&gt; [&lt;met1&gt; ...]\n&quot;</span>);</div>
-<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>  printf(<span class="stringliteral">&quot;\n&quot;</span>);</div>
-<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>  printf(<span class="stringliteral">&quot;Arguments:\n&quot;</span>);</div>
-<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>  printf(<span class="stringliteral">&quot;  &lt;ctl&gt;      Control file.\n&quot;</span>);</div>
-<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span>  printf(<span class="stringliteral">&quot;  &lt;map.tab&gt;  Output table.\n&quot;</span>);</div>
-<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span>  printf(<span class="stringliteral">&quot;  &lt;met*&gt;     Meteorological input files.\n&quot;</span>);</div>
-<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>  printf(<span class="stringliteral">&quot;\nFurther information:\n&quot;</span>);</div>
-<div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span>  printf(<span class="stringliteral">&quot;  Manual: https://slcs-jsc.github.io/mptrac/\n&quot;</span>);</div>
-<div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>}</div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span> </div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span><span class="comment">/*****************************************************************************/</span></div>
+<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span> </div>
+<div class="foldopen" id="foldopen00457" data-start="{" data-end="}">
+<div class="line"><a id="l00457" name="l00457"></a><span class="lineno"><a class="line" href="met__map_8c.html#ae8605e2b78cd4a81b6c6b5c30cb7366a">  457</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="met__map_8c.html#ae8605e2b78cd4a81b6c6b5c30cb7366a">usage</a>(</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>  <span class="keywordtype">void</span>) {</div>
+<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span> </div>
+<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>  printf(<span class="stringliteral">&quot;\nMPTRAC met_map tool.\n\n&quot;</span>);</div>
+<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>  printf(<span class="stringliteral">&quot;Extract maps from meteorological data.\n&quot;</span>);</div>
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>  printf(<span class="stringliteral">&quot;\n&quot;</span>);</div>
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>  printf(<span class="stringliteral">&quot;Usage:\n&quot;</span>);</div>
+<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>  printf(<span class="stringliteral">&quot;  met_map &lt;ctl&gt; &lt;map.tab&gt; &lt;met0&gt; [&lt;met1&gt; ...]\n&quot;</span>);</div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>  printf(<span class="stringliteral">&quot;\n&quot;</span>);</div>
+<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>  printf(<span class="stringliteral">&quot;Arguments:\n&quot;</span>);</div>
+<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span>  printf(<span class="stringliteral">&quot;  &lt;ctl&gt;      Control file.\n&quot;</span>);</div>
+<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span>  printf(<span class="stringliteral">&quot;  &lt;map.tab&gt;  Output table.\n&quot;</span>);</div>
+<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>  printf(<span class="stringliteral">&quot;  &lt;met*&gt;     Meteorological input files.\n&quot;</span>);</div>
+<div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span>  printf(<span class="stringliteral">&quot;\nFurther information:\n&quot;</span>);</div>
+<div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>  printf(<span class="stringliteral">&quot;  Manual: https://slcs-jsc.github.io/mptrac/\n&quot;</span>);</div>
+<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span>}</div>
 </div>
 <div class="ttc" id="amet__map_8c_html_a0ddf1224851353fc92bfbff6f499fa97"><div class="ttname"><a href="met__map_8c.html#a0ddf1224851353fc92bfbff6f499fa97">main</a></div><div class="ttdeci">int main(int argc, char *argv[])</div><div class="ttdef"><b>Definition</b> <a href="#l00049">met_map.c:49</a></div></div>
 <div class="ttc" id="amet__map_8c_html_a4a9d32ff035c82119003134767948ebf"><div class="ttname"><a href="met__map_8c.html#a4a9d32ff035c82119003134767948ebf">NX</a></div><div class="ttdeci">#define NX</div><div class="ttdoc">Maximum number of longitudes.</div><div class="ttdef"><b>Definition</b> <a href="#l00032">met_map.c:32</a></div></div>
 <div class="ttc" id="amet__map_8c_html_a652e87ecc9140879666ae9d6bf4ca893"><div class="ttname"><a href="met__map_8c.html#a652e87ecc9140879666ae9d6bf4ca893">NY</a></div><div class="ttdeci">#define NY</div><div class="ttdoc">Maximum number of latitudes.</div><div class="ttdef"><b>Definition</b> <a href="#l00035">met_map.c:35</a></div></div>
-<div class="ttc" id="amet__map_8c_html_ae8605e2b78cd4a81b6c6b5c30cb7366a"><div class="ttname"><a href="met__map_8c.html#ae8605e2b78cd4a81b6c6b5c30cb7366a">usage</a></div><div class="ttdeci">void usage(void)</div><div class="ttdoc">Print command-line help.</div><div class="ttdef"><b>Definition</b> <a href="#l00456">met_map.c:456</a></div></div>
+<div class="ttc" id="amet__map_8c_html_ae8605e2b78cd4a81b6c6b5c30cb7366a"><div class="ttname"><a href="met__map_8c.html#ae8605e2b78cd4a81b6c6b5c30cb7366a">usage</a></div><div class="ttdeci">void usage(void)</div><div class="ttdoc">Print command-line help.</div><div class="ttdef"><b>Definition</b> <a href="#l00457">met_map.c:457</a></div></div>
 <div class="ttc" id="amptrac_8c_html_a41f5ab8ff7acad400fe7332b6b53288a"><div class="ttname"><a href="mptrac_8c.html#a41f5ab8ff7acad400fe7332b6b53288a">clim_zm</a></div><div class="ttdeci">double clim_zm(const clim_zm_t *zm, const double t, const double lat, const double p)</div><div class="ttdoc">Interpolates monthly mean zonal mean climatological variables.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00418">mptrac.c:418</a></div></div>
 <div class="ttc" id="amptrac_8c_html_a51a28bb68cb5d0575d982cc87b19d3ef"><div class="ttname"><a href="mptrac_8c.html#a51a28bb68cb5d0575d982cc87b19d3ef">mptrac_free</a></div><div class="ttdeci">void mptrac_free(ctl_t *ctl, cache_t *cache, clim_t *clim, met_t *met0, met_t *met1, atm_t *atm, depo_t *depo, dd_t *dd)</div><div class="ttdoc">Frees memory resources allocated for MPTRAC.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l06956">mptrac.c:6956</a></div></div>
 <div class="ttc" id="amptrac_8c_html_a623b433e01381315e5d49fc4c2bc3548"><div class="ttname"><a href="mptrac_8c.html#a623b433e01381315e5d49fc4c2bc3548">nat_temperature</a></div><div class="ttdeci">double nat_temperature(const double p, const double h2o, const double hno3)</div><div class="ttdoc">Calculates the nitric acid trihydrate (NAT) temperature.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l09341">mptrac.c:9341</a></div></div>
@@ -615,7 +616,7 @@ $(function(){ initResizable(false); });
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Nov 28 2026 16:48:21 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Sat Nov 28 2026 21:16:23 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
