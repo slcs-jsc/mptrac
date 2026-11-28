@@ -273,7 +273,7 @@ int main(
       np++;
     }
 
-    /* Filter data... */
+    /* Filter pairs by absolute horizontal and vertical transport deviations. */
     if (zscore > 0 && np > 1) {
 
       /* Get means and standard deviations of transport deviations... */
@@ -283,7 +283,7 @@ int main(
       const double sigh = gsl_stats_sd(ahtd, 1, n);
       const double sigv = gsl_stats_sd(avtd, 1, n);
 
-      /* Filter data... */
+      /* Compact all deviations together to preserve particle correspondence. */
       np = 0;
       for (size_t i = 0; i < n; i++)
 	if (fabs((ahtd[i] - muh) / sigh) < zscore

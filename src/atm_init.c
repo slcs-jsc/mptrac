@@ -189,7 +189,7 @@ int main(
     dpcolmax = psmax - ptop;
   }
 
-  /* Create grid... */
+  /* Repeat the ordered release grid when INIT_NP needs more accepted particles. */
   long long ntry = 0;
   const long long ntrymax = init_np > 0 ? 1000000LL * init_np : 0;
   do {

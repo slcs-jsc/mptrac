@@ -256,7 +256,7 @@ int main(
 	/* Interpolate meteo data... */
 	INTPOL_SPACE_ALL(p0, lons[ix], lats[iy]);
 
-	/* Averaging... */
+	/* Accumulate fields for the temporal mean at this grid point. */
 	timem[iy * nx + ix] += met->time;
 	zm[iy * nx + ix] += z;
 	pm[iy * nx + ix] += p0;
@@ -286,6 +286,7 @@ int main(
 	pctm[iy * nx + ix] += pct;
 	pcbm[iy * nx + ix] += pcb;
 	clm[iy * nx + ix] += cl;
+	/* Count valid convection and tropopause diagnostics separately. */
 	if (isfinite(plfc) && isfinite(pel) && cape >= ctl.conv_cape
 	    && (ctl.conv_cin <= 0 || cin < ctl.conv_cin)) {
 	  plclm[iy * nx + ix] += plcl;
