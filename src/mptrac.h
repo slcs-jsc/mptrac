@@ -8756,6 +8756,7 @@ void read_met_monotonize(
  * @param met A pointer to a `met_t` structure that will store the meteorological data read and 
  * processed from the NetCDF file.
  * @param dd A pointer to an `dd_t` structure containing MPI information, including rank and neighbours.
+ * @param pv_supplied Set to one when the input contains a PV field, or zero otherwise.
  *
  * @return Returns 1 on success, or 0 if the file cannot be opened.
  *
@@ -8774,7 +8775,8 @@ int read_met_nc(
   const char *filename,
   const ctl_t * ctl,
   met_t * met,
-  dd_t * dd);
+  dd_t * dd,
+  int *pv_supplied);
 
 /**
  * @brief Reads meteorological grid data from NetCDF files with domain decomposition.
@@ -8841,6 +8843,8 @@ void read_met_nc_grid(
  * - Interpolates meteorological variables from model levels to pressure levels if specified.
  * - Validates the ordering of pressure levels to ensure they are in descending order.
  *
+ * @return One when the input contains a PV field, or zero otherwise.
+ *
  * @note This function assumes that the NetCDF file ID and structures are properly initialized.
  * It is designed to work with NetCDF files and uses OpenMP for parallel processing.
  * The function logs errors and warnings for missing or unreadable data fields and handles different data formats.
@@ -8848,7 +8852,7 @@ void read_met_nc_grid(
  * @author Lars Hoffmann
  * @author Jan Clemens
  */
-void read_met_nc_levels(
+int read_met_nc_levels(
   const int ncid,
   const ctl_t * ctl,
   met_t * met,
@@ -9107,6 +9111,7 @@ void read_met_polar_winds(
  * - Applies a fix for polar regions to ensure smoothness of PV values.
  *
  * @note Potential vorticity is a fundamental quantity in atmospheric dynamics, representing the potential of a fluid parcel to rotate due to changes in pressure, temperature, and wind fields.
+ * @note For UTM grids, this function sets PV to `NaN` because geographic latitude is unavailable.
  * @note Based on a Python code by Mathew Barlow (https://github.com/mathewbarlow/potential-vorticity).
  *
  * @author Lars Hoffmann

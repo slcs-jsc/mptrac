@@ -8689,6 +8689,7 @@ int mptrac_read_met(
 
   /* Set rank... */
   int rank = 0;
+  int pv_supplied = 0;
 
   /* Check whether the meteo data is shared between the tasks... */
   int share = ctl->met_mpi_share;
@@ -8711,7 +8712,7 @@ int mptrac_read_met(
 
     /* Read netCDF data... */
     if (ctl->met_type == 0) {
-      if (read_met_nc(filename, ctl, met, dd) != 1)
+      if (read_met_nc(filename, ctl, met, dd, &pv_supplied) != 1)
 	return 0;
     }
 
@@ -8781,8 +8782,9 @@ int mptrac_read_met(
       /* Calculate geopotential heights... */
       read_met_geopot(ctl, met);
 
-      /* Calculate potential vorticity... */
-      read_met_pv(met);
+      /* Calculate PV only when the input does not supply it... */
+      if (!pv_supplied)
+	read_met_pv(met);
 
       /* Calculate boundary layer data... */
       read_met_pbl(ctl, met);
@@ -10994,7 +10996,7 @@ void read_met_nc_surface(
 
 /*****************************************************************************/
 
-void read_met_nc_levels(
+int read_met_nc_levels(
   const int ncid,
   const ctl_t *ctl,
   met_t *met,
@@ -11045,6 +11047,11 @@ void read_met_nc_levels(
 	    (float) (pw / (met->p[ip] - (1.0 - EPS) * pw));
 	}
   }
+
+  /* Read optional potential vorticity in PVU... */
+  const int pv_supplied = read_met_nc_3d
+    (ncid, (const char *const[]) { "pv", "PV" }, 2, ctl, met, dd,
+     met->pv, 1.0);
 
   /* Read ozone... */
   if (!read_met_nc_3d
@@ -11191,6 +11198,8 @@ void read_met_nc_levels(
     read_met_ml2pl(ctl, met, met->v, "V");
     read_met_ml2pl(ctl, met, met->w, "W");
     read_met_ml2pl(ctl, met, met->h2o, "H2O");
+    if (pv_supplied)
+      read_met_ml2pl(ctl, met, met->pv, "PV");
     read_met_ml2pl(ctl, met, met->o3, "O3");
     read_met_ml2pl(ctl, met, met->lwc, "LWC");
     read_met_ml2pl(ctl, met, met->rwc, "RWC");
@@ -11208,6 +11217,8 @@ void read_met_nc_levels(
   for (int ip = 1; ip < met->np; ip++)
     if (met->p[ip - 1] < met->p[ip])
       ERRMSG("Pressure levels must be descending!");
+
+  return pv_supplied;
 }
 
 /*****************************************************************************/
@@ -12644,7 +12655,8 @@ int read_met_nc(
   const char *filename,
   const ctl_t *ctl,
   met_t *met,
-  dd_t *dd) {
+  dd_t *dd,
+  int *pv_supplied) {
 
   int ncid = 0;
   int have_ncid = 0;
@@ -12683,7 +12695,7 @@ int read_met_nc(
   read_met_nc_surface(ncid, ctl, met, dd);
 
   /* Read meteo data on vertical levels... */
-  read_met_nc_levels(ncid, ctl, met, dd);
+  *pv_supplied = read_met_nc_levels(ncid, ctl, met, dd);
 
   /* The remaining work happens under the general input timer... */
   SELECT_TIMER("GET_MET", "INPUT");
@@ -13076,6 +13088,7 @@ void read_met_periodic(
       met->iwc[met->nx - 1][iy][ip] = met->iwc[0][iy][ip];
       met->swc[met->nx - 1][iy][ip] = met->swc[0][iy][ip];
       met->cc[met->nx - 1][iy][ip] = met->cc[0][iy][ip];
+      met->pv[met->nx - 1][iy][ip] = met->pv[0][iy][ip];
     }
     for (int ip = 0; ip < met->npl; ip++) {
       met->ul[met->nx - 1][iy][ip] = met->ul[0][iy][ip];
@@ -13161,6 +13174,16 @@ void read_met_pv(
   SELECT_TIMER("READ_MET_PV", "METPROC");
   LOG(2, "Calculate potential vorticity...");
 
+  /* UTM northing is not geographic latitude for the Coriolis parameter... */
+  if (met->coord_type != 0) {
+#pragma omp parallel for default(shared) collapse(2)
+    for (int ix = 0; ix < met->nx; ix++)
+      for (int iy = 0; iy < met->ny; iy++)
+	for (int ip = 0; ip < met->np; ip++)
+	  met->pv[ix][iy][ip] = NAN;
+    return;
+  }
+
   /* Set powers... */
 #pragma omp parallel for default(shared)
   for (int ip = 0; ip < met->np; ip++)
@@ -13185,24 +13208,13 @@ void read_met_pv(
       const double latr = 0.5 * (met->lat[iy1] + met->lat[iy0]);
       double dx, dy, c0, c1, cr, vort;
 
-      // Calculate potential vorticity..
-      if (met->coord_type == 0) {	// coords are lat/lon
-	dx = 1000. * DEG2DX(met->lon[ix1] - met->lon[ix0], latr);
-	dy = 1000. * DEG2DY(met->lat[iy1] - met->lat[iy0]);
-	c0 = cos(DEG2RAD(met->lat[iy0]));
-	c1 = cos(DEG2RAD(met->lat[iy1]));
-	cr = cos(DEG2RAD(latr));
-	vort = 2 * OMEGA_EARTH * sin(DEG2RAD(latr));
-      } else {			// coords are in meters
-	dx = met->lon[ix1] - met->lon[ix0];
-	dy = met->lat[iy1] - met->lat[iy0];
-
-	c0 = 1.0;
-	c1 = 1.0;
-	cr = 1.0;
-
-	vort = 2 * OMEGA_EARTH * sin(latr / (RE * 1000));
-      }
+      /* Calculate potential vorticity on the geographic grid... */
+      dx = 1000. * DEG2DX(met->lon[ix1] - met->lon[ix0], latr);
+      dy = 1000. * DEG2DY(met->lat[iy1] - met->lat[iy0]);
+      c0 = cos(DEG2RAD(met->lat[iy0]));
+      c1 = cos(DEG2RAD(met->lat[iy1]));
+      cr = cos(DEG2RAD(latr));
+      vort = 2 * OMEGA_EARTH * sin(DEG2RAD(latr));
 
       /* Loop over grid points... */
       for (int ip = 0; ip < met->np; ip++) {
@@ -13355,6 +13367,7 @@ void read_met_sample(
 	help->iwc[ix][iy][ip] = 0;
 	help->swc[ix][iy][ip] = 0;
 	help->cc[ix][iy][ip] = 0;
+	help->pv[ix][iy][ip] = 0;
 	float wsum = 0;
 	for (int ix2 = ix - ctl->met_sx + 1; ix2 <= ix + ctl->met_sx - 1;
 	     ix2++) {
@@ -13397,6 +13410,7 @@ void read_met_sample(
 	      help->iwc[ix][iy][ip] += w * met->iwc[ix3][iy2][ip2];
 	      help->swc[ix][iy][ip] += w * met->swc[ix3][iy2][ip2];
 	      help->cc[ix][iy][ip] += w * met->cc[ix3][iy2][ip2];
+	      help->pv[ix][iy][ip] += w * met->pv[ix3][iy2][ip2];
 	      wsum += w;
 	    }
 	}
@@ -13425,6 +13439,7 @@ void read_met_sample(
 	help->iwc[ix][iy][ip] /= wsum;
 	help->swc[ix][iy][ip] /= wsum;
 	help->cc[ix][iy][ip] /= wsum;
+	help->pv[ix][iy][ip] /= wsum;
       }
     }
   }
@@ -13463,6 +13478,7 @@ void read_met_sample(
 	met->iwc[met->nx][met->ny][met->np] = help->iwc[ix][iy][ip];
 	met->swc[met->nx][met->ny][met->np] = help->swc[ix][iy][ip];
 	met->cc[met->nx][met->ny][met->np] = help->cc[ix][iy][ip];
+	met->pv[met->nx][met->ny][met->np] = help->pv[ix][iy][ip];
 	met->np++;
       }
       met->ny++;

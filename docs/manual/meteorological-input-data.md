@@ -68,6 +68,13 @@ parameterizations, `MET_UTM_REF_LAT` and `MET_UTM_REF_LON` must be set in the co
 file to provide representative geographic reference coordinates in degrees for
 climatological and solar-geometry calculations.
 
+MPTRAC uses a PV field supplied in netCDF or binary meteorological input on
+either geographic or UTM grids. Internally derived PV is supported only on
+geographic grids. If PV is absent from UTM input, the PV field is set to `NaN`
+because UTM northing cannot be used as geographic latitude in the Coriolis
+parameter. Supplied PV values are expected in PVU; existing missing values
+remain missing.
+
 ## The ECMWF reanalyses
 
 ### Overview
