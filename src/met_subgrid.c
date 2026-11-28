@@ -93,7 +93,7 @@ int main(
 	      || met1->p[iz] > met1->ps[ix][iy])
 	    continue;
 
-	  /* Collect local wind data... */
+	  /* Collect wind values from the first meteorological time... */
 	  u[0] = met0->u[ix][iy][iz];
 	  u[1] = met0->u[ix + 1][iy][iz];
 	  u[2] = met0->u[ix][iy + 1][iz];
@@ -129,7 +129,7 @@ int main(
 	    (float) (1e3 *
 		     DP2DZ(met0->w[ix + 1][iy + 1][iz + 1], met0->p[iz + 1]));
 
-	  /* Collect local wind data... */
+	  /* Add the same neighboring values from the second time... */
 	  u[8] = met1->u[ix][iy][iz];
 	  u[9] = met1->u[ix + 1][iy][iz];
 	  u[10] = met1->u[ix][iy + 1][iz];

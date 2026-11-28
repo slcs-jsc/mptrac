@@ -143,7 +143,7 @@ int main(
 	ERRMSG("Too many latitudes!");
     }
 
-    /* Average... */
+    /* Accumulate zonal samples with separate tropopause and convection counts... */
     for (int ix = 0; ix < met->nx; ix++)
       if (met->lon[ix] >= lon0 && met->lon[ix] <= lon1)
 	for (int iy = 0; iy < ny; iy++)

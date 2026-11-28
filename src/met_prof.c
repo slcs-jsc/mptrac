@@ -130,7 +130,7 @@ int main(
     if (dlat <= 0)
       dlat = fabs(met->lat[1] - met->lat[0]);
 
-    /* Average... */
+    /* Accumulate samples, counting valid tropopause and convection separately... */
     for (iz = 0; iz < nz; iz++)
       for (lon = lon0; lon <= lon1; lon += dlon)
 	for (lat = lat0; lat <= lat1; lat += dlat) {

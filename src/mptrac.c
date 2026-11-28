@@ -5364,6 +5364,7 @@ void module_isosurf_init(
     for (int ip = 0; ip < atm->np; ip++) {
       if (cache->iso_init[ip] == 1)
 	continue;
+      /* Promote a reference captured before release when transport starts. */
       if (cache->iso_init[ip] == 2) {
 	if (!initial && cache->dt[ip] != 0)
 	  cache->iso_init[ip] = 1;
@@ -13208,7 +13209,7 @@ void read_met_pv(
       const double latr = 0.5 * (met->lat[iy1] + met->lat[iy0]);
       double dx, dy, c0, c1, cr, vort;
 
-      /* Calculate potential vorticity on the geographic grid... */
+      /* Set geographic distances and the Coriolis term... */
       dx = 1000. * DEG2DX(met->lon[ix1] - met->lon[ix0], latr);
       dy = 1000. * DEG2DY(met->lat[iy1] - met->lat[iy0]);
       c0 = cos(DEG2RAD(met->lat[iy0]));
@@ -13952,6 +13953,7 @@ float stddev(
   if (n <= 0)
     return 0;
 
+  /* Accumulate raw moments in double precision before the float result... */
   double mean = 0, var = 0;
 
   for (int i = 0; i < n; ++i) {
@@ -14753,7 +14755,7 @@ void write_csi(
     }
   }
 
-  /* Set time interval... */
+  /* Select an independent, half-open observation window for this snapshot... */
   double t0, t1;
   OBS_TIME_WINDOW(ctl, t, t0, t1);
 

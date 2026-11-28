@@ -156,7 +156,7 @@ int main(
     if (atm->time[ip] < times[0] || atm->time[ip] > times[ntime - 1])
       continue;
 
-    /* Read data... */
+    /* Load new bracketing time slices only when the interval changes... */
     int it = locate_irr(times, (int) ntime, atm->time[ip]);
     if (it != it_old) {
 
@@ -193,6 +193,7 @@ int main(
 	  for (ilat = 0; ilat < nlat; ilat++)
 	    tropo_o30[ilon][ilat] = NAN;
 
+      /* Load the following tropopause time slice... */
       time1 = times[it + 1];
       start[0] = (size_t) it + 1;
       NC(nc_get_vara_float(ncid, varid_z, start, count, help));

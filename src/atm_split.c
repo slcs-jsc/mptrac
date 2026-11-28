@@ -105,7 +105,7 @@ int main(
     zmin = gsl_stats_min(kz, 1, (size_t) nk);
   }
 
-  /* Get total and maximum mass... */
+  /* Validate parent masses and find the rejection-sampling scale... */
   if (ctl.qnt_m >= 0)
     for (ip = 0; ip < atm->np; ip++) {
       if (!isfinite(atm->q[ctl.qnt_m][ip]) || atm->q[ctl.qnt_m][ip] < 0)
@@ -124,7 +124,7 @@ int main(
     if (atm2->np >= NP)
       ERRMSG("Too many air parcels!");
 
-    /* Select air parcel... */
+    /* Select parents by mass when available, uniformly otherwise... */
     if (ctl.qnt_m >= 0)
       do {
 	ip = (int) gsl_rng_uniform_int(rng, (long unsigned int) atm->np);
