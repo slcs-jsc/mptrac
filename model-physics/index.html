@@ -1776,6 +1776,11 @@ disabled by default. <code>MIXING_DT</code> controls the invocation interval and
 defaults to 3600 s. If it is non-positive, mixing is applied every model
 time step and <code>DT_MOD</code> is used as the interval in the exponential update. A
 positive <code>MIXING_DT</code> must be an integer multiple of <code>DT_MOD</code>.</p>
+<p>These intervals define discrete mixing events at scheduled model times.
+Every particle active during the corresponding model step receives the full
+mixing fraction for <code>MIXING_DT</code> (or <code>DT_MOD</code> for every-step mixing), including
+particles released shortly before an event. Individual exposure times within
+the mixing interval are not represented explicitly.</p>
 <p>The default mixing grid covers the globe from -5 to 85 km with
 <span class="arithmatex">\(1^\circ \times 1^\circ \times 1\)</span> km boxes. A useful starting point for
 sensitivity studies on this grid is</p>
