@@ -309,6 +309,12 @@ defaults to 3600 s. If it is non-positive, mixing is applied every model
 time step and `DT_MOD` is used as the interval in the exponential update. A
 positive `MIXING_DT` must be an integer multiple of `DT_MOD`.
 
+These intervals define discrete mixing events at scheduled model times.
+Every particle active during the corresponding model step receives the full
+mixing fraction for `MIXING_DT` (or `DT_MOD` for every-step mixing), including
+particles released shortly before an event. Individual exposure times within
+the mixing interval are not represented explicitly.
+
 The default mixing grid covers the globe from -5 to 85 km with
 $1^\circ \times 1^\circ \times 1$ km boxes. A useful starting point for
 sensitivity studies on this grid is
