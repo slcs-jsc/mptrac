@@ -9037,7 +9037,16 @@ void mptrac_update_device(
   if (atm != NULL) {
 #ifdef _OPENACC
     SELECT_TIMER("UPDATE_DEVICE", "MEMORY");
-#pragma acc update device(atm[:1])
+    /* Only the first atm->np entries of the particle arrays are in use.
+       Copying the whole structure would transfer sizeof(atm_t), which is
+       about 1.5 GiB for the default NP and NQ settings. */
+    const int npatm = atm->np;
+#pragma acc update device(atm->np, atm->time[0:npatm], atm->p[0:npatm], \
+                         atm->lon[0:npatm], atm->lat[0:npatm])
+    for (int iq = 0; iq < NQ; iq++) {
+#pragma acc update device(atm->q[iq][0:npatm])
+      ;
+    }
 #endif
   }
 }
@@ -9093,7 +9102,16 @@ void mptrac_update_host(
   if (atm != NULL) {
 #ifdef _OPENACC
     SELECT_TIMER("UPDATE_HOST", "MEMORY");
-#pragma acc update host(atm[:1])
+    /* Only the first atm->np entries of the particle arrays are in use.
+       Copying the whole structure would transfer sizeof(atm_t), which is
+       about 1.5 GiB for the default NP and NQ settings. */
+    const int npatm = atm->np;
+#pragma acc update host(atm->time[0:npatm], atm->p[0:npatm], \
+                       atm->lon[0:npatm], atm->lat[0:npatm])
+    for (int iq = 0; iq < NQ; iq++) {
+#pragma acc update host(atm->q[iq][0:npatm])
+      ;
+    }
 #endif
   }
 }
