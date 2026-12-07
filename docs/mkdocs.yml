@@ -23,7 +23,7 @@ nav:
         - Meteorological input data: meteorological-input-data.md
         - Model output data: model-output-data.md
         - Model physics: model-physics.md
-        - Diabatic transport: diabatic-transport.md
+        - Vertical transport coordinates: diabatic-transport.md
         - Tropopause data: tropopause-data.md
     - Developer manual:
         - Code development & contributions: code-development.md
