@@ -563,6 +563,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#isosurface-transport-and-balloon-forcing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Isosurface transport and balloon forcing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#turbulent-diffusion" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1276,6 +1287,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#isosurface-transport-and-balloon-forcing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Isosurface transport and balloon forcing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#turbulent-diffusion" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1567,6 +1589,20 @@ surface pressure. This prevents invalid initial positions from being mirrored
 deep into the model domain. After advection and all position-changing physics
 modules, boundary overshoots are reflected at the model top and local surface.
 Particles with a zero individual time step are not modified.</p>
+<h2 id="isosurface-transport-and-balloon-forcing">Isosurface transport and balloon forcing</h2>
+<p>For <code>ISOSURF=1</code>, <code>2</code>, or <code>3</code>, include <code>iso_var</code> among the configured
+quantities. It stores each particle's initial isosurface reference and is
+included in particle output and MPI domain-decomposition exchanges. Its
+units depend on <code>ISOSURF</code>: hPa for pressure (<code>1</code>), hPa/K for the
+pressure-to-temperature ratio (<code>2</code>), and K for potential temperature (<code>3</code>).
+Existing particle files without this quantity need a configuration that
+provides a free quantity slot; <code>NQ</code> and other quantity indices are not
+changed automatically. <code>ISOSURF=0</code> and <code>4</code> do not require it.
+For <code>ISOSURF=4</code>, <code>BALLOON</code> names a text file with two columns: particle time
+in seconds since 2000-01-01 00:00 UTC and pressure in hPa. Times must be
+finite and strictly increasing; pressures must be finite and positive.
+Pressure is linearly interpolated between records and held at the nearest
+endpoint outside the tabulated time range.</p>
 <h2 id="turbulent-diffusion">Turbulent diffusion</h2>
 <p>Rather complex parameterizations of atmospheric diffusivity are
 available for the planetary boundary layer. Much less is known on the
@@ -1606,8 +1642,7 @@ al, 1996). Following choices made for the FLEXPART model (Stohl et al,
 2005), default values of <span class="arithmatex">\(D_x=50m^2s^{-1}\)</span> and <span class="arithmatex">\(D_z=0\)</span> have been
 selected for the troposphere and <span class="arithmatex">\(D_x=0\)</span> and <span class="arithmatex">\(D_z=0.1m^2s^{-1}\)</span> have
 been selected for the stratosphere.</p>
-<p>Note that for simulations without diffusion, the diffusivity needs to
-be set to zero everywhere. To specify the diffusivity in the
+<p>Set <code>DIFFUSION=0</code> to disable diffusion; turbulence settings then remain inactive. To specify the diffusivity in the
 stratosphere and troposphere as desired the following parameters can
 be used:</p>
 <table>
@@ -1681,7 +1716,8 @@ diffusivities immediately above the reflecting top; its default is zero.
 The Hanna velocity cache is cleared while particles are above the PBL, so
 re-entry after PBL-height changes starts without a stale PBL velocity.
 The closure has not been fully validated against the reference formulation.</p>
-<p>For each model step, the Hanna closure divides the largest absolute
+<p><code>DT_PBL</code> must be finite and positive when Hanna-PBL diffusion is active.
+For each model step, the Hanna closure divides the largest absolute
 individual particle timestep by <code>DT_PBL</code> to choose one common number of
 internal substeps. Each particle uses its own signed timestep divided by
 that number. At every substep, MPTRAC draws new Gaussian perturbations,
@@ -1801,8 +1837,8 @@ split mixing boxes. Particle migration occurs before mixing in each step.</p>
 since 2000-01-01 00:00 UTC; it does not store elapsed age. At observation
 time <span class="arithmatex">\(t\)</span>, the transit time relative to that reference is <span class="arithmatex">\(t-\mathrm{aoa}\)</span>.
 Particle initialization sets <code>aoa</code> to the particle time. In a forward run,
-the configured boundary region (<code>BOUND_LAT0/1</code>, <code>BOUND_P0/1</code>, and optional
-surface-layer criteria) resets it to the time of the last sampled contact.
+the configured boundary region (<code>BOUND_LAT0</code>, <code>BOUND_LAT1</code>, <code>BOUND_P0</code>, <code>BOUND_P1</code>, and optional
+<code>BOUND_DPS</code>, <code>BOUND_DZS</code>, <code>BOUND_ZETAS</code>, <code>BOUND_PBL</code> criteria) resets it to the time of the last sampled contact.
 Without such resets, it normally remains the initialization or release time.
 Contacts are resolved at model timestep intervals, rather than at the exact
 crossing time. Backward trajectories need a separately defined reference:
@@ -1961,6 +1997,15 @@ handled separately.</p>
 <h2 id="wet-deposition">Wet deposition</h2>
 <p>Wet deposition removes trace gases and aerosol particles within or below
 clouds. MPTRAC calculates it in four steps:</p>
+<p>In-cloud and below-cloud scavenging are configured independently. For
+each branch, a positive <code>WET_DEPO_IC_A</code> or <code>WET_DEPO_BC_A</code> takes precedence
+over the corresponding positive <code>WET_DEPO_IC_H[0]</code> or <code>WET_DEPO_BC_H[0]</code>.
+If neither is positive, that branch is disabled. Henry-law temperature
+coefficients are <code>[1]</code>; <code>SPECIES</code> supplies defaults that can be overridden.
+<code>WET_DEPO_PRE[0]</code> and <code>[1]</code> specify the precipitation proxy coefficients;
+radioactive wet deposition uses them independently of general scavenging.
+A positive <code>WET_DEPO_SO2_PH</code> with an explicitly named different species
+is rejected.</p>
 <p>(1) A parcel must be below the diagnosed cloud top. Cloud-top and
 cloud-bottom pressures <span class="arithmatex">\(p_{ct}\)</span> and <span class="arithmatex">\(p_{cb}\)</span> are diagnosed from cloud
 cover and cloud liquid, rain, ice, or snow water content.</p>
@@ -2091,7 +2136,8 @@ velocity from particle radius <code>rp</code> and density <code>rhop</code> usin
 <code>DRY_DEPO_VDEP</code> does not activate deposition and is ignored in mode 2.
 Both active modes use the lowermost <code>DRY_DEPO_DZ</code> metres above the local
 surface (default 30 m). This replaces the former pressure-thickness
-parameter <code>DRY_DEPO_DP</code>; the two layers and their results differ.</p>
+parameter <code>DRY_DEPO_DP</code>; the two layers and their results differ. Old
+pressure-thickness values cannot be reused as metres.</p>
 <p>In mode 2, the aerosol velocity <span class="arithmatex">\(v_{dep}\)</span> is calculated from particle
 pressure, interpolated atmospheric temperature, radius, and density as
 described in Hoffmann et al. (2022). Nonpositive calculated velocities
@@ -2117,6 +2163,12 @@ causing the decomposition of many gas-phase species. The oxidation of
 different gas-phase species with OH can be classified into two main
 categories, bimolecular reactions (e.g., reactions of <span class="arithmatex">\(\sf{CH_4}\)</span> or
 <span class="arithmatex">\(\sf{NH_3}\)</span>), and termolecular reactions (e.g., CO or <span class="arithmatex">\(\sf{SO_2}\)</span>).</p>
+<p><code>OH_CHEM_REACTION=0</code> disables OH chemistry. Active modes require a valid
+<code>CLIM_OH_FILENAME</code>; <code>OH_CHEM_BETA</code> controls optional diurnal variation.
+<code>OH_CHEM[0]</code> specifies the coefficient in mode 1; modes 2 and 3 also
+use <code>[1]</code>, and mode 3 uses <code>[2]</code> and <code>[3]</code> for the high-pressure limit
+and its temperature exponent. Both limiting coefficients in mode 3
+must be positive.</p>
 <p><code>OH_CHEM_REACTION=1</code> uses a constant bimolecular coefficient;
 <code>OH_CHEM_REACTION=2</code> uses the Arrhenius form</p>
 <div class="arithmatex">\[
@@ -2196,7 +2248,9 @@ correction. The correction coefficients apply to the <em>numerical mole
 fraction</em>, not to a value converted to ppbv, and represent the empirical
 oxidant-availability fit of <a href="https://doi.org/10.5194/acp-25-4403-2025">Liu et al. (2025)</a>.</p>
 <h2 id="aqueous-so2-oxidation-by-h2o2">Aqueous SO2 oxidation by H2O2</h2>
-<p><code>H2O2_CHEM_REACTION=1</code> applies a simplified, SO<span class="arithmatex">\(_2\)</span>-specific oxidation
+<p><code>H2O2_CHEM_REACTION=0</code> disables aqueous oxidation. Mode <code>1</code> requires a
+valid <code>CLIM_H2O2_FILENAME</code>.
+<code>H2O2_CHEM_REACTION=1</code> applies a simplified, SO<span class="arithmatex">\(_2\)</span>-specific oxidation
 rate where liquid cloud or rain water is present. It uses a monthly
 H<span class="arithmatex">\(_2\)</span>O<span class="arithmatex">\(_2\)</span> mixing-ratio climatology, SO<span class="arithmatex">\(_2\)</span> dissolution and first
 dissociation, and the local liquid-water volume fraction. The Henry
@@ -2216,6 +2270,12 @@ the reaction-rate temperature dependence uses the positive activation
 energy reported by Maaß et al. (1999). The published Liu et al. equation
 displays the opposite exponent sign; MPTRAC retains its existing rate.</p>
 <h2 id="long-lived-tracer-chemistry">Long-lived tracer chemistry</h2>
+<p><code>TRACER_CHEM</code> accepts <code>0</code> (default, disabled) or <code>1</code>. When enabled with
+<code>Cccl4</code>, <code>Cccl3f</code>, <code>Cccl2f2</code>, or <code>Cn2o</code> configured, it requires the
+photolysis file <code>CLIM_PHOTO</code> and O(<span class="arithmatex">\(^1\)</span>D) file <code>CLIM_O1D_FILENAME</code>.
+Their default paths point to the bundled climatologies. Prescribed
+lower-boundary time series can reset these concentrations where the
+boundary criteria apply, independently of chemistry.</p>
 <p>With <code>TRACER_CHEM=1</code>, MPTRAC updates the species-specific volume mixing
 ratios of CCl<span class="arithmatex">\(_4\)</span>, CFC-11, CFC-12, and N<span class="arithmatex">\(_2\)</span>O using photolysis and
 reaction with O(<span class="arithmatex">\(^1\)</span>D):</p>
@@ -2260,7 +2320,8 @@ and volume mixing ratio <code>vmr</code>; for mass it also accumulates
 of <code>TRACER_CHEM</code> and of the radionuclide activity-decay module. Signed
 individual timesteps mathematically reverse loss in backward runs.</p>
 <h3 id="radionuclide-decay-and-deposition">Radionuclide decay and deposition</h3>
-<p>Particle activities are in Bq. <code>RADIO_DECAY</code> applies to <code>Arn222</code>, <code>Apb210</code>,
+<p>Both <code>RADIO_DECAY</code> and <code>RADIO_DEPO</code> accept only <code>0</code> or <code>1</code>.
+Particle activities are in Bq. <code>RADIO_DECAY</code> applies to <code>Arn222</code>, <code>Apb210</code>,
 <code>Abe7</code>, <code>Acs137</code>, <code>Ai131</code>, and <code>Axe133</code>. Only Pb-210, Be-7, Cs-137, and
 aerosol-bound I-131 have deposition parameterizations. The half-lives are
 3.8235 days for Rn-222, 22.3 years for Pb-210, 53.22 days for Be-7,

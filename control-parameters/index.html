@@ -462,6 +462,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#finding-process-specific-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Finding process-specific parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pbl-turbulence" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1159,6 +1170,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#finding-process-specific-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Finding process-specific parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pbl-turbulence" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1300,183 +1322,49 @@ indicate that no control parameter file is being used.</p>
 </code></pre>
 <p>Command line arguments take precedence over values provided in the
 control parameter file.</p>
-<p>For enabled periodic particle and diagnostic output, <code>ATM_DT_OUT</code>,
-<code>BUDGET_DT_OUT</code>, <code>DEPO_DT_OUT</code>, <code>CSI_DT_OUT</code>, <code>ENS_DT_OUT</code>, <code>GRID_DT_OUT</code>,
-and <code>VTK_DT_OUT</code> must be finite and positive, in seconds. A basename of <code>-</code>
-disables the corresponding output without requiring its interval. Positive
-intervals should align with <code>DT_MOD</code>; enabled snapshot outputs also write at
-<code>T_STOP</code>. <code>CSI_DT_OUT</code> selects CSI verification snapshot times, with a final
-evaluation of the <code>T_STOP</code> observation window when points are available.
-<code>MET_DT_OUT &lt;= 0</code> instead disables sampling of meteorological particle
-quantities; a nonfinite value is rejected
-when such quantities are configured.</p>
-<p><code>SAMPLE_DZ &gt; 0</code> specifies a vertical <strong>half-width</strong> in kilometres around each
-sample observation, using log-pressure altitude. The sample VMR uses the air
-column within that layer, clipped to surface pressure and the meteorological
-model top. <code>SAMPLE_DZ &lt;= 0</code> disables vertical filtering and leaves sample VMR
-undefined.</p>
 <p>This mechanism is also useful for short sensitivity studies. For example, a release layer can be defined in relative PBL coordinates without editing the control file permanently:</p>
 <pre><code>./atm_init trac.ctl data/atm_init.tab \
                INIT_T0 360547200 INIT_T1 360547200 \
                INIT_RELZ0 0.0 INIT_RELZ1 1.2 INIT_DRELZ 0.2
 </code></pre>
-<p>For <code>ISOSURF=1</code>, <code>2</code>, or <code>3</code>, include <code>iso_var</code> among the configured
-quantities. It stores each particle's initial isosurface reference and is
-included in particle output and MPI domain-decomposition exchanges. Its
-units depend on <code>ISOSURF</code>: hPa for pressure (<code>1</code>), hPa/K for the
-pressure-to-temperature ratio (<code>2</code>), and K for potential temperature (<code>3</code>).
-Existing particle files without this quantity need a configuration that
-provides a free quantity slot; <code>NQ</code> and other quantity indices are not
-changed automatically. <code>ISOSURF=0</code> and <code>4</code> do not require it.
-For <code>ISOSURF=4</code>, <code>BALLOON</code> names a text file with two columns: particle time
-in seconds since 2000-01-01 00:00 UTC and pressure in hPa. Times must be
-finite and strictly increasing; pressures must be finite and positive.
-Pressure is linearly interpolated between records and held at the nearest
-endpoint outside the tabulated time range.</p>
+<h2 id="finding-process-specific-parameters">Finding process-specific parameters</h2>
+<p>The following sections point to the main descriptions of model processes,
+input requirements, and output conventions. Consult Doxygen for the full
+parameter reference and the relevant <a href="../applications/">application</a> for
+program-specific usage.</p>
+<ul>
+<li><a href="../meteorological-input-data/">Meteorological input data</a></li>
+<li><a href="../model-physics/#advection">Advection and timestep selection</a></li>
+<li><a href="../diabatic-transport/">Diabatic and eta-coordinate transport</a></li>
+<li><a href="../model-physics/#isosurface-transport-and-balloon-forcing">Isosurface transport and balloon forcing</a></li>
+<li><a href="../model-output-data/#output-configuration-and-scheduling">Output configuration and scheduling</a></li>
+<li><a href="../model-output-data/#sample-data">Sample output</a></li>
+<li><a href="../parallelization/">Parallel execution and random-number streams</a></li>
+</ul>
 <h2 id="pbl-turbulence">PBL turbulence</h2>
-<p>With <code>DIFFUSION=1</code> and <code>TURB_PBL_SCHEME=1</code>, the Hanna-PBL closure uses
-along-wind and cross-wind velocity fluctuations and cannot run with
-mesoscale Langevin turbulence. In this configuration, <code>TURB_MESOX</code> and
-<code>TURB_MESOZ</code> default to zero; an explicit nonzero value is rejected.
-When Hanna-PBL is disabled, both retain their default of 0.16. Setting
-<code>DIFFUSION=0</code> leaves these turbulence settings inactive. Hanna-PBL
-remains compatible with fixed-<code>K</code> diffusion outside the PBL.
-Hanna turbulence and vertical fixed-<code>K</code> diffusion reflect at the PBL top
-from their respective sides. Changing PBL height, resolved advection,
-and convection can still change a particle's regime.
-<code>TURB_PBL_TRANS</code> retains its Fixed-<code>K</code>-only behavior; with Hanna enabled it
-only blends Fixed-<code>K</code> diffusivity above the reflecting boundary.
-<code>DT_PBL</code> sets the maximum internal Hanna-PBL timestep in seconds
-(default <code>2</code>). It must be finite and positive when Hanna-PBL diffusion
-is active. All particles use a common number of substeps, while each
-retains its signed individual timestep. Smaller values increase the
-temporal resolution and computational cost.</p>
+<p>See <a href="../model-physics/#turbulent-diffusion">turbulent diffusion</a> for Hanna-PBL,
+fixed-K diffusion, compatibility restrictions, and internal timesteps.</p>
 <h2 id="long-lived-tracer-chemistry-and-decay">Long-lived tracer chemistry and decay</h2>
-<p><code>TRACER_CHEM</code> accepts <code>0</code> (default, disabled) or <code>1</code>. When enabled with
-<code>Cccl4</code>, <code>Cccl3f</code>, <code>Cccl2f2</code>, or <code>Cn2o</code> configured, it requires the
-photolysis file <code>CLIM_PHOTO</code> and O(<span class="arithmatex">\(^1\)</span>D) file <code>CLIM_O1D_FILENAME</code>.
-Their default paths point to the bundled climatologies. It updates
-those species-specific mixing ratios using signed particle timesteps.
-Prescribed lower-boundary time series can reset these concentrations
-where the boundary criteria apply, independently of chemistry.</p>
-<p><code>TDEC_TROP</code> and <code>TDEC_STRAT</code> are generic e-folding lifetimes in seconds.
-Both default to zero, disabling generic decay. Set both to finite,
-positive values to enable it; a single positive lifetime is invalid.
-Generic decay updates <code>m</code> and/or <code>vmr</code> and, when configured, mass-loss
-diagnostics. It is independent of <code>TRACER_CHEM</code> and <code>RADIO_DECAY</code>.</p>
+<p>See <a href="../model-physics/#long-lived-tracer-chemistry">long-lived tracer chemistry</a>
+and <a href="../model-physics/#exponential-decay">exponential decay</a>.</p>
 <h2 id="age-of-air-reference-clock">Age-of-air reference clock</h2>
-<p>Configure <code>aoa</code> as a particle quantity to store a reference timestamp in
-seconds since 2000-01-01 00:00 UTC. <code>BOUND_LAT0</code>, <code>BOUND_LAT1</code>, <code>BOUND_P0</code>,
-and <code>BOUND_P1</code> define the region where it is reset to particle time; optional
-<code>BOUND_DPS</code>, <code>BOUND_DZS</code>, <code>BOUND_ZETAS</code>, and <code>BOUND_PBL</code> further restrict that
-region. Compute elapsed age externally as observation time minus <code>aoa</code>.</p>
+<p>See <a href="../model-physics/#age-of-air-reference-clock">age-of-air reference clock</a>
+for the <code>aoa</code> quantity and boundary-reset criteria.</p>
 <h2 id="oh-and-h2o2-chemistry">OH and H2O2 chemistry</h2>
-<p><code>OH_CHEM_REACTION=0</code> disables OH chemistry. Modes <code>1</code>, <code>2</code>, and <code>3</code>
-select a constant bimolecular coefficient, an Arrhenius coefficient,
-and termolecular falloff, respectively. <code>OH_CHEM[0]</code> is the coefficient
-in mode 1; modes 2 and 3 also use <code>[1]</code>, and mode 3 uses <code>[2]</code> and <code>[3]</code>
-for the high-pressure limit and its temperature exponent. The two
-limiting coefficients in mode 3 must be positive. The active OH modes
-require a valid <code>CLIM_OH_FILENAME</code>; <code>OH_CHEM_BETA</code> controls optional
-diurnal variation. These kinetics may be configured for species other
-than SO<span class="arithmatex">\(_2\)</span>.</p>
-<p><code>H2O2_CHEM_REACTION=1</code> selects the SO<span class="arithmatex">\(_2\)</span>-specific aqueous oxidation
-approximation and requires a valid <code>CLIM_H2O2_FILENAME</code>; <code>0</code> disables it.
-If quantity <code>Cx</code> is configured, the empirical high-SO<span class="arithmatex">\(_2\)</span> correction
-applies for <code>SPECIES=SO2</code> or unspecified <code>SPECIES</code>. It does not apply
-to an explicitly selected different species. <code>Cx</code> stores a dimensionless
-mole fraction, not a numerical ppbv value. The correction coefficients
-are calibrated for that mole-fraction input.</p>
+<p>See <a href="../model-physics/#hydroxyl-chemistry">hydroxyl chemistry</a> and
+<a href="../model-physics/#aqueous-so2-oxidation-by-h2o2">aqueous SO2 oxidation</a>
+for activation, coefficients, climatologies, and plume corrections.</p>
 <h2 id="wet-deposition">Wet deposition</h2>
-<p>In-cloud and below-cloud scavenging can be configured independently.
-For each branch, a positive <code>WET_DEPO_IC_A</code> or <code>WET_DEPO_BC_A</code> selects
-empirical aerosol scavenging and takes precedence over the corresponding
-positive Henry-law coefficient <code>WET_DEPO_IC_H[0]</code> or <code>WET_DEPO_BC_H[0]</code>.
-If neither coefficient is positive, that branch is disabled. The Henry-law
-temperature coefficients are <code>[1]</code>; <code>SPECIES</code> supplies defaults that can
-be overridden. <code>WET_DEPO_PRE[0]=0.5</code> and <code>WET_DEPO_PRE[1]=0.36</code> define
-the empirical precipitation proxy from column condensate. Radioactive
-wet deposition uses these precipitation coefficients independently of
-general wet-deposition activation. A positive <code>WET_DEPO_SO2_PH</code> applies
-the SO<span class="arithmatex">\(_2\)</span> pH correction only to in-cloud Henry-law scavenging; when a
-different species is named, this combination is rejected.</p>
+<p>See <a href="../model-physics/#wet-deposition">wet deposition</a> for scavenging
+parameters and precipitation assumptions.</p>
 <h2 id="dry-deposition">Dry deposition</h2>
-<p><code>DRY_DEPO_MODE</code> selects dry deposition: <code>0</code> disables it (default), <code>1</code>
-uses the positive prescribed velocity <code>DRY_DEPO_VDEP</code> in m/s, and <code>2</code>
-calculates aerosol velocity from the particle quantities <code>rp</code> and <code>rhop</code>.
-<code>DRY_DEPO_VDEP</code> is ignored in mode 2 and does not activate deposition.
-Both active modes and <code>RADIO_DEPO</code> use <code>DRY_DEPO_DZ</code> as the geometric
-surface-layer thickness in metres (default 30 m). This replaces the old
-pressure-based <code>DRY_DEPO_DP</code> parameter; old values cannot be reused as metres.</p>
+<p>See <a href="../model-physics/#dry-deposition">dry deposition</a> for the deposition
+modes, velocity, and geometric surface layer.</p>
 <h2 id="radionuclide-deposition">Radionuclide deposition</h2>
-<p>Radionuclide activities are stored in Bq per air parcel. <code>RADIO_DECAY</code>
-recognizes <code>Arn222</code>, <code>Apb210</code>, <code>Abe7</code>, <code>Acs137</code>, <code>Ai131</code>, and <code>Axe133</code>;
-<code>RADIO_DEPO</code> applies only to <code>Apb210</code>, <code>Abe7</code>, <code>Acs137</code>, and <code>Ai131</code>.
-Both switches accept only <code>0</code> or <code>1</code>. Deposition uses positive individual
-timesteps only; decay also uses negative timesteps mathematically.</p>
-<table>
-<thead>
-<tr>
-<th>Parameter</th>
-<th>Meaning</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>RADIO_DECAY</code></td>
-<td>Apply radioactive decay to airborne and deposited activity</td>
-<td><code>0</code></td>
-</tr>
-<tr>
-<td><code>RADIO_DEPO</code></td>
-<td>Apply dry and wet radionuclide deposition</td>
-<td><code>0</code></td>
-</tr>
-<tr>
-<td><code>DEPO_BASENAME</code></td>
-<td>Basename of cumulative ground-inventory files; <code>-</code> disables output</td>
-<td><code>-</code></td>
-</tr>
-<tr>
-<td><code>DEPO_DT_OUT</code></td>
-<td>Deposition output interval in seconds</td>
-<td><code>86400</code></td>
-</tr>
-<tr>
-<td><code>DEPO_TYPE</code></td>
-<td>Output format: <code>0</code> for ASCII, <code>1</code> for netCDF</td>
-<td><code>0</code></td>
-</tr>
-</tbody>
-</table>
-<p>The horizontal deposition grid is configured with <code>GRID_LON0</code>, <code>GRID_LON1</code>,
-<code>GRID_NX</code>, <code>GRID_LAT0</code>, <code>GRID_LAT1</code>, and <code>GRID_NY</code>. <code>GRID_BASENAME</code> does not
-need to be enabled. <code>GRID_NC_LEVEL</code> controls netCDF compression for deposition
-files as it does for regular grid output.</p>
-<p><code>RADIO_DEPO</code> currently requires <code>MET_COORD_TYPE=0</code> and is not supported in
-domain-decomposition (DD) builds. Invalid combinations are rejected while
-reading the control parameters.</p>
-<p>Example:</p>
-<pre><code class="language-text">NQ = 4
-QNT_NAME[0] = Apb210
-QNT_NAME[1] = Abe7
-QNT_NAME[2] = Acs137
-QNT_NAME[3] = Ai131
-
-RADIO_DECAY = 1
-RADIO_DEPO = 1
-DEPO_BASENAME = depo
-DEPO_DT_OUT = 43200
-DEPO_TYPE = 1
-
-GRID_LON0 = -90
-GRID_LON1 = -50
-GRID_NX = 80
-GRID_LAT0 = -55
-GRID_LAT1 = -25
-GRID_NY = 60
-</code></pre>
+<p>See <a href="../model-physics/#radionuclide-decay-and-deposition">radionuclide decay and deposition</a>
+for the physical processes and restrictions, and
+<a href="../model-output-data/#radionuclide-deposition-data">radionuclide deposition data</a>
+for grid configuration, output formats, and a complete configuration example.</p>
 
 
 
