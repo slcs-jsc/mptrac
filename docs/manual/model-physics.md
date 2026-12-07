@@ -1,31 +1,55 @@
 # Model physics
 
+MPTRAC advances Lagrangian air parcels through resolved meteorological
+winds and optionally represents unresolved dispersion, mixing, chemical
+transformations, and deposition. The sections below describe the numerical
+methods, their configuration, and their limitations. See the
+[control parameter guide](control-parameters.md) for configuration syntax.
+
+## Model timestep
+
+At each model step, MPTRAC determines individual particle timesteps from
+the simulation direction and release times. A newly released particle can
+have a shorter step than `DT_MOD`; unreleased particles generally do not
+participate in transport or tracer updates.
+
+The main sequence of enabled processes is:
+
+1. Check positions and apply advection, fixed-K and optional Hanna-PBL
+   diffusion, mesoscale wind perturbations, convection, sedimentation,
+   and isosurface forcing.
+2. Check positions again, exchange particles between MPI subdomains if
+   enabled, and sample meteorological quantities.
+3. Apply prescribed tracer boundary conditions, generic decay, inter-parcel
+   mixing, and chemistry-grid concentration diagnostics.
+4. Apply OH, aqueous H2O2 and long-lived tracer chemistry, radioactive
+   decay and deposition, KPP chemistry, and general wet and dry deposition.
+5. Reapply prescribed tracer boundary conditions. Output is handled
+   separately (see [model output data](model-output-data.md)).
+
+Periodic processes run only on their scheduled steps. Individual module
+assumptions are described below; the order matters when combining processes.
+
 ## Advection
 
 The advection of an air parcel, i.e., the position $\vec{x}(t)$ at
 time $t$ for a given wind and velocity field $\vec{v}(\vec{x}, t)$, is
 given by the trajectory equation,
-
 $$
 \begin{align}
   \frac{d\vec{x}}{dt}=\vec{v}(\vec{x}, t).
 \end{align}
 $$
 
-Here, the position $\vec{x}$ is provided in a meteorological
-coordinate system, $\vec{x}=(\lambda,\phi,p)$, with longitude
-$\lambda$, latitude $\phi$, and a vertical coordinate (pressure $p$ or
-zeta $\zeta$). The velocity vector $\vec{v}=(u,v,\omega)$ is composed
-of the zonal wind component $u$, the meridional wind component $v$,
-and the vertical velocity ($\omega$ or $\dot{\zeta}$), respectively.
+Here, the velocity denotes the rate of change of the selected position
+coordinates. MPTRAC converts horizontal winds in m/s into longitude and
+latitude increments on geographic grids, or metre increments on UTM grids.
+The vertical tendency depends on the selected vertical coordinate.
 
-For special-purpose regional UTM-grid simulations, the horizontal coordinates are in UTM easting and northing in metres.
+### Integration method
 
-#### Integration Method
-
-Based on its accuracy and computational efficiency for trajectory
-calculations (Rößler et al., 2018), per default we apply the explicit
-midpoint method to solve the trajectory equation,
+The explicit midpoint method is the default, based on its accuracy and
+computational efficiency for trajectory calculations (Rößler et al., 2018):
 
 $$
 \begin{align}
@@ -33,15 +57,16 @@ $$
 \end{align}
 $$
 
-Finally, MPTRAC can use the Euler method as well. The Euler method has
-low accuracy but is the fastest option available.
+The explicit Euler method uses one velocity evaluation per step rather
+than two and is generally less accurate. Select the integration method
+with `ADVECT`:
 
-The integration method is selected with the parameter `ADVECT`.
-
-| ADVECT      | Integration Method                | 
+| ADVECT      | Integration Method                |
 |-------------|-----------------------------------|
-| 1           | explicit Euler                    | 
+| 1           | explicit Euler                    |
 | 2 (default) | mid-point                         |
+
+### Timestep selection
 
 `DT_MOD` must not exceed the meteorological interval `DT_MET`. Normally,
 `DT_MOD` should be much smaller than `DT_MET` to resolve temporal changes in
@@ -77,7 +102,7 @@ the effective resolution of the underlying atmospheric model. Interpolating
 onto a finer grid does not necessarily increase effective resolution or require
 a proportionally smaller model time step.
 
-#### Vertical coordinate and diabatic/kinematic velocities
+### Vertical coordinates
 
 Besides the pressure coordinate with the pressure tendency as vertical
 velocity, MPTRAC applies the hybrid vertical coordinate $\zeta$ with
@@ -86,8 +111,8 @@ for trajectory calculations. The hybrid coordinate $\zeta$ is defined
 as shown in the equation below. Near the surface, the hybrid
 coordinate $\zeta$ follows the orography in the form of a sigma-like
 coordinate $\sigma=\frac{p}{p_s}$, where $p_s$ is the surface
-pressure. At higher altitudes, above $\sigma_{r}=0.3$, the zeta
-coordinate is smoothly transformed into the potential temperature
+pressure. At and above the level where $\sigma_{r}=0.3$ (i.e., for $\sigma\leq\sigma_r$),
+the zeta coordinate equals the potential temperature
 $\theta(p)$ (see also Mahowald et al, 2004).
 
 $$
@@ -110,39 +135,30 @@ diffusion below).  MPTRAC allows a coupled mode, where advection is
 performed in hybrid coordinates ($\zeta$) but other modules can be
 employed in pressure coordinates.
 
-At the beginning of each active particle time step, MPTRAC clamps positions
-outside the meteorological vertical domain to the model top or the local
-surface pressure. This prevents invalid initial positions from being mirrored
-deep into the model domain. After advection and all position-changing physics
-modules, boundary overshoots are reflected at the model top and local surface.
-Particles with a zero individual time step are not modified.
+The `ADVECT_VERT_COORD` parameter selects the vertical advection mode:
 
-## Isosurface transport and balloon forcing
+| Mode | Vertical coordinate and wind input |
+| --- | --- |
+| 0 (default) | Pressure; winds interpolated on pressure levels |
+| 1 | Diabatic zeta coordinate on native model levels |
+| 2 | Pressure; winds interpolated on native model levels |
+| 3 | Eta coordinate and eta tendency on native model levels |
 
-For `ISOSURF=1`, `2`, or `3`, include `iso_var` among the configured
-quantities. It stores each particle's initial isosurface reference and is
-included in particle output and MPI domain-decomposition exchanges. Its
-units depend on `ISOSURF`: hPa for pressure (`1`), hPa/K for the
-pressure-to-temperature ratio (`2`), and K for potential temperature (`3`).
-Existing particle files without this quantity need a configuration that
-provides a free quantity slot; `NQ` and other quantity indices are not
-changed automatically. `ISOSURF=0` and `4` do not require it.
-For `ISOSURF=4`, `BALLOON` names a text file with two columns: particle time
-in seconds since 2000-01-01 00:00 UTC and pressure in hPa. Times must be
-finite and strictly increasing; pressures must be finite and positive.
-Pressure is linearly interpolated between records and held at the nearest
-endpoint outside the tabulated time range.
+See [diabatic and eta-coordinate transport](diabatic-transport.md) for
+required input fields and configuration. See [boundary conditions](#boundary-conditions)
+for position handling.
 
 ## Turbulent diffusion
 
-Rather complex parameterizations of atmospheric diffusivity are
-available for the planetary boundary layer. Much less is known on the
-diffusivities in the free troposphere and in the stratosphere, being
-in the scope of the MPTRAC model. In our model, the effects of
-atmospheric diffusion are simulated by adding stochastic perturbations
-to the positions $\vec{x}$ of the air parcels at each time step
-$\Delta t$ of the model. For either horizontal component $x_i$,
+Turbulent diffusion represents unresolved particle dispersion through
+stochastic displacements. Set `DIFFUSION=1` to enable diffusion (disabled
+by default). MPTRAC provides a prescribed-diffusivity (fixed-K) scheme,
+an optional Hanna-style planetary boundary layer (PBL) closure, and
+[mesoscale wind fluctuations](#subgrid-scale-wind-fluctuations).
 
+### Fixed-K diffusion
+
+For horizontal displacement $x_i$ in metres, either eastward or northward,
 $$
 \begin{align}
   x_i(t+\Delta t) = x_i(t) + \sqrt{2\,D_x\,|\Delta t|}\,\xi_i.
@@ -167,24 +183,17 @@ This method requires a vector $\vec{\xi}=(\xi_x, \xi_y, \xi_z)$ of
 random variates to be drawn from the standard normal distribution for
 each air parcel at each time step. The vector of diffusivities
 $\vec{d}=(D_x, D_x, D_z)$ is composed of the horizontal diffusivity
-$D_x$ and the vertical diffusivity $D_z$. The model allows to specify
-$D_x$ and $D_z$ separately for the troposphere and stratosphere as
-control parameters. A smooth transition between tropospheric and
-stratospheric diffusivities is created within a $\pm 1km$ log-pressure
-altitude range around the tropopause. The tropopause's pressure level
-is determined by linear interpolation from a monthly mean zonal mean
-climatology derived from the NCEP/NCAR Reanalysis 1 project (Kalnay et
-al, 1996). Following choices made for the FLEXPART model (Stohl et al,
-2005), default values of $D_x=50m^2s^{-1}$ and $D_z=0$ have been
-selected for the troposphere and $D_x=0$ and $D_z=0.1m^2s^{-1}$ have
-been selected for the stratosphere.
-
-Set `DIFFUSION=0` to disable diffusion; turbulence settings then remain inactive. To specify the diffusivity in the
-stratosphere and troposphere as desired the following parameters can
-be used:
+$D_x$ and the vertical diffusivity $D_z$. Diffusivities can be prescribed separately for the PBL, free troposphere,
+and stratosphere. MPTRAC blends them using the diagnosed PBL top and a
+smooth transition within 1 km on either side of the climatological tropopause
+(Kalnay et al., 1996). `TURB_PBL_TRANS` controls the PBL transition. The
+default free-tropospheric and stratospheric values follow choices made for
+FLEXPART (Stohl et al., 2005). All diffusivities are in m²/s.
 
 |Parameter|Layer|Direction|Default|
 |---|---|---|---|
+|TURB_DX_PBL|PBL|horizontal|$50~\rm{m^2~s^{-1}}$|
+|TURB_DZ_PBL|PBL|vertical|$0~\rm{m^2~s^{-1}}$|
 |TURB_DX_TROP|Troposphere|horizontal|$50~\rm{m^2~s^{-1}}$|
 |TURB_DX_STRAT|Stratosphere|horizontal|$0~\rm{m^2~s^{-1}}$|
 |TURB_DZ_TROP|Troposphere|vertical|$0~\rm{m^2~s^{-1}}$|
@@ -192,6 +201,8 @@ be used:
 |TURB_PBL_TRANS|PBL transition layer|fraction of PBL depth|$0$|
 |TURB_PBL_SCHEME|optional PBL-specific turbulence scheme ($0$=off, $1$=closure)|-|$0$|
 |DT_PBL|maximum internal Hanna-PBL timestep|s|$2$|
+
+### Hanna-PBL turbulence
 
 If `TURB_PBL_SCHEME=1`, MPTRAC applies a simplified
 Hanna/FLEXPART-style PBL closure only inside the diagnosed PBL, while
@@ -227,8 +238,7 @@ Hanna-PBL and mesoscale Langevin turbulence use the same cached
 velocity state and cannot be combined. With Hanna-PBL enabled,
 `TURB_MESOX` and `TURB_MESOZ` default to zero; explicitly setting either
 to a nonzero value is rejected when `DIFFUSION=1`. Without Hanna-PBL,
-both retain their default of 0.16. Hanna can still be combined with
-fixed-`K` diffusion outside the PBL.
+both retain their default of 0.16.
 
 The current implementation interprets surface sensible heat flux in ECMWF
 convention, that is, positive downward and negative upward. Accordingly,
@@ -242,7 +252,6 @@ are considered. The starting point for this approach is the separation
 of the horizontal wind and vertical velocity vector $\vec{v}$ into the
 grid-scale mean $\bar{\vec{v}}$ and the subgrid-scale perturbations
 $\vec{v}'$,
-
 $$
 \begin{equation}
   \vec{v}=\bar{\vec{v}} + \vec{v}'.
@@ -253,11 +262,10 @@ It is further assumed that the mean wind $\bar{\vec{v}}$ is given by
 the coarse-grid meteorological data, whereas the wind perturbations
 $\vec{v}'$ need to be modelled. The sub-grid scale wind perturbations
 are simulated by means of a Langevin equation,
-
 $$
 \begin{align}
   & v_i'(t+\Delta t) = rv_i'(t) + \sqrt{1-r^2} \, f_i\sigma_i \, \xi_i, \\
-  & r = 1-2\frac{\Delta t}{\Delta t_{met}}.
+  & r = 1-2\frac{|\Delta t|}{\Delta t_{met}}.
 \end{align}
 $$
 
@@ -273,18 +281,176 @@ scaling factors are specified directly through the control parameters
 `TURB_MESOX` (horizontal) and `TURB_MESOZ` (vertical). Without the
 Hanna-PBL closure, their default value is 16%, following a choice made
 for the FLEXPART model (Stohl et al., 2005). For each air parcel, the
-grid-scale standard deviation is calculated from the neighbouring eight
-grid boxes and two time steps of the meteorological data. As before,
+grid-scale standard deviation is calculated from the eight surrounding
+grid points at each of the two meteorological times (16 values in total). As before,
 $\vec{\xi}$ is a vector of random variates drawn from the standard
 normal distribution.
+
+## Convection
+
+MPTRAC's Extreme Convection Parameterization (ECP) represents unresolved
+convection by randomly redistributing particles vertically in a column.
+It uses convective available potential energy (CAPE) and equilibrium-level
+(EL) pressure from meteorological fields. Convective inhibition (CIN) is
+an optional additional filter.
+
+At each scheduled evaluation, ECP acts on an active particle at or below
+the EL when its interpolated CAPE is at least `CONV_CAPE`, the EL pressure is
+finite and between zero and surface pressure, and, if `CONV_CIN > 0`,
+its interpolated CIN is finite and at most `CONV_CIN`. A nonpositive
+`CONV_CIN` disables the CIN filter.
+
+During a convective event, particle pressure is redrawn between surface
+and EL pressure using the established density-weighted method for a
+well-mixed column. The routine does not directly change particle number
+or tracer mass. Particles with zero individual timestep do not participate.
+
+Setting `CONV_CAPE=0` gives the extreme-convection upper-limit scenario
+wherever CAPE meets the zero threshold below a valid equilibrium level.
+A negative threshold disables ECP; resolved convective motion and other
+vertical processes are unaffected. Positive thresholds and the optional
+CIN filter restrict where unresolved convection is applied.
+
+With `CONV_DT <= 0`, convection is evaluated every model timestep. A
+positive `CONV_DT` selects steps whose absolute model time is an exact
+multiple of that interval. Choose `CONV_DT` as an integer multiple of
+`DT_MOD`; incompatible positive intervals are rejected.
+
+Separately, `CONV_MIX_PBL = 1` enables stochastic pressure redistribution
+between the surface and the PBL top. `CONV_PBL_TRANS` extends the upper
+boundary by a fraction of the PBL pressure thickness above that top.
+This option is separate from the PBL Langevin diffusion scheme and does
+not require CAPE or EL. If both convection options are enabled, the
+lower-pressure upper boundary is used.
+
+For netCDF and GRIB input, `MET_CAPE = 1` computes CAPE, CIN and EL from
+meteorological profiles on geographic grids. Binary meteorological input
+contains these fields. With `MET_CAPE = 0`, the netCDF and GRIB readers do
+not load EL, so ECP cannot use that combination; PBL-only redistribution
+remains available.
+
+Convection is off by default.
+
+|Parameter|Explanation|Default Value|
+|---|---|---|
+|CONV_CAPE|CAPE threshold [J/kg]; negative disables ECP|-999|
+|CONV_CIN|Maximum CIN when positive [J/kg]; nonpositive disables the filter|-999|
+|CONV_DT|Evaluation interval [s]; nonpositive evaluates every step|-999|
+|CONV_MIX_PBL|Enable PBL pressure redistribution|0|
+|CONV_PBL_TRANS|Fractional extension above the PBL top|0|
+
+## Sedimentation
+
+Sedimentation represents gravitational settling of spherical aerosol
+particles following Jacobson (1999). It is active when particle radius
+`rp` and density `rhop` are configured. The calculation first obtains dry
+air density:
+
+$$
+\begin{equation}
+  \rho=\frac{p}{RT},
+\end{equation}
+$$
+
+using the atmospheric pressure $p$ in Pa, temperature $T$, and the specific
+gas constant $R$ of dry air. Particle pressures are stored in hPa and
+converted to Pa for this calculation. The dynamic viscosity of air,
+$$
+\begin{equation}
+  \eta=1.8325 \cdot 10^{-5} \frac{\rm{kg}}{\rm{m}~\rm{s}} \left (\frac{416.16~\sf{K}}{T+120~\rm{K}} \right ) \left (\frac{T}{296.16~\rm{K}} \right )^{1.5},
+  \end{equation}
+$$
+
+and the thermal velocity of an air molecule,
+$$
+\begin{equation}
+  v=\sqrt{\frac{8k_B T}{\pi m_{\rm air}}}=\sqrt{\frac{8RT}{\pi}},
+\end{equation}
+$$
+
+where $k_B$ is Boltzmann's constant and $m_{\rm air}$ is the mass of an air
+molecule, are used to calculate the mean free path $\lambda$,
+as well as the Knudsen number $K_n$ for air,
+$$
+\begin{equation}
+  \lambda=\frac{2\eta}{\rho v} \quad \text{and} \quad K_n=\frac{\lambda}{r_p},
+\end{equation}
+$$
+
+where $r_p$ is the particle radius in metres. The Cunningham slipflow
+correction is calculated from
+
+$$
+\begin{equation}
+  G=1+K_n \left [1.249+0.42 \exp \left ( \frac{-0.87}{K_n} \right ) \right]
+\end{equation}
+$$
+
+Finally, the sedimentation velocity is obtained by means of Stokes law
+and from the slip-flow correction,
+$$
+\begin{equation}
+ v_s=\frac{2r_p^2g(\rho_p-\rho)}{9\eta}G
+\end{equation}
+$$
+
+with particle density $\rho_p$ and conventional standard gravitational
+acceleration $g$. The input quantity `rp` is specified in micrometres (converted to metres
+for the equations), and `rhop` in kg/m³. Both can be specified individually for each air parcel;
+a larger set of parcels can represent a size distribution. Invalid,
+nonpositive, or nonfinite radius or density gives zero settling velocity.
+The spherical-particle Stokes–Cunningham approximation is intended for
+small particle Reynolds numbers, approximately $Re_p \leq 1$.
+
+The signed particle timestep $\Delta t$ changes pressure by
+$\Delta p=p v_s\Delta t/(1000 H_0)$, where $p$ is in hPa, $v_s$ in m/s,
+and the fixed scale height $H_0=7$ km. This linearized approximation
+increases pressure for positive settling velocity in forward time.
+Sedimentation does not directly change tracer mass; dry deposition is
+handled separately.
+
+## Isosurface transport and balloon forcing
+
+Isosurface forcing adjusts particle pressure after advection and the other
+position-changing processes. It can constrain motion to a prescribed
+pressure, density or potential-temperature reference, or impose a balloon
+pressure time series. Select the mode with `ISOSURF`:
+
+| Mode | Constraint |
+| --- | --- |
+| 0 (default) | No forcing |
+| 1 | Initial pressure |
+| 2 | Initial pressure-to-temperature ratio (proportional to dry-air density) |
+| 3 | Initial potential temperature |
+| 4 | Prescribed balloon pressure time series |
+
+For modes 2 and 3, the reference is evaluated from meteorology at the
+particle release time, including staggered releases. The pressure adjustment
+uses temperature interpolated at the current particle position; it is not
+an iterative search for the exact isosurface. Release schedules must be
+covered by the required meteorological input. Final position checks still
+apply after the forcing.
+
+For `ISOSURF=1`, `2`, or `3`, include `iso_var` among the configured
+quantities. It stores each particle's initial isosurface reference and is
+included in particle output and MPI domain-decomposition exchanges. Its
+units depend on `ISOSURF`: hPa for pressure (`1`), hPa/K for the
+pressure-to-temperature ratio (`2`), and K for potential temperature (`3`).
+Existing particle files without this quantity need a configuration that
+provides a free quantity slot; `NQ` and other quantity indices are not
+changed automatically. `ISOSURF=0` and `4` do not require it.
+For `ISOSURF=4`, `BALLOON` names a text file with two columns: particle time
+in seconds since 2000-01-01 00:00 UTC and pressure in hPa. Times must be
+finite and strictly increasing; pressures must be finite and positive.
+Pressure is linearly interpolated between records and held at the nearest
+endpoint outside the tabulated time range.
 
 ## Inter-parcel mixing
 
 Lagrangian air parcels do not exchange their carried quantities unless an
 explicit mixing process is applied. The inter-parcel mixing module groups
 active particles into configurable geographic longitude, latitude, and
-altitude boxes
-and relaxes each supported quantity towards its local box mean. The update
+log-pressure altitude boxes and relaxes each supported quantity towards its local box mean. The update
 for particle $i$ is
 
 $$
@@ -307,7 +473,6 @@ size.
 
 Users specify e-folding times rather than per-call exchange fractions. The
 tropospheric weight $w_i$ is used to interpolate the mixing rates,
-
 $$
 k_i = \frac{w_i}{\tau_\mathrm{trop}} +
       \frac{1-w_i}{\tau_\mathrm{strat}},
@@ -351,178 +516,10 @@ unsupported. With MPI domain decomposition, box means use only particles on
 the local rank. Subdomain boundaries follow the meteorological grid and may
 split mixing boxes. Particle migration occurs before mixing in each step.
 
-## Age-of-air reference clock
-
-The particle quantity `aoa` stores a reference-contact timestamp, in seconds
-since 2000-01-01 00:00 UTC; it does not store elapsed age. At observation
-time $t$, the transit time relative to that reference is $t-\mathrm{aoa}$.
-Particle initialization sets `aoa` to the particle time. In a forward run,
-the configured boundary region (`BOUND_LAT0`, `BOUND_LAT1`, `BOUND_P0`, `BOUND_P1`, and optional
-`BOUND_DPS`, `BOUND_DZS`, `BOUND_ZETAS`, `BOUND_PBL` criteria) resets it to the time of the last sampled contact.
-Without such resets, it normally remains the initialization or release time.
-Contacts are resolved at model timestep intervals, rather than at the exact
-crossing time. Backward trajectories need a separately defined reference:
-repeated contacts overwrite the timestamp as integration proceeds backward.
-
-Inter-parcel mixing also mixes `aoa`. At a common observation time, linear
-mixing of timestamps is equivalent to linear mixing of elapsed ages when the
-particle representation and mixing weights reflect the intended air fractions.
-The resulting `aoa` is an effective mean clock timestamp, not an individual
-particle's literal last contact time. It does not retain the full age spectrum.
-
-Particle output stores `aoa` as a timestamp. Grid and ensemble statistics
-of `aoa` likewise describe reference timestamps, not elapsed ages. At a
-common observation time, subtract the mean timestamp from that time to
-obtain mean elapsed age; the standard deviation is unchanged and is
-expressed in seconds.
-
-## Convection
-
-MPTRAC's Extreme Convection Parameterization (ECP) represents unresolved
-convection by randomly redistributing particles vertically in a column.
-It uses convective available potential energy (CAPE) and equilibrium-level
-(EL) pressure from meteorological fields. Convective inhibition (CIN) is
-an optional additional filter.
-
-At each scheduled evaluation, ECP acts on an active particle at or below
-the EL when its interpolated CAPE is at least `CONV_CAPE`, the EL pressure is
-finite and between zero and surface pressure, and, if `CONV_CIN > 0`,
-its interpolated CIN is finite and at most `CONV_CIN`. A nonpositive
-`CONV_CIN` disables the CIN filter.
-
-During a convective event, particle pressure is redrawn between surface
-and EL pressure using the established density-weighted method for a
-well-mixed column. The routine does not directly change particle number
-or tracer mass. Particles with zero individual timestep do not participate.
-
-In subsequent time steps of the model, the trajectories of air parcels
-are continued from their new vertical positions, assigned during the
-convective mixing event. This dynamic approach enables the model to
-capture the transport implications of convective events, while also
-accounting for the vertical mixing effects they induce.
-
-The ECP method within MPTRAC is versatile and accommodates different
-simulation scenarios based on the chosen threshold $\sf{CAPE_0}$. By
-setting $\sf{CAPE_0}$ to zero, the model implements the "extreme
-convection" approach, where convection is simulated wherever CAPE meets
-the zero threshold below a valid EL. This represents an upper-limit
-scenario for the effects of unresolved convection in the meteorological
-fields. Turning off ECP leaves explicitly resolved convective
-updrafts and any other enabled vertical processes. Intermediate states
-can be simulated by selecting specific values for threshold
-$\sf{CAPE_0}$. The parameter $\sf{CIN_0}$ can be used to prevent
-triggered convection in regions where a larger lower-level inversion
-layer is located, with high CAPE above it.
-
-With `CONV_DT <= 0`, convection is evaluated every model timestep. A
-positive `CONV_DT` selects steps whose absolute model time is an exact
-multiple of that interval. Choose `CONV_DT` as an integer multiple of
-`DT_MOD`; incompatible positive intervals are rejected.
-
-Separately, `CONV_MIX_PBL = 1` enables stochastic pressure redistribution
-between the surface and the PBL top. `CONV_PBL_TRANS` extends the upper
-boundary by a fraction of the PBL pressure thickness above that top.
-This option is separate from the PBL Langevin diffusion scheme and does
-not require CAPE or EL. If both convection options are enabled, the
-lower-pressure upper boundary is used.
-
-For netCDF and GRIB input, `MET_CAPE = 1` computes CAPE, CIN and EL from
-meteorological profiles on geographic grids. Binary meteorological input
-contains these fields. With `MET_CAPE = 0`, the netCDF and GRIB readers do
-not load EL, so ECP cannot use that combination; PBL-only redistribution
-remains available.
-
-Convection is off by default.
-
-|Parameter|Explanation|Default Value|
-|---|---|---|
-|CONV_CAPE|CAPE threshold [J/kg]; negative disables ECP|-999|
-|CONV_CIN|Maximum CIN when positive [J/kg]; nonpositive disables the filter|-999|
-|CONV_DT|Evaluation interval [s]; nonpositive evaluates every step|-999|
-|CONV_MIX_PBL|Enable PBL pressure redistribution|0|
-|CONV_PBL_TRANS|Fractional extension above the PBL top|0|
-
-## Sedimentation
-
-In order to take into account the gravitational settling of particles,
-the sedimentation velocity $v_s$ needs to be calculated. Using $v_s$,
-the change of the vertical position of the particles over the model
-time step $\Delta t$ can be calculated. In MPTRAC, $v_s$ is calculated
-for spherical particles following the method described by [Jacobson
-(1999)](https://www.cambridge.org/core/books/fundamentals-of-atmospheric-modeling/A6B866737D682B17EE46F8449F76FB2C). In
-the first step, we calculate the density of dry air,
-
-$$
-\begin{equation}
-  \rho=\frac{p}{RT},
-\end{equation}
-$$
-
-using the atmospheric pressure $p$ in Pa, temperature $T$, and the specific
-gas constant $R$ of dry air. Particle pressures are stored in hPa and
-converted to Pa for this calculation. The dynamic viscosity of air,
-
-$$
-\begin{equation}
-  \eta=1.8325 \cdot 10^{-5} \frac{\rm{kg}}{\rm{m}~\rm{s}} \left (\frac{416.16~\sf{K}}{T+120~\rm{K}} \right ) \left (\frac{T}{296.16~\rm{K}} \right )^{1.5},
-  \end{equation}
-$$
-
-and the thermal velocity of an air molecule,
-
-$$
-\begin{equation}
-  v=\sqrt{\frac{8k_B T}{\pi m_{\rm air}}}=\sqrt{\frac{8RT}{\pi}},
-\end{equation}
-$$
-
-where $k_B$ is Boltzmann's constant and $m_{\rm air}$ is the mass of an air
-molecule, are used to calculate the mean free path $\lambda$,
-as well as the Knudsen number $K_n$ for air,
-
-$$
-\begin{equation}
-  \lambda=\frac{2\eta}{\rho v} \quad \text{and} \quad K_n=\frac{\lambda}{r_p},
-\end{equation}
-$$
-
-where $r_p$ refers to the particle radius. The Cunningham slipflow
-correction is calculated from
-
-$$
-\begin{equation}
-  G=1+K_n \left [1.249+0.42 \exp \left ( \frac{-0.87}{K_n} \right ) \right]
-\end{equation}
-$$
- 
-Finally, the sedimentation velocity is obtained by means of Stokes law
-and from the slip-flow correction,
-
-$$
-\begin{equation}
- v_s=\frac{2r_p^2g(\rho_p-\rho)}{9\eta}G
-\end{equation}
-$$
-
-with particle density $\rho_p$ and conventional standard gravitational
-acceleration $g$. The radius $r_p$ is specified in micrometres and
-$\rho_p$ in kg/m³. Both can be specified individually for each air parcel;
-a larger set of parcels can represent a size distribution. Invalid,
-nonpositive, or nonfinite radius or density gives zero settling velocity.
-The spherical-particle Stokes–Cunningham approximation is intended for
-small particle Reynolds numbers, approximately $Re_p \leq 1$.
-
-The signed particle timestep $\Delta t$ changes pressure by
-$\Delta p=p v_s\Delta t/(1000 H_0)$, where $p$ is in hPa, $v_s$ in m/s,
-and the fixed scale height $H_0=7$ km. This linearized approximation
-increases pressure for positive settling velocity in forward time.
-Sedimentation does not directly change tracer mass; dry deposition is
-handled separately.
-
 ## Wet deposition
 
 Wet deposition removes trace gases and aerosol particles within or below
-clouds. MPTRAC calculates it in four steps:
+clouds.
 
 In-cloud and below-cloud scavenging are configured independently. For
 each branch, a positive `WET_DEPO_IC_A` or `WET_DEPO_BC_A` takes precedence
@@ -534,10 +531,12 @@ radioactive wet deposition uses them independently of general scavenging.
 A positive `WET_DEPO_SO2_PH` with an explicitly named different species
 is rejected.
 
+The calculation proceeds in four steps:
+
 (1) A parcel must be below the diagnosed cloud top. Cloud-top and
 cloud-bottom pressures $p_{ct}$ and $p_{cb}$ are diagnosed from cloud
 cover and cloud liquid, rain, ice, or snow water content.
- 
+
 (2) Column-integrated condensate $c_l$ (kg m$^{-2}$) provides an
 empirical precipitation proxy $I_s$ (mm h$^{-1}$), obtained by inverting
 the relationship reported by Pisso et al. (2019). The default values are
@@ -591,7 +590,7 @@ $m_{\rm new}=m_{\rm old}\exp(-\Lambda\Delta t)$.
 
 | Species      | $H^\ominus$ (mol m$^{-3}$ Pa$^{-1}$ at 298.15 K) | $C$ (K) |
 | ------------ | ------------------ | ------|
-| $\sf{CF_2Cl_2}$ |  3.0 $\cdot 10^{-5}$ | 3500 |   
+| $\sf{CF_2Cl_2}$ |  3.0 $\cdot 10^{-5}$ | 3500 |
 | $\sf{CFCl_3}$  | 1.1 $\cdot 10^{-4}$ | 3300 |
 | $\sf{CH_4}$    | 1.4 $\cdot 10^{-5}$ | 1600 |
 | $\sf{CO}$      | 9.7 $\cdot 10^{-6}$ | 1300 |
@@ -641,6 +640,25 @@ scale height $H_0$: $p_{\mathrm{limit}}=p_s\exp[-\Delta z/(1000H_0)]$,
 where $H_0$ is in km, $\Delta z$ is in m, and $p_s$ is local surface
 pressure. This is layer-averaged loss, not explicit surface contact.
 
+## Chemistry grid
+
+The chemistry grid estimates local tracer mole fractions for use in OH,
+aqueous oxidation and KPP chemistry. It sums the mass `m` of active
+particles in geographic longitude, latitude and log-pressure altitude
+cells configured by `CHEMGRID_*`. In ensemble mode, masses are accumulated
+separately for each ensemble. The cell mass is converted to a dimensionless
+mole fraction `Cx` using the air density at the cell centre, cell volume
+and the tracer molar mass (`MOLMASS`).
+
+The diagnostic requires both `m` and `Cx` and a positive molar mass.
+Without both quantities the grid does not update `Cx`. Particles outside
+the grid retain their previous or prescribed `Cx`, which may affect
+chemical loss rates. Choose grid bounds and resolution with care.
+Cartesian/UTM chemistry grids are unsupported. In domain-decomposed runs,
+accumulation is rank-local, so cells crossing subdomain boundaries may
+not contain the full tracer mass. Rank-independent agreement and GPU
+runtime validation remain outstanding.
+
 ## Hydroxyl chemistry
 
 The hydroxyl radical (OH) is an important oxidant in the atmosphere,
@@ -684,8 +702,7 @@ The constants $k_0^{298}$ and $k_\infty^{298}$ at the reference
 temperature of 298 K and the exponents n and m need to be specified as
 control parameters. The exponents can be set to zero in order to
 neglect the temperature dependence of the low- or high pressure limits
-of $k_0$ and $k_\infty$. The termolecular reaction rate coefficients
-implemented directly into MPTRAC are listed in the table.
+of $k_0$ and $k_\infty$. Examples of bimolecular Arrhenius coefficients are listed in the table.
 
 | Reaction | A factor | E/R |
 | -------- | -------- | --- |
@@ -708,15 +725,13 @@ m(t+\Delta t)=m(t) \mathrm{exp} (-k[OH] \Delta t).
 \end{equation}
 $$
 
-The hydroxyl radical concentrations [OH] are obtained by bilinear
-interpolation from the monthly mean zonal mean climatology of Pommrich
-et al. (2014). This approach is suitable for global simulations
-covering at least several days, as hydroxyl concentrations may vary
-significantly between day and nighttime as well as the local
-atmospheric composition.
+OH concentrations are obtained from the monthly mean zonal mean
+climatology of Pommrich et al. (2014). This prescribed climatology does
+not resolve local variations in atmospheric composition; optional diurnal
+scaling does not replace a fully coupled chemistry calculation.
 
-If `Cx` is configured, MPTRAC estimates a local dimensionless tracer mole
-fraction from particle mass on `CHEMGRID`. For `SPECIES=SO2`, an empirical
+The [chemistry grid](#chemistry-grid) supplies the local tracer mole
+fraction `Cx` when configured. For `SPECIES=SO2`, an empirical
 high-concentration plume correction reduces the effective OH abundance;
 this correction also remains active when `SPECIES` is unspecified for
 compatibility with existing configurations. An explicitly selected other
@@ -786,12 +801,31 @@ associated with ClO formation; that yield alone does not include the
 other product-forming channel.
 This module updates neither generic tracer mass nor `mloss_decay`.
 
+## KPP chemistry
+
+MPTRAC optionally integrates a chemical reaction mechanism generated with
+the Kinetic PreProcessor (KPP). The compiled mechanism is used to initialize
+parcel concentrations and reaction coefficients from the particle state and
+meteorological and climatological inputs. A Rosenbrock solver (Rodas3)
+integrates the reaction system; valid results are mapped back to particle
+quantities. Failed integrations, nonfinite results, or negative SO2
+concentrations are not applied.
+
+Build with `KPP=1` and enable the module with `KPP_CHEM=1` (off by default).
+The quantities `m` and `Cx` are required. `DT_KPP` (default 1800 s) must be
+a positive integer multiple of `DT_MOD`. The existing mechanism and a
+complete example configuration are exercised by
+[`tests/kpp_test`](https://github.com/slcs-jsc/mptrac/tree/master/tests/kpp_test).
+
+The current solver always integrates over the full positive `DT_KPP`
+interval, including particles released shortly before a chemistry event
+and backward trajectories. Partial-interval and backward chemistry
+semantics and GPU runtime agreement require further validation.
+
 ## Exponential decay
 
-A rather generic module was implemented in MPTRAC, to simulate the
-loss of mass of an air parcel over a model time step $\Delta t$ due to
-any kind of exponential decay process, e.g., chemical loss or
-radioactivity,
+Generic first-order decay represents prescribed tracer loss over the
+individual particle timestep $\Delta t$:
 
 $$
 \begin{equation}
@@ -877,14 +911,71 @@ meteorological grid (`MET_COORD_TYPE=0`). Domain-decomposed simulations are
 not yet supported; enabling `RADIO_DEPO` in a DD build terminates with an
 error rather than producing incomplete ground inventories.
 
+## Age-of-air reference clock
+
+The particle quantity `aoa` stores a reference-contact timestamp, in seconds
+since 2000-01-01 00:00 UTC; it does not store elapsed age. At observation
+time $t$, the transit time relative to that reference is $t-\mathrm{aoa}$.
+Particle initialization sets `aoa` to the particle time. In a forward run,
+the configured boundary region (`BOUND_LAT0`, `BOUND_LAT1`, `BOUND_P0`, `BOUND_P1`, and optional
+`BOUND_DPS`, `BOUND_DZS`, `BOUND_ZETAS`, `BOUND_PBL` criteria) resets it to the time of the last sampled contact.
+Without such resets, it normally remains the initialization or release time.
+Contacts are resolved at model timestep intervals, rather than at the exact
+crossing time. Backward trajectories need a separately defined reference:
+repeated contacts overwrite the timestamp as integration proceeds backward.
+
+Inter-parcel mixing also mixes `aoa`. At a common observation time, linear
+mixing of timestamps is equivalent to linear mixing of elapsed ages when the
+particle representation and mixing weights reflect the intended air fractions.
+The resulting `aoa` is an effective mean clock timestamp, not an individual
+particle's literal last contact time. It does not retain the full age spectrum.
+
+Particle output stores `aoa` as a timestamp. Grid and ensemble statistics
+of `aoa` likewise describe reference timestamps, not elapsed ages. At a
+common observation time, subtract the mean timestamp from that time to
+obtain mean elapsed age; the standard deviation is unchanged and is
+expressed in seconds.
+
 ## Boundary conditions
 
-When an air parcels reach the upper and lower boundary layer two
-options are available. First, they can be reflected back or second,
-their position is set to the lowest or highest height level available in the
-meteorological data and hence will slide along the boundaries until
-updrafts or downdrafts transport them back into the wider model
-domain. Those two options can be selected with the parameter REFLECT,
-which is 1 if air parcels are supposed to be reflected and 0 if they
-are supposed to be set to the boundary heights. The default value is
-0, hence no reflection.
+### Particle positions
+
+At the start of each active particle step, MPTRAC clips pressure outside
+the meteorological vertical domain to the model top or local surface
+pressure. After advection and the position-changing modules, it reflects
+vertical overshoots in log-pressure altitude, using the pressure transform
+$p\mapsto p_b^2/p$ at boundary pressure $p_b$. Geographic longitudes are
+wrapped into the interval [-180°, 180°), and crossings of the poles are
+handled by reflecting latitude and shifting longitude by 180°. These
+position checks skip particles with zero individual timestep.
+
+### Prescribed tracer boundary values
+
+The `BOUND_*` parameters define a latitude and pressure region
+(`BOUND_LAT0` < `BOUND_LAT1`, `BOUND_P0` > `BOUND_P1`). Optional positive
+`BOUND_DPS`, `BOUND_DZS`, `BOUND_ZETAS` limits and `BOUND_PBL` further
+restrict the region relative to the surface or diagnosed PBL top.
+
+Within the region, `BOUND_MASS` and `BOUND_VMR` can prescribe particle
+mass and volume mixing ratio, optionally with linear time trends
+(`BOUND_MASS_TREND`, `BOUND_VMR_TREND`). Configured climatological time
+series can prescribe the mixing ratios of CCl4, CFC-11, CFC-12, N2O, and
+SF6. The [age-of-air reference clock](#age-of-air-reference-clock) is also
+reset here. Boundary values are applied before and after the tracer
+processes within a model step; they need not conserve tracer mass.
+
+## Backward simulations
+
+Set `DIRECTION=-1` for backward trajectory integration. Resolved advection
+and sedimentation use signed particle timesteps, while fixed-K diffusion
+uses their magnitude and stochastic convection and mixing remain
+redistribution processes. These stochastic operations do not reconstruct
+the unique forward history of an air parcel.
+
+Several first-order chemical and deposition losses mathematically reverse
+their exponential factors for negative timesteps; this can increase tracer
+mass or concentration. Radioactive deposition is applied only in forward
+time, and the current KPP solver uses a positive chemistry interval in
+either direction. A backward calculation with these processes is not
+automatically a physical inverse or an adjoint of a forward simulation.
+Select the enabled modules according to the intended scientific application.
