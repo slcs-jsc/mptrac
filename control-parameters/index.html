@@ -1312,8 +1312,7 @@ GRID_NY = 90
 </code></pre>
 <p>Note that the blanks before and after the equal sign are
 mandatory. Array indices start counting from zero, i.e, <code>a[0]</code>, <code>a[1]</code>,
-..., as in the C programming language. You can use a minus sign (<code>-</code>) to
-indicate that no control parameter file is being used.</p>
+..., as in the C programming language.</p>
 <h2 id="command-line-arguments">Command line arguments</h2>
 <p>Control parameters can also be specified via command line arguments:</p>
 <pre><code>./atm_init trac.ctl data/atm_init.tab \
@@ -1322,6 +1321,9 @@ indicate that no control parameter file is being used.</p>
 </code></pre>
 <p>Command line arguments take precedence over values provided in the
 control parameter file.</p>
+<p>To run an application without a control parameter file, pass <code>-</code> instead
+of the control file name (<code>trac.ctl</code> in the example above). The application
+then uses its default settings and any command-line overrides.</p>
 <p>This mechanism is also useful for short sensitivity studies. For example, a release layer can be defined in relative PBL coordinates without editing the control file permanently:</p>
 <pre><code>./atm_init trac.ctl data/atm_init.tab \
                INIT_T0 360547200 INIT_T1 360547200 \
