@@ -8,7 +8,8 @@ methods, their configuration, and their limitations. See the
 
 ## Model timestep
 
-At each model step, MPTRAC determines individual particle timesteps from
+`DT_MOD` specifies the nominal model timestep in seconds. At each step,
+MPTRAC determines individual particle timesteps from
 the simulation direction and release times. A newly released particle can
 have a shorter step than `DT_MOD`; unreleased particles generally do not
 participate in transport or tracer updates.
@@ -32,11 +33,10 @@ assumptions are described below; the order matters when combining processes.
 
 ## Advection
 
-The advection of an air parcel, i.e., the position $\vec{x}(t)$ at
-time $t$ for a given wind and velocity field $\vec{v}(\vec{x}, t)$, is
-given by the trajectory equation,
+Advection follows the resolved meteorological flow. The particle position
+$\vec{x}(t)$ satisfies the trajectory equation:
 
-$
+$$
 \begin{align}
   \frac{d\vec{x}}{dt}=\vec{v}(\vec{x}, t).
 \end{align}
@@ -77,8 +77,8 @@ an accuracy recommendation, not a mathematical stability requirement.
 Periodic convection, mixing, and KPP chemistry intervals must be integer
 multiples of `DT_MOD` when enabled; incompatible settings are rejected.
 Incompatible meteorological sampling and periodic output intervals produce
-warnings. Supported nonpositive interval settings retain their documented
-special behavior. MPTRAC aligns the simulation start time to the `DT_MOD` grid
+warnings. For convection and mixing, nonpositive invocation intervals select every
+model step; KPP requires a positive interval. MPTRAC aligns the simulation start time to the `DT_MOD` grid
 automatically. Fractional `DT_MOD` values can still miss events because
 periodic triggers compare floating-point remainders with zero exactly.
 
@@ -134,16 +134,13 @@ $$
 \end{equation}
 $$
 
-While kinematic velocities are derived from the continuity equation
-diabatic velocities are obtained by radiative calculations. Diabatic
-velocities are well-suited for stratospheric transport processes,
-because of the isentropic nature of transport at this height. However,
-in the troposphere, where parameterisations of mixing in the boundary
-layer and for convection are needed, most modules rely on a
-formulation in pressure coordinates (see e.g. convection, turbulent
-diffusion below).  MPTRAC allows a coupled mode, where advection is
-performed in hybrid coordinates ($\zeta$) but other modules can be
-employed in pressure coordinates. Eta-coordinate advection similarly uses
+Kinematic pressure tendencies are obtained from meteorological winds;
+diabatic-coordinate tendencies describe changes of $\zeta$ and depend
+on atmospheric heating as well as pressure changes in the sigma-like
+part of the coordinate. Diabatic advection is particularly useful in
+the stratosphere, where motion is approximately isentropic on short
+timescales. MPTRAC converts back to pressure after advection so that
+convection, diffusion and other modules can operate in pressure coordinates. Eta-coordinate advection similarly uses
 the native hybrid coordinate and its meteorological tendency, with
 conversion back to pressure after advection.
 
@@ -163,7 +160,7 @@ an optional Hanna-style planetary boundary layer (PBL) closure, and
 
 For either horizontal component, $x_i$ denotes local displacement in metres:
 
-$
+$$
 \begin{align}
   x_i(t+\Delta t) = x_i(t) + \sqrt{2\,D_x\,|\Delta t|}\,\xi_i.
 \end{align}
@@ -175,7 +172,7 @@ $$
 \Delta z = \sqrt{2\,D_z\,|\Delta t|}\,\xi_z
   + \left(\frac{dD_z}{dz}-\frac{D_z}{H}\right)|\Delta t|,
 
-$
+$$
 
 where $H=1000H_0=7000$ m is the assumed atmospheric scale height.
 The deterministic term accounts for changes in vertical diffusivity and
@@ -252,7 +249,7 @@ Mesoscale wind perturbations represent temporally correlated unresolved
 motion. The wind vector is separated into the resolved meteorological mean
 $\bar{\vec{v}}$ and the stochastic perturbation $\vec{v}'$:
 
-$
+$$
 \begin{equation}
   \vec{v}=\bar{\vec{v}} + \vec{v}'.
 \end{equation}
@@ -260,7 +257,7 @@ $$
 
 The perturbations follow a discrete Langevin equation:
 
-$
+$$
 \begin{align}
   & v_i'(t+\Delta t) = rv_i'(t) + \sqrt{1-r^2} \, f_i\sigma_i \, \xi_i, \\
   & r = 1-2\frac{|\Delta t|}{\Delta t_{met}}.
@@ -351,7 +348,7 @@ using the atmospheric pressure $p$ in Pa, temperature $T$, and the specific
 gas constant $R$ of dry air. Particle pressures are stored in hPa and
 converted to Pa for this calculation. The dynamic viscosity of air,
 
-$
+$$
 \begin{equation}
   \eta=1.8325 \cdot 10^{-5} \frac{\rm{kg}}{\rm{m}~\rm{s}} \left (\frac{416.16~\sf{K}}{T+120~\rm{K}} \right ) \left (\frac{T}{296.16~\rm{K}} \right )^{1.5},
   \end{equation}
@@ -359,7 +356,7 @@ $$
 
 and the thermal velocity of an air molecule,
 
-$
+$$
 \begin{equation}
   v=\sqrt{\frac{8k_B T}{\pi m_{\rm air}}}=\sqrt{\frac{8RT}{\pi}},
 \end{equation}
@@ -369,7 +366,7 @@ where $k_B$ is Boltzmann's constant and $m_{\rm air}$ is the mass of an air
 molecule, are used to calculate the mean free path $\lambda$,
 as well as the Knudsen number $K_n$ for air,
 
-$
+$$
 \begin{equation}
   \lambda=\frac{2\eta}{\rho v} \quad \text{and} \quad K_n=\frac{\lambda}{r_p},
 \end{equation}
@@ -387,7 +384,7 @@ $$
 Finally, the sedimentation velocity is obtained by means of Stokes law
 and from the slip-flow correction,
 
-$
+$$
 \begin{equation}
  v_s=\frac{2r_p^2g(\rho_p-\rho)}{9\eta}G
 \end{equation}
@@ -455,7 +452,7 @@ for particle $i$ is
 $$
 q_i^\prime = q_i + \alpha_i (\overline{q}_\alpha-q_i),
 
-$
+$$
 
 where the mixing-parameter-weighted target mean
 
@@ -474,7 +471,7 @@ size.
 Users specify e-folding times rather than per-call exchange fractions. The
 tropospheric weight $w_i$ is used to interpolate the mixing rates,
 
-$
+$$
 k_i = \frac{w_i}{\tau_\mathrm{trop}} +
       \frac{1-w_i}{\tau_\mathrm{strat}},
 \qquad
@@ -497,7 +494,8 @@ mixing fraction for `MIXING_DT` (or `DT_MOD` for every-step mixing), including
 particles released shortly before an event. Individual exposure times within
 the mixing interval are not represented explicitly.
 
-The default mixing grid covers the globe from -5 to 85 km with
+The default `MIXING_*` grid covers the globe from -5 to 85 km in
+log-pressure altitude with
 $1^\circ \times 1^\circ \times 1$ km boxes. A useful starting point for
 sensitivity studies on this grid is
 
@@ -525,14 +523,14 @@ clouds.
 In-cloud and below-cloud scavenging are configured independently. For
 each branch, a positive `WET_DEPO_IC_A` or `WET_DEPO_BC_A` takes precedence
 over the corresponding positive `WET_DEPO_IC_H[0]` or `WET_DEPO_BC_H[0]`.
-If neither is positive, that branch is disabled. Henry-law temperature
-coefficients are `[1]`; `SPECIES` supplies defaults that can be overridden.
+If neither is positive, that branch is disabled. The corresponding Henry-law temperature coefficients are
+`WET_DEPO_IC_H[1]` and `WET_DEPO_BC_H[1]`; `SPECIES` supplies defaults that can be overridden.
 `WET_DEPO_PRE[0]` and `[1]` specify the precipitation proxy coefficients;
 radioactive wet deposition uses them independently of general scavenging.
 A positive `WET_DEPO_SO2_PH` with an explicitly named different species
 is rejected.
 
-The calculation proceeds in four steps:
+The calculation proceeds as follows:
 
 (1) A parcel must be below the diagnosed cloud top. Cloud-top and
 cloud-bottom pressures $p_{ct}$ and $p_{cb}$ are diagnosed from cloud
@@ -610,8 +608,8 @@ $m_{\rm new}=m_{\rm old}\exp(-\Lambda\Delta t)$.
 Dry deposition reduces particle-associated tracer mass or volume mixing
 ratio; sedimentation separately changes particle position. Set
 `DRY_DEPO_MODE=0` (the default) to disable dry deposition, `1` to use the
-prescribed velocity `DRY_DEPO_VDEP` (m/s), or `2` to calculate an aerosol
-velocity from particle radius `rp` and density `rhop` using `sedi()`.
+positive prescribed velocity `DRY_DEPO_VDEP` (m/s), or `2` to calculate an aerosol
+velocity from particle radius `rp` and density `rhop` using the [sedimentation velocity](#sedimentation).
 `DRY_DEPO_VDEP` does not activate deposition and is ignored in mode 2.
 Both active modes use the lowermost `DRY_DEPO_DZ` metres above the local
 surface (default 30 m). This replaces the former pressure-thickness
@@ -670,10 +668,8 @@ $\sf{NH_3}$), and termolecular reactions (e.g., CO or $\sf{SO_2}$).
 
 `OH_CHEM_REACTION=0` disables OH chemistry. Active modes require a valid
 `CLIM_OH_FILENAME`; `OH_CHEM_BETA` controls optional diurnal variation.
-`OH_CHEM[0]` specifies the coefficient in mode 1; modes 2 and 3 also
-use `[1]`, and mode 3 uses `[2]` and `[3]` for the high-pressure limit
-and its temperature exponent. Both limiting coefficients in mode 3
-must be positive.
+At least one of the quantities `m` and `vmr` is required. The selected
+reaction mode determines the meaning of the `OH_CHEM` coefficients.
 
 `OH_CHEM_REACTION=1` uses a constant bimolecular coefficient;
 `OH_CHEM_REACTION=2` uses the Arrhenius form
@@ -684,7 +680,8 @@ $$
 \end{equation}
 $$
 
-where $A$ is in cm$^3$ molecule$^{-1}$ s$^{-1}$ and $E/R$ is in K.
+where $A$ is `OH_CHEM[0]` in cm$^3$ molecule$^{-1}$ s$^{-1}$ and
+$E/R$ is `OH_CHEM[1]` in K. Mode 1 uses only `OH_CHEM[0]`.
 Both modes multiply the coefficient by OH number density to obtain a
 first-order loss rate. The modes and their coefficients can describe
 species other than SO$_2$.
@@ -699,22 +696,26 @@ $$
 \end{equation}
 $$
 
-The constants $k_0^{298}$ and $k_\infty^{298}$ at the reference
-temperature of 298 K and the exponents n and m need to be specified as
-control parameters. The exponents can be set to zero in order to
-neglect the temperature dependence of the low- or high pressure limits
-of $k_0$ and $k_\infty$. Examples of bimolecular Arrhenius coefficients are listed in the table.
+The coefficients `OH_CHEM[0]` through `OH_CHEM[3]` specify
+$k_0^{298}$, $n$, $k_\infty^{298}$, and $m$, respectively. Both limiting
+coefficients must be positive. The low-pressure coefficient is in
+cm$^6$ molecule$^{-2}$ s$^{-1}$ and the high-pressure coefficient in
+cm$^3$ molecule$^{-1}$ s$^{-1}$. With air number density $[M]$ in
+molecules cm$^{-3}$, MPTRAC uses the falloff expression
 
-| Reaction | A factor | E/R |
-| -------- | -------- | --- |
-$\sf{CH}_4+\sf{OH} \to \sf{CH}_3+\rm{H_2O}$ | 2.45 $\cdot 10^{-12}$ | 1775 |
-$\sf{NH}_3+\sf{OH} \to \sf{H_2O}+\rm{NH}_2$ | 1.7 $\cdot 10^{-12}$ | 710 |
-$\sf{O}_3+\sf{OH} \to \sf{HO}_2+\rm{O}_2$ | 1.7 $\cdot 10^{-12}$ | 940 |
+$$
+k=\frac{k_0[M]}{1+k_0[M]/k_\infty}
+\,0.6^{1/(1+\log_{10}^2(k_0[M]/k_\infty))}.
+$$
 
-Here $A$ is in cm$^3$ molecule$^{-1}$ s$^{-1}$ and $E/R$ is in K.
-The low-pressure coefficient $k_0$ is in cm$^6$ molecule$^{-2}$ s$^{-1}$;
-$k_\infty$ is in cm$^3$ molecule$^{-1}$ s$^{-1}$. The falloff correction
-uses a broadening factor of 0.6.
+For comparison, selected bimolecular Arrhenius coefficients (mode 2)
+are listed below.
+
+| Reaction | A (cm³ molecule⁻¹ s⁻¹) | E/R (K) |
+| --- | --- | --- |
+| $\sf{CH}_4+\sf{OH} \to \sf{CH}_3+\rm{H_2O}$ | $2.45\times10^{-12}$ | 1775 |
+| $\sf{NH}_3+\sf{OH} \to \sf{H_2O}+\rm{NH}_2$ | $1.7\times10^{-12}$ | 710 |
+| $\sf{O}_3+\sf{OH} \to \sf{HO}_2+\rm{O}_2$ | $1.7\times10^{-12}$ | 940 |
 
 Based on the bimolecular reaction rate k=k(T) or the termolecular
 reaction rate k=k(T, [M]), the loss of mass of the gas-phase species
@@ -726,7 +727,9 @@ m(t+\Delta t)=m(t) \mathrm{exp} (-k[OH] \Delta t).
 \end{equation}
 $$
 
-OH concentrations are obtained from the monthly mean zonal mean
+The same exponential factor applies to configured generic VMR. OH number
+density is calculated from air number density and the OH mixing ratio.
+The mixing ratio is obtained from the monthly mean zonal mean
 climatology of Pommrich et al. (2014). This prescribed climatology does
 not resolve local variations in atmospheric composition; optional diurnal
 scaling does not replace a fully coupled chemistry calculation.
@@ -743,10 +746,10 @@ oxidant-availability fit of [Liu et al. (2025)](https://doi.org/10.5194/acp-25-4
 
 ## Aqueous SO2 oxidation by H2O2
 
-`H2O2_CHEM_REACTION=0` disables aqueous oxidation. Mode `1` requires a
-valid `CLIM_H2O2_FILENAME`.
-`H2O2_CHEM_REACTION=1` applies a simplified, SO$_2$-specific oxidation
-rate where liquid cloud or rain water is present. It uses a monthly
+Aqueous oxidation removes SO$_2$ by reaction with dissolved H$_2$O$_2$
+in cloud or rain water. Set `H2O2_CHEM_REACTION=1` to enable this
+simplified parameterization (0 disables it). It requires a valid
+`CLIM_H2O2_FILENAME`. It uses a monthly
 H$_2$O$_2$ mixing-ratio climatology, SO$_2$ dissolution and first
 dissociation, and the local liquid-water volume fraction. The Henry
 constants stored in MPTRAC have units mol m$^{-3}$ Pa$^{-1}$, so their
@@ -760,8 +763,8 @@ $$
 
 The resulting effective first-order loss rate multiplies the SO$_2$
 tracer mass or VMR by $\exp(-\lambda\Delta t)$; H$_2$O$_2$ is prescribed
-and is not depleted by this module. If `Cx` is configured, the same
-SO$_2$ plume limitation as above applies. The aqueous approximation is
+and is not depleted by this module. The same SO$_2$ plume correction and species-selection rules as in
+[OH chemistry](#hydroxyl-chemistry) apply. The aqueous approximation is
 described by [Liu et al. (2023)](https://doi.org/10.5194/gmd-16-5197-2023);
 the reaction-rate temperature dependence uses the positive activation
 energy reported by Maaß et al. (1999). The published Liu et al. equation
@@ -769,16 +772,16 @@ displays the opposite exponent sign; MPTRAC retains its existing rate.
 
 ## Long-lived tracer chemistry
 
-`TRACER_CHEM` accepts `0` (default, disabled) or `1`. When enabled with
-`Cccl4`, `Cccl3f`, `Cccl2f2`, or `Cn2o` configured, it requires the
-photolysis file `CLIM_PHOTO` and O($^1$D) file `CLIM_O1D_FILENAME`.
-Their default paths point to the bundled climatologies. Prescribed
-lower-boundary time series can reset these concentrations where the
-boundary criteria apply, independently of chemistry.
+Long-lived tracer chemistry represents photolysis and reaction with
+O($^1$D) for CCl$_4$, CFC-11, CFC-12, and N$_2$O. Enable it with
+`TRACER_CHEM=1` (default 0) and configure the desired quantities
+`Cccl4`, `Cccl3f`, `Cccl2f2`, or `Cn2o`. The module requires the
+photolysis file `CLIM_PHOTO` and O($^1$D) file `CLIM_O1D_FILENAME`,
+whose default paths point to the bundled climatologies. Prescribed
+[boundary values](#prescribed-tracer-boundary-values) are independent
+of chemistry.
 
-With `TRACER_CHEM=1`, MPTRAC updates the species-specific volume mixing
-ratios of CCl$_4$, CFC-11, CFC-12, and N$_2$O using photolysis and
-reaction with O($^1$D):
+The species-specific volume mixing ratio evolves as
 
 $$
 C(t+\Delta t)=C(t)\exp\!\left[-\left(J+A\exp(-B/T)[\mathrm{O}(^1\mathrm{D})]\right)\Delta t\right].
@@ -847,7 +850,10 @@ individual timesteps mathematically reverse loss in backward runs.
 
 ### Radionuclide decay and deposition
 
-Both `RADIO_DECAY` and `RADIO_DEPO` accept only `0` or `1`.
+Radioactive decay changes airborne radionuclide activities, while
+radioactive deposition transfers activity to a ground inventory.
+Enable the processes independently with `RADIO_DECAY=1` and
+`RADIO_DEPO=1` (both default to 0).
 Particle activities are in Bq. `RADIO_DECAY` applies to `Arn222`, `Apb210`,
 `Abe7`, `Acs137`, `Ai131`, and `Axe133`. Only Pb-210, Be-7, Cs-137, and
 aerosol-bound I-131 have deposition parameterizations. The half-lives are
