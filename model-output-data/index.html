@@ -1300,63 +1300,41 @@
 
 
 <h1 id="model-output-data">Model output data</h1>
-<p>MPTRAC currently supports ten different types of model output:
-particle output, grid output, mass budget output, radionuclide deposition output, CSI output, ensemble output, profile
-output, sample output, station output, and VTK output. By default,
-these output functions generate data in ASCII table format, which is
-human-readable and compatible with various data analysis and
-visualization tools. This format is ideal for quick inspection and
-post-processing, making it accessible for a wide range of users.</p>
-<p>However, for large-scale simulations or when handling extensive
-datasets, the ASCII format may become inefficient. To address this,
-MPTRAC offers the option to perform file I/O in more efficient formats
-such as binary or netCDF. These formats are particularly useful for
-managing large volumes of data, and they enable smoother integration
-with other tools and models, such as the CLaMS model for atmospheric
-studies.</p>
-<p>Additionally, MPTRAC provides the capability to pipe output data
-directly to visualization tools, such as the graphing utility Gnuplot,
-for real-time analysis and visualization. This flexibility allows
-users to tailor the output format to the needs of their simulation and
-analysis, improving both performance and usability.</p>
+<p>MPTRAC provides particle and gridded output, mass budgets, radionuclide
+deposition inventories, verification scores (CSI), ensemble statistics,
+profiles, samples, station records, and VTK output. The available file
+formats depend on the output type: ASCII tables are convenient for
+inspection, while binary and netCDF formats are available for selected
+outputs and can reduce I/O costs. VTK supports visualization in ParaView.</p>
 <h2 id="output-configuration-and-scheduling">Output configuration and scheduling</h2>
 <p>For enabled periodic particle and diagnostic output, <code>ATM_DT_OUT</code>,
 <code>BUDGET_DT_OUT</code>, <code>DEPO_DT_OUT</code>, <code>CSI_DT_OUT</code>, <code>ENS_DT_OUT</code>, <code>GRID_DT_OUT</code>,
 and <code>VTK_DT_OUT</code> must be finite and positive, in seconds. A basename of <code>-</code>
-disables the corresponding output without requiring its interval. Positive
-intervals should align with <code>DT_MOD</code>; enabled snapshot outputs also write at
-<code>T_STOP</code>. <code>CSI_DT_OUT</code> selects CSI verification snapshot times, with a final
-evaluation of the <code>T_STOP</code> observation window when points are available.
-<code>MET_DT_OUT &lt;= 0</code> instead disables sampling of meteorological particle
-quantities; a nonfinite value is rejected
-when such quantities are configured.</p>
+disables the corresponding output without requiring its interval. Choose positive intervals that are integer multiples of <code>DT_MOD</code>;
+incompatible intervals produce warnings. Enabled snapshot outputs also
+write at <code>T_STOP</code>, subject to the availability of observations for CSI.</p>
+<p><code>MET_DT_OUT</code> controls sampling of meteorological quantities along particle
+trajectories rather than file output. Nonpositive values disable sampling;
+a nonfinite value is rejected when such quantities are configured.</p>
 <h2 id="particle-data">Particle data</h2>
-<p>The most comprehensive output of MPTRAC is the particle data
-output. Particle data output files can be generated at user-defined
-time intervals, which need to be integer multiples of the model time
-step. The particle data output files are the most comprehensive type
-of output because they contain the time, location, and the values of
-all user-defined quantities of each individual air parcel.</p>
+<p>Particle output records the time, position, and configured quantities of
+each air parcel. It is suitable for trajectory analysis and subsequent
+particle-based processing, but can be large for simulations with many parcels.</p>
 <p>The air parcel output is configured using the <code>ATM_*</code> control
-parameters. The air parcel output file is set with the parameters
-<code>ATM_TYPE</code> and <code>ATM_TYPE_OUT</code>, where <code>ATM_TYPE</code> defines the file
-format for reading and <code>ATM_TYPE_OUT</code> defines the writing file
-format. However, if <code>ATM_TYPE_OUT</code> is not explicitly set in the
-control file, <code>ATM_TYPE</code> sets the file format for reading and writing.
+parameters. <code>ATM_TYPE</code> selects the input format and <code>ATM_TYPE_OUT</code> selects the output
+format. If <code>ATM_TYPE_OUT</code> is not specified, the output uses <code>ATM_TYPE</code>.
 The default MPTRAC output filename pattern for time-resolved particle
 output is <code>&lt;ATM_BASENAME&gt;_YYYY_MM_DD_HH_MM_SS.&lt;ext&gt;</code>, i.e. output file
 names include seconds explicitly.</p>
-<p>Particle files contain times, positions, and configured quantities, including
-ensemble and particle IDs when configured. They are particle-state output,
+<p>Particle files include ensemble and particle IDs when configured. They are
+particle-state output,
 not complete numerical checkpoints: persistent turbulent velocities, random
 generator state, internal timestep and output scheduling state, ground
 deposition inventories, and other diagnostic history are not all stored.
 Continuing from a particle file therefore need not reproduce an uninterrupted
 simulation exactly, especially with stochastic or history-dependent processes.</p>
-<p>If configured, <code>aoa</code> is a reference-contact timestamp in the same time
-coordinate as the particle time (seconds since 2000-01-01 00:00 UTC).
-Its output unit is seconds; elapsed age is particle observation time minus
-<code>aoa</code>. Grid and ensemble means of <code>aoa</code> remain mean timestamps, rather than
+<p>The <a href="../model-physics/#age-of-air-reference-clock"><code>aoa</code> reference clock</a>
+is written as a timestamp in seconds, not elapsed age. Grid and ensemble means of <code>aoa</code> remain mean timestamps, rather than
 elapsed ages; their standard deviations are spreads in seconds.</p>
 <p>For ASCII particle data, the second column contains the log-pressure altitude</p>
 <div class="arithmatex">\[
@@ -1386,7 +1364,7 @@ and netCDF particle files store pressure directly.</p>
 </tr>
 <tr>
 <td>2</td>
-<td>netcdf</td>
+<td>netCDF</td>
 </tr>
 <tr>
 <td>3</td>
@@ -1406,23 +1384,16 @@ The one-dimensional <code>time</code> coordinate in a CLaMS trajectory file and 
 final initialization file gives the common output snapshot time. Particle
 release times are not represented by that coordinate.</p>
 <h2 id="gridded-data">Gridded data</h2>
-<p>To manage the potentially large size of particle output — especially
-when simulating many air parcels — MPTRAC supports gridded output as
-an efficient alternative for analysis. This output is generated by
-integrating the mass of all particles within a regular grid defined by
-longitude × latitude × log-pressure height.</p>
-<p>From the total mass in each grid cell and the corresponding air
-density, the column density and volume mixing ratio of the tracer are
-computed. If each particle is already assigned a volume mixing ratio,
-the system instead calculates and reports the mean volume mixing ratio
-per grid cell.</p>
-<p>For more targeted analyses, users can limit output to a single
-vertical layer to obtain total column values, or to a specific
-longitude band to compute zonal means. The grid output is configured
-using the <code>GRID_*</code> control parameters.  Gridded data can be written in
-either ASCII or netCDF format, depending on the setting of the
-<code>GRID_TYPE</code> parameter. Time-resolved grid output files follow the
-pattern <code>&lt;GRID_BASENAME&gt;_YYYY_MM_DD_HH_MM_SS.&lt;ext&gt;</code>.</p>
+<p>Gridded output aggregates particles on a regular longitude × latitude ×
+log-pressure altitude grid. Particle mass is used to calculate column
+density and, with meteorological data, the corresponding volume mixing
+ratio (VMR). If a particle VMR quantity is configured, its cell mean is
+reported separately.</p>
+<p>A single vertical layer can represent a total column over the selected
+altitude range. A longitude band can be used to calculate zonal statistics.
+The <code>GRID_*</code> parameters define the grid and output settings. <code>GRID_TYPE</code>
+selects ASCII or netCDF; files follow the pattern
+<code>&lt;GRID_BASENAME&gt;_YYYY_MM_DD_HH_MM_SS.&lt;ext&gt;</code>.</p>
 <p>Geographic rectangular output grids (<code>GRID_*</code>, <code>CSI_*</code>, and <code>PROF_*</code>) use
 longitudes from -180° to 180°; a global grid may span the full range.
 Regional grids crossing the dateline are not supported by these bounds.
@@ -1471,7 +1442,7 @@ does not apply this sparse filter.</p>
 the active air parcels and the cumulative mass losses tracked by the chemistry,
 deposition, and decay modules. It is enabled with <code>BUDGET_BASENAME</code>;
 <code>BUDGET_DT_OUT</code> controls the output interval in seconds and defaults to 86400.
-All time steps are appended to <code>&lt;BUDGET_BASENAME&gt;.tab</code>. The output requires the
+Records at the scheduled output times are appended to <code>&lt;BUDGET_BASENAME&gt;.tab</code>. The output requires the
 particle quantity <code>m</code>.</p>
 <p>Each row contains time, ensemble ID, number of active air parcels, total mass,
 the six optional <code>mloss_*</code> sums, total tracked mass loss, and accounted mass.
@@ -1491,8 +1462,8 @@ grid is defined by <code>GRID_LON0</code>, <code>GRID_LON1</code>, <code>GRID_NX
 <code>GRID_LAT1</code>, and <code>GRID_NY</code>; it has no vertical dimension. <code>GRID_BASENAME</code>
 need not be enabled.</p>
 <p>Output is enabled with <code>DEPO_BASENAME</code> (default <code>-</code>) and written every
-<code>DEPO_DT_OUT</code> seconds (default 86400)
-and additionally at <code>T_STOP</code>. Files follow the pattern
+<code>DEPO_DT_OUT</code> seconds (default 86400), following the common output scheduling
+rules described above. Files follow the pattern
 <code>&lt;DEPO_BASENAME&gt;_YYYY_MM_DD_HH_MM_SS.&lt;ext&gt;</code>.</p>
 <table>
 <thead>
@@ -1515,8 +1486,7 @@ and additionally at <code>T_STOP</code>. Files follow the pattern
 </tr>
 </tbody>
 </table>
-<p>ASCII files contain time, longitude, latitude, grid-cell area, and the four
-activity-density fields. Blank lines separate longitude scans so that the
+<p>Blank lines separate longitude scans so that the
 tables can be plotted directly with gnuplot <code>pm3d</code>.</p>
 <table>
 <thead>
@@ -1598,23 +1568,16 @@ GRID_LAT1 = -25
 GRID_NY = 60
 </code></pre>
 <h2 id="csi-data">CSI data</h2>
-<p>Another type of output that we used in several studies (Hoffmann et
-al., 2016; Heng et al., 2016) is the critical success index (CSI)
-output. This output is produced by analyzing model and observational
-data on a regular grid. The analysis is based on a 2×2 contingency
-table of model predictions and observations. Here, predictions and
-observations are counted as yes, if the model column density or the
-observed variable exceed user-defined thresholds. Otherwise, they
-would be counted as no. Next to the CSI, the counts allow us to
-calculate the probability of detection (POD) and the false alarm rate
-(FAR), which are additional skill scores that are often considered in
-model verification. More recently, the CSI output was extended to also
-include the equitable threat score (ETS), the linear and rank-order
-correlation coefficients, the bias, the root mean square (RMS)
-difference, and the mean absolute error. A more detailed discussion of
-the skill scores is provided by Wilks (2011). The CSI output is
-configured using the <code>CSI_*</code> control parameters.
-<code>CSI_DT_OUT</code> selects independent verification snapshots. Each row compares
+<p>CSI output compares modeled column densities with observations on a regular
+grid (Hoffmann et al., 2016; Heng et al., 2016). User-defined thresholds
+classify predictions and observations as events or non-events, producing a
+2 × 2 contingency table. MPTRAC calculates the critical success index
+(CSI), probability of detection (POD), false alarm ratio (FAR), and equitable
+threat score (ETS), as well as linear and rank-order correlations, bias,
+root mean square difference, and mean absolute error. See Wilks (2011) for
+background on verification scores. The <code>CSI_*</code> parameters configure this
+output.</p>
+<p><code>CSI_DT_OUT</code> selects independent verification snapshots. Each row compares
 observations in the half-open window centered on that output time with the
 particle state at that model time. CSI statistics do not accumulate between
 outputs: observations assigned to non-output steps do not contribute to later
@@ -1624,51 +1587,28 @@ observations since the previous output; a window without retained verification
 points produces no row. CSI, profile, and sample observations use the same
 half-open window convention. When the final model step is shorter than
 <code>DT_MOD</code>, its window and the preceding window meet at their time midpoint,
-so an observation belongs to only one step.
-Station matching uses the same time windows; its <code>stat</code> particle flag also
-prevents repeat station records.</p>
+so an observation belongs to only one step.</p>
 <h2 id="ensemble-data">Ensemble data</h2>
-<p>Another option to condense comprehensive particle data is provided by
-means of the ensemble output. This type of output requires a
-user-defined specific ensemble index value to be assigned to each air
-parcel. Instead of the individual air parcel data, the ensemble output
-will contain the mean positions as well as the means and standard
-deviations of the quantities selected for output for each set of air
-parcels having the same ensemble index. The ensemble output if of
-interest, if tracer dispersion from multiple point sources needs to be
-quantified by means of a single model run, for instance. The ensemble
-output is configured using the <code>ENS_*</code> control parameters. Time-resolved
-ensemble output files follow the pattern
+<p>Ensemble output summarizes groups of particles sharing a configured ensemble
+index. It reports mean positions and the means and standard deviations of
+selected particle quantities. For example, separate ensemble indices can
+represent releases from different point sources in one simulation.
+The <code>ENS_*</code> parameters configure this output. Files follow the pattern
 <code>&lt;ENS_BASENAME&gt;_YYYY_MM_DD_HH_MM_SS.tab</code>.</p>
 <h2 id="profile-data">Profile data</h2>
-<p>The profile output of MPTRAC is similar to the grid output as it
-creates vertical profiles from the model data on a regular
-longitude × latitude horizontal grid. However, the vertical profiles
-contain not only volume mixing ratios of the species of interest but
-also profiles of pressure, temperature, water vapor, and ozone as
-inferred from the meteorological input data. This output is compiled
-with the intention to be used as input for a radiative transfer model,
-in order to simulate satellite observations for the given model
-output. In combination with real satellite observations, this output
-can be used for model validation but also as a basis for radiance data
-assimilation. The profile output is configured using the <code>PROF_*</code>
-control parameters.</p>
+<p>Profile output provides vertical profiles of tracer VMR on a regular
+longitude × latitude grid, together with meteorological profiles of
+pressure, temperature, water vapor, and ozone. These profiles can serve
+as input to radiative transfer models for comparison with satellite
+observations or radiance assimilation. The <code>PROF_*</code> parameters configure
+this output.</p>
 <h2 id="sample-data">Sample data</h2>
-<p>The sample output of MPTRAC was implemented most recently. It allows
-the user to extract model information on a list of given locations and
-times, by calculating the column density and volume mixing ratio of
-all parcels located within a user-specified horizontal search radius
-and vertical height range. For large numbers of sampling locations and
-air parcels, this type of output can become rather time-consuming. It
-requires an efficient implementation and parallelization because it
-needs to be tested at each time step of the model whether an air
-parcel is located within a sampling volume or not. The numerical
-effort scales linearly with both the number of air parcels and the
-number of sampling volumes. The sample output was first applied in the
-study of Cai et al. (2021) to sample MPTRAC data directly on
-TROPOspheric Monitoring Instrument (TROPOMI) satellite
-observations. The sample output is configured using the <code>SAMPLE_*</code>
-control parameters.</p>
+<p>Sample output calculates tracer column density and VMR at specified
+observation locations and times, using a horizontal search radius and a
+vertical range. Computational cost grows with both the particle count and
+the number of sampling locations. This output was used to sample MPTRAC
+simulations at TROPOMI observations by Cai et al. (2021). The <code>SAMPLE_*</code>
+parameters configure sampling.</p>
 <p>For positive <code>SAMPLE_DZ</code>, this parameter is the <strong>vertical half-width</strong> in
 kilometres around the observation's log-pressure altitude. The output file's
 sixth column retains this half-width. Particle mass within the resulting
@@ -1681,32 +1621,20 @@ ratio. This also handles layers intersecting the surface or model top.
 normalization. For <code>SAMPLE_DZ &lt;= 0</code>, vertical filtering is disabled and the
 sample VMR is undefined (<code>NaN</code>).</p>
 <h2 id="station-data">Station data</h2>
-<p>Finally, the station output is collecting the data of air parcels that
-are located within a search radius around a given location (latitude,
-longitude). The vertical position is not considered here; i.e., the
-information of all air parcels within the vertical column over the
-station is collected. In order to avoid double counting of air parcels
-over multiple time steps, the quantity STAT has been introduced that
-keeps track on whether an air parcel has already been accounted for in
-the station output or not. We used this type of output in studies
-estimating volcanic emissions from satellite observations using the
-backward-trajectory method (Hoffmann et al., 2016; Wu et al., 2017,
-2018). The station output is configured using the <code>STAT_*</code> control
-parameters.</p>
+<p>Station output records particles within a horizontal search radius of a
+specified station location, regardless of altitude. Station matching uses
+the observation time windows described under <a href="#csi-data">CSI data</a>. The
+particle quantity <code>stat</code> tracks whether a particle has already been
+recorded, preventing repeat records across model steps. This output has
+been used in backward-trajectory estimates of volcanic emissions
+(Hoffmann et al., 2016; Wu et al., 2017, 2018). The <code>STAT_*</code> parameters
+configure station output.</p>
 <h2 id="vtk-data">VTK data</h2>
-<p>MPTRAC also supports outputting air parcel data in VTK (Visualization
-Toolkit) format, which is commonly used for visualizing and analyzing
-simulation results in 3D. The VTK output provides detailed information
-about the positions and properties of air parcels at each user-defined
-time step. The VTK output can be enabled by specifying the appropriate
-parameters in the control file. This output includes the time,
-location (longitude, latitude, and altitude), and other properties of
-each air parcel, allowing for advanced visualization and
-post-processing. The frequency of output is controlled by user-defined
-time intervals, which must be integer multiples of the model's time
-step. The VTK output is configured using the <code>VTK_*</code> control
-parameters. Please see <code>projects/paraview/README.md</code> for further
-instructions and examples on how to create VTK output.</p>
+<p>VTK (Visualization Toolkit) output stores particle positions and properties
+for three-dimensional visualization. Configure it using the <code>VTK_*</code>
+parameters and the common output scheduling rules above. See the
+<a href="https://github.com/slcs-jsc/mptrac/blob/master/projects/paraview/README.md">ParaView examples</a>
+for visualization instructions.</p>
 
 
 
