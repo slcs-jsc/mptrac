@@ -37,7 +37,7 @@ For the long-lived tracer O($^1$D) chemistry described in the manual:
   M. J., Orkin, V. L., Percival, C. J., Wilmouth, D. M., and Wine, P. H.: Chemical
   Kinetics and Photochemical Data for Use in Atmospheric Studies,
   Evaluation Number 19, JPL Publication 19-5, 2020,
-  <https://jpldataeval.jpl.nasa.gov/pdf/NASA-JPL%20Evaluation%2019-5.pdf>.
+  <https://ntrs.nasa.gov/citations/20210006316>.
 
 - Baasandorj, M., Fleming, E. L., Jackman, C. H., and Burkholder,
   J. B.: O($^1$D) kinetic study of key ozone depleting substances and
