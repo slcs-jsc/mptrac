@@ -2419,7 +2419,7 @@ produce no dry-deposition loss. In mode 1, <span class="arithmatex">\(v_{dep}\)<
 constant velocity, including when aerosol quantities are present.</p>
 <p>For both modes, the loss uses the deposition velocity <span class="arithmatex">\(v_{dep}\)</span>, each
 particle's signed time step <span class="arithmatex">\(\Delta t\)</span>, and the surface layer depth
-<span class="arithmatex">\(\Delta z=\texttt{DRY\_DEPO\_DZ}\)</span>:</p>
+<span class="arithmatex">\(\Delta z\)</span>, specified by <code>DRY_DEPO_DZ</code>:</p>
 <div class="arithmatex">\[
 \begin{equation}
   m(t+\Delta t)=m(t) \mathrm{exp} \left ( -\frac{\Delta t v_{dep}}{\Delta z} \right )
@@ -2615,12 +2615,16 @@ individual particle timestep <span class="arithmatex">\(\Delta t\)</span>:</p>
 m(t+\Delta t)=m(t)\mathrm{exp} \left ( -\frac{\Delta t}{t_e} \right ).
 \end{equation}
 \]</div>
-<p>The e-folding lifetime <span class="arithmatex">\(t_e\)</span> is specified by <code>TDEC_TROP</code> and
-<code>TDEC_STRAT</code>, both in seconds. Both zero values disable this module;
-both must be finite and positive to enable it. MPTRAC blends the two
-lifetimes as <span class="arithmatex">\(t_e=w\,\texttt{TDEC\_TROP}+(1-w)\,\texttt{TDEC\_STRAT}\)</span>,
-with a smooth transition extending 1 km on either side of the tropopause
-in log-pressure altitude (2 km total). It applies the factor to configured generic mass <code>m</code>
+<p>The tropospheric and stratospheric e-folding lifetimes <span class="arithmatex">\(\tau_\mathrm{trop}\)</span>
+and <span class="arithmatex">\(\tau_\mathrm{strat}\)</span> are specified by <code>TDEC_TROP</code> and <code>TDEC_STRAT</code>,
+respectively, in seconds. Both zero values disable this module; both
+must be finite and positive to enable it. The effective lifetime is</p>
+<div class="arithmatex">\[
+t_e = w\,\tau_\mathrm{trop} + (1-w)\,\tau_\mathrm{strat},
+\]</div>
+<p>where the tropospheric weight <span class="arithmatex">\(w\)</span> varies smoothly across a transition
+extending 1 km on either side of the tropopause in log-pressure altitude
+(2 km total). It applies the factor to configured generic mass <code>m</code>
 and volume mixing ratio <code>vmr</code>; for mass it also accumulates
 <code>mloss_decay</code> and <code>loss_rate</code> when present. This process is independent
 of <code>TRACER_CHEM</code> and of the radionuclide activity-decay module. Signed
