@@ -1735,9 +1735,11 @@ assumptions are described below; the order matters when combining processes.</p>
   \frac{d\vec{x}}{dt}=\vec{v}(\vec{x}, t).
 \end{align}
 \]</div>
-<p>Here, the velocity denotes the rate of change of the selected position
-coordinates. MPTRAC converts horizontal winds in m/s into longitude and
-latitude increments on geographic grids, or metre increments on UTM grids.
+<p>Here, <span class="arithmatex">\(\vec{v}\)</span> denotes the coordinate-space velocity, not necessarily
+wind components in m/s. On geographic grids, with longitude and latitude
+in radians, the horizontal tendencies are <span class="arithmatex">\(\dot\lambda=u/(R_E\cos\phi)\)</span>
+and <span class="arithmatex">\(\dot\phi=v/R_E\)</span>, where <span class="arithmatex">\(R_E\)</span> is Earth's radius. MPTRAC converts these
+increments to degrees; on UTM grids the horizontal increments are in metres.
 The vertical tendency depends on the selected vertical coordinate.</p>
 <h3 id="integration-method">Integration method</h3>
 <p>The explicit midpoint method is the default, based on its accuracy and
@@ -1748,7 +1750,12 @@ computational efficiency for trajectory calculations (Rößler et al., 2018):</p
 \end{align}
 \]</div>
 <p>The explicit Euler method uses one velocity evaluation per step rather
-than two and is generally less accurate. Select the integration method
+than two and is generally less accurate:</p>
+<div class="arithmatex">\[
+\vec{x}(t+\Delta t)=\vec{x}(t)+\Delta t\,\vec{v}(\vec{x}(t),t).
+\]</div>
+<p>On geographic grids, the midpoint method evaluates the longitude conversion
+using the midpoint latitude for the final increment. Select the integration method
 with <code>ADVECT</code>:</p>
 <table>
 <thead>
@@ -1836,7 +1843,8 @@ coordinate <span class="arithmatex">\(\zeta\)</span> follows the orography in th
 coordinate <span class="arithmatex">\(\sigma=\frac{p}{p_s}\)</span>, where <span class="arithmatex">\(p_s\)</span> is the surface
 pressure. At and above the level where <span class="arithmatex">\(\sigma_{r}=0.3\)</span> (i.e., for <span class="arithmatex">\(\sigma\leq\sigma_r\)</span>),
 the zeta coordinate equals the potential temperature
-<span class="arithmatex">\(\theta(p)\)</span> (see also Mahowald et al, 2004).</p>
+<span class="arithmatex">\(\theta=T(p_0/p)^\kappa\)</span>, with reference pressure <span class="arithmatex">\(p_0=1000\)</span> hPa and
+<span class="arithmatex">\(\kappa=0.286\)</span> (see also Mahowald et al., 2004).</p>
 <div class="arithmatex">\[
 \begin{equation}
     \zeta(p) = \begin{cases}
@@ -1880,7 +1888,9 @@ The deterministic term accounts for changes in vertical diffusivity and
 the decrease of atmospheric density with height. MPTRAC converts
 <span class="arithmatex">\(\Delta z\)</span> to a pressure increment using the linearized hydrostatic
 relation <span class="arithmatex">\(\Delta p=-p\,\Delta z/H\)</span>, before applying vertical boundary
-conditions.</p>
+conditions. The vertical update is applied only where <span class="arithmatex">\(D_z&gt;0\)</span>; its gradient
+is approximated by a centered difference over offsets of 10 m, with the
+sampling pressures clipped to the vertical domain.</p>
 <p>This method requires a vector <span class="arithmatex">\(\vec{\xi}=(\xi_x, \xi_y, \xi_z)\)</span> of
 random variates to be drawn from the standard normal distribution for
 each air parcel at each time step. The horizontal diffusivity <span class="arithmatex">\(D_x\)</span> and vertical diffusivity <span class="arithmatex">\(D_z\)</span> can be
@@ -2016,9 +2026,16 @@ the EL when its interpolated CAPE is at least <code>CONV_CAPE</code>, the EL pre
 finite and between zero and surface pressure, and, if <code>CONV_CIN &gt; 0</code>,
 its interpolated CIN is finite and at most <code>CONV_CIN</code>. A nonpositive
 <code>CONV_CIN</code> disables the CIN filter.</p>
-<p>During a convective event, particle pressure is redrawn between surface
-and EL pressure using the established density-weighted method for a
-well-mixed column. The routine does not directly change particle number
+<p>During a convective event, the implementation draws a uniform random
+value between the endpoint density proxies <span class="arithmatex">\(p_b/T_b\)</span> and <span class="arithmatex">\(p_t/T_t\)</span> and
+linearly maps it back to pressure. For distinct endpoint densities this
+is equivalent to drawing pressure uniformly between <span class="arithmatex">\(p_b\)</span> and <span class="arithmatex">\(p_t\)</span>:</p>
+<div class="arithmatex">\[
+p_{\mathrm{new}}=p_b+U(p_t-p_b),\qquad U\sim\mathcal U(0,1).
+\]</div>
+<p>Here <span class="arithmatex">\(p_b\)</span> is surface pressure and <span class="arithmatex">\(p_t\)</span> is the selected upper boundary.
+Uniform pressure sampling approximates mass-weighted redistribution in a
+hydrostatic column of constant horizontal area. The routine does not directly change particle number
 or tracer mass. Particles with zero individual timestep do not participate.</p>
 <p>Setting <code>CONV_CAPE=0</code> gives the extreme-convection upper-limit scenario
 wherever CAPE meets the zero threshold below a valid equilibrium level.
@@ -2290,7 +2307,8 @@ unconfigured branch has zero scavenging. The rates are</p>
 <p>where <span class="arithmatex">\(A\)</span> has units s<span class="arithmatex">\(^{-1}\)</span>(mm h<span class="arithmatex">\(^{-1}\)</span>)<span class="arithmatex">\(^{-B}\)</span>, <span class="arithmatex">\(B\)</span> and the retention
 factor <span class="arithmatex">\(\eta\)</span> are dimensionless, <span class="arithmatex">\(H\)</span> has units mol m<span class="arithmatex">\(^{-3}\)</span> Pa<span class="arithmatex">\(^{-1}\)</span>,
 <span class="arithmatex">\(R\)</span> is the universal gas constant, and <span class="arithmatex">\(\Delta z_c\)</span> is the cloud-layer
-depth in metres, calculated from <span class="arithmatex">\(p_{ct}\)</span> and <span class="arithmatex">\(p_{cb}\)</span>. The factor
+depth in metres, calculated as <span class="arithmatex">\(\Delta z_c=1000H_0\ln(p_{cb}/p_{ct})\)</span>,
+with <span class="arithmatex">\(H_0=7\)</span> km. The factor
 <span class="arithmatex">\(3.6\times10^6\)</span> converts mm h<span class="arithmatex">\(^{-1}\)</span> to m s<span class="arithmatex">\(^{-1}\)</span>. Henry's constant is</p>
 <div class="arithmatex">\[
 \begin{equation}
@@ -2303,9 +2321,9 @@ Sander (2023) provides a current Henry-law compilation. Setting
 <code>WET_DEPO_SO2_PH</code> to a positive pH applies an SO<span class="arithmatex">\(_2\)</span> dissociation
 correction to in-cloud Henry-law scavenging only, as described by
 <a href="https://doi.org/10.5194/gmd-16-5197-2023">Liu et al. (2023)</a> in their
-improved treatment of SO<span class="arithmatex">\(_2\)</span> depletion. For negative individual
-timesteps, MPTRAC mathematically reverses the mass update
-<span class="arithmatex">\(m_{\rm new}=m_{\rm old}\exp(-\Lambda\Delta t)\)</span>.</p>
+improved treatment of SO<span class="arithmatex">\(_2\)</span> depletion. The mass update is <span class="arithmatex">\(m_{\rm new}=m_{\rm old}\exp(-\Lambda\Delta t)\)</span>;
+the same factor applies to generic VMR. Negative individual timesteps
+mathematically reverse this loss.</p>
 <table>
 <thead>
 <tr>
@@ -2600,8 +2618,8 @@ m(t+\Delta t)=m(t)\mathrm{exp} \left ( -\frac{\Delta t}{t_e} \right ).
 <code>TDEC_STRAT</code>, both in seconds. Both zero values disable this module;
 both must be finite and positive to enable it. MPTRAC blends the two
 lifetimes as <span class="arithmatex">\(t_e=w\,\texttt{TDEC\_TROP}+(1-w)\,\texttt{TDEC\_STRAT}\)</span>,
-with a smooth transition over a 1 km log-pressure altitude range around
-the tropopause. It applies the factor to configured generic mass <code>m</code>
+with a smooth transition extending 1 km on either side of the tropopause
+in log-pressure altitude (2 km total). It applies the factor to configured generic mass <code>m</code>
 and volume mixing ratio <code>vmr</code>; for mass it also accumulates
 <code>mloss_decay</code> and <code>loss_rate</code> when present. This process is independent
 of <code>TRACER_CHEM</code> and of the radionuclide activity-decay module. Signed
@@ -2638,7 +2656,7 @@ proxy</p>
 <div class="arithmatex">\[
 I_s=\left(\frac{c_l}{p_0}\right)^{1/p_1}
 \]</div>
-<p>is at least 0.01. Here, <span class="arithmatex">\(c_l\)</span> is total column cloud water and <span class="arithmatex">\(p_0\)</span> and <span class="arithmatex">\(p_1\)</span>
+<p>is at least 0.01 mm h<span class="arithmatex">\(^{-1}\)</span>. Here, <span class="arithmatex">\(c_l\)</span> is total column cloud water and <span class="arithmatex">\(p_0\)</span> and <span class="arithmatex">\(p_1\)</span>
 are <code>WET_DEPO_PRE[0]</code> and <code>WET_DEPO_PRE[1]</code>. The wet rates are
 <span class="arithmatex">\(10^{-4} I_s \eta\)</span> s<span class="arithmatex">\(^{-1}\)</span> for Pb-210 and Cs-137 and
 <span class="arithmatex">\(5\times10^{-5} I_s \eta\)</span> s<span class="arithmatex">\(^{-1}\)</span> for Be-7 and I-131. Equivalently,
