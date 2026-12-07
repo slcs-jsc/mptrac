@@ -1,22 +1,30 @@
 # met_prof
 
-Extract vertical profile from meteorological data.
+`met_prof` extracts vertical profiles of meteorological fields.
+Samples over the configured horizontal grid and input snapshots
+are combined into mean profiles.
 
+```bash
+./met_prof <ctl> <prof.tab> <met0> [<met1> ...]
 ```
-# calling met_prof
-$ ./met_prof  <ctl> <prof.tab> <met0> [<met1> ...]
-```
 
-The required arguments are:
+Set optional parameters in the control file; trailing arguments are
+meteorological input file names.
 
-* ctl: The file containing the control parameters.
-* prof.tab: The output file in which the profile data should be stored.
-* \<met0\> \[\<met1\> ...]: The meteorological input data.
+| Parameter | Purpose | Default |
+| --- | --- | --- |
+| `PROF_Z0`, `PROF_Z1` | Log-pressure altitude bounds [km] | -999, -999 |
+| `PROF_DZ` | Vertical spacing [km] | -999 |
+| `PROF_LON0`, `PROF_LON1` | Longitude bounds [deg] | 0, 0 |
+| `PROF_DLON` | Longitude spacing [deg] | -999 |
+| `PROF_LAT0`, `PROF_LAT1` | Latitude bounds [deg] | 0, 0 |
+| `PROF_DLAT` | Latitude spacing [deg] | -999 |
 
-Example control-file settings for creating a 1 km resolution vertical
-profile from global ERA5 data sampled on a 1° x 1° grid:
+For example, set the following parameters in `prof.ctl` to calculate
+a profile from global data with 1 km vertical spacing and 1° horizontal
+sampling:
 
-```
+```text
 PROF_LON0 = -180
 PROF_LON1 = 180
 PROF_LAT0 = -90
@@ -28,22 +36,6 @@ PROF_Z1 = 25
 PROF_DZ = 1
 ```
 
-Example call:
-
+```bash
+./met_prof prof.ctl prof.tab era5_2017_01_08_17.nc
 ```
-./met_prof prof.ctl prof_era5_2017_01_08_17_1_1.tab era5_2017_01_08_17.nc
-```
-
-The optional control parameters required are listed as follows:
-
-| parameter | purpose | default | 
-|:-----------|:---------|---------:|
-| PROF_Z0 | Altitude range start [km] | -999 |
-| PROF_Z1 | Altitude range end [km] | -999 |
-| PROF_DZ | Altitude interval [km]| -999 |
-| PROF_LON0 | Longitude range start | 0 |
-| PROF_LON1 | Longitude range end | 0 |
-| PROF_DLON | Longitude interval | -999 |
-| PROF_LAT0 | Latitude range start | 0 |
-| PROF_LAT1 | Latitude range end | 0 |
-| PROF_DLAT | Latitude interval | -999 |
