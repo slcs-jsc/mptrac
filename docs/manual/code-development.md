@@ -12,32 +12,34 @@ to the source code:
     make indent
 ```
 
-Only use `indent` if the code has been compiled correctly. You may
+Compile successfully before running `indent`, review the formatting diff,
+and compile and test again afterwards. You may
 need to run the `indent` command 2-3 times to achieve the desired
 formatting.
 
 
 ## Documentation
 
-Please update the [README file](https://github.com/slcs-jsc/mptrac/blob/master/README.md) as needed.
+Update the documentation alongside changes to interfaces, parameters,
+numerical methods or file formats. Keep the README as an entry point,
+the user manual as the guide to configuration and scientific behavior,
+and Doxygen as the detailed source and API reference. Link to existing
+descriptions instead of duplicating them.
 
-To update the [user manual](https://slcs-jsc.github.io/mptrac), use:
+Use consistent units, inline code for control parameters and executable
+commands, and distinguish implemented behavior from experimental
+features and validation limitations.
 
+From `src/`, build the manuals locally:
+
+```bash
+make mkdocs
+make doxygen
 ```
-    make mkdocs
-```
 
-To update the [Doxygen manual](https://slcs-jsc.github.io/mptrac/doxygen), use:
-
-```
-    make doxygen
-```
-
-## Further reading
-
-- [Git Handbook](https://guides.github.com/introduction/git-handbook)
-
-- [GitHub Git Cheat Sheet](https://training.github.com/downloads/github-git-cheat-sheet.pdf)
+MkDocs requires `mkdocs` and `mkdocs-material`. Inspect the generated
+pages in `docs/site/`, including equations, tables and internal links.
+Doxygen output is generated under `docs/docs/html/`.
 
 ## Related developer pages
 
