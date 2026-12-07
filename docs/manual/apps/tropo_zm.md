@@ -2,8 +2,7 @@
 
 This application extracts the zonal mean of a tropopause data set.
 
-```
-# Calling tropo_zm
+```bash
 ./tropo_zm <ctl> <zm.tab> <var> <tropo.nc>
 ```
 The required parameters are:
@@ -25,13 +24,9 @@ for var in clp dyn wmo_1st wmo_2nd ; do
     ../src/tropo_zm - zm_$var.tab $var tropo_2011_06_05.nc
 done
 ```
-Here:
-* ../src/tropo_zm: calling tropo_zm
-* no control file is given
-* zm_$var.tab: output of the zonal mean tropopause with the same latitude as the input data
-* tropo_2011_06_05.nc: input, the tropopause dataset produced by "tropo"
+The output retains the input latitude grid.
 
-output:
+Output columns:
 * $1 = time [s]
 * $2 = latitude [deg]
 * $3 = tropopause height (mean) [km]
