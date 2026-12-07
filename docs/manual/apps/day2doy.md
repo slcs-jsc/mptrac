@@ -1,14 +1,19 @@
 # day2doy
 
-This application converts date (yyyy m dd) to day of the year.
+Convert a calendar date to the year and day of year (1-based).
 
+```bash
+./day2doy <year> <mon> <day>
 ```
-# calling day2doy
-$ day2doy  <year> <mon> <day>
-```
-In the following we exemplarily convert the 10 February 2017 to day:
 
+Example:
+
+```bash
+./day2doy 2017 2 10
 ```
-$ ./day2doy 2017 02 10
-$ 2017 41
+
+Output:
+
+```text
+2017 41
 ```
