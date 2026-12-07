@@ -37,9 +37,9 @@ demonstrates their usage with an example workflow.
 
 - **`void mptrac_read_clim(...)`**: Reads various climatology data from data files.
 
-- **`int mptrac_read_met(...)`**: Reads meteorological data from a file.
+- **`int mptrac_read_met(...)`**: Reads meteorological data from a file and returns a success flag.
 
-- **`int mptrac_read_atm(...)`**: Reads air parcel data from a file.
+- **`int mptrac_read_atm(...)`**: Reads air parcel data from a file and returns a success flag.
 
 ### 4. Data output
 
@@ -74,13 +74,17 @@ mptrac_alloc(&ctl, &cache, &clim, &met0, &met1, &atm, &depo, &dd);
 ```
 mptrac_read_ctl(filename, argc, argv, ctl);
 mptrac_read_clim(ctl, clim);
-mptrac_read_atm(filename, ctl, atm);
+if (!mptrac_read_atm(atm_filename, ctl, atm))
+    /* handle input error */;
 mptrac_init(ctl, cache, clim, atm, depo, ntask);
 ```
 
 ### 3. Run the simulation
 
-Within the time loop of the model, repeatedly call:
+The following sketch illustrates the non-DD execution path. Use the
+actual time-loop logic in `trac.c`, including its final-step handling.
+MPI domain decomposition additionally requires initialization of the
+subdomain geometry and particle ownership before stepping.
 
 ```
 mptrac_get_met(ctl, clim, t, &met0, &met1, dd);
@@ -94,15 +98,14 @@ mptrac_write_output(dirname, ctl, met0, met1, atm, depo, t);
 mptrac_free(ctl, cache, clim, met0, met1, atm, depo, dd);
 ```
 
-## Notes
+## Host and device state
 
-- Proper error handling is essential when reading input data or
-  allocating memory.
-
-- The example workflow shown here handles GPU offloading and data
-  transfers between CPU and GPU memory. In other application, ensure
-  proper synchronization between host and device memory when using
-  GPUs.
+With OpenACC, the active particle state can reside on the device.
+External callers must synchronize the relevant arrays before accessing
+or modifying them on the host. Use `mptrac_update_host` and
+`mptrac_update_device` as appropriate; follow `trac.c` and the API
+reference for the supported call sequence and data ownership.
+Use distinct task identifiers when initializing independent simulations.
 
 ## References
 
