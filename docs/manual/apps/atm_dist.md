@@ -2,16 +2,20 @@
 
 This application calculates the transport deviations of trajectories.
 
-atm_dist can be called by:
-```
-# calling atm_dist
-$ ./atm_dist  <ctl> <dist.tab> <param> <atm1a> <atm1b> [<atm2a> <atm2b> ...]
+```bash
+./atm_dist <ctl> <dist.tab> <param> <atm1a> <atm1b> [<atm2a> <atm2b> ...]
 ```
 The required arguments to run atm_dist are as follows:
 * ctl: is the control (.ctl) file of the trajectory simulation  
 * dist.tab: the output file where the deviations should be written into  
 * param: the deviation parameters to be calculated, for example `absdev`.
 * atm1a and atm1b: the trajectory files that should be compared
+
+Particles are compared pairwise by record position; supply matching
+particle sets in the same order and matching snapshot times. Horizontal
+deviations are distances in kilometres, whereas vertical and quantity
+deviations are signed differences. Supply file pairs in trajectory order
+when calculating relative deviations based on cumulative path lengths.
 
 The simulation time is inferred from the input atmospheric filenames.
 For time-stamped particle files, the expected filename pattern is
@@ -38,10 +42,17 @@ An example command line for running atm_dist looks like as follows:
 ./atm_dist trac.ctl dist_absdev.tab absdev traj_sim1_2017_01_01_00_00_00.tab traj_sim2_2017_01_01_00_00_00.tab
 ```
 
-Note: The command line needs to be adjusted to the respective directories were the files (or executables in case of atm_dist) are located. 
+Set optional filters in the control file, not after the input file pairs:
 
-Additional parameters that can be used when running atm_dist are:
+| Parameter | Purpose | Default |
+| --- | --- | --- |
+| `DIST_LAT0`, `DIST_LAT1` | Latitude bounds [deg] | -1000, 1000 |
+| `DIST_LON0`, `DIST_LON1` | Longitude bounds [deg] | -1000, 1000 |
+| `DIST_Z0`, `DIST_Z1` | Log-pressure altitude bounds [km] | -1000, 1000 |
+| `DIST_ENS` | Ensemble selection | -999 |
+| `DIST_ZSCORE` | Positive threshold for filtering outliers in horizontal and vertical deviations | -999 |
+| `DIST_REL_MIN[iq]` | Minimum sum of absolute quantity values for a valid relative difference | 0 |
 
-DIST_LAT0 -89 DIST_LAT1 89  - The latitude range to be considered    
-DIST_Z0 8 DIST_Z1 16 - The altitude range to be considered   
-DIST_ZSCORE - can be used for filtering outliers
+Relative quantity differences are percentages, normalized by the mean
+of the absolute values in the two files. Values with a denominator
+at or below the configured threshold are excluded from relative statistics.
