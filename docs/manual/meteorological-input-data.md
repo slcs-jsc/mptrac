@@ -1,55 +1,106 @@
 # Meteorological input data
 
-## Introduction
+MPTRAC requires time-resolved meteorological fields to calculate
+trajectories and drive its physical parameterizations. The usual input
+is a series of netCDF files on a rectilinear horizontal grid, with
+either pressure levels or native model levels.
 
-The MPTRAC model needs meteorological input data (winds, temperature,
-...) to perform the trajectory calculations and for other tasks.
+## Input files and configuration
 
- The meteo data should be provided as netCDF files on a regular grid
- (pressure, longitude, latitude). Each time step of the reanalysis
- data should be provided as a separate netCDF file. The time step of
- the corresponding meteo data file is inferred from the filename
- following this naming convention:
+Specify the file prefix with `METBASE` and the interval between
+meteorological snapshots in seconds with `DT_MET` (default 3600).
+For example, hourly ERA5 input can be configured as
 
+```text
+METBASE = meteo/era5
+DT_MET = 3600
+MET_TYPE = 0
 ```
-     <basename>_<YYYY>_<MM>_<DD>_<HH>.nc
-```
 
-At a minimum, MPTRAC needs temperature (netCDF variable name: `T`),
-zonal wind (`U`), and meridional wind (`V`). Additionally, many
-applications need the vertical velocity (`W`), specific humidity (`Q`)
-or relative humidity (`RH`), ozone (`O3`), cloud liquid/rain water
-content (`CLWC`/`CRWC`), cloud ice/snow water content (`CIWC`/`CSWC`),
-and cloud cover (`CC`).
+The corresponding files are named
+`meteo/era5_YYYY_MM_DD_HH.nc`, with one snapshot per file in UTC.
+The standard reader determines validity time from the file name.
+The naming convention has hourly resolution. Supply consecutive
+snapshots covering the simulation interval, including the surrounding
+meteorological times needed for interpolation.
 
-It is also necessary to provide the surface pressure (`LNSP`, `PS`, or
-`SP`) and the surface geopotential height (`Z` or `ZM`). The `Z`
-variable is expected in geopotential units (`m^2 s^-2`) and is always
-converted to surface height in kilometres. The `ZM` variable is
-normally expected to already contain surface height in metres; set
-`MET_GP2Z = 1` if `ZM` instead stores surface geopotential in
-`m^2 s^-2` and should be converted to kilometres during input.
-Optionally,
-the surface temperature (`T2M`), the surface wind components (`U10M`,
-`V10M`), the land-sea mask (`LSM`), and sea surface temperature
-(`SSTK`) are read in.
+`MET_TYPE` selects the input format:
 
-It is possible to provide meteo data on model levels rather than
-pressure levels. In this case, pressure on model levels (`PL`) is
-required as an additional 3-D input variable in order to perform a
-vertical interpolation from model levels to pressure levels.
-Additional native model-level fields, such as pressure (`PL`), zeta
-(`ZETA`), and zeta tendency (`ZETA_DOT`), are read only from netCDF
-meteorological input files. The generic MPTRAC netCDF writer stores the
-pressure-level fields and derived 2-D diagnostics, but not the native
-model-level fields (`PL`, `UL`, `VL`, `WL`, `ZETA`, `ZETA_DOT`). The
-binary and compressed MPTRAC meteo formats are intended as caches for the
-pressure-level fields used by standard trajectory simulations. Workflows
-that require native model-level, zeta, or diabatic-advection fields should
-therefore keep the original netCDF meteorological input files.
+| Value | Format | Extension |
+| --- | --- | --- |
+| 0 (default) | netCDF | .nc |
+| 1 | MPTRAC binary | .bin |
+| 2 | Packed binary | .pck |
+| 3 | ZFP | .zfp |
+| 4 | Zstandard | .zstd |
+| 5 | CMS | .cms |
+| 6 | GRIB (ecCodes build; explicit file input) | varies |
+| 7 | SZ3 | .sz3 |
+| 8 | LZ4 | .lz4 |
 
-See the `tests/data/` directory in the MPTRAC repository for examples
-of meteo data netCDF files used for MPTRAC.
+The standard trajectory file-name generator does not implement a GRIB
+suffix. Convert GRIB to netCDF or a supported MPTRAC cache format before
+using the standard trajectory workflow. Compression formats may require
+optional build dependencies. Binary and compressed caches store
+pressure-level fields and derived diagnostics; retain original netCDF
+files when native model-level advection is needed. The generic netCDF
+writer also does not preserve the native-level fields.
+
+## NetCDF grid and fields
+
+For the default `MET_CONVENTION=0`, three-dimensional fields use
+dimensions (level, lat, lon), optionally preceded by a singleton time
+dimension. Surface fields use the corresponding horizontal dimensions.
+The coordinate variables are `lon` and `lat`, in degrees. Use regularly
+spaced, strictly increasing longitudes and monotonic latitudes within
+−90° to 90°. Pressure levels must be finite and strictly descending
+after input conversion. The internal grid needs at least two points
+in each direction. Consecutive snapshots must have matching grid
+dimensions and coordinates, strictly increasing validity times, and
+matching native-level counts when native-level interpolation is used.
+
+The following table summarizes common input variable names (lowercase
+aliases are also accepted) and expected units:
+
+| Field | Variables | Input units |
+| --- | --- | --- |
+| Temperature | `T` | K |
+| Horizontal wind | `U`, `V` | m/s |
+| Pressure tendency | `W`, `OMEGA` | Pa/s |
+| Surface pressure | `PS`, `SP` or `LNSP` | Pa or natural logarithm of pressure in Pa |
+| Surface geopotential | `Z` | m²/s² |
+| Surface height | `ZM` | m |
+| Specific humidity | `Q` | kg/kg |
+| Relative humidity | `RH` | % |
+| Ozone | `O3` | kg/kg |
+| Cloud condensate | `CLWC`, `CRWC`, `CIWC`, `CSWC` | kg/kg |
+| Cloud cover | `CC` | fraction |
+| Potential vorticity | `PV` | PVU |
+| Near-surface temperature and wind | `T2M`, `U10M`, `V10M` | K, m/s |
+| Land-sea mask and sea surface temperature | `LSM`, `SSTK` | fraction, K |
+| Surface stress and sensible heat flux | `IEWS`, `INSS`, `ISHF` | N/m², W/m² |
+
+Temperature and horizontal winds are mandatory in the netCDF reader.
+Other fields are needed depending on the selected physics and
+diagnostics. In particular, pressure-coordinate trajectories need a
+valid pressure tendency; surface pressure is important for near-ground
+transport and model-level conversion. If surface pressure is missing,
+the reader warns and substitutes the lowest configured pressure level,
+which is not a realistic terrain-following boundary.
+
+MPTRAC converts pressure to hPa and pressure tendency to hPa/s
+internally. Specific humidity and ozone mass mixing ratios are
+converted using molar-mass ratios. Set `MET_RELHUM=1` to use relative
+humidity instead of specific humidity. Surface geopotential is converted
+to height in kilometres; set `MET_GP2Z=1` if `ZM` contains geopotential
+rather than height in metres. Units are determined by the reader's
+conventions, not by arbitrary netCDF unit attributes.
+
+PBL and convection inputs depend on `MET_PBL` and `MET_CAPE`.
+Cloud fields are needed for cloud diagnostics and wet deposition.
+See [model physics](model-physics.md) for process-specific requirements.
+Example netCDF files are available in the repository's
+[tests/data](https://github.com/slcs-jsc/mptrac/tree/master/tests/data).
 
 ## UTM-grid input data
 
@@ -63,8 +114,7 @@ same UTM coordinates in columns 3 and 4.
 The UTM-grid mode is intended for particle dispersion on high-resolution CFD
 model grids. The longitude/latitude grid remains the default recommendation,
 and many diagnostics, chemistry options, climatological corrections, etc.
-assume geographic longitude and latitude. For UTM runs that use such
-parameterizations, `MET_UTM_REF_LAT` and `MET_UTM_REF_LON` must be set in the control
+assume geographic longitude and latitude. For UTM runs, `MET_UTM_REF_LAT` and `MET_UTM_REF_LON` must be set in the control
 file to provide representative geographic reference coordinates in degrees for
 climatological and solar-geometry calculations.
 
@@ -75,116 +125,152 @@ because UTM northing cannot be used as geographic latitude in the Coriolis
 parameter. Supplied PV values are expected in PVU; existing missing values
 remain missing.
 
-## The ECMWF reanalyses
+## Pressure levels and native model levels
 
-### Overview
+`MET_VERT_COORD` describes the vertical structure of the meteorological
+input, independently of the advection coordinate:
 
-As an example, we discuss the use of
+| Value | Input vertical grid |
+| --- | --- |
+| 0 (default) | Pressure levels |
+| 1 | Native levels with explicit three-dimensional pressure |
+| 2 | Native levels with full-level hybrid coefficients |
+| 3 | Native levels with full-level hybrid coefficients and eta-coordinate support |
+| 4 | Native levels with half-level hybrid coefficients |
+
+For mode 1, use `PL` (or `pressure`) in Pa, or `PRESS` in hPa.
+For modes 2–4, supply the hybrid coefficients through `MET_NLEV`,
+`MET_LEV_HYAM` and `MET_LEV_HYBM` when needed. The A coefficients
+are in Pa and the B coefficients are dimensionless. Full-level
+pressure is calculated as
+
+$$
+p = A + B p_s,
+$$
+
+with all pressures expressed in Pa. Mode 4 calculates the full-level
+pressure as the logarithmic mean of adjacent half-level pressures.
+
+Select target pressure levels with `MET_PRESS_LEVEL_DEF` or provide
+`MET_NP` and `MET_P[i]` in hPa, ordered from highest to lowest
+pressure. The model-level reader interpolates fields onto these levels
+for the pressure-based physics modules. Native-level winds are retained
+for the supported native-coordinate advection schemes. See
+[vertical transport coordinates](diabatic-transport.md) for selecting
+the advection mode.
+
+## Predefined pressure level sets
+
+The `MET_PRESS_LEVEL_DEF` parameter allows selection from several
+predefined vertical pressure level sets, based on [ECMWF model level
+definitions](https://confluence.ecmwf.int/display/UDOC/Model+level+definitions). Additional
+near-surface levels have been added (down to ~1045 hPa) to reduce
+extrapolation errors.
+
+By default, `MET_PRESS_LEVEL_DEF = -1`, meaning predefined sets are
+ignored. Sets 0, 1, and 2 are disabled because their near-surface spacing can
+require extrapolation where the local surface pressure exceeds 1013.25 hPa.
+Set 6 is the recommended choice for ERA5-like model-level data. Set 7 keeps
+the coarser ERA-Interim/L60 spacing near the surface and is intended for
+ERA-Interim- and JRA-55-like data.
+
+| MET_PRESS_LEVEL_DEF |  Name  | bottom      | top      | number of levels | notes |
+| ------------------- | ------ | ----------- | -------- | ---------------- | ----- |
+| 0                   |  L137  | disabled    | disabled | disabled         | replaced by set 3 |
+| 1                   |   L91  | disabled    | disabled | disabled         | replaced by set 4 |
+| 2                   |   L60  | disabled    | disabled | disabled         | replaced by set 5 |
+| 3                   |  L137  | 1044.45 hPa | 0.02 hPa | 147              | extended L137 with fine near-surface spacing |
+| 4                   |   L91  | 1044.45 hPa | 0.02 hPa | 101              | extended L91 with fine near-surface spacing |
+| 5                   |   L60  | 1044.45 hPa | 0.01 hPa |  62              | extended L60 |
+| 6                   |  L137  | 1044.45 hPa | 0.01 hPa | 137              | recommended choice for ERA5-like data |
+| 7                   |   L60  | 1046.13 hPa | 0.1 hPa  |  59              | ERA-Interim/JRA-55-like L60 grid with extrapolated lower levels |
+
+Recommended settings for common meteorological data sources:
+
+| Data source | MET_PRESS_LEVEL_DEF | notes |
+| ----------- | ------------------- | ----- |
+| ERA5        | 6                   | recommended choice |
+| ERA-Interim | 7                   | keeps the ERA-Interim/L60-like spacing and 0.1 hPa top |
+| MERRA-2     | 6                   | uses a 0.01 hPa top, matching the native upper model domain |
+| JRA-3Q      | 6                   | uses a 0.01 hPa top for the extended upper model domain |
+| JRA-55      | 7                   | closer to the 60-level, 0.1 hPa-top setup |
+
+## Interpolation and preprocessing
+
+For ordinary pressure-level fields, MPTRAC uses linear interpolation
+in pressure, longitude, latitude and time (bilinear in space for
+surface fields). Latitude is clipped to the input extent, and
+longitude is adjusted to the geographic grid convention. UTM
+horizontal interpolation is clipped to the grid extent. Geographic
+regional longitude coverage must be chosen carefully; adjusting
+longitude does not ensure that a parcel is inside a regional grid.
+
+Pressure and time interpolation can extrapolate when queried outside
+the sampled interval. In contrast, the initial conversion from native
+model levels to pressure levels clips the target pressure to the
+column endpoints before interpolation. NetCDF and GRIB preprocessing
+also fills below-surface fields and derives diagnostics where enabled.
+Choose input coverage and timestep to minimize extrapolation.
+
+For 2-D fields, if a spatial interpolation stencil contains a
+nonfinite value, the nearest grid point is selected. If either of the
+two time-interpolated values is nonfinite, the nearer time is selected.
+This does not guarantee a finite result. The ordinary 3-D interpolator
+does not replace missing values in its stencil. Native-level
+interpolation first locates the vertical coordinate in the surrounding
+columns and interpolates the native-level surfaces in space and time.
+
+## Meteorological data sources
+
+MPTRAC has been used with ERA5, ERA-Interim, MERRA-2, JRA-3Q, JRA-55,
+NCEP/NCAR reanalyses and GFS forecasts. Data must be prepared in the
+input conventions described above; dataset availability does not imply
+that every native file layout is directly supported.
+
+### The ECMWF reanalyses
+
 [ERA5](https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5)
-reanalysis data provided by the European Centre for Medium-Range
-Weather Forecasts (ECMWF) to run the MPTRAC model.
-
-ERA5 provides hourly estimates of a large number of atmospheric, land
-and oceanic climate variables from 1950 to present. The data cover the
-Earth on a 30 km grid (T639 triangular truncation) and resolve the
-atmosphere using 137 levels from the surface up to a height of about
-80 km. ERA5 includes information about uncertainties for all variables
-at reduced spatial and temporal resolutions.
-
-### Download of ECMWF data
-
-The first step is to download the ERA5 data from the
-[Copernicus Climate Change Service (C3S) Climate Date Store](https://cds.climate.copernicus.eu/#!/search?text=ERA5&type=dataset).
-It is recommended to download the data in grib file format at 0.3°x0.3°
-horizontal resolution, on all 137 model levels, and at hourly time
-intervals.
+provides hourly global fields on 137 model levels. For trajectory
+calculations, model-level data are preferable where fine vertical
+sampling is important. Data can be obtained from the
+[Climate Data Store](https://cds.climate.copernicus.eu/).
+Choose horizontal resolution, temporal sampling and target pressure
+levels for the scientific application.
 
 ### Interpolation to pressure levels
 
-The second step is to interpolate the ERA5 data from model levels to
-pressure levels. Here, a set of target pressure levels needs to be
-selected. It is recommended to use a set of 137 pressure levels that
-matches the vertical sampling of the IFS model level data as defined
-by a fixed surface pressure of 1013.25 hPa and
-[ECMWF's a and b level coefficients](https://www.ecmwf.int/en/forecasts/documentation-and-support/137-model-levels).
+For ERA5 model-level input, use MPTRAC's internal conversion described
+above (set 6 is a suitable target grid), or prepare pressure-level
+files externally using [CDO](https://code.mpimet.mpg.de/projects/cdo).
+For external conversion, merge the surface and model-level data and
+use `ml2pl` with the desired target pressures in Pa. For example,
+the following illustrates the conversion on a small pressure grid
+(not a recommended grid for production trajectory calculations):
 
-Potentially, the vertical sampling of the target pressure levels in
-the lower troposphere and the number of levels in the mesosphere can
-be reduced to reduce the amount of data.  However, it is highly
-recommended to add additional target pressure levels in the range of
-1013.25 to about 1045 hPa to avoid extrapolation errors in case the
-actual surface pressure is larger than the standard pressure of
-1013.25 hPa.
-
-The [CDO tools](https://code.mpimet.mpg.de/projects/cdo) can be used
-to perform the vertical interpolation from model levels to pressure
-levels and to convert from grib to netCDF file format. For example:
-
-```
-    # merge surface and model level grib files...
-    cdo -P 8 merge 2020010100_sf.grb 2020010100_ml.grb merge.grib
-
-    # interpolate to pressure levels and create netCDF file...
-    cdo -P 8 -a -f nc -t ecmwf ml2pl,104445,103725,103006,102286,101567,100847,100128,99408.1,98688.6,97969,97249.5,96529.9,95810.4,95090.8,94314,93476.7,92575.7,91608.1,90571.2,89462.2,88279.1,87020,85683.8,84269.6,82777.6,81208.5,79564,77846.6,76060,74208.6,72297.9,70334.7,68326.2,66280.8,64207.6,62116.2,60016.7,57919.3,55834.3,53772,51742,49758.4,47831,45963.2,44153.9,42401.9,40705.8,39064.5,37476.7,35941.1,34456.6,33022,31636.1,30297.6,29005.5,27758.5,26555.6,25395.5,24277.2,23199.5,22161.5,21161.9,20199.7,19273.9,18383.4,17527.3,16704.5,15914,15154.9,14426.2,13727,13056.4,12413.4,11797.1,11206.8,10641.5,10100.5,9582.8,9087.74,8614.5,8161.82,7728.1,7311.87,6911.87,6526.95,6156.07,5798.34,5452.99,5119.9,4799.15,4490.82,4194.93,3911.49,3640.47,3381.74,3135.12,2900.39,2677.35,2465.77,2265.43,2076.1,1897.52,1729.45,1571.62,1423.77,1285.61,1156.85,1037.2,926.34,823.97,729.74,643.34,564.41,492.62,427.59,368.98,316.42,269.54,227.97,191.34,159.28,131.43,107.42,86.9,69.52,54.96,42.88,32.99,24.99,18.61,13.61,9.75,6.83,4.67,3.1,2,1 -selname,lnsp,z,t,u,v,w,q,o3 merge.grib ea5_2020_01_01_00.nc
+```bash
+cdo -P 8 merge 2020010100_sf.grb 2020010100_ml.grb merge.grib
+cdo -P 8 -a -f nc -t ecmwf ml2pl,104445,100000,85000,50000,10000,1000 \
+    -selname,lnsp,z,t,u,v,w,q,o3 merge.grib era5_2020_01_01_00.nc
 ```
 
-## Other meteorological data sets
+Include the additional fields required by the intended physics.
+For production runs, select a sufficiently dense pressure grid
+covering the full vertical domain, including near-surface pressures
+above 1013.25 hPa where needed.
 
-The MPTRAC model has also been used with other meteorological data sets.
+### Other meteorological data sets
 
-The [Modern-Era Retrospective analysis for Research and Applications, Version 2 (MERRA-2)](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/)
-provides data beginning in 1980. It was introduced to replace the
-original MERRA dataset because of the advances made in the
-assimilation system that enable the assimilation of modern
-hyperspectral radiance and microwave observations, along with
-GPS-Radio Occultation datasets. It also uses NASA's ozone profile
-observations that began in late 2004. Additional advances in both the
-GEOS model and the GSI assimilation system are included in
-MERRA-2. The spatial resolution remains about the same (about 50 km in
-the latitudinal direction) as in MERRA.
-
-The [NCEP/NCAR Reanalysis 1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html)
-project is using a state-of-the-art analysis/forecast system to
-perform data assimilation using past data from 1948 to the present. A
-large subset of this data is available from PSL in its original 4
-times daily format and as daily averages. However, the data from
-1948-1957 is a little different, in the regular (non-Gaussian) gridded
-data. That data was done at 8 times daily in the model because the
-inputs available in that era were available at 3Z, 9Z, 15Z, and 21Z,
-whereas the 4x daily data has been available at 0Z, 6Z, 12Z, and
-18Z. These latter times were forecasted and the combined result for
-this early era is 8x daily. The local ingestion process took only the
-0Z, 6Z, 12Z, and 18Z forecasted values, and thus only those were used
-to make the daily time series and monthly means here.
-
-The [Global Forecast System (GFS)](https://www.ncdc.noaa.gov/data-access/model-data/model-datasets/global-forcast-system-gfs)
-is a weather forecast model produced by the National Centers for
-Environmental Prediction (NCEP). Dozens of atmospheric and land-soil
-variables are available through this dataset, from temperatures,
-winds, and precipitation to soil moisture and atmospheric ozone
-concentration. The entire globe is covered by the GFS at a base
-horizontal resolution of 18 miles (28 kilometers) between grid points,
-which is used by the operational forecasters who predict weather out
-to 16 days in the future. Horizontal resolution drops to 44 miles (70
-kilometers) between grid points for forecasts between one week and two
-weeks.
+- [MERRA-2](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/)
+- [JRA-3Q and JRA-55](https://jra.kishou.go.jp/)
+- [NCEP/NCAR Reanalysis 1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html)
+- GFS forecasts
 
 ## Scripts to assist data download and preparation
 
-To assist users in downloading and preparing meteorological input
-data, MPTRAC provides example scripts in the `projects/meteo/`
-directory of the repository. These scripts cover the download and
-basic processing for ERA5, GFS, NCEP/NCAR Reanalysis 1, and MERRA-2
-datasets.
-
-Please note that access to the respective data servers of the
-meteorological centers is required to use these scripts, and
-additional tools such as CDO are necessary for data conversion.
-
-While downloading and converting meteorological data files for use
-with MPTRAC is often the most challenging step for new users, these
-scripts are intended to simplify the process and serve as a helpful
-starting point.
+The repository's [projects/meteo](https://github.com/slcs-jsc/mptrac/tree/master/projects/meteo)
+directory contains example download and preprocessing scripts. Access
+to the data providers and external conversion tools such as CDO may
+be required.
 
 ## MeteoCloud data archive in Jülich
 
@@ -196,8 +282,8 @@ are stored in the
 in Jülich. Please contact us in order to inquire about getting access
 to the data.
 
-## Interoperability with CLaMS data 
+## Interoperability with CLaMS data
 
-MPTRAC can read meteorological data that follows the data format
-guidelines for the CLaMS Lagrangian transport model. See the page on
-[diabatic transport](diabatic-transport.md) for further details.
+CLaMS input uses a different file naming and field convention.
+See [vertical transport coordinates](diabatic-transport.md#set-up-for-diabatic-transport-calculations)
+for the configuration.
