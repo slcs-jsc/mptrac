@@ -472,83 +472,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#pbl-turbulence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PBL turbulence
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#long-lived-tracer-chemistry-and-decay" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Long-lived tracer chemistry and decay
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#age-of-air-reference-clock" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Age-of-air reference clock
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#oh-and-h2o2-chemistry" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        OH and H2O2 chemistry
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#wet-deposition" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Wet deposition
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#dry-deposition" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Dry deposition
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#radionuclide-deposition" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Radionuclide deposition
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1180,83 +1103,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#pbl-turbulence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PBL turbulence
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#long-lived-tracer-chemistry-and-decay" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Long-lived tracer chemistry and decay
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#age-of-air-reference-clock" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Age-of-air reference clock
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#oh-and-h2o2-chemistry" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        OH and H2O2 chemistry
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#wet-deposition" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Wet deposition
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#dry-deposition" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Dry deposition
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#radionuclide-deposition" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Radionuclide deposition
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1330,43 +1176,21 @@ then uses its default settings and any command-line overrides.</p>
                INIT_RELZ0 0.0 INIT_RELZ1 1.2 INIT_DRELZ 0.2
 </code></pre>
 <h2 id="finding-process-specific-parameters">Finding process-specific parameters</h2>
-<p>The following sections point to the main descriptions of model processes,
-input requirements, and output conventions. Consult Doxygen for the full
-parameter reference and the relevant <a href="../applications/">application</a> for
-program-specific usage.</p>
+<p>For details on configuring individual processes and outputs, see the
+following sections of the manual:</p>
 <ul>
-<li><a href="../meteorological-input-data/">Meteorological input data</a></li>
-<li><a href="../model-physics/#advection">Advection and timestep selection</a></li>
-<li><a href="../diabatic-transport/">Diabatic and eta-coordinate transport</a></li>
-<li><a href="../model-physics/#isosurface-transport-and-balloon-forcing">Isosurface transport and balloon forcing</a></li>
-<li><a href="../model-output-data/#output-configuration-and-scheduling">Output configuration and scheduling</a></li>
-<li><a href="../model-output-data/#sample-data">Sample output</a></li>
-<li><a href="../parallelization/">Parallel execution and random-number streams</a></li>
+<li><a href="../meteorological-input-data/">Meteorological input data</a>.</li>
+<li><a href="../model-physics/">Model physics</a>: advection, isosurface transport,
+  diffusion, convection, mixing, chemistry, deposition, and boundary
+  conditions.</li>
+<li><a href="../diabatic-transport/">Diabatic and eta-coordinate transport</a>.</li>
+<li><a href="../model-output-data/">Model output data</a>: output scheduling,
+  diagnostic quantities, and file formats.</li>
+<li><a href="../parallelization/">Parallelization</a>: MPI, OpenMP, OpenACC, and
+  random-number streams.</li>
+<li><a href="../applications/">Applications and workflows</a>: program-specific usage.</li>
 </ul>
-<h2 id="pbl-turbulence">PBL turbulence</h2>
-<p>See <a href="../model-physics/#turbulent-diffusion">turbulent diffusion</a> for Hanna-PBL,
-fixed-K diffusion, compatibility restrictions, and internal timesteps.</p>
-<h2 id="long-lived-tracer-chemistry-and-decay">Long-lived tracer chemistry and decay</h2>
-<p>See <a href="../model-physics/#long-lived-tracer-chemistry">long-lived tracer chemistry</a>
-and <a href="../model-physics/#exponential-decay">exponential decay</a>.</p>
-<h2 id="age-of-air-reference-clock">Age-of-air reference clock</h2>
-<p>See <a href="../model-physics/#age-of-air-reference-clock">age-of-air reference clock</a>
-for the <code>aoa</code> quantity and boundary-reset criteria.</p>
-<h2 id="oh-and-h2o2-chemistry">OH and H2O2 chemistry</h2>
-<p>See <a href="../model-physics/#hydroxyl-chemistry">hydroxyl chemistry</a> and
-<a href="../model-physics/#aqueous-so2-oxidation-by-h2o2">aqueous SO2 oxidation</a>
-for activation, coefficients, climatologies, and plume corrections.</p>
-<h2 id="wet-deposition">Wet deposition</h2>
-<p>See <a href="../model-physics/#wet-deposition">wet deposition</a> for scavenging
-parameters and precipitation assumptions.</p>
-<h2 id="dry-deposition">Dry deposition</h2>
-<p>See <a href="../model-physics/#dry-deposition">dry deposition</a> for the deposition
-modes, velocity, and geometric surface layer.</p>
-<h2 id="radionuclide-deposition">Radionuclide deposition</h2>
-<p>See <a href="../model-physics/#radionuclide-decay-and-deposition">radionuclide decay and deposition</a>
-for the physical processes and restrictions, and
-<a href="../model-output-data/#radionuclide-deposition-data">radionuclide deposition data</a>
-for grid configuration, output formats, and a complete configuration example.</p>
+<p>For the complete parameter reference, consult the Doxygen manual linked above.</p>
 
 
 
