@@ -1,23 +1,9 @@
 # Profiling
 
-## Introduction
-
-In software engineering, *profiling* is a form of dynamic program
-analysis that measures, for example, the space (memory) or time
-complexity of a program, the usage of particular instructions, or the
-frequency and duration of function calls. Most commonly, profiling
-information serves to aid program optimization.
-
-Profiling is achieved by instrumenting either the program's source
-code or its binary executable with a tool called a profiler (or code
-profiler). Profilers may use a number of different techniques, such as
-event-based, statistical, instrumentation-based, and simulation
-methods.
-
-Profilers use a wide variety of techniques to collect data, including
-hardware interrupts, code instrumentation, instruction set simulation,
-operating system hooks, and performance counters. Profilers are
-commonly used in the performance engineering process.
+Use the built-in timers to identify expensive model components before
+investigating individual CPU functions or GPU kernels with a profiler.
+Compare runs with equivalent inputs, physics, output settings and
+parallel configurations.
 
 ## Timers in MPTRAC
 
@@ -25,7 +11,7 @@ A set of timers has been directly implemented in the `trac` tool. In
 addition to the runtime for different parts of the code, estimates of
 memory usage and problem size are also reported.
 
-An example of output reported by the `trac` tool:
+Excerpt from an illustrative `trac` timer report:
 
 ```
 SIZE_NP = 10000
@@ -37,54 +23,7 @@ MEMORY_CLIM = 15.3182 MByte
 MEMORY_METEO = 7408.74 MByte
 TIMER_ALLOC = 0.000 s    (min= 6.9767e-05 s, mean= 6.9767e-05 s, max= 6.9767e-05 s, n= 1)
 TIMER_READ_CTL = 0.007 s    (min= 0.00717609 s, mean= 0.00717609 s, max= 0.00717609 s, n= 1)
-TIMER_READ_CLIM = 0.025 s    (min= 0.0254529 s, mean= 0.0254529 s, max= 0.0254529 s, n= 1)
-TIMER_READ_ATM = 0.028 s    (min= 0.0275215 s, mean= 0.0275215 s, max= 0.0275215 s, n= 1)
-TIMER_MODULE_TIMESTEPS_INIT = 0.002 s    (min= 0.002085 s, mean= 0.002085 s, max= 0.002085 s, n= 1)
-TIMER_GET_MET = 0.026 s    (min= 1.546e-06 s, mean= 1.76945e-05 s, max= 0.00997372 s, n= 1444)
-TIMER_READ_MET_GRID = 0.003 s    (min= 0.000771007 s, mean= 0.000873196 s, max= 0.000986955 s, n= 4)
-TIMER_READ_MET_SURFACE = 0.219 s    (min= 0.0519605 s, mean= 0.0547709 s, max= 0.0580699 s, n= 4)
-TIMER_READ_MET_LEVELS = 5.490 s    (min= 1.30604 s, mean= 1.37255 s, max= 1.39654 s, n= 4)
-TIMER_READ_MET_EXTRAPOLATE = 0.253 s    (min= 0.0239204 s, mean= 0.06324 s, max= 0.103068 s, n= 4)
-TIMER_READ_MET_POLAR_WINDS = 0.006 s    (min= 0.00125896 s, mean= 0.00153137 s, max= 0.00172609 s, n= 4)
-TIMER_READ_MET_PERIODIC = 0.002 s    (min= 0.000341735 s, mean= 0.000458583 s, max= 0.000582423 s, n= 4)
-TIMER_READ_MET_GEOPOT = 1.594 s    (min= 0.394668 s, mean= 0.398482 s, max= 0.402873 s, n= 4)
-TIMER_READ_MET_PV = 0.238 s    (min= 0.0565131 s, mean= 0.0594941 s, max= 0.0644101 s, n= 4)
-TIMER_READ_MET_PBL = 0.122 s    (min= 0.0269698 s, mean= 0.0306072 s, max= 0.0331155 s, n= 4)
-TIMER_READ_MET_TROPO = 0.737 s    (min= 0.183587 s, mean= 0.184353 s, max= 0.18602 s, n= 4)
-TIMER_READ_MET_CLOUD = 0.085 s    (min= 0.0204375 s, mean= 0.0213186 s, max= 0.0221769 s, n= 4)
-TIMER_READ_MET_CAPE = 2.116 s    (min= 0.517294 s, mean= 0.528923 s, max= 0.549389 s, n= 4)
-TIMER_READ_MET_OZONE = 0.122 s    (min= 0.020632 s, mean= 0.0305517 s, max= 0.041007 s, n= 4)
-TIMER_MODULE_CHEM_INIT = 0.000 s    (min= 0.000247314 s, mean= 0.000247314 s, max= 0.000247314 s, n= 1)
-TIMER_MODULE_TIMESTEPS = 0.302 s    (min= 2.6811e-05 s, mean= 0.000209307 s, max= 0.000455049 s, n= 1441)
-TIMER_MODULE_POSITION = 0.629 s    (min= 5.9016e-05 s, mean= 0.000218254 s, max= 0.000583772 s, n= 2882)
-TIMER_MODULE_ADVECT = 1.685 s    (min= 0.000162452 s, mean= 0.00116961 s, max= 0.00311676 s, n= 1441)
-TIMER_MODULE_DIFF_TURB = 1.742 s    (min= 0.000707676 s, mean= 0.00120864 s, max= 0.00243357 s, n= 1441)
-TIMER_MODULE_DIFF_MESO = 1.544 s    (min= 0.000488041 s, mean= 0.00107166 s, max= 0.00232684 s, n= 1441)
-TIMER_MODULE_CONVECTION = 0.962 s    (min= 0.000295857 s, mean= 0.000667748 s, max= 0.00142307 s, n= 1441)
-TIMER_MODULE_METEO = 0.014 s    (min= 0.00228027 s, mean= 0.0035394 s, max= 0.00568389 s, n= 4)
-TIMER_MODULE_BOUND_COND = 0.916 s    (min= 4.1641e-05 s, mean= 0.000317876 s, max= 0.000974128 s, n= 2882)
-TIMER_MODULE_DECAY = 0.427 s    (min= 0.000157237 s, mean= 0.000296458 s, max= 0.000618609 s, n= 1441)
-TIMER_MODULE_MIXING = 2.408 s    (min= 0.0298906 s, mean= 0.0329851 s, max= 0.0553491 s, n= 73)
-TIMER_MODULE_CHEM_GRID = 1.744 s    (min= 0.000420581 s, mean= 0.00121059 s, max= 0.00318095 s, n= 1441)
-TIMER_MODULE_OH_CHEM = 1.873 s    (min= 0.000114869 s, mean= 0.00129959 s, max= 0.00288309 s, n= 1441)
-TIMER_MODULE_H2O2_CHEM = 0.776 s    (min= 5.8315e-05 s, mean= 0.00053884 s, max= 0.00215969 s, n= 1441)
-TIMER_MODULE_TRACER_CHEM = 2.582 s    (min= 1.9956e-05 s, mean= 0.00179167 s, max= 0.0040358 s, n= 1441)
-TIMER_MODULE_WET_DEPO = 0.532 s    (min= 1.9342e-05 s, mean= 0.000369044 s, max= 0.000838083 s, n= 1441)
-TIMER_MODULE_DRY_DEPO = 0.453 s    (min= 2.7147e-05 s, mean= 0.000314659 s, max= 0.000882621 s, n= 1441)
-TIMER_WRITE_ATM = 0.192 s    (min= 0.0456917 s, mean= 0.0480724 s, max= 0.049666 s, n= 4)
-TIMER_WRITE_GRID = 0.328 s    (min= 0.0776646 s, mean= 0.0819251 s, max= 0.0879495 s, n= 4)
-TIMER_WRITE_CSI = 1.025 s    (min= 0.000456732 s, mean= 0.000711579 s, max= 0.00215784 s, n= 1441)
-TIMER_WRITE_ENS = 0.003 s    (min= 0.000652666 s, mean= 0.000704509 s, max= 0.000817902 s, n= 4)
-TIMER_WRITE_PROF = 5.827 s    (min= 0.000380689 s, mean= 0.0040439 s, max= 0.0294752 s, n= 1441)
-TIMER_WRITE_SAMPLE = 0.024 s    (min= 9.81003e-07 s, mean= 1.65024e-05 s, max= 0.0191332 s, n= 1441)
-TIMER_WRITE_STATION = 0.620 s    (min= 0.000347288 s, mean= 0.000430191 s, max= 0.00285026 s, n= 1441)
-TIMER_WRITE_VTK = 0.152 s    (min= 0.0374231 s, mean= 0.0378852 s, max= 0.0385151 s, n= 4)
-TIMER_FREE = 0.098 s    (min= 0.0981576 s, mean= 0.0981576 s, max= 0.0981576 s, n= 1)
-TIMER_GROUP_MEMORY = 0.098 s
-TIMER_GROUP_INPUT = 5.798 s
-TIMER_GROUP_PHYSICS = 18.593 s
-TIMER_GROUP_METPROC = 5.276 s
-TIMER_GROUP_OUTPUT = 8.171 s
+...
 TIMER_TOTAL = 37.936 s
 ```
 
@@ -94,8 +33,9 @@ tasks. `SIZE_OMP_THREADS` refers to the number of OpenMP threads per
 MPI task. `SIZE_ACC_DEVICES` refers to the number of GPU devices per
 MPI task.
 
-The memory requirements have been derived by analyzing the data
-structures used in the code and are not based on measurements.
+The memory figures estimate allocated data structures rather than
+measured peak resident or GPU memory. Timer sums are not necessarily
+synchronized wall-clock times across MPI ranks or GPU operations.
 
 Some timers are zero or not shown because the corresponding modules
 have not been used in this run.
@@ -141,30 +81,18 @@ Each sample counts as 0.01 seconds.
 
 ## Profiling of GPU runs
 
-GPU profiling is enabled by means of NVIDIA Nsight Systems. To see
-NVTX markers in the timeline, set `NVTX = 1` in the Makefile before
-compilation.
+Use NVIDIA Nsight Systems with a GPU build to examine GPU kernels,
+OpenACC activity and host/device transfers. For example:
 
-Here is an example of how to enable Nsight Systems profiling in a job
-script:
-
-```
-    #### Nsight Systems notes                                                                                                                                                                                            
-    # For MPI profiling add "mpi" to the trace list:                                                                                                                                                                    
-    #     --trace=nvtx,osrt,openacc,mpi                                                                                                                                                                                     
-    # to start profiling after x sec add "--delay x":                                                                                                                                                                   
-    #     nsys profile -o wodiff --delay 5 ...      starts after 5 sec                                                                                                                                               
-    # To limit the profiling to x sec add "--duration x":                                                                                                                                                               
-    #     nsys profile -o wodiff --delay 7 ...      limits the profiling to 7 sec                                                                                                                                    
-
-    # Calculate trajectories...                                                                                                                                                                     
-    nsys profile -f true -o wodiff --trace=nvtx,osrt,openacc --stats=true \
-        $trac/trac data/dirlist trac.ctl atm_split.tab ATM_BASENAME atm | tee data/log_trac.txt
+```bash
+nsys profile -o trac_profile --trace=cuda,openacc,osrt \
+    ./trac data/dirlist trac.ctl atm_split.tab
 ```
 
-After the execution, you can visualize `.qdrep`-files in
-`nsys-ui`. Refer to the Nsight Systems manual for other useful
-options.
+Add `mpi` to the trace list for MPI profiling when supported by the
+installed Nsight Systems version. Use `--delay` or `--duration` to
+restrict profiling to the relevant portion of the run. Open the
+resulting report in Nsight Systems or inspect it using `nsys stats`.
 
 ## Further reading
 
