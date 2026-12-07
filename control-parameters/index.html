@@ -1166,15 +1166,11 @@ mandatory. Array indices start counting from zero, i.e, <code>a[0]</code>, <code
                INIT_LAT0 -40.59 INIT_LAT1 -40.59
 </code></pre>
 <p>Command line arguments take precedence over values provided in the
-control parameter file.</p>
+control parameter file. This allows individual settings to be varied
+for sensitivity studies without modifying the control file.</p>
 <p>To run an application without a control parameter file, pass <code>-</code> instead
 of the control file name (<code>trac.ctl</code> in the example above). The application
 then uses its default settings and any command-line overrides.</p>
-<p>This mechanism is also useful for short sensitivity studies. For example, a release layer can be defined in relative PBL coordinates without editing the control file permanently:</p>
-<pre><code>./atm_init trac.ctl data/atm_init.tab \
-               INIT_T0 360547200 INIT_T1 360547200 \
-               INIT_RELZ0 0.0 INIT_RELZ1 1.2 INIT_DRELZ 0.2
-</code></pre>
 <h2 id="finding-process-specific-parameters">Finding process-specific parameters</h2>
 <p>For details on configuring individual processes and outputs, see the
 following sections of the manual:</p>
