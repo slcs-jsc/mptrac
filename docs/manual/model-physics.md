@@ -370,6 +370,12 @@ particle representation and mixing weights reflect the intended air fractions.
 The resulting `aoa` is an effective mean clock timestamp, not an individual
 particle's literal last contact time. It does not retain the full age spectrum.
 
+Particle output stores `aoa` as a timestamp. Grid and ensemble statistics
+of `aoa` likewise describe reference timestamps, not elapsed ages. At a
+common observation time, subtract the mean timestamp from that time to
+obtain mean elapsed age; the standard deviation is unchanged and is
+expressed in seconds.
+
 ## Convection
 
 MPTRAC's Extreme Convection Parameterization (ECP) represents unresolved
