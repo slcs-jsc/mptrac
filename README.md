@@ -174,13 +174,14 @@ Pay special attention to the following settings:
 
 Once the Makefile is configured, compile the code using:
 
-    make [-j]
+    make -j
 
 To verify the installation, run the test suite:
 
     make check
 
-This will execute a series of tests sequentially. If any test fails,
+This runs the default regression tests. See [tests/README.md](tests/README.md)
+for optional test suites and their requirements. If any test fails,
 check the log messages for further details.
 
 ### Running an example simulation
@@ -207,6 +208,10 @@ Follow these steps to run the example simulation:
 ```
     ./run.sh
 ```
+
+The script requires gnuplot and recreates its local `data/` and `plots/`
+directories on each run. See the [Quickstart tutorial](https://slcs-jsc.github.io/mptrac/quickstart/)
+for a step-by-step explanation.
 
 The `run.sh` script outlines the necessary steps to invoke MPTRAC
 programs such as `atm_init` (for initializing trajectory seeds),
