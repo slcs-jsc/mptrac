@@ -141,7 +141,7 @@ backends is not guaranteed.
 
 For system-specific compilers, MPI implementations, GPU allocation and
 batch scripts, consult the documentation of the target HPC system.
-At JSC, see the [HPC system documentation](https://apps.fz-juelich.de/jsc/hps/).
+At JSC, see the [HPC system documentation](https://www.fz-juelich.de/en/jsc/services/user-support/using-systems).
 
 ## Further Reading
 
