@@ -19,7 +19,7 @@ MET_TYPE = 0
 
 The corresponding files are named
 `meteo/era5_YYYY_MM_DD_HH.nc`, with one snapshot per file in UTC.
-The standard reader determines validity time from the file name.
+The standard netCDF reader determines validity time from the file name.
 The naming convention has hourly resolution. Supply consecutive
 snapshots covering the simulation interval, including the surrounding
 meteorological times needed for interpolation.
@@ -49,8 +49,10 @@ writer also does not preserve the native-level fields.
 ## NetCDF grid and fields
 
 For the default `MET_CONVENTION=0`, three-dimensional fields use
-dimensions (level, lat, lon), optionally preceded by a singleton time
+dimensions `(level, lat, lon)`, optionally preceded by a singleton time
 dimension. Surface fields use the corresponding horizontal dimensions.
+`MET_CONVENTION=1` supports the alternative dimension order
+`(lon, lat, level)`, also with an optional leading time dimension.
 The coordinate variables are `lon` and `lat`, in degrees. Use regularly
 spaced, strictly increasing longitudes and monotonic latitudes within
 −90° to 90°. For pressure-level netCDF input, the vertical coordinate is in Pa.
@@ -68,7 +70,8 @@ aliases are also accepted) and expected units:
 | Temperature | `T` | K |
 | Horizontal wind | `U`, `V` | m/s |
 | Pressure tendency | `W`, `OMEGA` | Pa/s |
-| Surface pressure | `PS`, `SP` or `LNSP` | Pa or natural logarithm of pressure in Pa |
+| Surface pressure | `PS`, `SP` | Pa |
+| Logarithm of surface pressure | `LNSP` | Natural logarithm of pressure in Pa |
 | Surface geopotential | `Z` | m²/s² |
 | Surface height | `ZM` | m |
 | Specific humidity | `Q` | kg/kg |
@@ -109,22 +112,19 @@ For special-purpose local applications, MPTRAC can also read meteo data on
 a regular UTM grid. This mode is enabled with `MET_COORD_TYPE = 1`. In this
 case, the horizontal coordinate variables in the netCDF files are expected
 to be `x` and `y`, given as UTM easting and northing in metres, instead of
-`lon` and `lat` in degrees. Air parcel input and output files then use the
+`lon` and `lat` in degrees. ASCII air parcel input and output files then use the
 same UTM coordinates in columns 3 and 4.
 
 The UTM-grid mode is intended for particle dispersion on high-resolution CFD
-model grids. The longitude/latitude grid remains the default recommendation,
-and many diagnostics, chemistry options, climatological corrections, etc.
-assume geographic longitude and latitude. For UTM runs, `MET_UTM_REF_LAT` and `MET_UTM_REF_LON` must be set in the control
-file to provide representative geographic reference coordinates in degrees for
-climatological and solar-geometry calculations.
+model grids. Many diagnostics and physical parameterizations assume geographic
+coordinates. For UTM runs, `MET_UTM_REF_LAT` and `MET_UTM_REF_LON`
+provide representative geographic reference coordinates in degrees for
+climatological and solar-geometry calculations. MPI spatial domain
+decomposition is currently restricted to geographic grids.
 
-MPTRAC uses a PV field supplied in netCDF or binary meteorological input on
-either geographic or UTM grids. Internally derived PV is supported only on
-geographic grids. If PV is absent from UTM input, the PV field is set to `NaN`
-because UTM northing cannot be used as geographic latitude in the Coriolis
-parameter. Supplied PV values are expected in PVU; existing missing values
-remain missing.
+Supplied potential vorticity (PV) is retained on both geographic and UTM
+grids. Internal PV calculation is restricted to geographic grids; absent
+PV in UTM netCDF input is represented by `NaN`.
 
 ## Pressure levels and native model levels
 
@@ -169,8 +169,8 @@ the advection mode.
 The `MET_PRESS_LEVEL_DEF` parameter allows selection from several
 predefined vertical pressure level sets, based on [ECMWF model level
 definitions](https://confluence.ecmwf.int/display/UDOC/Model+level+definitions). Additional
-near-surface levels have been added (down to ~1045 hPa) to reduce
-extrapolation errors.
+near-surface levels extend to approximately 1045 hPa to cover regions
+with high surface pressure.
 
 By default, `MET_PRESS_LEVEL_DEF = -1`, meaning predefined sets are
 ignored. Sets 0, 1, and 2 are disabled because their near-surface spacing can
@@ -228,11 +228,10 @@ columns and interpolates the native-level surfaces in space and time.
 ## Meteorological data sources
 
 MPTRAC has been used with ERA5, ERA-Interim, MERRA-2, JRA-3Q, JRA-55,
-NCEP/NCAR and NCEP/DOE reanalyses, and GFS, IFS and AIFS forecasts. Data must be prepared in the
-input conventions described above; dataset availability does not imply
-that every native file layout is directly supported.
+NCEP/NCAR and NCEP/DOE reanalyses, and GFS, IFS and AIFS forecasts.
+Prepare the data according to the input conventions described above.
 
-### The ECMWF reanalyses
+### ERA5
 
 [ERA5](https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5)
 provides hourly global fields on 137 model levels. For trajectory
@@ -241,8 +240,6 @@ sampling is important. Data can be obtained from the
 [Climate Data Store](https://cds.climate.copernicus.eu/).
 Choose horizontal resolution, temporal sampling and target pressure
 levels for the scientific application.
-
-### Interpolation to pressure levels
 
 For ERA5 model-level input, use MPTRAC's internal conversion described
 above (set 6 is a suitable target grid), or prepare pressure-level
@@ -265,6 +262,7 @@ above 1013.25 hPa where needed.
 
 ### Other meteorological data sets
 
+- [ERA-Interim](https://www.ecmwf.int/en/forecasts/dataset/ecmwf-reanalysis-interim)
 - [MERRA-2](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/)
 - [JRA-3Q and JRA-55](https://jra.kishou.go.jp/)
 - [NCEP/NCAR Reanalysis 1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html)
