@@ -33,7 +33,9 @@ For periodic output, the corresponding time interval (`ATM_DT_OUT`,
 `ENS_DT_OUT`, or `VTK_DT_OUT`) must be finite and positive, in seconds.
 Choose intervals that are integer multiples of `DT_MOD`; incompatible
 intervals produce warnings. Disabled outputs do not require a valid
-interval. Enabled snapshot outputs also write at `T_STOP`, subject to
+interval. Periodic outputs are scheduled at absolute model times that
+are multiples of their output interval, not relative to the release time.
+Enabled snapshot outputs also write at `T_STOP`, subject to
 the availability of observations for CSI.
 
 Profile and sample output instead follow the times in their observation
@@ -79,18 +81,17 @@ the horizontal coordinates are easting and northing in metres.
 
 The second column contains the log-pressure altitude
 
-\[
+$
 z = H_0 \ln\left(\frac{P_0}{p}\right),
-\]
+$
 
-where \(p\) is pressure, \(H_0 = 7.0\,\mathrm{km}\) is a fixed scale
-height, and \(P_0 = 1013.25\,\mathrm{hPa}\) is a fixed reference
-pressure. Conversely, ASCII input is converted to the internal pressure
-coordinate using \(p = P_0 \exp(-z / H_0)\). This log-pressure altitude
+where $p$ is pressure, $H_0$ is the fixed scale height of 7 km,
+and $P_0$ is the reference pressure of 1013.25 hPa. Conversely,
+ASCII input is converted to pressure using $p = P_0 \exp(-z / H_0)$. This log-pressure altitude
 is derived from pressure and is not a geometric or geopotential height. Binary
 and netCDF particle files store pressure directly.
 
-| ATM_TYPE | output format                                |
+| ATM_TYPE_OUT | output format                                |
 |----------|----------------------------------------------|
 | 0        | ASCII (default)                              |
 | 1        | binary                                       |
@@ -109,13 +110,17 @@ release times are not represented by that coordinate.
 ## Gridded data
 
 Gridded output aggregates particles on a regular longitude × latitude ×
-log-pressure altitude grid. Particle mass is used to calculate column
-density and, with meteorological data, the corresponding volume mixing
-ratio (VMR). If a particle VMR quantity is configured, its cell mean is
-reported separately.
+log-pressure altitude grid. Particle mass is used to calculate column density (mass divided by
+horizontal cell area). With meteorological temperature and a positive
+`MOLMASS`, MPTRAC also estimates implicit volume mixing ratio (VMR)
+using air density at the cell centre and the layer thickness. This is
+a layer-mean approximation, not an integral of air mass over the layer.
+If the particle quantity `vmr` is configured, its cell mean is reported
+separately.
 
 A single vertical layer can represent a total column over the selected
-altitude range. A longitude band can be used to calculate zonal statistics.
+altitude range. A single longitude cell spanning the full longitude range can be used
+to calculate zonal statistics.
 The `GRID_*` parameters define the grid and output settings. `GRID_TYPE`
 selects ASCII or netCDF; files follow the pattern
 `<GRID_BASENAME>_YYYY_MM_DD_HH_MM_SS.<ext>`.
@@ -240,6 +245,22 @@ GRID_LAT1 = -25
 GRID_NY = 60
 ```
 
+## Observation input for CSI, profile and sample data
+
+`CSI_OBSFILE`, `PROF_OBSFILE` and `SAMPLE_OBSFILE` specify observation
+files in a common format. `OBS_TYPE=0` selects ASCII with five columns:
+
+```text
+time altitude longitude latitude observation
+```
+
+Time is in seconds since 2000-01-01 00:00 UTC, altitude in kilometres
+(log-pressure altitude), and horizontal coordinates in degrees.
+The last column contains the observed value (its meaning depends on
+the application). `OBS_TYPE=1` selects netCDF with dimension `nobs`
+and variables `time`, `alt`, `lon`, `lat`, and `obs`.
+Records must be sorted by nondecreasing time.
+
 ## CSI data
 
 CSI output compares modeled column densities with observations on a regular
@@ -307,8 +328,9 @@ Station output records particles within a horizontal search radius of a
 specified station location, regardless of altitude. `STAT_LON`, `STAT_LAT`,
 and `STAT_R` define the location and search radius; `STAT_T0` and `STAT_T1`
 define the time range. The
-particle quantity `stat` tracks whether a particle has already been
-recorded, preventing repeat records across model steps. This output has
+optional particle quantity `stat` tracks whether a particle has already
+been recorded, preventing repeat records across model steps. Without
+this quantity, repeat records are possible. This output has
 been used in backward-trajectory estimates of volcanic emissions
 (Hoffmann et al., 2016; Wu et al., 2017, 2018). The `STAT_*` parameters
 configure station output.
