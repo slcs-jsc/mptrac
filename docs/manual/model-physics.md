@@ -645,7 +645,7 @@ constant velocity, including when aerosol quantities are present.
 
 For both modes, the loss uses the deposition velocity $v_{dep}$, each
 particle's signed time step $\Delta t$, and the surface layer depth
-$\Delta z=\texttt{DRY\_DEPO\_DZ}$:
+$\Delta z$, specified by `DRY_DEPO_DZ`:
 
 $$
 \begin{equation}
@@ -858,12 +858,18 @@ m(t+\Delta t)=m(t)\mathrm{exp} \left ( -\frac{\Delta t}{t_e} \right ).
 \end{equation}
 $$
 
-The e-folding lifetime $t_e$ is specified by `TDEC_TROP` and
-`TDEC_STRAT`, both in seconds. Both zero values disable this module;
-both must be finite and positive to enable it. MPTRAC blends the two
-lifetimes as $t_e=w\,\texttt{TDEC\_TROP}+(1-w)\,\texttt{TDEC\_STRAT}$,
-with a smooth transition extending 1 km on either side of the tropopause
-in log-pressure altitude (2 km total). It applies the factor to configured generic mass `m`
+The tropospheric and stratospheric e-folding lifetimes $\tau_\mathrm{trop}$
+and $\tau_\mathrm{strat}$ are specified by `TDEC_TROP` and `TDEC_STRAT`,
+respectively, in seconds. Both zero values disable this module; both
+must be finite and positive to enable it. The effective lifetime is
+
+$$
+t_e = w\,\tau_\mathrm{trop} + (1-w)\,\tau_\mathrm{strat},
+$$
+
+where the tropospheric weight $w$ varies smoothly across a transition
+extending 1 km on either side of the tropopause in log-pressure altitude
+(2 km total). It applies the factor to configured generic mass `m`
 and volume mixing ratio `vmr`; for mass it also accumulates
 `mloss_decay` and `loss_rate` when present. This process is independent
 of `TRACER_CHEM` and of the radionuclide activity-decay module. Signed
