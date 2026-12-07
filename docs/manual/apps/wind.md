@@ -34,17 +34,15 @@ Physics*, 102(1), 211–224.
 ## Usage
 
 ```bash
-./wind <ctl> <metbase>
+./wind <ctl> <metbase> [KEY VALUE ...]
 ```
 
-The required parameters are:
-
-* ctl: the control parameter file
-* metbase: the basename of the output file
+The control file specifies the synthetic fields. The output is named
+`<metbase>_YYYY_MM_DD_HH.nc`, using the validity time.
 
 ## Optional control parameters
 
-* WIND_T0: time step of meteo data (default: 0 s)
+* WIND_T0: validity time in seconds since 2000-01-01 00:00 UTC (default: 0 s)
 * WIND_NX: number of longitudes (default: 360, minimum: 2)
 * WIND_NY: number of latitudes (default: 181, minimum: 2)
 * WIND_NZ: number of pressure levels (default: 61, minimum: 2)
@@ -76,7 +74,7 @@ The required parameters are:
 ## Perturbation formula
 
 The perturbations are deterministic and are applied only when at least one
-amplitude is nonzero. With longitude `lambda`, latitude `phi`, and level index
+amplitude is nonzero. With longitude `lambda`, latitude `phi`, wavenumber `K = WIND_PERT_K`, and level index
 `i` (from 0 to `WIND_NZ - 1`), define `T = cos(phi)^2` and
 `H = 0.75 + 0.25 cos(2 pi i / (WIND_NZ - 1))`. Angles are in radians. The
 three-dimensional wind receives these additions before output:
