@@ -137,21 +137,11 @@ draws received by an individual particle and its trajectory. Bitwise
 reproducibility across different parallel configurations or RNG
 backends is not guaranteed.
 
-## Supercomputers in Jülich
+## HPC execution
 
-The JUWELS Cluster module has 2271 standard compute nodes, each with
-48 CPU cores and 96 GiB of memory. Simultaneous multithreading provides
-up to 96 hardware threads per node. The JUWELS Booster module has 936
-compute nodes, each with 48 CPU cores, 512 GiB of memory, and four
-NVIDIA A100 GPUs. See the [JUWELS hardware
-configuration](https://apps.fz-juelich.de/jsc/hps/juwels/configuration.html)
-for details.
-
-Examples of job scripts and resource requests are available in the
-[JUWELS batch-system documentation](https://apps.fz-juelich.de/jsc/hps/juwels/batchsystem.html).
-
-Alternatively, MPTRAC has also been used on the [JURECA-DC
-system](https://apps.fz-juelich.de/jsc/hps/jureca/quickintro.html).
+For system-specific compilers, MPI implementations, GPU allocation and
+batch scripts, consult the documentation of the target HPC system.
+At JSC, see the [HPC system documentation](https://apps.fz-juelich.de/jsc/hps/).
 
 ## Further Reading
 
