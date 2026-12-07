@@ -53,19 +53,12 @@ Control parameters can also be specified via command line arguments:
 ```
 
 Command line arguments take precedence over values provided in the
-control parameter file.
+control parameter file. This allows individual settings to be varied
+for sensitivity studies without modifying the control file.
 
 To run an application without a control parameter file, pass `-` instead
 of the control file name (`trac.ctl` in the example above). The application
 then uses its default settings and any command-line overrides.
-
-This mechanism is also useful for short sensitivity studies. For example, a release layer can be defined in relative PBL coordinates without editing the control file permanently:
-
-```
-./atm_init trac.ctl data/atm_init.tab \
-               INIT_T0 360547200 INIT_T1 360547200 \
-               INIT_RELZ0 0.0 INIT_RELZ1 1.2 INIT_DRELZ 0.2
-```
 
 ## Finding process-specific parameters
 
