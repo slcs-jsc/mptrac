@@ -23,9 +23,13 @@ output, the file suffix is `.nc`. The expected timestamp format in
 `atm_in` is `YYYY_MM_DD_HH_MM_SS`, and the generated grid output file
 uses the same timestamp convention.
 
+No meteorological fields are loaded by this tool. Column density and
+particle quantity statistics are available, but implicit mass-derived
+VMR is not. Use `GRID_SPARSE=0` to avoid omitting cells on the basis of
+unavailable implicit VMR. See [gridded data](../model-output-data.md#gridded-data).
+
 Example:
 
 ```bash
 ./atm2grid trac.ctl atm_2011_06_05_00_00_00.tab GRID_BASENAME grid
 ```
-
