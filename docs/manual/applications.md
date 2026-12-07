@@ -2,23 +2,9 @@
 
 ## Applications
 
-The MPTRAC model comes with a number of individual programs or
-applications. The most important app of MPTRAC is the tool
-[trac](apps/trac.md), which is used to conduct the trajectory
-calculations. The tables below give an overview of the available apps
-and tools by application field.
-
-All apps and tools accept `-h` and `--help` to print a short command-line
-help message.
-
-The apps [met_map](apps/met_map.md), [met_prof](apps/met_prof.md), and
-[met_zm](apps/met_zm.md) can be used to extract global maps, vertical
-profiles, and zonal means from meteorological data. The app
-[met_sample](apps/met_sample.md) can be used to sample the meteo data
-at individual locations in space and time. The app
-[met_lapse](apps/met_lapse.md) calculates lapse-rate statistics, and
-[met_check_dt](apps/met_check_dt.md) checks model time-step constraints
-for a given meteorological data file.
+MPTRAC provides command-line applications for trajectory calculations,
+particle initialization and analysis, meteorological preprocessing and
+tropopause diagnostics. All applications accept `-h` and `--help`.
 
 ### Trajectory calculations
 
@@ -31,7 +17,7 @@ for a given meteorological data file.
 | App | Purpose |
 | --- | --- |
 | [atm_init](apps/atm_init.md) | Create atmospheric particle files with initial trajectory seeds. |
-| [atm_split](apps/atm_split.md) | Split particle sets into larger sets while retaining total mass. |
+| [atm_split](apps/atm_split.md) | Resample particle sets, optionally perturbing positions and assigning mass. |
 | [atm_select](apps/atm_select.md) | Extract subsets of atmospheric particle data, such as individual trajectories. |
 | [atm_stat](apps/atm_stat.md) | Calculate statistics for atmospheric particle data. |
 | [atm_dist](apps/atm_dist.md) | Calculate transport deviations between trajectory sets. |
@@ -80,40 +66,20 @@ for the source-code reference of all apps and tools.
 
 ## Workflows
 
-The individual apps can be connected to more comprehensive simulation
-workflows by means of bash scripts.
+The applications can be combined in shell scripts. A typical trajectory
+workflow creates initial particles with [atm_init](apps/atm_init.md),
+optionally resamples them with [atm_split](apps/atm_split.md), and runs
+[trac](apps/trac.md). The control file specifies particle quantities,
+meteorological input, physics and output.
 
-This is an example showing how `atm_init` and `atm_split` are used to
-initialize a simulation, and `trac` is used to calculate the trajectories:
+The [Quickstart](quickstart.md) describes a complete example that creates
+its own control file and uses the bundled meteorological test data.
+Its [run.sh](https://github.com/slcs-jsc/mptrac/blob/master/projects/example/run.sh)
+shows the commands and how the work directory list is passed to `trac`.
+Use the linked application pages when adapting individual steps.
 
-```
-#! /bin/bash
-
-# Setup...
-trac=../src
-
-# Create directories...
-mkdir -p data plots
-
-# Set time range of simulations...
-t0=$($trac/time2jsec 2011 6 5 0 0 0 0)
-t1=$($trac/time2jsec 2011 6 8 0 0 0 0)
-
-# Set initial air parcel positions...
-$trac/atm_init trac.ctl data/atm_init.tab \
-               INIT_T0 $t0 INIT_T1 $t0 \
-               INIT_Z0 10.0 INIT_Z1 10.0 \
-               INIT_LON0 -72.117 INIT_LON1 -72.117 \
-               INIT_LAT0 -40.59 INIT_LAT1 -40.59
-
-# Split air parcels...
-$trac/atm_split trac.ctl data/atm_init.tab data/atm_split.tab \
-                SPLIT_N 10000 SPLIT_M 1e9 SPLIT_DX 30.0 SPLIT_DZ 1.0
-
-# Calculate trajectories...
-echo "data" > data/dirlist
-$trac/trac data/dirlist trac.ctl atm_split.tab \
-           ATM_BASENAME atm GRID_BASENAME grid
-```
-
-Please see the page on [control parameters](control-parameters.md) for more information.
+Additional example resources are available under
+[projects](https://github.com/slcs-jsc/mptrac/tree/master/projects),
+including Python analysis scripts and ParaView visualization examples.
+See [meteorological input data](meteorological-input-data.md) for data
+download and preparation.
