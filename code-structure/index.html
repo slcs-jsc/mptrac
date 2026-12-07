@@ -1180,7 +1180,8 @@ than a replacement for the <a href="https://slcs-jsc.github.io/mptrac/doxygen/">
 <li><code>ctl_t</code> holds simulation control parameters; <code>atm_t</code> describes the
   particle state; <code>met_t</code> stores meteorological fields; <code>clim_t</code>
   contains climatological data; and <code>cache_t</code> holds runtime and
-  interpolation caches.</li>
+  interpolation caches; <code>depo_t</code> holds ground deposition inventories;
+  and <code>dd_t</code> holds domain-decomposition state.</li>
 </ul>
 <h2 id="main-workflow">Main workflow</h2>
 <p>The <a href="https://github.com/slcs-jsc/mptrac/blob/master/src/trac.c"><code>trac.c</code></a>
@@ -1192,12 +1193,11 @@ meteorological access, timestep execution, output, and cleanup.</p>
 particles, and meteorological fields; advances the particles through
 the selected transport and physical processes; and writes the
 requested outputs. Optional processes include diffusion, convection,
-sedimentation, chemistry, deposition, and mixing.</p>
+sedimentation, chemistry, deposition, and mixing. See <a href="../model-physics/#model-timestep">model physics</a>
+for the timestep sequence.</p>
 <h2 id="tools-and-utilities">Tools and utilities</h2>
-<p>Standalone applications include <code>atm_init</code>, <code>atm_split</code>,
-<code>atm_select</code>, and <code>atm_stat</code> for particle data, plus <code>met_map</code>,
-<code>met_prof</code>, and <code>met_zm</code> for meteorological diagnostics.
-For end-to-end usage, see the <a href="../quickstart/">User manual</a>.</p>
+<p>See <a href="../applications/">Applications and workflows</a> for the complete list
+of standalone tools and <a href="../quickstart/">Quickstart</a> for an example.</p>
 <h2 id="parallel-execution">Parallel execution</h2>
 <p>MPTRAC supports independent MPI simulations and spatial domain
 decomposition, with OpenMP CPU threading and optional OpenACC GPU

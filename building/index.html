@@ -1105,28 +1105,31 @@
 <p>These commands are run from the MPTRAC <code>src/</code> directory. For prerequisites and setup, see <a href="../installation/">Installation</a>. For MPI, OpenMP, and OpenACC execution modes, see <a href="../parallelization/">Parallelization</a>. For validation after a build, see <a href="../testing/">Testing and code quality</a>.</p>
 <h2 id="compilation">Compilation</h2>
 <p>To remove old binaries, backup files, etc., and to clean up the source code directory:</p>
-<pre><code>    make clean
+<pre><code class="language-bash">make clean
 </code></pre>
 <p>For faster compilation, you can use parallel compilation with <code>make</code>:</p>
-<pre><code>    make -j
+<pre><code class="language-bash">make -j
 </code></pre>
 <p>To compile a specific binary (e.g., <code>trac</code>):</p>
-<pre><code>    make trac
+<pre><code class="language-bash">make trac
 </code></pre>
 <p>You can change Makefile variables at the command line:</p>
-<pre><code>    make DEFINES=&quot;-DNP=100000&quot; GPU=1 STATIC=0
+<pre><code class="language-bash">make DEFINES=&quot;-DNP=100000&quot; GPU=1 STATIC=0
 </code></pre>
+<p>Run <code>make clean</code> before changing compilers, build flags or compile-time
+array dimensions. Make does not automatically detect all such changes.
+Rebuild the Fortran wrapper with matching settings when using it.</p>
 <h2 id="installation">Installation</h2>
 <p>To copy the executables from the source directory to the <code>DESTDIR</code>
 directory (default <code>../bin/</code>):</p>
-<pre><code>    make install
+<pre><code class="language-bash">make install
 </code></pre>
 <p>To remove the executables from the installation directory:</p>
-<pre><code>    make uninstall
+<pre><code class="language-bash">make uninstall
 </code></pre>
-<p>To package the current repository state into a zip file, including the
-compiled binaries, run:</p>
-<pre><code>    make dist
+<p>To package the Git-tracked files from the current working tree into a
+compressed tar archive (<code>mptrac_&lt;version&gt;.tgz</code>), run:</p>
+<pre><code class="language-bash">make dist
 </code></pre>
 
 

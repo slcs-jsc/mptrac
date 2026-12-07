@@ -684,17 +684,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#further-reading" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Further reading
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#related-developer-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1104,17 +1093,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#further-reading" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Further reading
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#related-developer-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1153,26 +1131,26 @@ For issue reports and pull requests, see the <a href="https://github.com/slcs-js
 to the source code:</p>
 <pre><code>    make indent
 </code></pre>
-<p>Only use <code>indent</code> if the code has been compiled correctly. You may
+<p>Compile successfully before running <code>indent</code>, review the formatting diff,
+and compile and test again afterwards. You may
 need to run the <code>indent</code> command 2-3 times to achieve the desired
 formatting.</p>
 <h2 id="documentation">Documentation</h2>
-<p>Please update the <a href="https://github.com/slcs-jsc/mptrac/blob/master/README.md">README file</a> as needed.</p>
-<p>To update the <a href="https://slcs-jsc.github.io/mptrac">user manual</a>, use:</p>
-<pre><code>    make mkdocs
+<p>Update the documentation alongside changes to interfaces, parameters,
+numerical methods or file formats. Keep the README as an entry point,
+the user manual as the guide to configuration and scientific behavior,
+and Doxygen as the detailed source and API reference. Link to existing
+descriptions instead of duplicating them.</p>
+<p>Use consistent units, inline code for control parameters and executable
+commands, and distinguish implemented behavior from experimental
+features and validation limitations.</p>
+<p>From <code>src/</code>, build the manuals locally:</p>
+<pre><code class="language-bash">make mkdocs
+make doxygen
 </code></pre>
-<p>To update the <a href="https://slcs-jsc.github.io/mptrac/doxygen">Doxygen manual</a>, use:</p>
-<pre><code>    make doxygen
-</code></pre>
-<h2 id="further-reading">Further reading</h2>
-<ul>
-<li>
-<p><a href="https://guides.github.com/introduction/git-handbook">Git Handbook</a></p>
-</li>
-<li>
-<p><a href="https://training.github.com/downloads/github-git-cheat-sheet.pdf">GitHub Git Cheat Sheet</a></p>
-</li>
-</ul>
+<p>MkDocs requires <code>mkdocs</code> and <code>mkdocs-material</code>. Inspect the generated
+pages in <code>docs/site/</code>, including equations, tables and internal links.
+Doxygen output is generated under <code>docs/docs/html/</code>.</p>
 <h2 id="related-developer-pages">Related developer pages</h2>
 <ul>
 <li><a href="../code-structure/">Code structure</a>: architecture and major data structures.</li>

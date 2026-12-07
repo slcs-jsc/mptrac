@@ -985,10 +985,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#notes" class="md-nav__link">
+  <a href="#host-and-device-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Notes
+        Host and device state
       
     </span>
   </a>
@@ -1370,10 +1370,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#notes" class="md-nav__link">
+  <a href="#host-and-device-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Notes
+        Host and device state
       
     </span>
   </a>
@@ -1454,10 +1454,10 @@ demonstrates their usage with an example workflow.</p>
 <p><strong><code>void mptrac_read_clim(...)</code></strong>: Reads various climatology data from data files.</p>
 </li>
 <li>
-<p><strong><code>int mptrac_read_met(...)</code></strong>: Reads meteorological data from a file.</p>
+<p><strong><code>int mptrac_read_met(...)</code></strong>: Reads meteorological data from a file and returns a success flag.</p>
 </li>
 <li>
-<p><strong><code>int mptrac_read_atm(...)</code></strong>: Reads air parcel data from a file.</p>
+<p><strong><code>int mptrac_read_atm(...)</code></strong>: Reads air parcel data from a file and returns a success flag.</p>
 </li>
 </ul>
 <h3 id="4-data-output">4. Data output</h3>
@@ -1490,11 +1490,15 @@ for the full code.</p>
 <h3 id="2-initialize-the-model">2. Initialize the model</h3>
 <pre><code>mptrac_read_ctl(filename, argc, argv, ctl);
 mptrac_read_clim(ctl, clim);
-mptrac_read_atm(filename, ctl, atm);
+if (!mptrac_read_atm(atm_filename, ctl, atm))
+    /* handle input error */;
 mptrac_init(ctl, cache, clim, atm, depo, ntask);
 </code></pre>
 <h3 id="3-run-the-simulation">3. Run the simulation</h3>
-<p>Within the time loop of the model, repeatedly call:</p>
+<p>The following sketch illustrates the non-DD execution path. Use the
+actual time-loop logic in <code>trac.c</code>, including its final-step handling.
+MPI domain decomposition additionally requires initialization of the
+subdomain geometry and particle ownership before stepping.</p>
 <pre><code>mptrac_get_met(ctl, clim, t, &amp;met0, &amp;met1, dd);
 mptrac_run_timestep(ctl, cache, clim, &amp;met0, &amp;met1, atm, depo, t, dd);
 mptrac_write_output(dirname, ctl, met0, met1, atm, depo, t);
@@ -1502,19 +1506,13 @@ mptrac_write_output(dirname, ctl, met0, met1, atm, depo, t);
 <h3 id="4-free-memory">4. Free memory</h3>
 <pre><code>mptrac_free(ctl, cache, clim, met0, met1, atm, depo, dd);
 </code></pre>
-<h2 id="notes">Notes</h2>
-<ul>
-<li>
-<p>Proper error handling is essential when reading input data or
-  allocating memory.</p>
-</li>
-<li>
-<p>The example workflow shown here handles GPU offloading and data
-  transfers between CPU and GPU memory. In other application, ensure
-  proper synchronization between host and device memory when using
-  GPUs.</p>
-</li>
-</ul>
+<h2 id="host-and-device-state">Host and device state</h2>
+<p>With OpenACC, the active particle state can reside on the device.
+External callers must synchronize the relevant arrays before accessing
+or modifying them on the host. Use <code>mptrac_update_host</code> and
+<code>mptrac_update_device</code> as appropriate; follow <code>trac.c</code> and the API
+reference for the supported call sequence and data ownership.
+Use distinct task identifiers when initializing independent simulations.</p>
 <h2 id="references">References</h2>
 <ul>
 <li>

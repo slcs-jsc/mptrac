@@ -1239,21 +1239,22 @@
 <p>MPTRAC has been equipped with a wrapper to access the C functions from
 Fortran. The project started as a coding sprint in the
 <a href="https://www.nat-esm.de/services/support-through-sprints/documentation">natESM project LAGOOn</a>.</p>
-<p>To integrate multi language programming with Fortran and C in a single
-program the <a href="https://gcc.gnu.org/onlinedocs/gfortran/ISO_005fC_005fBINDING.html">ISO_C_BINDING</a>
-module is since Fortran 2003 the standard approach that facilitates
-interoperability between the two languages. In Fortran, the compiler
-is informed with the BIND(C) attribute that a symbol shall be
-interoperable with C.</p>
+<p>The wrapper uses the Fortran 2003 interoperability module
+<a href="https://gcc.gnu.org/onlinedocs/gfortran/ISO_005fC_005fBINDING.html"><code>ISO_C_BINDING</code></a>
+and <code>BIND(C)</code> declarations to match C structures and function interfaces.</p>
 <h2 id="compilation-and-testing">Compilation and testing</h2>
 <p>To compile the Fortran wrapper, navigate to the <code>src</code> directory and
 run the following command:</p>
-<pre><code>$ make wrapper
+<pre><code>make wrapper
 </code></pre>
 <p>To test the compiled wrapper, use the following command in the same
 directory:</p>
-<pre><code>$ make wrapper_test
+<pre><code>make wrapper_test
 </code></pre>
+<p>Use matching compiler, MPI implementation, build flags and compile-time
+array dimensions for both languages. For MPI builds, configure <code>MPIFC</code>
+to match the C MPI compiler; both domain-decomposition exchange modes
+are supported. Clean and rebuild the wrapper after changes to the C ABI.</p>
 <h2 id="application">Application</h2>
 <h3 id="trac_fortranf90">trac_fortran.f90</h3>
 <p>This program calculates trajectories by calling MPTRAC's time step
@@ -1261,7 +1262,7 @@ routine. It is the Fortran counterpart to trac.c. The program is called
 with a directory list, a control file name, and an atmospheric input
 file name:</p>
 <pre><code># calling trac_fortran
-$ ./trac_fortran &lt;dirlist&gt; &lt;ctl&gt; &lt;atm_in&gt; [KEY VALUE ...]
+./trac_fortran &lt;dirlist&gt; &lt;ctl&gt; &lt;atm_in&gt; [KEY VALUE ...]
 </code></pre>
 <p>The required arguments are:</p>
 <ul>
@@ -1281,13 +1282,13 @@ $ ./trac_fortran &lt;dirlist&gt; &lt;ctl&gt; &lt;atm_in&gt; [KEY VALUE ...]
 </ul>
 <p>Example from the repository:</p>
 <pre><code># minimal required input to run trac_fortran
-$ ./trac_fortran data/dirlist trac.ctl atm_split.tab
+./trac_fortran data/dirlist trac.ctl atm_split.tab
 </code></pre>
 <p>In addition it is possible to append control parameters, giving the
 flag name first, followed by the parameter, all separated by a
 space. Example:</p>
 <pre><code>#
-$ ./trac_fortran data/dirlist trac.ctl atm_split.tab ATM_BASENAME atm_diff GRID_BASENAME grid_diff
+./trac_fortran data/dirlist trac.ctl atm_split.tab ATM_BASENAME atm_diff GRID_BASENAME grid_diff
 </code></pre>
 <h2 id="interface">Interface</h2>
 <h3 id="mptrac_fortranf90">mptrac_fortran.f90</h3>
@@ -1306,14 +1307,15 @@ by the C interface. <code>trac_fortran</code> allocates it, passes it through mo
 initialization and each time step, writes deposition output through
 <code>mptrac_write_output</code>, and frees it together with the other model structures.</p>
 <h3 id="checking-order-and-array-sizes">Checking order and array sizes</h3>
-<p>It is crucial that the order and array sizes in the Fortran interface
-match those in the original C structure. The structures in MPTRAC
+<p>The field order, types, alignment and array sizes must match the C ABI. The structures in MPTRAC
 consist of extensive variable lists (up to O100 for the control
 parameter list) and data types that may also depend on self-defined
 structures (struct of struct). A shell script <code>find-vars.sh</code> (in
 <code>tests/wrapper_test/</code>) can be used to check differences in the
 structures and variable dimensions. This script is automatically
-executed when the wrapper test is performed.</p>
+executed when the wrapper test is performed. The wrapper test also
+checks <code>cache_t</code> size, offsets and array shapes and compares C and
+Fortran simulation output. See the <a href="https://github.com/slcs-jsc/mptrac/blob/master/tests/README.md">test catalog</a>.</p>
 <h2 id="example">Example</h2>
 <p>An example of using the Fortran wrapper for trajectory calculations
 can be found in <code>tests/wrapper_test/run.sh</code>.</p>
