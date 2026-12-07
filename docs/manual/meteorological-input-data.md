@@ -281,8 +281,6 @@ JSC users and collaboration partners can also access prepared MPTRAC
 input data through the [MeteoCloud data archive](https://datapub.fz-juelich.de/slcs/meteocloud)
 in Jülich, subject to access permissions.
 
-## Interoperability with CLaMS data
-
 CLaMS input uses a different file naming and field convention.
 See [vertical transport coordinates](diabatic-transport.md#set-up-for-diabatic-transport-calculations)
 for the configuration.
