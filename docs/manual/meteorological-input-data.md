@@ -62,6 +62,15 @@ in each direction. Consecutive snapshots must have matching grid
 dimensions and coordinates, strictly increasing validity times, and
 matching native-level counts when native-level interpolation is used.
 
+Both common longitude conventions are supported for global meteorological
+input: −180° to 180° and 0° to 360°. Use a strictly increasing longitude
+axis and preferably omit the duplicate cyclic endpoint (e.g., use
+−180° to 179° or 0° to 359° on a 1° grid). For global netCDF input,
+MPTRAC adds the periodic endpoint as needed. Particle longitudes are
+normalized to the interval −180° inclusive to 180° exclusive during
+trajectory integration and mapped to the meteorological longitude grid
+for interpolation. Use the same input grid convention for all snapshots.
+
 The following table summarizes common input variable names (lowercase
 aliases are also accepted) and expected units:
 
