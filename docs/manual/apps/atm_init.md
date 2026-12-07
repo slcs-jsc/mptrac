@@ -1,12 +1,14 @@
 # atm_init
 
-The application atm_init creates an atmospheric data file with initial air parcel positions. The code will generate air parcels in a simple manner with user-defined settings.
+`atm_init` creates a particle file from a user-defined release grid,
+optionally with stochastic spreading or meteorology-dependent sampling.
 
 ```
-# calling atm_init
-$ ./atm_init  <ctl> <atm_out>
+./atm_init <ctl> <atm_out> [KEY VALUE ...]
 ```
-The following specific configuration parameters can be used to determine the release position:
+Release times are in seconds since 2000-01-01 00:00 UTC, and absolute
+release altitudes are log-pressure altitudes in kilometres. The release
+grid is specified by the following parameters:
 
 | parameter | purpose | default | 
 |:-----------|:---------|---------:|
@@ -31,12 +33,14 @@ For the standard longitude/latitude grid these horizontal coordinates
 are given in degrees. For the special-purpose UTM-grid mode
 (`MET_COORD_TYPE = 1`), the same parameters refer to UTM easting and
 northing in metres. The horizontal spread parameters (`INIT_SLON`,
-`INIT_SLAT`, `INIT_ULON`, `INIT_ULAT`, and `INIT_SX`) use the same
-horizontal coordinate units as the respective met grid: degrees for longitude/latitude grids and
-metres for UTM grids.
+`INIT_SLAT`, `INIT_ULON`, and `INIT_ULAT`) use degrees on geographic
+grids and metres on UTM grids. `INIT_SX` is an additional Gaussian
+horizontal FWHM specified in kilometres on geographic grids and metres
+on UTM grids.
 
 The following optional parameters can be used for controlling the release of air parcels:
 
+* INIT_ENS: Ensemble index assigned to each particle when the `ens` quantity is configured (default 0).
 * INIT_REP: This parameter controls the number of air parcels in each release position. The default value is 1.
 * INIT_MASS: Total release mass [kg] when `INIT_BELLRAD <= 0`. The default value is 0.
 * INIT_VMR: Volume mixing ratio of each air parcel [ppv]. The default value is 0.
@@ -50,10 +54,12 @@ The following optional parameters can be used for controlling the release of air
 * INIT_BELLRAD: Radius `R` [km] of a cosine-bell profile. Within this radius, the particle mass and, if configured, VMR are set directly to `w(r) = [1 + cos(pi * r / R)] / 2`, where `r` is the distance from the center of the release domain. Their numerical maxima are 1 kg per particle and 1 ppv, respectively. `INIT_MASS` does not normalize the bell; total mass depends on the number and spatial distribution of particles. The default is 0 (no bell).
 * INIT_IDX_OFFSET: Offset value added to air parcel indices. This parameter allows customization of the starting index for air parcels, which can be useful for domain decomposition or when combining multiple initialization runs. The default value is 0. 
 
-Relative-PBL releases use the local surface pressure and local PBL pressure from the meteorological data to convert `z/zi` to pressure. Therefore `INIT_RELZ0` and `INIT_RELZ1` require meteorological input and a fixed release time (`INIT_T0 == INIT_T1`, `INIT_ST = INIT_UT = 0`). They cannot be combined with `INIT_Z0` and `INIT_Z1`.
+Relative-PBL releases use the local surface pressure and local PBL pressure from the meteorological data to convert `z/zi` to pressure. Therefore `INIT_RELZ0` and `INIT_RELZ1` require meteorological input and a fixed release time (`INIT_T0 == INIT_T1`, `INIT_ST = INIT_UT = 0`). Leave `INIT_Z0` and `INIT_Z1` at their default zero values.
 
 If `INIT_RANDOM_RELZ = 0`, the code constructs a regular release grid in relative PBL coordinates using `INIT_RELZ0`, `INIT_RELZ1`, and `INIT_DRELZ`. If `INIT_RANDOM_RELZ = 1`, the vertical position is sampled uniformly at random between `INIT_RELZ0` and `INIT_RELZ1` for each parcel.
 
 `INIT_REP` and `INIT_NP` serve different purposes: `INIT_REP` repeats every release position in the configured grid, while `INIT_NP` is only used together with `INIT_WELL_MIXED = 1` to keep resampling until a target total number of parcels has been accepted.
 
-**Note:** Instead of using the control file the configuration parameters can also be appended to the function call. 
+See [control parameters](../control-parameters.md) for command-line overrides
+and [model output data](../model-output-data.md#particle-data) for particle
+file conventions.
