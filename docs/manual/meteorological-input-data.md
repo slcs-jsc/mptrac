@@ -228,7 +228,7 @@ columns and interpolates the native-level surfaces in space and time.
 ## Meteorological data sources
 
 MPTRAC has been used with ERA5, ERA-Interim, MERRA-2, JRA-3Q, JRA-55,
-NCEP/NCAR reanalyses and GFS forecasts. Data must be prepared in the
+NCEP/NCAR and NCEP/DOE reanalyses, and GFS, IFS and AIFS forecasts. Data must be prepared in the
 input conventions described above; dataset availability does not imply
 that every native file layout is directly supported.
 
@@ -268,24 +268,18 @@ above 1013.25 hPa where needed.
 - [MERRA-2](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/)
 - [JRA-3Q and JRA-55](https://jra.kishou.go.jp/)
 - [NCEP/NCAR Reanalysis 1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html)
-- GFS forecasts
-
-## Scripts to assist data download and preparation
+- [NCEP/DOE Reanalysis 2](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis2.html)
+- [GFS forecasts](https://nomads.ncep.noaa.gov/)
+- [IFS and AIFS forecasts (ECMWF Open Data)](https://www.ecmwf.int/en/forecasts/datasets/open-data)
 
 The repository's [projects/meteo](https://github.com/slcs-jsc/mptrac/tree/master/projects/meteo)
 directory contains example download and preprocessing scripts. Access
 to the data providers and external conversion tools such as CDO may
 be required.
 
-## MeteoCloud data archive in Jülich
-
-For registered users and collaboration partners at the Jülich
-Supercomputing Centre, Germany, a number of meteorological data sets
-are readily available for MPTRAC in netCDF file format. The data sets
-are stored in the
-[MeteoCloud data archive](https://datapub.fz-juelich.de/slcs/meteocloud)
-in Jülich. Please contact us in order to inquire about getting access
-to the data.
+JSC users and collaboration partners can also access prepared MPTRAC
+input data through the [MeteoCloud data archive](https://datapub.fz-juelich.de/slcs/meteocloud)
+in Jülich, subject to access permissions.
 
 ## Interoperability with CLaMS data
 
