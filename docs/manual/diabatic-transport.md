@@ -57,9 +57,10 @@ $\dot{\eta}=d\eta/dt$. The eta coordinate is calculated from the full-level
 hybrid coefficients as
 
 $$
-\eta = \frac{A}{p_0} + B,
-\qquad p_0 = 101325\,\mathrm{Pa} = 1013.25\,\mathrm{hPa}.
+\eta = \frac{A}{p_0} + B.
 $$
+
+Here, $p_0$ is the reference pressure of 101325 Pa (1013.25 hPa).
 
 Set `MET_VERT_COORD = 3`, provide the full-level A and B coefficients via
 `MET_NLEV`, `MET_LEV_HYAM`, and `MET_LEV_HYBM`, and include an `etadot` or
