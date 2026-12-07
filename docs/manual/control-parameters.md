@@ -69,53 +69,18 @@ This mechanism is also useful for short sensitivity studies. For example, a rele
 
 ## Finding process-specific parameters
 
-The following sections point to the main descriptions of model processes,
-input requirements, and output conventions. Consult Doxygen for the full
-parameter reference and the relevant [application](applications.md) for
-program-specific usage.
+For details on configuring individual processes and outputs, see the
+following sections of the manual:
 
-- [Meteorological input data](meteorological-input-data.md)
-- [Advection and timestep selection](model-physics.md#advection)
-- [Diabatic and eta-coordinate transport](diabatic-transport.md)
-- [Isosurface transport and balloon forcing](model-physics.md#isosurface-transport-and-balloon-forcing)
-- [Output configuration and scheduling](model-output-data.md#output-configuration-and-scheduling)
-- [Sample output](model-output-data.md#sample-data)
-- [Parallel execution and random-number streams](parallelization.md)
+- [Meteorological input data](meteorological-input-data.md).
+- [Model physics](model-physics.md): advection, isosurface transport,
+  diffusion, convection, mixing, chemistry, deposition, and boundary
+  conditions.
+- [Diabatic and eta-coordinate transport](diabatic-transport.md).
+- [Model output data](model-output-data.md): output scheduling,
+  diagnostic quantities, and file formats.
+- [Parallelization](parallelization.md): MPI, OpenMP, OpenACC, and
+  random-number streams.
+- [Applications and workflows](applications.md): program-specific usage.
 
-## PBL turbulence
-
-See [turbulent diffusion](model-physics.md#turbulent-diffusion) for Hanna-PBL,
-fixed-K diffusion, compatibility restrictions, and internal timesteps.
-
-## Long-lived tracer chemistry and decay
-
-See [long-lived tracer chemistry](model-physics.md#long-lived-tracer-chemistry)
-and [exponential decay](model-physics.md#exponential-decay).
-
-## Age-of-air reference clock
-
-See [age-of-air reference clock](model-physics.md#age-of-air-reference-clock)
-for the `aoa` quantity and boundary-reset criteria.
-
-## OH and H2O2 chemistry
-
-See [hydroxyl chemistry](model-physics.md#hydroxyl-chemistry) and
-[aqueous SO2 oxidation](model-physics.md#aqueous-so2-oxidation-by-h2o2)
-for activation, coefficients, climatologies, and plume corrections.
-
-## Wet deposition
-
-See [wet deposition](model-physics.md#wet-deposition) for scavenging
-parameters and precipitation assumptions.
-
-## Dry deposition
-
-See [dry deposition](model-physics.md#dry-deposition) for the deposition
-modes, velocity, and geometric surface layer.
-
-## Radionuclide deposition
-
-See [radionuclide decay and deposition](model-physics.md#radionuclide-decay-and-deposition)
-for the physical processes and restrictions, and
-[radionuclide deposition data](model-output-data.md#radionuclide-deposition-data)
-for grid configuration, output formats, and a complete configuration example.
+For the complete parameter reference, consult the Doxygen manual linked above.
