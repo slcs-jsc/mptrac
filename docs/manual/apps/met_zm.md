@@ -27,15 +27,15 @@ Example call:
 ./met_zm zm.ctl zm_era5_2017_01_08_17_1_1.tab era5_2017_01_08_17.nc
 ```
 
-The optional control parameters required are listed as follows:
+Set the following optional parameters in the control file:
 
 | parameter | purpose | default | 
 |:-----------|:---------|---------:|
 | ZM_Z0 | Altitude range start [km] | -999 |
 | ZM_Z1 | Altitude range end [km] | -999 |
 | ZM_DZ | Altitude interval [km]| -999 |
-| ZM_LON0 | Longitude range start | -180 |
-| ZM_LON1 | Longitude range end | 180 |
+| ZM_LON0 | Longitude range start [deg] | -360 |
+| ZM_LON1 | Longitude range end [deg] | 360 |
 | ZM_LAT0 | Latitude range start | -90 |
 | ZM_LAT1 | Latitude range end | 90 |
 | ZM_DLAT | Latitude interval | -999 |
