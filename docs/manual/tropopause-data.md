@@ -64,6 +64,6 @@ with MPTRAC can be found in the
 
 ## References
 
-- [WMO tropopause definition](https://library.wmo.int/doc_num.php?explnum_id=6960)
+- [WMO tropopause definition](https://library.wmo.int/medias/3b/df/27/c8/3bdf27c8-8b08-42e2-bd91-738875ff76fe/attachedfiles/306_vI2_en.pdf#page=25)
 
 - [NCEP/NCAR Reanalysis-1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.pressure.html)
