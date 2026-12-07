@@ -22,6 +22,19 @@ for real-time analysis and visualization. This flexibility allows
 users to tailor the output format to the needs of their simulation and
 analysis, improving both performance and usability.
 
+## Output configuration and scheduling
+
+For enabled periodic particle and diagnostic output, `ATM_DT_OUT`,
+`BUDGET_DT_OUT`, `DEPO_DT_OUT`, `CSI_DT_OUT`, `ENS_DT_OUT`, `GRID_DT_OUT`,
+and `VTK_DT_OUT` must be finite and positive, in seconds. A basename of `-`
+disables the corresponding output without requiring its interval. Positive
+intervals should align with `DT_MOD`; enabled snapshot outputs also write at
+`T_STOP`. `CSI_DT_OUT` selects CSI verification snapshot times, with a final
+evaluation of the `T_STOP` observation window when points are available.
+`MET_DT_OUT <= 0` instead disables sampling of meteorological particle
+quantities; a nonfinite value is rejected
+when such quantities are configured.
+
 ## Particle data
 
 The most comprehensive output of MPTRAC is the particle data
@@ -164,15 +177,18 @@ The radionuclide deposition output contains cumulative ground inventories for
 Pb-210, Be-7, Cs-137, and aerosol-bound I-131. Values are activity densities
 in Bq m$^{-2}$ at the output validity time. When `RADIO_DECAY=1`, both airborne
 and deposited activities use the same radionuclide half-lives. The horizontal
-grid is defined by the `GRID_*` parameters; it has no vertical dimension.
+grid is defined by `GRID_LON0`, `GRID_LON1`, `GRID_NX`, `GRID_LAT0`,
+`GRID_LAT1`, and `GRID_NY`; it has no vertical dimension. `GRID_BASENAME`
+need not be enabled.
 
-Output is enabled with `DEPO_BASENAME` and written every `DEPO_DT_OUT` seconds
+Output is enabled with `DEPO_BASENAME` (default `-`) and written every
+`DEPO_DT_OUT` seconds (default 86400)
 and additionally at `T_STOP`. Files follow the pattern
 `<DEPO_BASENAME>_YYYY_MM_DD_HH_MM_SS.<ext>`.
 
 | DEPO_TYPE | Output format | Extension |
 |-----------|---------------|-----------|
-| 0 | ASCII | `.tab` |
+| 0 (default) | ASCII | `.tab` |
 | 1 | netCDF | `.nc` |
 
 ASCII files contain time, longitude, latitude, grid-cell area, and the four
@@ -197,6 +213,32 @@ the latitude-dependent cell area. `GRID_NC_LEVEL` selects netCDF compression.
 Deposited inventories are not stored in atmospheric restart files. After a
 restart, deposition output begins again from zero and represents only activity
 deposited during the restarted segment.
+
+For the physics and supported configurations, see
+[radionuclide decay and deposition](model-physics.md#radionuclide-decay-and-deposition).
+
+Example:
+
+```text
+NQ = 4
+QNT_NAME[0] = Apb210
+QNT_NAME[1] = Abe7
+QNT_NAME[2] = Acs137
+QNT_NAME[3] = Ai131
+
+RADIO_DECAY = 1
+RADIO_DEPO = 1
+DEPO_BASENAME = depo
+DEPO_DT_OUT = 43200
+DEPO_TYPE = 1
+
+GRID_LON0 = -90
+GRID_LON1 = -50
+GRID_NX = 80
+GRID_LAT0 = -55
+GRID_LAT1 = -25
+GRID_NY = 60
+```
 
 ## CSI data
 
