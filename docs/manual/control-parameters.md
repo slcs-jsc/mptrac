@@ -72,11 +72,15 @@ This mechanism is also useful for short sensitivity studies. For example, a rele
 For details on configuring individual processes and outputs, see the
 following sections of the manual:
 
-- [Meteorological input data](meteorological-input-data.md).
+- [Meteorological input data](meteorological-input-data.md): input formats,
+  required meteorological fields, geographic and UTM grids, pressure and
+  model levels, and data preparation.
 - [Model physics](model-physics.md): advection, isosurface transport,
   diffusion, convection, mixing, chemistry, deposition, and boundary
   conditions.
-- [Diabatic and eta-coordinate transport](diabatic-transport.md).
+- [Diabatic and eta-coordinate transport](diabatic-transport.md):
+  vertical advection coordinates, required quantities and meteorological
+  fields, and predefined pressure-level sets.
 - [Model output data](model-output-data.md): output scheduling,
   diagnostic quantities, and file formats.
 - [Parallelization](parallelization.md): MPI, OpenMP, OpenACC, and
