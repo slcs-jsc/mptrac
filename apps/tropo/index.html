@@ -997,46 +997,75 @@
 
 
 <h1 id="tropo">tropo</h1>
-<p>This application creates a tropopause data set from meteorological data.</p>
-<pre><code># calling tropo
-$ ./tropo  &lt;ctl&gt; &lt;tropo.nc&gt; &lt;met0&gt; [&lt;met1&gt; ...]
+<p><code>tropo</code> creates a netCDF tropopause dataset from one or more
+meteorological snapshots. It calculates the cold-point, dynamical,
+first WMO and second WMO tropopause for each snapshot.</p>
+<pre><code class="language-bash">./tropo &lt;ctl&gt; &lt;tropo.nc&gt; &lt;met0&gt; [&lt;met1&gt; ...]
 </code></pre>
-<p>The required arguments are:
-* ctl: The file containing the control parameters.
-* tropo.nc: The output file in which the climatology should be stored.
-* met0 [\&lt;met1&gt; ...]: The meteorological data from which the data set should be created.</p>
-<p>The following paramerters can be defined in &lt;.ctl&gt; file:
-| parameter  | description                                    | default | Options                                            |
-|:---------- |:---------------------------------------------- | ------- | -------------------------------------------------- |
-| DT_MET     | time step of meteorological data [s].          | 21600   |                                                    |
-| MET_TROPO  | tropopause definition                          | 3       | 0:none, 1:clim, 2:cold point, 3:WMO_1ST, 4:WMO_2nd, 5:dynamical |
-| MET_TROPO_PV | dynamical tropopause threshold (PV)          | 3.5     |
-| TROPO_LON0 | minimum longitude                              | -180    |                                                    |
-| TROPO_LON1 | maximum longitude                              | 180     |                                                    |
-| TROPO_DLON | distance between longitudes                    | -999    |                                                    |
-| TROPO_LAT0 | minimum latitude                               | -90     |                                                    |
-| TROPO_LAT1 | maximum latitude                               | 90      |                                                    |
-| TROPO_DLAT | distance between latitudes                     | -999    |                                                    |
-| TROPO_H2O  | extract water vapor mixing ratio at tropopause | 1       |                                                    |
-| TROPO_O3   | extract ozone volume at tropopause             | 1       |                                                    |
-|            |                                                |         |                                                    |</p>
-<p>Example:</p>
-<pre><code># define the control file
-cat &gt; tropo.ctl &lt;&lt;EOF
-DT_MET = 21600  
-MET_TROPO = 2
-TROPO_DLON = 6
+<p>Set the following parameters in the control file:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Purpose</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MET_TROPO_PV</code></td>
+<td>Dynamical tropopause PV threshold [PVU]</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td><code>MET_TROPO_THETA</code></td>
+<td>Potential-temperature threshold for the dynamical tropopause [K]</td>
+<td>380</td>
+</tr>
+<tr>
+<td><code>TROPO_LON0</code>, <code>TROPO_LON1</code></td>
+<td>Longitude bounds [deg]</td>
+<td>-180, 180</td>
+</tr>
+<tr>
+<td><code>TROPO_DLON</code></td>
+<td>Longitude spacing [deg]</td>
+<td>-999</td>
+</tr>
+<tr>
+<td><code>TROPO_LAT0</code>, <code>TROPO_LAT1</code></td>
+<td>Latitude bounds [deg]</td>
+<td>-90, 90</td>
+</tr>
+<tr>
+<td><code>TROPO_DLAT</code></td>
+<td>Latitude spacing [deg]</td>
+<td>-999</td>
+</tr>
+<tr>
+<td><code>TROPO_H2O</code></td>
+<td>Include water vapor VMR</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>TROPO_O3</code></td>
+<td>Include ozone VMR</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Nonpositive grid spacings use the meteorological input spacing.
+The tool calculates all four tropopause definitions regardless of
+the configured <code>MET_TROPO</code> value. Specify input files in chronological order.</p>
+<p>Example control file:</p>
+<pre><code class="language-text">TROPO_DLON = 6
 TROPO_DLAT = 3
-EOF
-# running the tropo application
-../src/tropo tropo.ctl tropo_2011_06_05.nc ../ei_2011_06_05_00.nc ../ei_2011_06_06_00.nc
 </code></pre>
-<p>here:
-* ../src/tropo: calling tropo
-* tropo.ctl: using control file
-* tropo_2011_06_05.nc: output of the tropopause 
-* ../ei_...: inputs of the meteorological data (data directory should be indicated)
-* At JSC, Era_interim data can be found: /p/fastdata/slmet/slmet111/met_data/ecmwf/era_interim/pressure_0.75deg_v2/nc/2011/ei_...nc</p>
+<p>Example call:</p>
+<pre><code class="language-bash">./tropo tropo.ctl tropo.nc ei_2011_06_05_00.nc ei_2011_06_06_00.nc
+</code></pre>
+<p>See <a href="../../tropopause-data/">Tropopause data</a> for the scientific
+background and further processing.</p>
 
 
 

@@ -997,9 +997,12 @@
 
 
 <h1 id="tropo_sample">tropo_sample</h1>
-<p>Sample the tropopause height from tropopause data file <tropo.nc> created by e.g. tropo at a given time, latitude, and longitude provided in the atmosphere data file <atm_in>. The tropopause data files may contain snapshots at a certain time or climatologies. The results in terms of tropopause geometric height, pressure, temperature, and water vapour volume mixing ratio are written to the tropopause sample output file <sample.tab>.</p>
-<pre><code># calling tropo_sample
-$ tropo_sample  &lt;ctl&gt; &lt;sample.tab&gt; &lt;tropo.nc&gt; &lt;var&gt; &lt;atm_in&gt;
+<p><code>tropo_sample</code> interpolates tropopause data to particle times and horizontal
+positions. It writes the input particle records followed by interpolated
+tropopause height, pressure, temperature, water vapor and ozone, and
+corresponding local standard deviations. Input particles must be ordered
+by nondecreasing time.</p>
+<pre><code class="language-bash">./tropo_sample &lt;ctl&gt; &lt;sample.tab&gt; &lt;tropo.nc&gt; &lt;var&gt; &lt;atm_in&gt;
 </code></pre>
 <p>The type of tropopause information to be extracted is selected with the
 \&lt;var&gt; argument. This argument is the variable prefix used in the
@@ -1045,7 +1048,7 @@ available:</p>
 <tbody>
 <tr>
 <td style="text-align: left;">TROPO_SAMPLE_METHOD</td>
-<td style="text-align: left;">Define interpolation method. Default=1: linear interpolation. Everything else: nearest neighbor.</td>
+<td style="text-align: left;">Interpolation method: 1 for linear, otherwise nearest neighbor</td>
 <td style="text-align: right;">1</td>
 </tr>
 </tbody>

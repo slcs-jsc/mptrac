@@ -997,55 +997,56 @@
 
 
 <h1 id="met_sample">met_sample</h1>
-<p>Sample meteorological data at given geolocations </p>
-<pre><code># calling met_sample
-$ ./met_sample  &lt;ctl&gt; &lt;sample.tab&gt; &lt;atm_in&gt;
+<p><code>met_sample</code> interpolates meteorological fields to the times and
+positions in a particle input file and writes an ASCII table.</p>
+<pre><code class="language-bash">./met_sample &lt;ctl&gt; &lt;sample.tab&gt; &lt;atm_in&gt; [KEY VALUE ...]
 </code></pre>
-<p>The required input parameters are:
-* ctl: The control file, defining the atmospheric grid.
-* sample.tab: Output ascii file with re-sampled meteorological data to the locations provided in atm_in.
-* atm_in: Input file of atm-type. Expected input parameters are a list of data sets containing time, altitude, longitude, and latitude.</p>
-<p>Add an example for  calling/applying met_sample.</p>
-<pre><code># Calling met_sample
-$./met_sample sample.ctl new_file.tab volcanoes.tab 
-</code></pre>
-<p>The following configuration parameters are effective in met_sample:</p>
+<p>Configure meteorological input with <code>METBASE</code>, <code>DT_MET</code> and
+<code>MET_TYPE</code> as described under <a href="../../meteorological-input-data/">meteorological input data</a>.
+The input locations use the <a href="../../model-output-data/#particle-data">particle file format</a>.</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">parameter</th>
-<th style="text-align: left;">purpose</th>
-<th style="text-align: right;">default</th>
+<th>Parameter</th>
+<th>Purpose</th>
+<th>Default</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">SAMPLE_GEOPOT</td>
-<td style="text-align: left;">sample geopotential height</td>
-<td style="text-align: right;">0</td>
+<td><code>SAMPLE_GEOPOT</code></td>
+<td>Interpret input altitude as geopotential height rather than log-pressure altitude for interpolation</td>
+<td>0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SAMPLE_GRID_TIME</td>
-<td style="text-align: left;">sample time</td>
-<td style="text-align: right;">0</td>
+<td><code>SAMPLE_GRID_TIME</code></td>
+<td>Insert blank lines when time changes</td>
+<td>0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SAMPLE_GRID_Z</td>
-<td style="text-align: left;">sample altitude</td>
-<td style="text-align: right;">0</td>
+<td><code>SAMPLE_GRID_Z</code></td>
+<td>Insert blank lines when altitude changes</td>
+<td>0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SAMPLE_GRID_LON</td>
-<td style="text-align: left;">sample longitude</td>
-<td style="text-align: right;">0</td>
+<td><code>SAMPLE_GRID_LON</code></td>
+<td>Insert blank lines when longitude changes</td>
+<td>0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SAMPLE_GRID_LAT</td>
-<td style="text-align: left;">sample latitude</td>
-<td style="text-align: right;">0</td>
+<td><code>SAMPLE_GRID_LAT</code></td>
+<td>Insert blank lines when latitude changes</td>
+<td>0</td>
 </tr>
 </tbody>
 </table>
+<p>The grid flags format the output for plotting; they do not resample the
+input positions onto a new grid. This tool samples meteorological fields,
+not the simulated tracer (see <a href="../../model-output-data/#sample-data">Sample data</a>
+for tracer sampling).</p>
+<p>Example:</p>
+<pre><code class="language-bash">./met_sample sample.ctl sampled.tab locations.tab
+</code></pre>
 
 
 

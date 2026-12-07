@@ -998,15 +998,18 @@
 
 <h1 id="atm_dist">atm_dist</h1>
 <p>This application calculates the transport deviations of trajectories.</p>
-<p>atm_dist can be called by:</p>
-<pre><code># calling atm_dist
-$ ./atm_dist  &lt;ctl&gt; &lt;dist.tab&gt; &lt;param&gt; &lt;atm1a&gt; &lt;atm1b&gt; [&lt;atm2a&gt; &lt;atm2b&gt; ...]
+<pre><code class="language-bash">./atm_dist &lt;ctl&gt; &lt;dist.tab&gt; &lt;param&gt; &lt;atm1a&gt; &lt;atm1b&gt; [&lt;atm2a&gt; &lt;atm2b&gt; ...]
 </code></pre>
 <p>The required arguments to run atm_dist are as follows:
 * ctl: is the control (.ctl) file of the trajectory simulation<br />
 * dist.tab: the output file where the deviations should be written into<br />
 * param: the deviation parameters to be calculated, for example <code>absdev</code>.
 * atm1a and atm1b: the trajectory files that should be compared</p>
+<p>Particles are compared pairwise by record position; supply matching
+particle sets in the same order and matching snapshot times. Horizontal
+deviations are distances in kilometres, whereas vertical and quantity
+deviations are signed differences. Supply file pairs in trajectory order
+when calculating relative deviations based on cumulative path lengths.</p>
 <p>The simulation time is inferred from the input atmospheric filenames.
 For time-stamped particle files, the expected filename pattern is
 <code>..._YYYY_MM_DD_HH_MM_SS.tab</code> or the corresponding binary/netCDF
@@ -1027,11 +1030,51 @@ variant.</p>
 <p>An example command line for running atm_dist looks like as follows:</p>
 <pre><code>./atm_dist trac.ctl dist_absdev.tab absdev traj_sim1_2017_01_01_00_00_00.tab traj_sim2_2017_01_01_00_00_00.tab
 </code></pre>
-<p>Note: The command line needs to be adjusted to the respective directories were the files (or executables in case of atm_dist) are located. </p>
-<p>Additional parameters that can be used when running atm_dist are:</p>
-<p>DIST_LAT0 -89 DIST_LAT1 89  - The latitude range to be considered  <br />
-DIST_Z0 8 DIST_Z1 16 - The altitude range to be considered <br />
-DIST_ZSCORE - can be used for filtering outliers</p>
+<p>Set optional filters in the control file, not after the input file pairs:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Purpose</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DIST_LAT0</code>, <code>DIST_LAT1</code></td>
+<td>Latitude bounds [deg]</td>
+<td>-1000, 1000</td>
+</tr>
+<tr>
+<td><code>DIST_LON0</code>, <code>DIST_LON1</code></td>
+<td>Longitude bounds [deg]</td>
+<td>-1000, 1000</td>
+</tr>
+<tr>
+<td><code>DIST_Z0</code>, <code>DIST_Z1</code></td>
+<td>Log-pressure altitude bounds [km]</td>
+<td>-1000, 1000</td>
+</tr>
+<tr>
+<td><code>DIST_ENS</code></td>
+<td>Ensemble selection</td>
+<td>-999</td>
+</tr>
+<tr>
+<td><code>DIST_ZSCORE</code></td>
+<td>Positive threshold for filtering outliers in horizontal and vertical deviations</td>
+<td>-999</td>
+</tr>
+<tr>
+<td><code>DIST_REL_MIN[iq]</code></td>
+<td>Minimum sum of absolute quantity values for a valid relative difference</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Relative quantity differences are percentages, normalized by the mean
+of the absolute values in the two files. Values with a denominator
+at or below the configured threshold are excluded from relative statistics.</p>
 
 
 

@@ -997,90 +997,64 @@
 
 
 <h1 id="met_map">met_map</h1>
-<p>Extracts map from meteorological data.</p>
-<pre><code># calling met_map
-$ ./met_map  &lt;ctl&gt; &lt;map.tab&gt; &lt;met0&gt; [&lt;met1&gt; ...]
+<p><code>met_map</code> extracts horizontal maps of meteorological fields at a
+specified log-pressure altitude or potential temperature. Multiple
+input snapshots are averaged in time.</p>
+<pre><code class="language-bash">./met_map &lt;ctl&gt; &lt;map.tab&gt; &lt;met0&gt; [&lt;met1&gt; ...]
 </code></pre>
-<p>The required parameters are as follows:</p>
-<ul>
-<li>ctl: The file containing the control parameters.</li>
-<li>met_map: The output file in which the map should be stored.</li>
-<li>met0 [\&lt;met1&gt; ...]: The meteorological data from which the climatology should be created.</li>
-</ul>
-<p>Set optional <code>MAP_*</code> and <code>MET_*</code> parameters in the control file for
-reliable operation. Appending them after the meteorological input files
-is not recommended for this tool.</p>
-<p>Example control-file settings for extracting a 1° x 1° map from 0.3° x
-0.3° ERA5 data:</p>
-<pre><code>MAP_DLON = 1
-MAP_DLAT = 1
-</code></pre>
-<p>Example call:</p>
-<pre><code>./met_map map.ctl map_era5_2017_01_08_17_1_1.tab era5_2017_01_08_17.nc
-</code></pre>
-<p>The optional control parameters required are listed as follows:</p>
+<p>Set optional parameters in the control file; trailing arguments are
+meteorological input file names.</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">parameter</th>
-<th style="text-align: left;">purpose</th>
-<th style="text-align: right;">default</th>
+<th>Parameter</th>
+<th>Purpose</th>
+<th>Default</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">MAP_Z0</td>
-<td style="text-align: left;">The altitude to extract the map data [km]</td>
-<td style="text-align: right;">10</td>
+<td><code>MAP_Z0</code></td>
+<td>Log-pressure altitude [km]</td>
+<td>10</td>
 </tr>
 <tr>
-<td style="text-align: left;">MAP_LON0</td>
-<td style="text-align: left;">Longitude range start</td>
-<td style="text-align: right;">-180</td>
+<td><code>MAP_LON0</code>, <code>MAP_LON1</code></td>
+<td>Longitude bounds [deg]</td>
+<td>-180, 180</td>
 </tr>
 <tr>
-<td style="text-align: left;">MAP_LON1</td>
-<td style="text-align: left;">Longitude range end</td>
-<td style="text-align: right;">180</td>
+<td><code>MAP_DLON</code></td>
+<td>Longitude spacing [deg]</td>
+<td>-999</td>
 </tr>
 <tr>
-<td style="text-align: left;">MAP_DLON</td>
-<td style="text-align: left;">Longitude interval</td>
-<td style="text-align: right;">-999</td>
+<td><code>MAP_LAT0</code>, <code>MAP_LAT1</code></td>
+<td>Latitude bounds [deg]</td>
+<td>-90, 90</td>
 </tr>
 <tr>
-<td style="text-align: left;">MAP_LAT0</td>
-<td style="text-align: left;">Latitude range start</td>
-<td style="text-align: right;">-90</td>
+<td><code>MAP_DLAT</code></td>
+<td>Latitude spacing [deg]</td>
+<td>-999</td>
 </tr>
 <tr>
-<td style="text-align: left;">MAP_LAT1</td>
-<td style="text-align: left;">Latitude range end</td>
-<td style="text-align: right;">90</td>
-</tr>
-<tr>
-<td style="text-align: left;">MAP_DLAT</td>
-<td style="text-align: left;">Latitude interval</td>
-<td style="text-align: right;">-999</td>
-</tr>
-<tr>
-<td style="text-align: left;">MAP_THETA</td>
-<td style="text-align: left;">Use theta level instead of altitude</td>
-<td style="text-align: right;">-999</td>
+<td><code>MAP_THETA</code></td>
+<td>Potential temperature [K]; positive values override altitude</td>
+<td>-999</td>
 </tr>
 </tbody>
 </table>
-<p>To extract a map from a compressed meteorological data file such as ZFP,
-set the meteorological file type in the control file:</p>
-<pre><code>MET_TYPE = 3
+<p>Nonpositive grid spacings use the input grid spacing.</p>
+<p>For example, set the following parameters in <code>map.ctl</code> to extract
+a map on a 1° × 1° grid:</p>
+<pre><code class="language-text">MAP_DLON = 1
+MAP_DLAT = 1
 </code></pre>
-<p>Example call:</p>
-<pre><code>./met_map map.ctl map_era5_2017_01_08_17.tab era5_2017_01_08_17.zfp
+<pre><code class="language-bash">./met_map map.ctl map.tab era5_2017_01_08_17.nc
 </code></pre>
-<p>Currently, to enable the usage of ZFP, ZSTD, or LZ4 compressed meteorological input, MPTRAC needs to be compiled with the corresponding build flags:</p>
-<pre><code># Run make enabling the usage of the ZFP, ZSTD, and LZ4 compression
-$ make ZSTD=1 ZFP=1 LZ4=1
-</code></pre>
+<p>For compressed input, select the appropriate <code>MET_TYPE</code> as described
+under <a href="../../meteorological-input-data/">meteorological input data</a>.</p>
 
 
 

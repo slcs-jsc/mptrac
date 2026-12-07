@@ -997,25 +997,25 @@
 
 
 <h1 id="tnat">tnat</h1>
-<p>This application calculates the PSC formation temperatures (in Kelvin).</p>
-<pre><code># Calling tnat
-$./tnat &lt;p&gt; &lt;h2o&gt; &lt;hno3&gt;
+<p><code>tnat</code> calculates the water dew point, ice frost point and nitric acid
+trihydrate (NAT) equilibrium temperature, in K.</p>
+<pre><code class="language-bash">./tnat &lt;p&gt; &lt;h2o&gt; &lt;hno3&gt;
 </code></pre>
 <p>Required parameters are:
 * p: The atmospheric pressure in hPa.
 * h2o: The volume mixing ratio (ppv) of water vapour.
 * hno3: The volume mixing ratio (ppv) of nitric acid.</p>
-<p>Assuming a pressure of 50 hPa, a H<sub>2</sub>O volume mixing ratio of
-5e-6 ppv, and a HNO<sub>3</sub> volume mixing ratio of 15e-9 ppv:</p>
-<pre><code>$./tnat 50 5e-6 15e-9
+<p>Assuming a pressure of 50 hPa, a H₂O volume mixing ratio of
+5e-6 ppv, and a HNO₃ volume mixing ratio of 15e-9 ppv:</p>
+<pre><code class="language-bash">./tnat 50 5e-6 15e-9
 </code></pre>
 <p>one receives the following output:</p>
-<pre><code>$ p = 50 hPa
-$ q_H2O = 5e-06 ppv
-$ q_HNO3 = 1.5e-08 ppv
-$ T_dew = 184.543 K
-$ T_ice = 188.559 K
-$ T_NAT = 196.312 K
+<pre><code>p = 50 hPa
+q_H2O = 5e-06 ppv
+q_HNO3 = 1.5e-08 ppv
+T_dew = 184.543 K
+T_ice = 188.559 K
+T_NAT = 196.312 K
 </code></pre>
 
 

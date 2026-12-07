@@ -1085,16 +1085,13 @@ P. N. (1992). A standard test set for numerical approximations to the
 shallow water equations in spherical geometry. <em>Journal of Computational
 Physics</em>, 102(1), 211–224.</p>
 <h2 id="usage">Usage</h2>
-<pre><code class="language-bash">./wind &lt;ctl&gt; &lt;metbase&gt;
+<pre><code class="language-bash">./wind &lt;ctl&gt; &lt;metbase&gt; [KEY VALUE ...]
 </code></pre>
-<p>The required parameters are:</p>
-<ul>
-<li>ctl: the control parameter file</li>
-<li>metbase: the basename of the output file</li>
-</ul>
+<p>The control file specifies the synthetic fields. The output is named
+<code>&lt;metbase&gt;_YYYY_MM_DD_HH.nc</code>, using the validity time.</p>
 <h2 id="optional-control-parameters">Optional control parameters</h2>
 <ul>
-<li>WIND_T0: time step of meteo data (default: 0 s)</li>
+<li>WIND_T0: validity time in seconds since 2000-01-01 00:00 UTC (default: 0 s)</li>
 <li>WIND_NX: number of longitudes (default: 360, minimum: 2)</li>
 <li>WIND_NY: number of latitudes (default: 181, minimum: 2)</li>
 <li>WIND_NZ: number of pressure levels (default: 61, minimum: 2)</li>
@@ -1125,7 +1122,7 @@ Physics</em>, 102(1), 211–224.</p>
 </ul>
 <h2 id="perturbation-formula">Perturbation formula</h2>
 <p>The perturbations are deterministic and are applied only when at least one
-amplitude is nonzero. With longitude <code>lambda</code>, latitude <code>phi</code>, and level index
+amplitude is nonzero. With longitude <code>lambda</code>, latitude <code>phi</code>, wavenumber <code>K = WIND_PERT_K</code>, and level index
 <code>i</code> (from 0 to <code>WIND_NZ - 1</code>), define <code>T = cos(phi)^2</code> and
 <code>H = 0.75 + 0.25 cos(2 pi i / (WIND_NZ - 1))</code>. Angles are in radians. The
 three-dimensional wind receives these additions before output:</p>

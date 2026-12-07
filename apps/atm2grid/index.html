@@ -1015,6 +1015,10 @@ For tabular grid output, the file suffix is <code>.tab</code>; for netCDF grid
 output, the file suffix is <code>.nc</code>. The expected timestamp format in
 <code>atm_in</code> is <code>YYYY_MM_DD_HH_MM_SS</code>, and the generated grid output file
 uses the same timestamp convention.</p>
+<p>No meteorological fields are loaded by this tool. Column density and
+particle quantity statistics are available, but implicit mass-derived
+VMR is not. Use <code>GRID_SPARSE=0</code> to avoid omitting cells on the basis of
+unavailable implicit VMR. See <a href="../../model-output-data/#gridded-data">gridded data</a>.</p>
 <p>Example:</p>
 <pre><code class="language-bash">./atm2grid trac.ctl atm_2011_06_05_00_00_00.tab GRID_BASENAME grid
 </code></pre>

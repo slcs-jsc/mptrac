@@ -998,14 +998,16 @@
 
 <h1 id="atm_stat">atm_stat</h1>
 <p>Calculate air parcel statistics.</p>
-<pre><code># calling atm_stat
-$ atm_stat  &lt;ctl&gt; &lt;stat.tab&gt; &lt;param&gt; &lt;atm1&gt; [&lt;atm2&gt; ...]
+<pre><code class="language-bash">./atm_stat &lt;ctl&gt; &lt;stat.tab&gt; &lt;param&gt; &lt;atm1&gt; [&lt;atm2&gt; ...]
 </code></pre>
 <p>The simulation time is inferred from each input atmospheric filename.
 For time-stamped particle files, the expected filename pattern is
 <code>..._YYYY_MM_DD_HH_MM_SS.tab</code> or the corresponding binary/netCDF
 variant.</p>
-<p>Statistical parameters that can be calculated are:</p>
+<p>Each input file produces one row. Set <code>STAT_Z0</code>, <code>STAT_Z1</code>,
+<code>STAT_LON0</code>, <code>STAT_LON1</code>, <code>STAT_LAT0</code>, <code>STAT_LAT1</code> and <code>STAT_ENS</code>
+in the control file to select a subset. The <code>param</code> argument selects
+the statistic:</p>
 <ul>
 <li>mean</li>
 <li>stddev</li>

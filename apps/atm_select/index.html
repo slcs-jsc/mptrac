@@ -997,15 +997,12 @@
 
 
 <h1 id="atm_select">atm_select</h1>
-<p>Extract subsets of air parcels from atmospheric data files.</p>
-<p>The calling sequence is:</p>
-<pre><code># calling atm_select
-$ atm_select  &lt;ctl&gt; &lt;atm_select&gt; &lt;atm1&gt; [&lt;atm2&gt; ...]
+<p><code>atm_select</code> extracts and combines selected particles from one or more
+particle files into a single output file.</p>
+<pre><code class="language-bash">./atm_select &lt;ctl&gt; &lt;atm_select&gt; &lt;atm1&gt; [&lt;atm2&gt; ...]
 </code></pre>
-<p>The atmospheric data file(s) <atm1> [<atm2> …] contain(s) a list of data points with the structure:</p>
-<pre><code>time altitude longitude latitude quantity_1 quantity_2 ...
-</code></pre>
-<p>Following the selection criteria provided in the control file <ctl> atm_select extracts a subset of the data points and writes them into a new atmospheric data file with the file name provided in <atm_select>. The following atm_select specific configuration parameters can be used:</p>
+<p>Set selection parameters in the control file. All trailing arguments
+are treated as input file names.</p>
 <table>
 <thead>
 <tr>
@@ -1022,12 +1019,32 @@ $ atm_select  &lt;ctl&gt; &lt;atm_select&gt; &lt;atm1&gt; [&lt;atm2&gt; ...]
 </tr>
 <tr>
 <td style="text-align: left;">SELECT_IP0</td>
-<td style="text-align: left;">set index range start</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: left;">First zero-based record index</td>
+<td style="text-align: right;">-999</td>
 </tr>
 <tr>
 <td style="text-align: left;">SELECT_IP1</td>
-<td style="text-align: left;">set index range end</td>
+<td style="text-align: left;">Last zero-based record index</td>
+<td style="text-align: right;">-999</td>
+</tr>
+<tr>
+<td style="text-align: left;">SELECT_IDX0</td>
+<td style="text-align: left;">Minimum stored particle ID</td>
+<td style="text-align: right;">-999</td>
+</tr>
+<tr>
+<td style="text-align: left;">SELECT_IDX1</td>
+<td style="text-align: left;">Maximum stored particle ID</td>
+<td style="text-align: right;">-999</td>
+</tr>
+<tr>
+<td style="text-align: left;">SELECT_THETA0</td>
+<td style="text-align: left;">Potential temperature range start [K]</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">SELECT_THETA1</td>
+<td style="text-align: left;">Potential temperature range end [K]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
@@ -1092,7 +1109,15 @@ $ atm_select  &lt;ctl&gt; &lt;atm_select&gt; &lt;atm1&gt; [&lt;atm2&gt; ...]
 </tr>
 </tbody>
 </table>
-<p>The parameters should be given as an indexed list in the control file (example).</p>
+<p>Negative record-index bounds select the corresponding file endpoint.
+The stored-ID filter requires <code>idx</code> and two nonnegative bounds.
+Potential-temperature filtering requires <code>theta</code> or <code>t</code>.
+Equal time, altitude, potential temperature, horizontal-coordinate or
+radius bounds disable the corresponding filter. Increasing bounds select
+inside the interval; reversed bounds select outside it (useful for
+longitude intervals crossing the dateline). Record bounds and stride
+apply to each input file; use a positive stride.
+The particle ID is distinct from its position in the file.</p>
 
 
 

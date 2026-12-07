@@ -1000,7 +1000,7 @@
 <p><code>atm_split</code> resamples an existing particle file to a specified number of
 particles, optionally perturbing release times and positions. Parent
 particles are sampled with replacement, with probabilities proportional to
-their mass when <code>m</code> is configured, or uniformly otherwise. Parent masses
+their mass when <code>m</code> is configured, or uniformly otherwise. When mass is configured, parent masses
 must be finite and nonnegative, with at least one positive mass.</p>
 <pre><code class="language-bash">./atm_split &lt;ctl&gt; &lt;atm_in&gt; &lt;atm_out&gt; [KEY VALUE ...]
 </code></pre>
@@ -1016,79 +1016,79 @@ The following parameters control resampling:</p>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">SPLIT_N</td>
+<td style="text-align: left;"><code>SPLIT_N</code></td>
 <td style="text-align: left;">total number of particles (integer, 1 to NP)</td>
 <td style="text-align: right;">required</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_M</td>
+<td style="text-align: left;"><code>SPLIT_M</code></td>
 <td style="text-align: left;">total mass assigned to the new particles [kg]; negative values use the input total</td>
 <td style="text-align: right;">-999</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_UM</td>
+<td style="text-align: left;"><code>SPLIT_UM</code></td>
 <td style="text-align: left;">absolute width of a uniform child-mass perturbation [kg]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_DT</td>
+<td style="text-align: left;"><code>SPLIT_DT</code></td>
 <td style="text-align: left;">Gaussian time FWHM [s]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_T0</td>
+<td style="text-align: left;"><code>SPLIT_T0</code></td>
 <td style="text-align: left;">time window start [s]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_T1</td>
+<td style="text-align: left;"><code>SPLIT_T1</code></td>
 <td style="text-align: left;">time window end [s]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_DZ</td>
+<td style="text-align: left;"><code>SPLIT_DZ</code></td>
 <td style="text-align: left;">Gaussian vertical FWHM [km]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_Z0</td>
+<td style="text-align: left;"><code>SPLIT_Z0</code></td>
 <td style="text-align: left;">altitude range start [km]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_Z1</td>
+<td style="text-align: left;"><code>SPLIT_Z1</code></td>
 <td style="text-align: left;">altitude range end [km]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_DX</td>
+<td style="text-align: left;"><code>SPLIT_DX</code></td>
 <td style="text-align: left;">Gaussian horizontal FWHM [km]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_LON0</td>
+<td style="text-align: left;"><code>SPLIT_LON0</code></td>
 <td style="text-align: left;">longitude range start</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_LON1</td>
-<td style="text-align: left;">longitude range end; LON0&lt;LON1</td>
+<td style="text-align: left;"><code>SPLIT_LON1</code></td>
+<td style="text-align: left;">longitude range end; LON0 &lt; LON1</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_LAT0</td>
+<td style="text-align: left;"><code>SPLIT_LAT0</code></td>
 <td style="text-align: left;">latitude range start</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_LAT1</td>
-<td style="text-align: left;">latitude range end; LAT0&lt;LAT1</td>
+<td style="text-align: left;"><code>SPLIT_LAT1</code></td>
+<td style="text-align: left;">latitude range end; LAT0 &lt; LAT1</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">SPLIT_KERNEL</td>
+<td style="text-align: left;"><code>SPLIT_KERNEL</code></td>
 <td style="text-align: left;">kernel file name</td>
-<td style="text-align: right;">–</td>
+<td style="text-align: right;"><code>-</code></td>
 </tr>
 </tbody>
 </table>
@@ -1102,7 +1102,14 @@ Gaussian perturbations use a linearized pressure displacement, with
 rejection outside −1 to 100 km log-pressure altitude. <code>SPLIT_KERNEL</code>
 takes precedence over the other vertical settings and samples altitude
 according to the supplied kernel.</p>
-<p>With <code>N = SPLIT_N</code>, each child receives <code>m_child = [M + U * (V - 0.5)] / N</code>, where <code>M</code> is the input total mass or <code>SPLIT_M</code>, <code>U = SPLIT_UM</code>, and each <code>V</code> is drawn independently and uniformly from [0, 1]. <code>SPLIT_UM</code> is an absolute uniform perturbation, not a relative or Gaussian uncertainty. At <code>SPLIT_UM = 0</code>, the selected total mass is preserved up to rounding; for positive <code>SPLIT_UM</code>, it is preserved only in expectation, and sufficiently large perturbations can produce negative child masses. The <code>idx</code> quantity, if configured, is reassigned sequentially from zero. Other configured quantities are copied from each selected parent; sums of other extensive quantities, such as accumulated mass-loss diagnostics, need not be preserved.</p>
+<p>When <code>m</code> is configured, each child receives the selected total mass
+divided by the number of children, with an optional uniform perturbation.
+For total mass <span class="arithmatex">\(M\)</span>, child count <span class="arithmatex">\(N\)</span> and perturbation width <span class="arithmatex">\(U\)</span> (set by
+<code>SPLIT_UM</code>), the child mass is</p>
+<p>$
+m_i = \frac{M + U(r_i - 0.5)}{N},
+$</p>
+<p>where each <span class="arithmatex">\(r_i\)</span> is independently sampled uniformly between zero and one. <code>SPLIT_UM</code> is an absolute uniform perturbation, not a relative or Gaussian uncertainty. At <code>SPLIT_UM = 0</code>, the selected total mass is preserved up to rounding; for positive <code>SPLIT_UM</code>, it is preserved only in expectation, and sufficiently large perturbations can produce negative child masses. The <code>idx</code> quantity, if configured, is reassigned sequentially from zero. Other configured quantities are copied from each selected parent; sums of other extensive quantities, such as accumulated mass-loss diagnostics, need not be preserved.</p>
 <p>See <a href="../../control-parameters/">control parameters</a> for command-line overrides.</p>
 
 

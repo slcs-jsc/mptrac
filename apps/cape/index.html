@@ -997,13 +997,15 @@
 
 
 <h1 id="cape">cape</h1>
-<p>Add CAPE data to netCDF file. </p>
-<pre><code># Calling cape
-./cape &lt;ctl&gt; &lt;met.nc&gt;
+<p><code>cape</code> adds convective diagnostics to an existing global meteorological
+netCDF file, using MPTRAC's meteorological preprocessing.</p>
+<pre><code class="language-bash">./cape &lt;ctl&gt; &lt;met.nc&gt;
 </code></pre>
-<p>The required parameters are:
-* ctl: The control file.
-* met.nc: The data file into which cape should be added.</p>
+<p>Use a control file that enables CAPE calculation (<code>MET_CAPE=1</code>).
+The tool writes <code>CAPE_MPT</code> and <code>CIN_MPT</code> in J/kg and <code>PEL_MPT</code>
+(equilibrium-level pressure) in hPa. The input file is modified in place;
+work on a copy if the original needs to be preserved. The input must
+have compatible time, latitude and longitude dimensions.</p>
 
 
 

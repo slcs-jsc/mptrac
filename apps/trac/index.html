@@ -1014,10 +1014,8 @@ on the command line as <code>KEY VALUE</code> pairs.</p>
 or one subdomain per rank in domain decomposition mode. The two
 configurations and their build flags are described under
 <a href="../../parallelization/">parallelization</a>.</p>
-<p>Example from the repository:</p>
-<pre><code class="language-bash">./trac data/dirlist trac.ctl atm_split.tab
-</code></pre>
-<p>Example with command-line overrides:</p>
+<p>Example with command-line overrides (see <a href="../../quickstart/">Quickstart</a>
+for the complete setup):</p>
 <pre><code class="language-bash">./trac data/dirlist trac.ctl atm_split.tab \
   ATM_BASENAME atm_diff \
   GRID_BASENAME grid_diff
@@ -1028,11 +1026,8 @@ parameters. A full field-by-field reference is available in the
 Practical examples, file syntax, and precedence rules are documented in
 the <a href="../../control-parameters/">control parameters</a> section of the user
 manual.</p>
-<p>For forward radionuclide simulations, <code>trac</code> can accumulate dry and wet
-deposition of <code>Apb210</code>, <code>Abe7</code>, <code>Acs137</code>, and <code>Ai131</code> on the configured
-horizontal grid. See <a href="../../model-physics/#radionuclide-decay-and-deposition">model physics</a>
-for the parameterization and <a href="../../model-output-data/#radionuclide-deposition-data">model output data</a>
-for the ASCII and netCDF formats.</p>
+<p>See <a href="../../model-physics/">model physics</a> and <a href="../../model-output-data/">model output data</a>
+for process and diagnostic settings.</p>
 
 
 

@@ -997,20 +997,44 @@
 
 
 <h1 id="sedi">sedi</h1>
-<p>This application calculates the sedimentation velocity <span class="arithmatex">\(v_s\)</span> (in units of m/s) of aerosol or cloud particles for a given particle radius <span class="arithmatex">\(r_p\)</span> and particle density <span class="arithmatex">\(\rho_p\)</span>. In MPTRAC, <span class="arithmatex">\(v_s\)</span> is calculated for spherical particles following the method described by Jacobson (1999). Sedimentation velocities are valid for particle Reynolds number <span class="arithmatex">\(Re_p \le 1\)</span>, for which <span class="arithmatex">\(v_s\)</span> is expected to have accuracies better than 10 % (Hesketh, 1996). Larger particles will require additional corrections, which have not been implemented. See Hoffmann et al. (2022, Sect. 2.3.5) for further details.</p>
-<ul>
-<li>Jacobson, M. Z.: Fundamentals of Atmospheric Modeling, Cambridge University Press, https://doi.org/10.1017/CBO9781139165389, 1999.</li>
-<li>Hesketh, H. E. (Ed.): Air Pollution Control: Traditional Hazardous Pollutants, Revised Edition, CRC Press, ISBN 9781566764131, 1996.</li>
-<li>Hoffmann, L., Baumeister, P. F., Cai, Z., Clemens, J., Griessbach, S., Günther, G., Heng, Y., Liu, M., Haghighi Mood, K., Stein, O., Thomas, N., Vogel, B., Wu, X., and Zou, L.: Massive-Parallel Trajectory Calculations version 2.2 (MPTRAC-2.2): Lagrangian transport simulations on graphics processing units (GPUs), Geosci. Model Dev., 15, 2731–2762, https://doi.org/10.5194/gmd-15-2731-2022, 2022.</li>
-</ul>
-<pre><code># calling sedi
-$./sedi &lt;p&gt; &lt;T&gt; &lt;r_p&gt; &lt;rho_p&gt;
+<p><code>sedi</code> calculates the sedimentation velocity of a spherical aerosol or
+cloud particle, using the same formulation as the transport model.
+It reports air density, sedimentation velocity in m/s and the particle
+Reynolds number. See <a href="../../model-physics/#sedimentation">Sedimentation</a>
+for the equations and range of validity.</p>
+<pre><code class="language-bash">./sedi &lt;p&gt; &lt;T&gt; &lt;r_p&gt; &lt;rho_p&gt;
 </code></pre>
-<p>The required control parameters are:
-* p: Pressure in hPa
-* T: Temperature in K
-* r_p: particle radius in micrometers
-* rho_p: particle density in kg/m^3</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Meaning</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p</code></td>
+<td>Air pressure</td>
+<td>hPa</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>Air temperature</td>
+<td>K</td>
+</tr>
+<tr>
+<td><code>r_p</code></td>
+<td>Particle radius</td>
+<td>µm</td>
+</tr>
+<tr>
+<td><code>rho_p</code></td>
+<td>Particle density</td>
+<td>kg/m³</td>
+</tr>
+</tbody>
+</table>
 
 
 

@@ -997,58 +997,19 @@
 
 
 <h1 id="atm_conv">atm_conv</h1>
-<p><code>atm_conv</code> converts atmosphere files from one format into the other. Possible input files are ASCII, binary, netcdf and netcdf files following format guidelines for CLaMS. The data can be converted to these files as well. The usage is as follows:</p>
-<pre><code># calling atm_conv
-$ ./atm_conv  &lt;ctl&gt; &lt;atm_in&gt; &lt;atm_type_in&gt; &lt;atm_out&gt; &lt;atm_type_out&gt;
+<p><code>atm_conv</code> converts particle data between supported file formats.</p>
+<pre><code class="language-bash">./atm_conv &lt;ctl&gt; &lt;atm_in&gt; &lt;atm_in_type&gt; &lt;atm_out&gt; &lt;atm_out_type&gt;
 </code></pre>
-<ul>
-<li><code>ctl</code> : The control file is used to set the atmospheric types and files if not set in the command line. It is also needed if it is empty. </li>
-<li><code>atm_in</code>: Input atmospheric file</li>
-<li><code>atm_type_in</code>: Format of input atmospheric file</li>
-<li><code>atm_out</code>: Output atmospheric file</li>
-<li><code>atm_type_out</code>: Format of output atmospheric file</li>
-</ul>
-<p>The type of data can be chosen from the options below:</p>
-<table>
-<thead>
-<tr>
-<th>ATM_TYPE</th>
-<th>output format</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td>ASCII (default)</td>
-</tr>
-<tr>
-<td>1</td>
-<td>binary</td>
-</tr>
-<tr>
-<td>2</td>
-<td>netcdf</td>
-</tr>
-<tr>
-<td>3</td>
-<td>netcdf (CLaMS: trajectory and position file)</td>
-</tr>
-<tr>
-<td>4</td>
-<td>netcdf (CLaMS: position file)</td>
-</tr>
-</tbody>
-</table>
-<p>Note:  If trajectory files similar to those of CLaMS are required (<code>atm_type=3</code>), the stop time, as seen below, must be set in the control file. However, to obtain position files as for CLaMS the option <code>atm_type=4</code>, which does not rely on these setting, is recommended instead.</p>
-<pre><code>cat &gt; atm_conv.ctl &lt;&lt;EOF
-T_STOP = 360547200.00          
-EOF   
+<p>The two type arguments are numeric format identifiers (0–4); see
+<a href="../../model-output-data/#particle-data">particle data</a> for the format table.
+The control file defines the particle quantities. For CLaMS position
+output (type 4), configure <code>zeta_d</code> as described there. For CLaMS
+trajectory output (type 3), also set <code>ATM_TYPE_OUT = 3</code> and the snapshot
+time in <code>T_STOP</code> in the control file. Type 4 is preferable when only a
+position snapshot is needed.</p>
+<p>For example, convert ASCII particle data to netCDF:</p>
+<pre><code class="language-bash">./atm_conv atm_conv.ctl input.tab 0 output.nc 2
 </code></pre>
-<p>Example: </p>
-<blockquote>
-<p><code>atm_conv atm_conv.ctl input.tab 0 output.nc 2</code></p>
-<p>converts the input.tab ASCII file into the new netCDF file output.nc.</p>
-</blockquote>
 
 
 

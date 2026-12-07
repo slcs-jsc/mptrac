@@ -997,19 +997,21 @@
 
 
 <h1 id="time2jsec">time2jsec</h1>
-<p>Given a date and time this app returns the Julian seconds since 01.01.2000.</p>
-<pre><code># calling time2jsec
-$ ./time2jsec  &lt;year&gt; &lt;month&gt; &lt;day&gt; &lt;hour&gt; &lt;minute&gt; &lt;second&gt; &lt;remain&gt;
+<p>Convert UTC calendar time to seconds since 2000-01-01 00:00 UTC.</p>
+<pre><code class="language-bash">./time2jsec &lt;year&gt; &lt;mon&gt; &lt;day&gt; &lt;hour&gt; &lt;min&gt; &lt;sec&gt; &lt;remain&gt;
 </code></pre>
-<p>The required arguments are:
-* year: The year, e.g. 2020.
-* month: Valid parameters for month are 1–12.
-* day: Valid values for day are 1–31.
-* hour: Valid values for hour are 0–23.*
-* minute: Valid values for minute are 0–59.
-* second: Valid values for second are 0–59.
-* remain: Can be used add milliseconds, e.g. 0.111. If this value is set to 1, a second is added.</p>
-<p><strong>Note:</strong> This app also accepts values outside the valid value range whithout any warning. </p>
+<p>The first six arguments specify integer calendar and clock fields.
+<code>remain</code> is the fractional-second remainder, normally between 0 and 1
+(exclusive of 1). The result is printed with two decimal places.
+Supply valid calendar values; out-of-range fields may be normalized
+without warning.</p>
+<p>Example:</p>
+<pre><code class="language-bash">./time2jsec 2000 1 2 0 0 1 0.25
+</code></pre>
+<p>Output:</p>
+<pre><code class="language-text">86401.25
+</code></pre>
+<p>See <a href="../jsec2time/">jsec2time</a> for the inverse conversion.</p>
 
 
 

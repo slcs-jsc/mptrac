@@ -997,71 +997,21 @@
 
 
 <h1 id="met_conv">met_conv</h1>
-<p>Conversion of meteorological data</p>
-<pre><code># calling met_conv
-./met_conv &lt;ctl&gt; &lt;met_in&gt; &lt;met_in_type&gt; &lt;met_out&gt; &lt;met_out_type&gt;
+<p><code>met_conv</code> converts meteorological data between supported file formats.</p>
+<pre><code class="language-bash">./met_conv &lt;ctl&gt; &lt;met_in&gt; &lt;met_in_type&gt; &lt;met_out&gt; &lt;met_out_type&gt;
 </code></pre>
-<p>The required parameters are as follows:</p>
-<ul>
-<li>ctl: The control file.</li>
-<li>met_in: The name of the meteorological file that should be converted.</li>
-<li>met_in_type: The format type of the meteorological input file.</li>
-<li>met_out: The name of the meteorological file in the new data format. </li>
-<li>met_out_type: The type into the meteorological data file should be converted.</li>
-</ul>
-<pre><code># An example command line for running met_conv looks like
-./met_conv trac.ctl era5_2017_01_08_17.nc 0 era5_2017_01_08_17.zstd 4
+<p>The input and output types are numeric identifiers from the
+<a href="../../meteorological-input-data/#input-files-and-configuration">meteorological format table</a>.
+GRIB (type 6) is supported only as input with an ecCodes-enabled build.
+The other formats can be used for input and output, subject to the
+compiled compression backends. The control file configures preprocessing
+and compression settings.</p>
+<p>Example: convert netCDF to Zstandard-compressed meteorological data:</p>
+<pre><code class="language-bash">./met_conv trac.ctl era5_2017_01_08_17.nc 0 era5_2017_01_08_17.zstd 4
 </code></pre>
-<p>Here the meteorological data file in netcdf format is converted (compressed) to the zstd format.</p>
-<p>The following input/output files are supported by met_conv:</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Type In/Out</th>
-<th style="text-align: center;">Format</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">0</td>
-<td style="text-align: center;">netcdf</td>
-</tr>
-<tr>
-<td style="text-align: left;">1</td>
-<td style="text-align: center;">binary</td>
-</tr>
-<tr>
-<td style="text-align: left;">2</td>
-<td style="text-align: center;">pck</td>
-</tr>
-<tr>
-<td style="text-align: left;">3</td>
-<td style="text-align: center;">zfp</td>
-</tr>
-<tr>
-<td style="text-align: left;">4</td>
-<td style="text-align: center;">zstd</td>
-</tr>
-<tr>
-<td style="text-align: left;">5</td>
-<td style="text-align: center;">cms</td>
-</tr>
-<tr>
-<td style="text-align: left;">7</td>
-<td style="text-align: center;">sz3</td>
-</tr>
-</tbody>
-</table>
-<p>whereby netCDF and binary are standard data formats. Pck (layer packing, https://gmd.copernicus.org/articles/10/413/2017), zfp (https://computing.llnl.gov/projects/zfp), zstd (zstandard, https://github.com/facebook/zstd), cms, and sz3 are compression formats.</p>
-<p>The output formats store the pressure-level meteorological fields used by
-standard trajectory simulations. The generic MPTRAC netCDF writer also
-includes derived 2-D diagnostics, but it does not write native model-level
-fields such as <code>PL</code>, <code>UL</code>, <code>VL</code>, <code>WL</code>, <code>ZETA</code>, and <code>ZETA_DOT</code>. Keep the
-original netCDF meteo files for diabatic or zeta-coordinate workflows.</p>
-<p>The optional compression formats need to be enabled at compile time. For example:</p>
-<pre><code># Enable selected compression backends.
-$ make ZFP=1 ZSTD=1 SZ3=1 CMS=1
-</code></pre>
+<p>See <a href="../../building/">building from source</a> for optional compression
+backends. Conversion does not preserve native model-level fields; keep
+the original netCDF files for native-level advection workflows.</p>
 
 
 

@@ -997,23 +997,20 @@
 
 
 <h1 id="met_zm">met_zm</h1>
-<p>Extract zonal mean from meteorological data.</p>
-<p>The calling sequence is:</p>
-<pre><code># calling met_zm
-$ ./met_zm  &lt;ctl&gt; &lt;zm.tab&gt; &lt;met0&gt; [&lt;met1&gt; ...]
+<p><code>met_zm</code> calculates zonal means of meteorological fields from one or
+more snapshots.</p>
+<pre><code class="language-bash">./met_zm &lt;ctl&gt; &lt;zm.tab&gt; &lt;met0&gt; [&lt;met1&gt; ...]
 </code></pre>
-<p>The required arguments are:
-* ctl: The file containing the control parameters.
-* zm.tab: The output file where the zonal means are stored.
-* met0 [\&lt;met1&gt; ...]: The meteorological input files from which the zonal mean should be calculated.</p>
+<p>Set optional parameters in the control file; trailing arguments are
+meteorological input file names.</p>
 <p>Example control-file settings for creating a global zonal mean with a
 latitude band width of 10 degrees from ERA5 data:</p>
 <pre><code>ZM_DLAT = 10
 </code></pre>
 <p>Example call:</p>
-<pre><code>./met_zm zm.ctl zm_era5_2017_01_08_17_1_1.tab era5_2017_01_08_17.nc
+<pre><code>./met_zm zm.ctl zm.tab era5_2017_01_08_17.nc
 </code></pre>
-<p>The optional control parameters required are listed as follows:</p>
+<p>Set the following optional parameters in the control file:</p>
 <table>
 <thead>
 <tr>
@@ -1024,48 +1021,49 @@ latitude band width of 10 degrees from ERA5 data:</p>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">ZM_Z0</td>
+<td style="text-align: left;"><code>ZM_Z0</code></td>
 <td style="text-align: left;">Altitude range start [km]</td>
 <td style="text-align: right;">-999</td>
 </tr>
 <tr>
-<td style="text-align: left;">ZM_Z1</td>
+<td style="text-align: left;"><code>ZM_Z1</code></td>
 <td style="text-align: left;">Altitude range end [km]</td>
 <td style="text-align: right;">-999</td>
 </tr>
 <tr>
-<td style="text-align: left;">ZM_DZ</td>
+<td style="text-align: left;"><code>ZM_DZ</code></td>
 <td style="text-align: left;">Altitude interval [km]</td>
 <td style="text-align: right;">-999</td>
 </tr>
 <tr>
-<td style="text-align: left;">ZM_LON0</td>
-<td style="text-align: left;">Longitude range start</td>
-<td style="text-align: right;">-180</td>
+<td style="text-align: left;"><code>ZM_LON0</code></td>
+<td style="text-align: left;">Longitude range start [deg]</td>
+<td style="text-align: right;">-360</td>
 </tr>
 <tr>
-<td style="text-align: left;">ZM_LON1</td>
-<td style="text-align: left;">Longitude range end</td>
-<td style="text-align: right;">180</td>
+<td style="text-align: left;"><code>ZM_LON1</code></td>
+<td style="text-align: left;">Longitude range end [deg]</td>
+<td style="text-align: right;">360</td>
 </tr>
 <tr>
-<td style="text-align: left;">ZM_LAT0</td>
+<td style="text-align: left;"><code>ZM_LAT0</code></td>
 <td style="text-align: left;">Latitude range start</td>
 <td style="text-align: right;">-90</td>
 </tr>
 <tr>
-<td style="text-align: left;">ZM_LAT1</td>
+<td style="text-align: left;"><code>ZM_LAT1</code></td>
 <td style="text-align: left;">Latitude range end</td>
 <td style="text-align: right;">90</td>
 </tr>
 <tr>
-<td style="text-align: left;">ZM_DLAT</td>
+<td style="text-align: left;"><code>ZM_DLAT</code></td>
 <td style="text-align: left;">Latitude interval</td>
 <td style="text-align: right;">-999</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Note:</strong> if ZM_DZ, ZM_Z0, ZM_Z1 are not defined, the output dimension of altitude will follow the meteorological data.</p>
+<p>If <code>ZM_DZ</code>, <code>ZM_Z0</code> and <code>ZM_Z1</code> are left at their defaults, the
+vertical output grid follows the meteorological input.</p>
 
 
 

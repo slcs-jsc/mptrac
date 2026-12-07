@@ -999,7 +999,7 @@
 <h1 id="atm_init">atm_init</h1>
 <p><code>atm_init</code> creates a particle file from a user-defined release grid,
 optionally with stochastic spreading or meteorology-dependent sampling.</p>
-<pre><code>./atm_init &lt;ctl&gt; &lt;atm_out&gt; [KEY VALUE ...]
+<pre><code class="language-bash">./atm_init &lt;ctl&gt; &lt;atm_out&gt; [KEY VALUE ...]
 </code></pre>
 <p>Release times are in seconds since 2000-01-01 00:00 UTC, and absolute
 release altitudes are log-pressure altitudes in kilometres. The release
@@ -1014,82 +1014,82 @@ grid is specified by the following parameters:</p>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">INIT_T0</td>
+<td style="text-align: left;"><code>INIT_T0</code></td>
 <td style="text-align: left;">Release time range start [s]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_T1</td>
+<td style="text-align: left;"><code>INIT_T1</code></td>
 <td style="text-align: left;">Release time range end [s]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_DT</td>
+<td style="text-align: left;"><code>INIT_DT</code></td>
 <td style="text-align: left;">Release time interval [s]</td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_Z0</td>
+<td style="text-align: left;"><code>INIT_Z0</code></td>
 <td style="text-align: left;">Release altitude range start [km]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_Z1</td>
+<td style="text-align: left;"><code>INIT_Z1</code></td>
 <td style="text-align: left;">Release altitude range end [km]</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_DZ</td>
+<td style="text-align: left;"><code>INIT_DZ</code></td>
 <td style="text-align: left;">Release altitude interval [km]</td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_RELZ0</td>
+<td style="text-align: left;"><code>INIT_RELZ0</code></td>
 <td style="text-align: left;">Release start position relative to the local PBL depth <code>z/zi</code></td>
 <td style="text-align: right;">-999</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_RELZ1</td>
+<td style="text-align: left;"><code>INIT_RELZ1</code></td>
 <td style="text-align: left;">Release end position relative to the local PBL depth <code>z/zi</code></td>
 <td style="text-align: right;">-999</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_DRELZ</td>
+<td style="text-align: left;"><code>INIT_DRELZ</code></td>
 <td style="text-align: left;">Release interval in relative PBL coordinates</td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_RANDOM_RELZ</td>
+<td style="text-align: left;"><code>INIT_RANDOM_RELZ</code></td>
 <td style="text-align: left;">Uniform random sampling between <code>INIT_RELZ0</code> and <code>INIT_RELZ1</code></td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_LON0</td>
+<td style="text-align: left;"><code>INIT_LON0</code></td>
 <td style="text-align: left;">Release longitude range start</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_LON1</td>
+<td style="text-align: left;"><code>INIT_LON1</code></td>
 <td style="text-align: left;">Release longitude range end</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_DLON</td>
+<td style="text-align: left;"><code>INIT_DLON</code></td>
 <td style="text-align: left;">Release longitude interval</td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_LAT0</td>
+<td style="text-align: left;"><code>INIT_LAT0</code></td>
 <td style="text-align: left;">Release latitude range start</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_LAT1</td>
+<td style="text-align: left;"><code>INIT_LAT1</code></td>
 <td style="text-align: left;">Release latitude range end</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td style="text-align: left;">INIT_DLAT</td>
+<td style="text-align: left;"><code>INIT_DLAT</code></td>
 <td style="text-align: left;">Release latitude interval</td>
 <td style="text-align: right;">1</td>
 </tr>
@@ -1103,21 +1103,21 @@ northing in metres. The horizontal spread parameters (<code>INIT_SLON</code>,
 grids and metres on UTM grids. <code>INIT_SX</code> is an additional Gaussian
 horizontal FWHM specified in kilometres on geographic grids and metres
 on UTM grids.</p>
-<p>The following optional parameters can be used for controlling the release of air parcels:</p>
+<p>Additional release parameters:</p>
 <ul>
-<li>INIT_ENS: Ensemble index assigned to each particle when the <code>ens</code> quantity is configured (default 0).</li>
-<li>INIT_REP: This parameter controls the number of air parcels in each release position. The default value is 1.</li>
-<li>INIT_MASS: Total release mass [kg] when <code>INIT_BELLRAD &lt;= 0</code>. The default value is 0.</li>
-<li>INIT_VMR: Volume mixing ratio of each air parcel [ppv]. The default value is 0.</li>
-<li>INIT_ST/INIT_SZ/INIT_SLON/INIT_SLAT: If this parameter is set to non-zero value, the air parcels are released with a Gaussian distribution in time/altitude/longitude/latitude. The parameter value represents the full width at half maximum. </li>
-<li>INIT_UT/INIT_UZ/INIT_ULON/INIT_ULAT: If this parameter is set to non-zero value, the air parcels are released with a uniform distribution in time/altitude/longitude/latitude. The parameter value represents release range.</li>
-<li>INIT_EVENLY: If this parameter is set to 1, the number of air parcels released will be weighted by the cosine of latitude so that the air parcels are evenly distributed globally.</li>
-<li>INIT_COL_MASS: If this parameter is set to 1, air parcels are sampled uniformly in surface pressure, proportional to the column mass above the model top. The surface pressure is taken from the meteo data. Requires meteo data and a fixed release time (INIT_T0 == INIT_T1, INIT_ST = INIT_UT = 0). Default is 0.</li>
-<li>INIT_WELL_MIXED: If this parameter is set to 1, air parcels are distributed uniformly in pressure between the model top and the surface pressure at their location, resulting in a well-mixed tracer distribution. Requires INIT_EVENLY=1, INIT_COL_MASS=1, and a fixed release time. Default is 0.</li>
-<li>INIT_NP: Target number of air parcels when using INIT_WELL_MIXED sampling. The simulation will retry the grid sampling until this number is reached. Must be between 0 and NP. Requires INIT_WELL_MIXED=1. Default is 0 (grid-based sampling, no retry loop).
+<li><code>INIT_ENS</code>: Ensemble index assigned to each particle when the <code>ens</code> quantity is configured (default 0).</li>
+<li><code>INIT_REP</code>: This parameter controls the number of air parcels in each release position. The default value is 1.</li>
+<li><code>INIT_MASS</code>: Total release mass [kg] when <code>INIT_BELLRAD &lt;= 0</code>. The default value is 0.</li>
+<li><code>INIT_VMR</code>: Volume mixing ratio of each air parcel [ppv]. The default value is 0.</li>
+<li><code>INIT_ST</code>, <code>INIT_SZ</code>, <code>INIT_SLON</code>, <code>INIT_SLAT</code>: Gaussian release widths (FWHM) in time, altitude and horizontal coordinates, respectively; default 0.</li>
+<li><code>INIT_UT</code>, <code>INIT_UZ</code>, <code>INIT_ULON</code>, <code>INIT_ULAT</code>: Uniform release widths in time, altitude and horizontal coordinates, respectively; default 0.</li>
+<li><code>INIT_EVENLY</code>: If this parameter is set to 1, the number of air parcels released will be weighted by the cosine of latitude so that the air parcels are evenly distributed globally.</li>
+<li><code>INIT_COL_MASS</code>: If this parameter is set to 1, air parcels are sampled uniformly in surface pressure, proportional to the column mass above the model top. The surface pressure is taken from the meteo data. Requires meteo data and a fixed release time (INIT_T0 == INIT_T1, INIT_ST = INIT_UT = 0). Default is 0.</li>
+<li><code>INIT_WELL_MIXED</code>: If this parameter is set to 1, air parcels are distributed uniformly in pressure between the model top and the surface pressure at their location, resulting in a well-mixed tracer distribution. Requires INIT_EVENLY=1, INIT_COL_MASS=1, and a fixed release time. Default is 0.</li>
+<li><code>INIT_NP</code>: Target number of air parcels when using INIT_WELL_MIXED sampling. The initializer repeats grid sampling until this number is reached. Must be between 0 and NP. Requires INIT_WELL_MIXED=1. Default is 0 (grid-based sampling, no retry loop).
   The release grid is traversed in a fixed order and sampling stops at the target count. If the target is small compared with the number of candidate positions, earlier positions may be overrepresented.</li>
-<li>INIT_BELLRAD: Radius <code>R</code> [km] of a cosine-bell profile. Within this radius, the particle mass and, if configured, VMR are set directly to <code>w(r) = [1 + cos(pi * r / R)] / 2</code>, where <code>r</code> is the distance from the center of the release domain. Their numerical maxima are 1 kg per particle and 1 ppv, respectively. <code>INIT_MASS</code> does not normalize the bell; total mass depends on the number and spatial distribution of particles. The default is 0 (no bell).</li>
-<li>INIT_IDX_OFFSET: Offset value added to air parcel indices. This parameter allows customization of the starting index for air parcels, which can be useful for domain decomposition or when combining multiple initialization runs. The default value is 0. </li>
+<li><code>INIT_BELLRAD</code>: Radius <code>R</code> [km] of a cosine-bell profile. Within this radius, the particle mass and, if configured, VMR are set directly to <code>w(r) = [1 + cos(pi * r / R)] / 2</code>, where <code>r</code> is the distance from the center of the release domain. Their numerical maxima are 1 kg per particle and 1 ppv, respectively. <code>INIT_MASS</code> does not normalize the bell; total mass depends on the number and spatial distribution of particles. The default is 0 (no bell).</li>
+<li><code>INIT_IDX_OFFSET</code>: Offset value added to air parcel indices. This parameter allows customization of the starting index for air parcels, which can be useful for domain decomposition or when combining multiple initialization runs. The default value is 0.</li>
 </ul>
 <p>Relative-PBL releases use the local surface pressure and local PBL pressure from the meteorological data to convert <code>z/zi</code> to pressure. Therefore <code>INIT_RELZ0</code> and <code>INIT_RELZ1</code> require meteorological input and a fixed release time (<code>INIT_T0 == INIT_T1</code>, <code>INIT_ST = INIT_UT = 0</code>). Leave <code>INIT_Z0</code> and <code>INIT_Z1</code> at their default zero values.</p>
 <p>If <code>INIT_RANDOM_RELZ = 0</code>, the code constructs a regular release grid in relative PBL coordinates using <code>INIT_RELZ0</code>, <code>INIT_RELZ1</code>, and <code>INIT_DRELZ</code>. If <code>INIT_RANDOM_RELZ = 1</code>, the vertical position is sampled uniformly at random between <code>INIT_RELZ0</code> and <code>INIT_RELZ1</code> for each parcel.</p>

@@ -998,8 +998,7 @@
 
 <h1 id="tropo_zm">tropo_zm</h1>
 <p>This application extracts the zonal mean of a tropopause data set.</p>
-<pre><code># Calling tropo_zm
-./tropo_zm &lt;ctl&gt; &lt;zm.tab&gt; &lt;var&gt; &lt;tropo.nc&gt;
+<pre><code class="language-bash">./tropo_zm &lt;ctl&gt; &lt;zm.tab&gt; &lt;var&gt; &lt;tropo.nc&gt;
 </code></pre>
 <p>The required parameters are:
 * ctl: The file containing the control parameters.
@@ -1037,12 +1036,8 @@
     ../src/tropo_zm - zm_$var.tab $var tropo_2011_06_05.nc
 done
 </code></pre>
-<p>Here:
-* ../src/tropo_zm: calling tropo_zm
-* no control file is given
-* zm_$var.tab: output of the zonal mean tropopause with the same latitude as the input data
-* tropo_2011_06_05.nc: input, the tropopause dataset produced by "tropo"</p>
-<p>output:
+<p>The output retains the input latitude grid.</p>
+<p>Output columns:
 * $1 = time [s]
 * $2 = latitude [deg]
 * $3 = tropopause height (mean) [km]

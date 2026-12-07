@@ -997,19 +997,58 @@
 
 
 <h1 id="met_prof">met_prof</h1>
-<p>Extract vertical profile from meteorological data.</p>
-<pre><code># calling met_prof
-$ ./met_prof  &lt;ctl&gt; &lt;prof.tab&gt; &lt;met0&gt; [&lt;met1&gt; ...]
+<p><code>met_prof</code> extracts vertical profiles of meteorological fields.
+Samples over the configured horizontal grid and input snapshots
+are combined into mean profiles.</p>
+<pre><code class="language-bash">./met_prof &lt;ctl&gt; &lt;prof.tab&gt; &lt;met0&gt; [&lt;met1&gt; ...]
 </code></pre>
-<p>The required arguments are:</p>
-<ul>
-<li>ctl: The file containing the control parameters.</li>
-<li>prof.tab: The output file in which the profile data should be stored.</li>
-<li>\&lt;met0&gt; [\&lt;met1&gt; ...]: The meteorological input data.</li>
-</ul>
-<p>Example control-file settings for creating a 1 km resolution vertical
-profile from global ERA5 data sampled on a 1° x 1° grid:</p>
-<pre><code>PROF_LON0 = -180
+<p>Set optional parameters in the control file; trailing arguments are
+meteorological input file names.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Purpose</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PROF_Z0</code>, <code>PROF_Z1</code></td>
+<td>Log-pressure altitude bounds [km]</td>
+<td>-999, -999</td>
+</tr>
+<tr>
+<td><code>PROF_DZ</code></td>
+<td>Vertical spacing [km]</td>
+<td>-999</td>
+</tr>
+<tr>
+<td><code>PROF_LON0</code>, <code>PROF_LON1</code></td>
+<td>Longitude bounds [deg]</td>
+<td>0, 0</td>
+</tr>
+<tr>
+<td><code>PROF_DLON</code></td>
+<td>Longitude spacing [deg]</td>
+<td>-999</td>
+</tr>
+<tr>
+<td><code>PROF_LAT0</code>, <code>PROF_LAT1</code></td>
+<td>Latitude bounds [deg]</td>
+<td>0, 0</td>
+</tr>
+<tr>
+<td><code>PROF_DLAT</code></td>
+<td>Latitude spacing [deg]</td>
+<td>-999</td>
+</tr>
+</tbody>
+</table>
+<p>For example, set the following parameters in <code>prof.ctl</code> to calculate
+a profile from global data with 1 km vertical spacing and 1° horizontal
+sampling:</p>
+<pre><code class="language-text">PROF_LON0 = -180
 PROF_LON1 = 180
 PROF_LAT0 = -90
 PROF_LAT1 = 90
@@ -1019,66 +1058,8 @@ PROF_Z0 = 0
 PROF_Z1 = 25
 PROF_DZ = 1
 </code></pre>
-<p>Example call:</p>
-<pre><code>./met_prof prof.ctl prof_era5_2017_01_08_17_1_1.tab era5_2017_01_08_17.nc
+<pre><code class="language-bash">./met_prof prof.ctl prof.tab era5_2017_01_08_17.nc
 </code></pre>
-<p>The optional control parameters required are listed as follows:</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">parameter</th>
-<th style="text-align: left;">purpose</th>
-<th style="text-align: right;">default</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">PROF_Z0</td>
-<td style="text-align: left;">Altitude range start [km]</td>
-<td style="text-align: right;">-999</td>
-</tr>
-<tr>
-<td style="text-align: left;">PROF_Z1</td>
-<td style="text-align: left;">Altitude range end [km]</td>
-<td style="text-align: right;">-999</td>
-</tr>
-<tr>
-<td style="text-align: left;">PROF_DZ</td>
-<td style="text-align: left;">Altitude interval [km]</td>
-<td style="text-align: right;">-999</td>
-</tr>
-<tr>
-<td style="text-align: left;">PROF_LON0</td>
-<td style="text-align: left;">Longitude range start</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td style="text-align: left;">PROF_LON1</td>
-<td style="text-align: left;">Longitude range end</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td style="text-align: left;">PROF_DLON</td>
-<td style="text-align: left;">Longitude interval</td>
-<td style="text-align: right;">-999</td>
-</tr>
-<tr>
-<td style="text-align: left;">PROF_LAT0</td>
-<td style="text-align: left;">Latitude range start</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td style="text-align: left;">PROF_LAT1</td>
-<td style="text-align: left;">Latitude range end</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td style="text-align: left;">PROF_DLAT</td>
-<td style="text-align: left;">Latitude interval</td>
-<td style="text-align: right;">-999</td>
-</tr>
-</tbody>
-</table>
 
 
 

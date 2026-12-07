@@ -997,17 +997,64 @@
 
 
 <h1 id="met_subgrid">met_subgrid</h1>
-<p>Calculates the grid-scale standard deviations of the horizontal wind and vertical velocity fields as used in the subgrid-scale wind parameterization. The subgrid-scale wind parametrization is described in Stohl et al. (2005).</p>
-<ul>
-<li>Stohl, A., Forster, C., Frank, A., Seibert, P., and Wotawa, G.: Technical note: The Lagrangian particle dispersion model FLEXPART version 6.2, Atmos. Chem. Phys., 5, 2461–2474, https://doi.org/10.5194/acp-5-2461-2005, 2005. </li>
-</ul>
-<pre><code># calling met_subgrid
-$ ./met_subgrid  &lt;ctl&gt; &lt;subgrid.tab&gt; &lt;met0&gt; &lt;met1&gt; [ &lt;met0b&gt; &lt;met1b&gt; ... ]
+<p><code>met_subgrid</code> calculates grid-scale standard deviations of wind
+components from pairs of meteorological snapshots, as used in the
+<a href="../../model-physics/#subgrid-scale-wind-fluctuations">subgrid-scale wind parameterization</a>.</p>
+<pre><code class="language-bash">./met_subgrid &lt;ctl&gt; &lt;subgrid.tab&gt; &lt;met0&gt; &lt;met1&gt; [&lt;met0b&gt; &lt;met1b&gt; ...]
 </code></pre>
-<p>The required control parameters are:
-* ctl: the control parameter file
-* subgrid.tab: the output file with standard deviations of the wind and velocity (in ASCII table format)
-* met*: pairs of meteorological data files from which the standard deviations are calculated</p>
+<p>Specify the meteorological settings in the control file and supply
+input snapshots in pairs. The ASCII output contains eight columns:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Content</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Time</td>
+<td>s since 2000-01-01 00:00 UTC</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Log-pressure altitude</td>
+<td>km</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Longitude</td>
+<td>deg</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Latitude</td>
+<td>deg</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Zonal wind standard deviation</td>
+<td>m/s</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Meridional wind standard deviation</td>
+<td>m/s</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Vertical velocity standard deviation</td>
+<td>m/s</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Number of data points</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
 
 
 
