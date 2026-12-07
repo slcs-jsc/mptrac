@@ -1,18 +1,27 @@
 # time2jsec
 
-Given a date and time this app returns the Julian seconds since 01.01.2000.
+Convert UTC calendar time to seconds since 2000-01-01 00:00 UTC.
 
+```bash
+./time2jsec <year> <mon> <day> <hour> <min> <sec> <remain>
 ```
-# calling time2jsec
-$ ./time2jsec  <year> <month> <day> <hour> <minute> <second> <remain>
-```
-The required arguments are:
-* year: The year, e.g. 2020.
-* month: Valid parameters for month are 1–12.
-* day: Valid values for day are 1–31.
-* hour: Valid values for hour are 0–23.*
-* minute: Valid values for minute are 0–59.
-* second: Valid values for second are 0–59.
-* remain: Can be used add milliseconds, e.g. 0.111. If this value is set to 1, a second is added.
 
-**Note:** This app also accepts values outside the valid value range whithout any warning. 
+The first six arguments specify integer calendar and clock fields.
+`remain` is the fractional-second remainder, normally between 0 and 1
+(exclusive of 1). The result is printed with two decimal places.
+Supply valid calendar values; out-of-range fields may be normalized
+without warning.
+
+Example:
+
+```bash
+./time2jsec 2000 1 2 0 0 1 0.25
+```
+
+Output:
+
+```text
+86401.25
+```
+
+See [jsec2time](jsec2time.md) for the inverse conversion.
