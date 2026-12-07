@@ -13,7 +13,8 @@ than a replacement for the [Doxygen API reference](https://slcs-jsc.github.io/mp
 - `ctl_t` holds simulation control parameters; `atm_t` describes the
   particle state; `met_t` stores meteorological fields; `clim_t`
   contains climatological data; and `cache_t` holds runtime and
-  interpolation caches.
+  interpolation caches; `depo_t` holds ground deposition inventories;
+  and `dd_t` holds domain-decomposition state.
 
 ## Main workflow
 
@@ -27,14 +28,13 @@ A typical simulation reads its configuration, climatology, initial
 particles, and meteorological fields; advances the particles through
 the selected transport and physical processes; and writes the
 requested outputs. Optional processes include diffusion, convection,
-sedimentation, chemistry, deposition, and mixing.
+sedimentation, chemistry, deposition, and mixing. See [model physics](model-physics.md#model-timestep)
+for the timestep sequence.
 
 ## Tools and utilities
 
-Standalone applications include `atm_init`, `atm_split`,
-`atm_select`, and `atm_stat` for particle data, plus `met_map`,
-`met_prof`, and `met_zm` for meteorological diagnostics.
-For end-to-end usage, see the [User manual](quickstart.md).
+See [Applications and workflows](applications.md) for the complete list
+of standalone tools and [Quickstart](quickstart.md) for an example.
 
 ## Parallel execution
 
