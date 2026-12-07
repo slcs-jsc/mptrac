@@ -2,36 +2,43 @@
 
 ## Testing
 
-Always run the full test suite to verify your code changes:
+From `src/`, run the default regression suite after code changes:
 
-```
-    make check
+```bash
+make check
 ```
 
 Do not run tests in parallel (i.e., avoid using the `-j` option with
 `make check`), as this may cause test failures to be missed.
 
-You can run only selected tests, e.g.:
+The default suite contains 11 test targets. Additional suites cover CMS,
+GRIB, KPP, GPU, MPI domain decomposition and the Fortran wrapper, and
+require the corresponding builds and dependencies. See the
+[regression test catalog](https://github.com/slcs-jsc/mptrac/blob/master/tests/README.md)
+for the test inventory, execution instructions and validation scope.
 
-```
-    make trac_test
+To run an individual suite:
+
+```bash
+make trac_test
 ```
 
 If a test fails, please carefully compare the test results with the
 reference data. The Linux tool `xxdiff` can be used to compare test
 data and reference data number by number. The graphing utility
-`gnuplot` can be used to visualize any differences. The reference data
-of a test should only be updated if the new test results are
-considered correct.
+`gnuplot` can be used to visualize any differences. Update reference data only after identifying and verifying the reason
+for the numerical change. Where feasible, verify affected results
+independently rather than accepting new output as its own reference.
+Regression agreement is not a substitute for scientific validation.
 
 ## Static code analysis
 
 You can use static code analysis to automatically detect potential
 problems in the code:
 
-```
-    make cppcheck
-    make lizard
+```bash
+make cppcheck
+make lizard
 ```
 
 ## Coverage testing
@@ -39,10 +46,12 @@ problems in the code:
 You can perform a coverage analysis to determine which parts of the
 code are covered by tests:
 
+```bash
+make coverage
 ```
-    make COV=1
-    make coverage
-```
+
+The coverage target cleans and rebuilds the code with `COV=1`, runs the
+default tests, and generates a report using lcov, genhtml and gcov.
 
 If you find that parts of the code are not covered by the coverage
 analysis, please consider adding a new test.
