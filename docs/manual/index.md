@@ -73,23 +73,23 @@ without local installation, try the
 
 ## Explore the documentation
 
-**Understand the model.** Start with [Model physics](model-physics.md)
-for the transport and process parameterizations, or
-[Diabatic transport](diabatic-transport.md) for the corresponding
-vertical-coordinate approach. [Applications](applications.md)
-provides examples of scientific workflows.
+- **Understand the model.** Start with [Model physics](model-physics.md)
+  for the transport and process parameterizations, or
+  [Vertical transport coordinates](diabatic-transport.md) for the corresponding
+  vertical-coordinate approach. [Applications](applications.md)
+  provides examples of scientific workflows.
 
-**Prepare and analyze simulations.** The user manual explains
-[Control parameters](control-parameters.md),
-[Meteorological input data](meteorological-input-data.md), and
-[Model output data](model-output-data.md).
+- **Prepare and analyze simulations.** The user manual explains
+  [Control parameters](control-parameters.md),
+  [Meteorological input data](meteorological-input-data.md), and
+  [Model output data](model-output-data.md).
 
-**Develop or extend MPTRAC.** The
-[Developer manual](code-development.md) provides entry points to
-[Code structure](code-structure.md),
-[Building from source](building.md),
-[Testing and code quality](testing.md), and
-[Parallelization](parallelization.md).
+- **Develop or extend MPTRAC.** The
+  [Developer manual](code-development.md) provides entry points to
+  [Code structure](code-structure.md),
+  [Building from source](building.md),
+  [Testing and code quality](testing.md), and
+  [Parallelization](parallelization.md).
 
 ## Citation and contributions
 
