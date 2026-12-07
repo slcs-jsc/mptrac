@@ -1167,9 +1167,9 @@ The pressure-level target grid is described under
 <span class="arithmatex">\(\dot{\eta}=d\eta/dt\)</span>. The eta coordinate is calculated from the full-level
 hybrid coefficients as</p>
 <div class="arithmatex">\[
-\eta = \frac{A}{p_0} + B,
-\qquad p_0 = 101325\,\mathrm{Pa} = 1013.25\,\mathrm{hPa}.
+\eta = \frac{A}{p_0} + B.
 \]</div>
+<p>Here, <span class="arithmatex">\(p_0\)</span> is the reference pressure of 101325 Pa (1013.25 hPa).</p>
 <p>Set <code>MET_VERT_COORD = 3</code>, provide the full-level A and B coefficients via
 <code>MET_NLEV</code>, <code>MET_LEV_HYAM</code>, and <code>MET_LEV_HYBM</code>, and include an <code>etadot</code> or
 <code>ETADOT</code> field in each meteorological netCDF file. Eta-coordinate advection
