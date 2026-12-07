@@ -4,12 +4,9 @@ MPTRAC has been equipped with a wrapper to access the C functions from
 Fortran. The project started as a coding sprint in the
 [natESM project LAGOOn](https://www.nat-esm.de/services/support-through-sprints/documentation).
 
-To integrate multi language programming with Fortran and C in a single
-program the [ISO_C_BINDING](https://gcc.gnu.org/onlinedocs/gfortran/ISO_005fC_005fBINDING.html)
-module is since Fortran 2003 the standard approach that facilitates
-interoperability between the two languages. In Fortran, the compiler
-is informed with the BIND(C) attribute that a symbol shall be
-interoperable with C.
+The wrapper uses the Fortran 2003 interoperability module
+[`ISO_C_BINDING`](https://gcc.gnu.org/onlinedocs/gfortran/ISO_005fC_005fBINDING.html)
+and `BIND(C)` declarations to match C structures and function interfaces.
 
 ## Compilation and testing
 
@@ -17,15 +14,20 @@ To compile the Fortran wrapper, navigate to the `src` directory and
 run the following command:
 
 ```
-$ make wrapper
+make wrapper
 ```
 
 To test the compiled wrapper, use the following command in the same
 directory:
 
 ```
-$ make wrapper_test
+make wrapper_test
 ```
+
+Use matching compiler, MPI implementation, build flags and compile-time
+array dimensions for both languages. For MPI builds, configure `MPIFC`
+to match the C MPI compiler; both domain-decomposition exchange modes
+are supported. Clean and rebuild the wrapper after changes to the C ABI.
 
 ## Application
 
@@ -38,7 +40,7 @@ file name:
 
 ```
 # calling trac_fortran
-$ ./trac_fortran <dirlist> <ctl> <atm_in> [KEY VALUE ...]
+./trac_fortran <dirlist> <ctl> <atm_in> [KEY VALUE ...]
 ```
 
 The required arguments are:
@@ -57,7 +59,7 @@ Example from the repository:
 
 ```
 # minimal required input to run trac_fortran
-$ ./trac_fortran data/dirlist trac.ctl atm_split.tab
+./trac_fortran data/dirlist trac.ctl atm_split.tab
 ```
 
 In addition it is possible to append control parameters, giving the
@@ -66,7 +68,7 @@ space. Example:
 
 ```
 #
-$ ./trac_fortran data/dirlist trac.ctl atm_split.tab ATM_BASENAME atm_diff GRID_BASENAME grid_diff
+./trac_fortran data/dirlist trac.ctl atm_split.tab ATM_BASENAME atm_diff GRID_BASENAME grid_diff
 ```
 
 ## Interface
@@ -91,14 +93,15 @@ initialization and each time step, writes deposition output through
 
 ### Checking order and array sizes
 
-It is crucial that the order and array sizes in the Fortran interface
-match those in the original C structure. The structures in MPTRAC
+The field order, types, alignment and array sizes must match the C ABI. The structures in MPTRAC
 consist of extensive variable lists (up to O100 for the control
 parameter list) and data types that may also depend on self-defined
 structures (struct of struct). A shell script `find-vars.sh` (in
 `tests/wrapper_test/`) can be used to check differences in the
 structures and variable dimensions. This script is automatically
-executed when the wrapper test is performed.
+executed when the wrapper test is performed. The wrapper test also
+checks `cache_t` size, offsets and array shapes and compares C and
+Fortran simulation output. See the [test catalog](https://github.com/slcs-jsc/mptrac/blob/master/tests/README.md).
 
 ## Example
 
