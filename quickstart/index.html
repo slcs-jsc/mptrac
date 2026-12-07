@@ -395,6 +395,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#understand-the-simulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Understand the simulation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Understand the simulation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configure-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configure the model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#initialize-the-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Initialize the release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#calculate-trajectories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calculate trajectories
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inspect-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inspect the results
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#adapt-the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1071,6 +1132,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#understand-the-simulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Understand the simulation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Understand the simulation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configure-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configure the model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#initialize-the-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Initialize the release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#calculate-trajectories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calculate trajectories
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inspect-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inspect the results
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#adapt-the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1115,14 +1237,64 @@ repository root, run:</p>
 </code></pre>
 <p>The script recreates its local <code>data/</code> and <code>plots/</code> directories, so
 save any previous results that you wish to keep before rerunning it.</p>
-<p>The simulation starts on 5 June 2011 and ends on 8 June 2011.
-The script creates a control file, initializes a release at 10 km
-log-pressure altitude with <code>atm_init</code>, generates 10,000 particles
-with <code>atm_split</code>, and calculates their trajectories with <code>trac</code>.
-Particle and gridded output are written to <code>data/</code>, and gnuplot
-creates figures in <code>plots/</code>. The script compares the generated
-data with the supplied reference files in <code>data.ref/</code>; numerical
-differences can occur between build configurations.</p>
+<h2 id="understand-the-simulation">Understand the simulation</h2>
+<p>The example represents an idealized volcanic tracer release at
+72.117° W, 40.59° S, at 00:00 UTC on 5 June 2011. The simulation
+ends at 00:00 UTC on 8 June. The following steps explain the main
+commands in the supplied script; the complete script also sets
+the runtime environment, creates directories and generates plots.</p>
+<h3 id="configure-the-model">Configure the model</h3>
+<p>The script creates <code>data/trac.ctl</code> with the particle quantities,
+meteorological input and output settings. Some of its key settings are:</p>
+<pre><code class="language-text">METBASE = ../../tests/data/ei
+DT_MET = 86400.0
+DIFFUSION = 1
+ATM_BASENAME = atm
+GRID_BASENAME = grid
+</code></pre>
+<p>The example uses daily meteorological test data, enables turbulent
+diffusion, and requests particle and gridded output. The full control
+file also defines the tracer mass quantity <code>m</code>, meteorological
+quantities and the geographical output grid.</p>
+<h3 id="initialize-the-release">Initialize the release</h3>
+<p>MPTRAC uses seconds since 2000-01-01 00:00 UTC for time.
+The <code>time2jsec</code> tool converts the start and end dates:</p>
+<pre><code class="language-bash">trac=../../src
+t0=$($trac/time2jsec 2011 6 5 0 0 0 0)
+t1=$($trac/time2jsec 2011 6 8 0 0 0 0)
+</code></pre>
+<p>Create a single trajectory seed at 10 km log-pressure altitude:</p>
+<pre><code class="language-bash">$trac/atm_init data/trac.ctl data/atm_init.tab \
+    INIT_T0 &quot;$t0&quot; INIT_T1 &quot;$t0&quot; \
+    INIT_Z0 10.0 INIT_Z1 10.0 \
+    INIT_LON0 -72.117 INIT_LON1 -72.117 \
+    INIT_LAT0 -40.59 INIT_LAT1 -40.59
+</code></pre>
+<p>Generate 10,000 particles with a total tracer mass of 10⁹ kg and
+Gaussian horizontal and vertical spreading with full widths at
+half maximum of 30 km and 1 km, respectively:</p>
+<pre><code class="language-bash">$trac/atm_split data/trac.ctl data/atm_init.tab data/atm_split.tab \
+    SPLIT_N 10000 SPLIT_M 1e9 SPLIT_DX 30.0 SPLIT_DZ 1.0
+</code></pre>
+<h3 id="calculate-trajectories">Calculate trajectories</h3>
+<p>The main application <code>trac</code> takes a list of working directories,
+followed by the names of the control and initial particle files
+within each directory. In this example, the only working directory
+is <code>data/</code>:</p>
+<pre><code class="language-bash">echo &quot;data&quot; &gt; data/dirlist
+$trac/trac data/dirlist trac.ctl atm_split.tab T_STOP &quot;$t1&quot;
+</code></pre>
+<p>The command-line setting <code>T_STOP</code> specifies the end of the simulation.</p>
+<h3 id="inspect-the-results">Inspect the results</h3>
+<p>The script writes particle snapshots (<code>atm_*.tab</code>) and gridded
+snapshots (<code>grid_*.tab</code>) to <code>data/</code>. Particle files contain time,
+log-pressure altitude, longitude, latitude and the configured
+quantities. Gridded files summarize the particle distribution,
+including tracer column density.</p>
+<p>The script uses gnuplot to create PNG maps of particle altitude
+and tracer column density in <code>plots/</code>. It also compares the
+generated data with the supplied reference files in <code>data.ref/</code>;
+numerical differences can occur between build configurations.</p>
 <p>The particle output for 6–8 June 2011 illustrates the transport of
 the volcanic tracer:</p>
 <p><img alt="MPTRAC particle output for Puyehue simulation" src="../img/puyehue.png" /></p>
