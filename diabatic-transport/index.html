@@ -25,7 +25,7 @@
     
     
       
-        <title>Diabatic transport - MPTRAC</title>
+        <title>Vertical transport coordinates - MPTRAC</title>
       
     
     
@@ -66,7 +66,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#set-up-for-diabatic-transport-calculations" class="md-skip">
+        <a href="#vertical-transport-coordinates" class="md-skip">
           Skip to content
         </a>
       
@@ -101,7 +101,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Diabatic transport
+              Vertical transport coordinates
             
           </span>
         </div>
@@ -498,6 +498,8 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
           
@@ -506,7 +508,7 @@
   <span class="md-ellipsis">
     
   
-    Diabatic transport
+    Vertical transport coordinates
   
 
     
@@ -524,7 +526,7 @@
   <span class="md-ellipsis">
     
   
-    Diabatic transport
+    Vertical transport coordinates
   
 
     
@@ -540,12 +542,25 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pressure-coordinate-transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pressure-coordinate transport
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#set-up-for-diabatic-transport-calculations" class="md-nav__link">
@@ -563,17 +578,6 @@
     <span class="md-ellipsis">
       
         Eta-coordinate transport
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#predefined-pressure-level-sets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Predefined pressure level sets
       
     </span>
   </a>
@@ -1057,12 +1061,25 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#pressure-coordinate-transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pressure-coordinate transport
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#set-up-for-diabatic-transport-calculations" class="md-nav__link">
@@ -1080,17 +1097,6 @@
     <span class="md-ellipsis">
       
         Eta-coordinate transport
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#predefined-pressure-level-sets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Predefined pressure level sets
       
     </span>
   </a>
@@ -1117,8 +1123,18 @@
   
 
 
-  <h1>Diabatic transport</h1>
-
+<h1 id="vertical-transport-coordinates">Vertical transport coordinates</h1>
+<p>MPTRAC supports pressure-coordinate advection with winds on pressure or native
+model levels, as well as diabatic zeta and eta-coordinate advection. The
+meteorological input grid is configured separately from the advection mode;
+see <a href="../meteorological-input-data/#pressure-levels-and-native-model-levels">pressure levels and native model levels</a>
+and <a href="../model-physics/#vertical-coordinates">model physics</a> for the numerical
+and physical background.</p>
+<h2 id="pressure-coordinate-transport">Pressure-coordinate transport</h2>
+<p>Use <code>ADVECT_VERT_COORD=0</code> (default) for pressure-level winds or
+<code>ADVECT_VERT_COORD=2</code> for winds on native model levels. The latter requires
+native-level input and the corresponding <code>MET_VERT_COORD</code> setting. Both
+modes integrate pressure using the meteorological pressure tendency.</p>
 <h2 id="set-up-for-diabatic-transport-calculations">Set-up for diabatic transport calculations</h2>
 <p>For diabatic transport, MPTRAC loads the fields <span class="arithmatex">\(\dot{\zeta}\)</span>,
 <span class="arithmatex">\(\zeta\)</span>, and <span class="arithmatex">\(p\)</span> in the original <span class="arithmatex">\(\eta\)</span> hybrid coordinate system from
@@ -1127,8 +1143,8 @@ the CLaMS dataset. This approach avoids additional interpolation from
 since several MPTRAC modules require a pressure-based formulation.</p>
 <p>To ensure compatibility, <span class="arithmatex">\(\zeta\)</span> and <span class="arithmatex">\(p\)</span> are converted back and forth
 before and after advection. Consequently, vertical model pressure
-levels must be explicitly defined. The following configuration is
-required for proper reading and transformation of CLaMS data:</p>
+levels must be explicitly defined. For CLaMS netCDF files named <code>&lt;METBASE&gt;_YYMMDDHH.nc</code>, an example
+configuration is:</p>
 <pre><code>MET_CLAMS = 1
 MET_VERT_COORD = 1
 MET_PRESS_LEVEL_DEF = 3
@@ -1141,7 +1157,11 @@ NQ = 1
 QNT_NAME[0] = zeta
 </code></pre>
 <p>All particles in the initial file must have the same initialization time in
-this mode; staggered releases are rejected.</p>
+this mode; staggered releases are rejected. Initial pressure is derived from
+the supplied particle <code>zeta</code>. The netCDF reader accepts <code>ZETA</code> or <code>zeta</code> in K,
+and <code>ZETA_DOT_TOT</code>, <code>ZETA_DOT_clr</code>, or <code>zeta_dot_clr</code> in K/day (converted to K/s).
+The pressure-level target grid is described under
+<a href="../meteorological-input-data/#predefined-pressure-level-sets">predefined pressure level sets</a>.</p>
 <h2 id="eta-coordinate-transport">Eta-coordinate transport</h2>
 <p>MPTRAC can also advect parcels with the model-level eta tendency
 <span class="arithmatex">\(\dot{\eta}=d\eta/dt\)</span>. The eta coordinate is calculated from the full-level
@@ -1165,135 +1185,8 @@ QNT_NAME[2] = eta_d
 <code>eta_dot</code> is the meteorological eta tendency interpolated to the parcel
 position, and <code>eta_d</code> is eta diagnosed independently from parcel pressure on
 the native model levels. The diagnostic <code>eta_d</code> is available with
-<code>MET_VERT_COORD = 2</code> or <code>3</code>. Missing <code>etadot</code> or <code>ZETA_DOT</code> input is treated
+<code>MET_VERT_COORD = 2</code> or <code>3</code>. Missing <code>etadot</code> (in s⁻¹) or the required zeta-tendency input is treated
 as an error when the corresponding vertical-advection mode is enabled.</p>
-<h2 id="predefined-pressure-level-sets">Predefined pressure level sets</h2>
-<p>The <code>MET_PRESS_LEVEL_DEF</code> parameter allows selection from several
-predefined vertical pressure level sets, based on <a href="https://confluence.ecmwf.int/display/UDOC/Model+level+definitions">ECMWF model level
-definitions</a>. Additional
-near-surface levels have been added (down to ~1045 hPa) to reduce
-extrapolation errors.</p>
-<p>By default, <code>MET_PRESS_LEVEL_DEF = -1</code>, meaning predefined sets are
-ignored. Sets 0, 1, and 2 are disabled because their near-surface spacing can
-require extrapolation where the local surface pressure exceeds 1013.25 hPa.
-Set 6 is the recommended default for ERA5-like model-level data. Set 7 keeps
-the coarser ERA-Interim/L60 spacing near the surface and is intended for
-ERA-Interim- and JRA-55-like data.</p>
-<table>
-<thead>
-<tr>
-<th>MET_PRESS_LEVEL_DEF</th>
-<th>Name</th>
-<th>bottom</th>
-<th>top</th>
-<th>number of levels</th>
-<th>notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td>L137</td>
-<td>disabled</td>
-<td>disabled</td>
-<td>disabled</td>
-<td>replaced by set 3</td>
-</tr>
-<tr>
-<td>1</td>
-<td>L91</td>
-<td>disabled</td>
-<td>disabled</td>
-<td>disabled</td>
-<td>replaced by set 4</td>
-</tr>
-<tr>
-<td>2</td>
-<td>L60</td>
-<td>disabled</td>
-<td>disabled</td>
-<td>disabled</td>
-<td>replaced by set 5</td>
-</tr>
-<tr>
-<td>3</td>
-<td>L137</td>
-<td>1044.45 hPa</td>
-<td>0.02 hPa</td>
-<td>147</td>
-<td>extended L137 with fine near-surface spacing</td>
-</tr>
-<tr>
-<td>4</td>
-<td>L91</td>
-<td>1044.45 hPa</td>
-<td>0.02 hPa</td>
-<td>101</td>
-<td>extended L91 with fine near-surface spacing</td>
-</tr>
-<tr>
-<td>5</td>
-<td>L60</td>
-<td>1044.45 hPa</td>
-<td>0.01 hPa</td>
-<td>62</td>
-<td>extended L60</td>
-</tr>
-<tr>
-<td>6</td>
-<td>L137</td>
-<td>1044.45 hPa</td>
-<td>0.01 hPa</td>
-<td>137</td>
-<td>recommended default for ERA5-like data</td>
-</tr>
-<tr>
-<td>7</td>
-<td>L60</td>
-<td>1046.13 hPa</td>
-<td>0.1 hPa</td>
-<td>59</td>
-<td>ERA-Interim/JRA-55-like L60 grid with extrapolated lower levels</td>
-</tr>
-</tbody>
-</table>
-<p>Recommended settings for common meteorological data sources:</p>
-<table>
-<thead>
-<tr>
-<th>Data source</th>
-<th>MET_PRESS_LEVEL_DEF</th>
-<th>notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ERA5</td>
-<td>6</td>
-<td>recommended default</td>
-</tr>
-<tr>
-<td>ERA-Interim</td>
-<td>7</td>
-<td>keeps the ERA-Interim/L60-like spacing and 0.1 hPa top</td>
-</tr>
-<tr>
-<td>MERRA-2</td>
-<td>6</td>
-<td>uses a 0.01 hPa top, matching the native upper model domain</td>
-</tr>
-<tr>
-<td>JRA-3Q</td>
-<td>6</td>
-<td>uses a 0.01 hPa top for the extended upper model domain</td>
-</tr>
-<tr>
-<td>JRA-55</td>
-<td>7</td>
-<td>closer to the 60-level, 0.1 hPa-top setup</td>
-</tr>
-</tbody>
-</table>
 
 
 
