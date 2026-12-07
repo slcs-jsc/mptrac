@@ -8,7 +8,7 @@ either pressure levels or native model levels.
 ## Input files and configuration
 
 Specify the file prefix with `METBASE` and the interval between
-meteorological snapshots in seconds with `DT_MET` (default 3600).
+meteorological snapshots in seconds with `DT_MET` (default 3600 s).
 For example, hourly ERA5 input can be configured as
 
 ```text
