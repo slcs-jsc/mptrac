@@ -42,9 +42,11 @@ $$
 \end{align}
 $$
 
-Here, the velocity denotes the rate of change of the selected position
-coordinates. MPTRAC converts horizontal winds in m/s into longitude and
-latitude increments on geographic grids, or metre increments on UTM grids.
+Here, $\vec{v}$ denotes the coordinate-space velocity, not necessarily
+wind components in m/s. On geographic grids, with longitude and latitude
+in radians, the horizontal tendencies are $\dot\lambda=u/(R_E\cos\phi)$
+and $\dot\phi=v/R_E$, where $R_E$ is Earth's radius. MPTRAC converts these
+increments to degrees; on UTM grids the horizontal increments are in metres.
 The vertical tendency depends on the selected vertical coordinate.
 
 ### Integration method
@@ -59,7 +61,14 @@ $$
 $$
 
 The explicit Euler method uses one velocity evaluation per step rather
-than two and is generally less accurate. Select the integration method
+than two and is generally less accurate:
+
+$$
+\vec{x}(t+\Delta t)=\vec{x}(t)+\Delta t\,\vec{v}(\vec{x}(t),t).
+$$
+
+On geographic grids, the midpoint method evaluates the longitude conversion
+using the midpoint latitude for the final increment. Select the integration method
 with `ADVECT`:
 
 | ADVECT      | Integration Method                |
@@ -123,7 +132,8 @@ coordinate $\zeta$ follows the orography in the form of a sigma-like
 coordinate $\sigma=\frac{p}{p_s}$, where $p_s$ is the surface
 pressure. At and above the level where $\sigma_{r}=0.3$ (i.e., for $\sigma\leq\sigma_r$),
 the zeta coordinate equals the potential temperature
-$\theta(p)$ (see also Mahowald et al, 2004).
+$\theta=T(p_0/p)^\kappa$, with reference pressure $p_0=1000$ hPa and
+$\kappa=0.286$ (see also Mahowald et al., 2004).
 
 $$
 \begin{equation}
@@ -179,7 +189,9 @@ The deterministic term accounts for changes in vertical diffusivity and
 the decrease of atmospheric density with height. MPTRAC converts
 $\Delta z$ to a pressure increment using the linearized hydrostatic
 relation $\Delta p=-p\,\Delta z/H$, before applying vertical boundary
-conditions.
+conditions. The vertical update is applied only where $D_z>0$; its gradient
+is approximated by a centered difference over offsets of 10 m, with the
+sampling pressures clipped to the vertical domain.
 
 This method requires a vector $\vec{\xi}=(\xi_x, \xi_y, \xi_z)$ of
 random variates to be drawn from the standard normal distribution for
@@ -292,9 +304,18 @@ finite and between zero and surface pressure, and, if `CONV_CIN > 0`,
 its interpolated CIN is finite and at most `CONV_CIN`. A nonpositive
 `CONV_CIN` disables the CIN filter.
 
-During a convective event, particle pressure is redrawn between surface
-and EL pressure using the established density-weighted method for a
-well-mixed column. The routine does not directly change particle number
+During a convective event, the implementation draws a uniform random
+value between the endpoint density proxies $p_b/T_b$ and $p_t/T_t$ and
+linearly maps it back to pressure. For distinct endpoint densities this
+is equivalent to drawing pressure uniformly between $p_b$ and $p_t$:
+
+$$
+p_{\mathrm{new}}=p_b+U(p_t-p_b),\qquad U\sim\mathcal U(0,1).
+$$
+
+Here $p_b$ is surface pressure and $p_t$ is the selected upper boundary.
+Uniform pressure sampling approximates mass-weighted redistribution in a
+hydrostatic column of constant horizontal area. The routine does not directly change particle number
 or tracer mass. Particles with zero individual timestep do not participate.
 
 Setting `CONV_CAPE=0` gives the extreme-convection upper-limit scenario
@@ -567,7 +588,8 @@ $$
 where $A$ has units s$^{-1}$(mm h$^{-1}$)$^{-B}$, $B$ and the retention
 factor $\eta$ are dimensionless, $H$ has units mol m$^{-3}$ Pa$^{-1}$,
 $R$ is the universal gas constant, and $\Delta z_c$ is the cloud-layer
-depth in metres, calculated from $p_{ct}$ and $p_{cb}$. The factor
+depth in metres, calculated as $\Delta z_c=1000H_0\ln(p_{cb}/p_{ct})$,
+with $H_0=7$ km. The factor
 $3.6\times10^6$ converts mm h$^{-1}$ to m s$^{-1}$. Henry's constant is
 
 $$
@@ -582,9 +604,9 @@ Sander (2023) provides a current Henry-law compilation. Setting
 `WET_DEPO_SO2_PH` to a positive pH applies an SO$_2$ dissociation
 correction to in-cloud Henry-law scavenging only, as described by
 [Liu et al. (2023)](https://doi.org/10.5194/gmd-16-5197-2023) in their
-improved treatment of SO$_2$ depletion. For negative individual
-timesteps, MPTRAC mathematically reverses the mass update
-$m_{\rm new}=m_{\rm old}\exp(-\Lambda\Delta t)$.
+improved treatment of SO$_2$ depletion. The mass update is $m_{\rm new}=m_{\rm old}\exp(-\Lambda\Delta t)$;
+the same factor applies to generic VMR. Negative individual timesteps
+mathematically reverse this loss.
 
 
 | Species      | $H^\ominus$ (mol m$^{-3}$ Pa$^{-1}$ at 298.15 K) | $C$ (K) |
@@ -841,8 +863,8 @@ The e-folding lifetime $t_e$ is specified by `TDEC_TROP` and
 `TDEC_STRAT`, both in seconds. Both zero values disable this module;
 both must be finite and positive to enable it. MPTRAC blends the two
 lifetimes as $t_e=w\,\texttt{TDEC\_TROP}+(1-w)\,\texttt{TDEC\_STRAT}$,
-with a smooth transition over a 1 km log-pressure altitude range around
-the tropopause. It applies the factor to configured generic mass `m`
+with a smooth transition extending 1 km on either side of the tropopause
+in log-pressure altitude (2 km total). It applies the factor to configured generic mass `m`
 and volume mixing ratio `vmr`; for mass it also accumulates
 `mloss_decay` and `loss_rate` when present. This process is independent
 of `TRACER_CHEM` and of the radionuclide activity-decay module. Signed
@@ -888,7 +910,7 @@ $$
 I_s=\left(\frac{c_l}{p_0}\right)^{1/p_1}
 $$
 
-is at least 0.01. Here, $c_l$ is total column cloud water and $p_0$ and $p_1$
+is at least 0.01 mm h$^{-1}$. Here, $c_l$ is total column cloud water and $p_0$ and $p_1$
 are `WET_DEPO_PRE[0]` and `WET_DEPO_PRE[1]`. The wet rates are
 $10^{-4} I_s \eta$ s$^{-1}$ for Pb-210 and Cs-137 and
 $5\times10^{-5} I_s \eta$ s$^{-1}$ for Be-7 and I-131. Equivalently,
