@@ -1390,9 +1390,6 @@ generator state, internal timestep and output scheduling state, ground
 deposition inventories, and other diagnostic history are not all stored.
 Continuing from a particle file therefore need not reproduce an uninterrupted
 simulation exactly, especially with stochastic or history-dependent processes.</p>
-<p>The <a href="../model-physics/#age-of-air-reference-clock"><code>aoa</code> reference clock</a>
-is written as a timestamp in seconds, not elapsed age. Grid and ensemble means of <code>aoa</code> remain mean timestamps, rather than
-elapsed ages; their standard deviations are spreads in seconds.</p>
 <p>For ASCII particle data, the second column contains the log-pressure altitude</p>
 <div class="arithmatex">\[
 z = H_0 \ln\left(\frac{P_0}{p}\right),
