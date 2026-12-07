@@ -67,13 +67,13 @@ following sections of the manual:
 
 - [Meteorological input data](meteorological-input-data.md): input formats,
   required meteorological fields, geographic and UTM grids, pressure and
-  model levels, and data preparation.
+  model levels, predefined pressure-level sets, interpolation, and data preparation.
 - [Model physics](model-physics.md): advection, isosurface transport,
   diffusion, convection, mixing, chemistry, deposition, and boundary
   conditions.
-- [Diabatic and eta-coordinate transport](diabatic-transport.md):
+- [Vertical transport coordinates](diabatic-transport.md):
   vertical advection coordinates, required quantities and meteorological
-  fields, and predefined pressure-level sets.
+  fields, and initialization requirements.
 - [Model output data](model-output-data.md): output scheduling,
   diagnostic quantities, and file formats.
 - [Parallelization](parallelization.md): MPI, OpenMP, OpenACC, and
