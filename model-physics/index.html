@@ -1729,8 +1729,8 @@ assumptions are described below; the order matters when combining processes.</p>
 <h2 id="advection">Advection</h2>
 <p>The advection of an air parcel, i.e., the position <span class="arithmatex">\(\vec{x}(t)\)</span> at
 time <span class="arithmatex">\(t\)</span> for a given wind and velocity field <span class="arithmatex">\(\vec{v}(\vec{x}, t)\)</span>, is
-given by the trajectory equation,
-$$
+given by the trajectory equation,</p>
+<p>$
 \begin{align}
   \frac{d\vec{x}}{dt}=\vec{v}(\vec{x}, t).
 \end{align}
@@ -1800,34 +1800,6 @@ the effective resolution of the underlying atmospheric model. Interpolating
 onto a finer grid does not necessarily increase effective resolution or require
 a proportionally smaller model time step.</p>
 <h3 id="vertical-coordinates">Vertical coordinates</h3>
-<p>Besides the pressure coordinate with the pressure tendency as vertical
-velocity, MPTRAC applies the hybrid vertical coordinate <span class="arithmatex">\(\zeta\)</span> with
-associated diabatic vertical velocity <span class="arithmatex">\(\dot\zeta=\frac{d\zeta}{dt}\)</span>
-for trajectory calculations. The hybrid coordinate <span class="arithmatex">\(\zeta\)</span> is defined
-as shown in the equation below. Near the surface, the hybrid
-coordinate <span class="arithmatex">\(\zeta\)</span> follows the orography in the form of a sigma-like
-coordinate <span class="arithmatex">\(\sigma=\frac{p}{p_s}\)</span>, where <span class="arithmatex">\(p_s\)</span> is the surface
-pressure. At and above the level where <span class="arithmatex">\(\sigma_{r}=0.3\)</span> (i.e., for <span class="arithmatex">\(\sigma\leq\sigma_r\)</span>),
-the zeta coordinate equals the potential temperature
-<span class="arithmatex">\(\theta(p)\)</span> (see also Mahowald et al, 2004).</p>
-<div class="arithmatex">\[
-\begin{equation}
-    \zeta(p) = \begin{cases}
-                \theta(p) &amp; \text{if}\,\sigma \leq \sigma_r \\
-                \theta(p) \sin{\left(\frac{\pi}{2}\frac{1-\sigma(p)}{1-\sigma_r}\right)} &amp; \text{if}\,\sigma &gt; \sigma_r
-                \end{cases}
-\end{equation}
-\]</div>
-<p>While kinematic velocities are derived from the continuity equation
-diabatic velocities are obtained by radiative calculations. Diabatic
-velocities are well-suited for stratospheric transport processes,
-because of the isentropic nature of transport at this height. However,
-in the troposphere, where parameterisations of mixing in the boundary
-layer and for convection are needed, most modules rely on a
-formulation in pressure coordinates (see e.g. convection, turbulent
-diffusion below).  MPTRAC allows a coupled mode, where advection is
-performed in hybrid coordinates (<span class="arithmatex">\(\zeta\)</span>) but other modules can be
-employed in pressure coordinates.</p>
 <p>The <code>ADVECT_VERT_COORD</code> parameter selects the vertical advection mode:</p>
 <table>
 <thead>
@@ -1855,6 +1827,36 @@ employed in pressure coordinates.</p>
 </tr>
 </tbody>
 </table>
+<p>Besides the pressure coordinate with the pressure tendency as vertical
+velocity, MPTRAC applies the hybrid vertical coordinate <span class="arithmatex">\(\zeta\)</span> with
+associated diabatic vertical velocity <span class="arithmatex">\(\dot\zeta=\frac{d\zeta}{dt}\)</span>
+for trajectory calculations. The hybrid coordinate <span class="arithmatex">\(\zeta\)</span> is defined
+as shown in the equation below. Near the surface, the hybrid
+coordinate <span class="arithmatex">\(\zeta\)</span> follows the orography in the form of a sigma-like
+coordinate <span class="arithmatex">\(\sigma=\frac{p}{p_s}\)</span>, where <span class="arithmatex">\(p_s\)</span> is the surface
+pressure. At and above the level where <span class="arithmatex">\(\sigma_{r}=0.3\)</span> (i.e., for <span class="arithmatex">\(\sigma\leq\sigma_r\)</span>),
+the zeta coordinate equals the potential temperature
+<span class="arithmatex">\(\theta(p)\)</span> (see also Mahowald et al, 2004).</p>
+<div class="arithmatex">\[
+\begin{equation}
+    \zeta(p) = \begin{cases}
+                \theta(p) &amp; \text{if}\,\sigma \leq \sigma_r \\
+                \theta(p) \sin{\left(\frac{\pi}{2}\frac{1-\sigma(p)}{1-\sigma_r}\right)} &amp; \text{if}\,\sigma &gt; \sigma_r
+                \end{cases}
+\end{equation}
+\]</div>
+<p>While kinematic velocities are derived from the continuity equation
+diabatic velocities are obtained by radiative calculations. Diabatic
+velocities are well-suited for stratospheric transport processes,
+because of the isentropic nature of transport at this height. However,
+in the troposphere, where parameterisations of mixing in the boundary
+layer and for convection are needed, most modules rely on a
+formulation in pressure coordinates (see e.g. convection, turbulent
+diffusion below).  MPTRAC allows a coupled mode, where advection is
+performed in hybrid coordinates (<span class="arithmatex">\(\zeta\)</span>) but other modules can be
+employed in pressure coordinates. Eta-coordinate advection similarly uses
+the native hybrid coordinate and its meteorological tendency, with
+conversion back to pressure after advection.</p>
 <p>See <a href="../diabatic-transport/">diabatic and eta-coordinate transport</a> for
 required input fields and configuration. See <a href="#boundary-conditions">boundary conditions</a>
 for position handling.</p>
@@ -1865,18 +1867,18 @@ by default). MPTRAC provides a prescribed-diffusivity (fixed-K) scheme,
 an optional Hanna-style planetary boundary layer (PBL) closure, and
 <a href="#subgrid-scale-wind-fluctuations">mesoscale wind fluctuations</a>.</p>
 <h3 id="fixed-k-diffusion">Fixed-K diffusion</h3>
-<p>For horizontal displacement <span class="arithmatex">\(x_i\)</span> in metres, either eastward or northward,
-$$
+<p>For either horizontal component, <span class="arithmatex">\(x_i\)</span> denotes local displacement in metres:</p>
+<p>$
 \begin{align}
   x_i(t+\Delta t) = x_i(t) + \sqrt{2\,D_x\,|\Delta t|}\,\xi_i.
 \end{align}
 $$</p>
-<p>For vertical displacement in geometric height, the implementation uses</p>
-<div class="arithmatex">\[
+<p>For vertical displacement in approximate height, the implementation uses</p>
+<p>$$
 \Delta z = \sqrt{2\,D_z\,|\Delta t|}\,\xi_z
-  + \left(\frac{dD_z}{dz}-\frac{D_z}{H}\right)|\Delta t|,
-\]</div>
-<p>where <span class="arithmatex">\(H=1000H_0\)</span> is the assumed atmospheric scale height in metres.
+  + \left(\frac{dD_z}{dz}-\frac{D_z}{H}\right)|\Delta t|,</p>
+<p>$</p>
+<p>where <span class="arithmatex">\(H=1000H_0=7000\)</span> m is the assumed atmospheric scale height.
 The deterministic term accounts for changes in vertical diffusivity and
 the decrease of atmospheric density with height. MPTRAC converts
 <span class="arithmatex">\(\Delta z\)</span> to a pressure increment using the linearized hydrostatic
@@ -1884,9 +1886,8 @@ relation <span class="arithmatex">\(\Delta p=-p\,\Delta z/H\)</span>, before app
 conditions.</p>
 <p>This method requires a vector <span class="arithmatex">\(\vec{\xi}=(\xi_x, \xi_y, \xi_z)\)</span> of
 random variates to be drawn from the standard normal distribution for
-each air parcel at each time step. The vector of diffusivities
-<span class="arithmatex">\(\vec{d}=(D_x, D_x, D_z)\)</span> is composed of the horizontal diffusivity
-<span class="arithmatex">\(D_x\)</span> and the vertical diffusivity <span class="arithmatex">\(D_z\)</span>. Diffusivities can be prescribed separately for the PBL, free troposphere,
+each air parcel at each time step. The horizontal diffusivity <span class="arithmatex">\(D_x\)</span> and vertical diffusivity <span class="arithmatex">\(D_z\)</span> can be
+prescribed separately for the PBL, free troposphere,
 and stratosphere. MPTRAC blends them using the diagnosed PBL top and a
 smooth transition within 1 km on either side of the climatological tropopause
 (Kalnay et al., 1996). <code>TURB_PBL_TRANS</code> controls the PBL transition. The
@@ -1896,72 +1897,54 @@ FLEXPART (Stohl et al., 2005). All diffusivities are in m²/s.</p>
 <thead>
 <tr>
 <th>Parameter</th>
-<th>Layer</th>
+<th>Region</th>
 <th>Direction</th>
-<th>Default</th>
+<th>Default (m²/s)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>TURB_DX_PBL</td>
+<td><code>TURB_DX_PBL</code></td>
 <td>PBL</td>
-<td>horizontal</td>
-<td><span class="arithmatex">\(50~\rm{m^2~s^{-1}}\)</span></td>
+<td>Horizontal</td>
+<td>50</td>
 </tr>
 <tr>
-<td>TURB_DZ_PBL</td>
+<td><code>TURB_DZ_PBL</code></td>
 <td>PBL</td>
-<td>vertical</td>
-<td><span class="arithmatex">\(0~\rm{m^2~s^{-1}}\)</span></td>
+<td>Vertical</td>
+<td>0</td>
 </tr>
 <tr>
-<td>TURB_DX_TROP</td>
-<td>Troposphere</td>
-<td>horizontal</td>
-<td><span class="arithmatex">\(50~\rm{m^2~s^{-1}}\)</span></td>
+<td><code>TURB_DX_TROP</code></td>
+<td>Free troposphere</td>
+<td>Horizontal</td>
+<td>50</td>
 </tr>
 <tr>
-<td>TURB_DX_STRAT</td>
+<td><code>TURB_DZ_TROP</code></td>
+<td>Free troposphere</td>
+<td>Vertical</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>TURB_DX_STRAT</code></td>
 <td>Stratosphere</td>
-<td>horizontal</td>
-<td><span class="arithmatex">\(0~\rm{m^2~s^{-1}}\)</span></td>
+<td>Horizontal</td>
+<td>0</td>
 </tr>
 <tr>
-<td>TURB_DZ_TROP</td>
-<td>Troposphere</td>
-<td>vertical</td>
-<td><span class="arithmatex">\(0~\rm{m^2~s^{-1}}\)</span></td>
-</tr>
-<tr>
-<td>TURB_DZ_STRAT</td>
+<td><code>TURB_DZ_STRAT</code></td>
 <td>Stratosphere</td>
-<td>vertical</td>
-<td><span class="arithmatex">\(0.1~\rm{m^2~s^{-1}}\)</span></td>
-</tr>
-<tr>
-<td>TURB_PBL_TRANS</td>
-<td>PBL transition layer</td>
-<td>fraction of PBL depth</td>
-<td><span class="arithmatex">\(0\)</span></td>
-</tr>
-<tr>
-<td>TURB_PBL_SCHEME</td>
-<td>optional PBL-specific turbulence scheme (<span class="arithmatex">\(0\)</span>=off, <span class="arithmatex">\(1\)</span>=closure)</td>
-<td>-</td>
-<td><span class="arithmatex">\(0\)</span></td>
-</tr>
-<tr>
-<td>DT_PBL</td>
-<td>maximum internal Hanna-PBL timestep</td>
-<td>s</td>
-<td><span class="arithmatex">\(2\)</span></td>
+<td>Vertical</td>
+<td>0.1</td>
 </tr>
 </tbody>
 </table>
 <h3 id="hanna-pbl-turbulence">Hanna-PBL turbulence</h3>
-<p>If <code>TURB_PBL_SCHEME=1</code>, MPTRAC applies a simplified
-Hanna/FLEXPART-style PBL closure only inside the diagnosed PBL, while
-fixed-<code>K</code> diffusion remains active outside it. Horizontal velocity
+<p>Set <code>TURB_PBL_SCHEME=1</code> (default 0) to use a simplified
+Hanna/FLEXPART-style closure inside the diagnosed PBL; fixed-K diffusion
+remains active outside it. Horizontal velocity
 fluctuations and their Lagrangian timescales are defined along and
 across the local mean wind; MPTRAC stores the resulting perturbations
 in east/north coordinates. For nearly calm winds, east/north serves as
@@ -1976,7 +1959,8 @@ diffusivities immediately above the reflecting top; its default is zero.
 The Hanna velocity cache is cleared while particles are above the PBL, so
 re-entry after PBL-height changes starts without a stale PBL velocity.
 The closure has not been fully validated against the reference formulation.</p>
-<p><code>DT_PBL</code> must be finite and positive when Hanna-PBL diffusion is active.
+<p><code>DT_PBL</code> specifies the maximum internal timestep in seconds (default 2)
+and must be finite and positive when the closure is active.
 For each model step, the Hanna closure divides the largest absolute
 individual particle timestep by <code>DT_PBL</code> to choose one common number of
 internal substeps. Each particle uses its own signed timestep divided by
@@ -1996,33 +1980,24 @@ both retain their default of 0.16.</p>
 convention, that is, positive downward and negative upward. Accordingly,
 negative <code>SHF</code> drives unstable daytime conditions in the closure.</p>
 <h2 id="subgrid-scale-wind-fluctuations">Subgrid-scale wind fluctuations</h2>
-<p>In addition to turbulent diffusion, the effects of unresolved
-subgrid-scale winds, also referred to as mesoscale wind perturbations,
-are considered. The starting point for this approach is the separation
-of the horizontal wind and vertical velocity vector <span class="arithmatex">\(\vec{v}\)</span> into the
-grid-scale mean <span class="arithmatex">\(\bar{\vec{v}}\)</span> and the subgrid-scale perturbations
-<span class="arithmatex">\(\vec{v}'\)</span>,
-$$
+<p>Mesoscale wind perturbations represent temporally correlated unresolved
+motion. The wind vector is separated into the resolved meteorological mean
+<span class="arithmatex">\(\bar{\vec{v}}\)</span> and the stochastic perturbation <span class="arithmatex">\(\vec{v}'\)</span>:</p>
+<p>$
 \begin{equation}
   \vec{v}=\bar{\vec{v}} + \vec{v}'.
 \end{equation}
 $$</p>
-<p>It is further assumed that the mean wind <span class="arithmatex">\(\bar{\vec{v}}\)</span> is given by
-the coarse-grid meteorological data, whereas the wind perturbations
-<span class="arithmatex">\(\vec{v}'\)</span> need to be modelled. The sub-grid scale wind perturbations
-are simulated by means of a Langevin equation,
-$$
+<p>The perturbations follow a discrete Langevin equation:</p>
+<p>$
 \begin{align}
   &amp; v_i'(t+\Delta t) = rv_i'(t) + \sqrt{1-r^2} \, f_i\sigma_i \, \xi_i, \
   &amp; r = 1-2\frac{|\Delta t|}{\Delta t_{met}}.
 \end{align}
 $$</p>
-<p>Mathematically, this represents a Markov chain or a random walk, which
-adds temporally correlated stochastic perturbations to the winds over
-time. The degree of correlation depends on the correlation coefficient
-<span class="arithmatex">\(r\)</span>, and therefore on the time step <span class="arithmatex">\(\Delta t\)</span> of the model and the
-time step <span class="arithmatex">\(\Delta t_{met}\)</span> of the meteorological data. The stochastic
-increment is proportional to the grid-scale standard deviation
+<p>The correlation coefficient <span class="arithmatex">\(r\)</span> depends on the individual particle
+step and the meteorological interval. The stochastic increment is
+proportional to the grid-scale standard deviation
 <span class="arithmatex">\(\sigma_i\)</span> of the wind or vertical velocity and to a user-defined
 scaling factor <span class="arithmatex">\(f_i\)</span> for the corresponding component. In MPTRAC these
 scaling factors are specified directly through the control parameters
@@ -2030,9 +2005,9 @@ scaling factors are specified directly through the control parameters
 Hanna-PBL closure, their default value is 16%, following a choice made
 for the FLEXPART model (Stohl et al., 2005). For each air parcel, the
 grid-scale standard deviation is calculated from the eight surrounding
-grid points at each of the two meteorological times (16 values in total). As before,
-<span class="arithmatex">\(\vec{\xi}\)</span> is a vector of random variates drawn from the standard
-normal distribution.</p>
+grid points at each of the two meteorological times (16 values in total).
+The <span class="arithmatex">\(\xi_i\)</span> are standard normal random variates. The updated perturbations
+are multiplied by the signed particle timestep to calculate displacements.</p>
 <h2 id="convection">Convection</h2>
 <p>MPTRAC's Extreme Convection Parameterization (ECP) represents unresolved
 convection by randomly redistributing particles vertically in a column.
@@ -2117,22 +2092,22 @@ air density:</p>
 \]</div>
 <p>using the atmospheric pressure <span class="arithmatex">\(p\)</span> in Pa, temperature <span class="arithmatex">\(T\)</span>, and the specific
 gas constant <span class="arithmatex">\(R\)</span> of dry air. Particle pressures are stored in hPa and
-converted to Pa for this calculation. The dynamic viscosity of air,
-$$
+converted to Pa for this calculation. The dynamic viscosity of air,</p>
+<p>$
 \begin{equation}
   \eta=1.8325 \cdot 10^{-5} \frac{\rm{kg}}{\rm{m}~\rm{s}} \left (\frac{416.16~\sf{K}}{T+120~\rm{K}} \right ) \left (\frac{T}{296.16~\rm{K}} \right )^{1.5},
   \end{equation}
 $$</p>
-<p>and the thermal velocity of an air molecule,
-$$
+<p>and the thermal velocity of an air molecule,</p>
+<p>$
 \begin{equation}
   v=\sqrt{\frac{8k_B T}{\pi m_{\rm air}}}=\sqrt{\frac{8RT}{\pi}},
 \end{equation}
 $$</p>
 <p>where <span class="arithmatex">\(k_B\)</span> is Boltzmann's constant and <span class="arithmatex">\(m_{\rm air}\)</span> is the mass of an air
 molecule, are used to calculate the mean free path <span class="arithmatex">\(\lambda\)</span>,
-as well as the Knudsen number <span class="arithmatex">\(K_n\)</span> for air,
-$$
+as well as the Knudsen number <span class="arithmatex">\(K_n\)</span> for air,</p>
+<p>$
 \begin{equation}
   \lambda=\frac{2\eta}{\rho v} \quad \text{and} \quad K_n=\frac{\lambda}{r_p},
 \end{equation}
@@ -2145,8 +2120,8 @@ correction is calculated from</p>
 \end{equation}
 \]</div>
 <p>Finally, the sedimentation velocity is obtained by means of Stokes law
-and from the slip-flow correction,
-$$
+and from the slip-flow correction,</p>
+<p>$
 \begin{equation}
  v_s=\frac{2r_p^2g(\rho_p-\rho)}{9\eta}G
 \end{equation}
@@ -2224,9 +2199,9 @@ explicit mixing process is applied. The inter-parcel mixing module groups
 active particles into configurable geographic longitude, latitude, and
 log-pressure altitude boxes and relaxes each supported quantity towards its local box mean. The update
 for particle <span class="arithmatex">\(i\)</span> is</p>
-<div class="arithmatex">\[
-q_i^\prime = q_i + \alpha_i (\overline{q}_\alpha-q_i),
-\]</div>
+<p>$$
+q_i^\prime = q_i + \alpha_i (\overline{q}_\alpha-q_i),</p>
+<p>$</p>
 <p>where the mixing-parameter-weighted target mean</p>
 <div class="arithmatex">\[
 \overline{q}_\alpha =
@@ -2239,8 +2214,8 @@ steps do not participate. Boxes containing only one particle are unaffected.
 Consequently, the effective mixing also depends on particle density and box
 size.</p>
 <p>Users specify e-folding times rather than per-call exchange fractions. The
-tropospheric weight <span class="arithmatex">\(w_i\)</span> is used to interpolate the mixing rates,
-$$
+tropospheric weight <span class="arithmatex">\(w_i\)</span> is used to interpolate the mixing rates,</p>
+<p>$
 k_i = \frac{w_i}{\tau_\mathrm{trop}} +
       \frac{1-w_i}{\tau_\mathrm{strat}},
 \qquad
@@ -2602,7 +2577,7 @@ meteorological and climatological inputs. A Rosenbrock solver (Rodas3)
 integrates the reaction system; valid results are mapped back to particle
 quantities. Failed integrations, nonfinite results, or negative SO2
 concentrations are not applied.</p>
-<p>Build with <code>KPP=1</code> and enable the module with <code>KPP_CHEM=1</code> (off by default).
+<p>This is an experimental module. Build with <code>KPP=1</code> and enable it with <code>KPP_CHEM=1</code> (off by default).
 The quantities <code>m</code> and <code>Cx</code> are required. <code>DT_KPP</code> (default 1800 s) must be
 a positive integer multiple of <code>DT_MOD</code>. The existing mechanism and a
 complete example configuration are exercised by
@@ -2689,8 +2664,8 @@ error rather than producing incomplete ground inventories.</p>
 since 2000-01-01 00:00 UTC; it does not store elapsed age. At observation
 time <span class="arithmatex">\(t\)</span>, the transit time relative to that reference is <span class="arithmatex">\(t-\mathrm{aoa}\)</span>.
 Particle initialization sets <code>aoa</code> to the particle time. In a forward run,
-the configured boundary region (<code>BOUND_LAT0</code>, <code>BOUND_LAT1</code>, <code>BOUND_P0</code>, <code>BOUND_P1</code>, and optional
-<code>BOUND_DPS</code>, <code>BOUND_DZS</code>, <code>BOUND_ZETAS</code>, <code>BOUND_PBL</code> criteria) resets it to the time of the last sampled contact.
+the <a href="#prescribed-tracer-boundary-values">configured boundary region</a>
+resets it to the time of the last sampled contact.
 Without such resets, it normally remains the initialization or release time.
 Contacts are resolved at model timestep intervals, rather than at the exact
 crossing time. Backward trajectories need a separately defined reference:
@@ -2707,10 +2682,9 @@ obtain mean elapsed age; the standard deviation is unchanged and is
 expressed in seconds.</p>
 <h2 id="boundary-conditions">Boundary conditions</h2>
 <h3 id="particle-positions">Particle positions</h3>
-<p>At the start of each active particle step, MPTRAC clips pressure outside
-the meteorological vertical domain to the model top or local surface
-pressure. After advection and the position-changing modules, it reflects
-vertical overshoots in log-pressure altitude, using the pressure transform
+<p>At the start of each active particle step, MPTRAC clips pressure at the
+model top and, for pressures greater than 300 hPa, at the local surface. After advection and the position-changing modules, it reflects
+vertical overshoots at these boundaries in log-pressure altitude, using the pressure transform
 <span class="arithmatex">\(p\mapsto p_b^2/p\)</span> at boundary pressure <span class="arithmatex">\(p_b\)</span>. Geographic longitudes are
 wrapped into the interval [-180°, 180°), and crossings of the poles are
 handled by reflecting latitude and shifting longitude by 180°. These
