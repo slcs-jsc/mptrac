@@ -40,8 +40,7 @@ GRID_NY = 90
 
 Note that the blanks before and after the equal sign are
 mandatory. Array indices start counting from zero, i.e, `a[0]`, `a[1]`,
-..., as in the C programming language. You can use a minus sign (`-`) to
-indicate that no control parameter file is being used.
+..., as in the C programming language.
 
 ## Command line arguments
 
@@ -55,6 +54,10 @@ Control parameters can also be specified via command line arguments:
 
 Command line arguments take precedence over values provided in the
 control parameter file.
+
+To run an application without a control parameter file, pass `-` instead
+of the control file name (`trac.ctl` in the example above). The application
+then uses its default settings and any command-line overrides.
 
 This mechanism is also useful for short sensitivity studies. For example, a release layer can be defined in relative PBL coordinates without editing the control file permanently:
 
