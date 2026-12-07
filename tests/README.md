@@ -14,12 +14,12 @@ for other applications, meteorological data sets, or computing platforms.
 
 | Suite | Main purpose | Important checks and inputs | Default `make check` |
 | --- | --- | --- | --- |
-| [`atm_test`](atm_test/) | Atmospheric-particle initialization, conversion, selection, statistics, distance measures, and gridding | ASCII/binary/netCDF round trips; statistics and distance output compared with `data.ref/`. Some compiler-sensitive distance moments are intentionally disabled in `run.sh`. | Yes |
+| [`atm_test`](atm_test/) | Atmospheric-particle initialization, conversion, selection, statistics, distance measures, and gridding | ASCII/binary/netCDF round trips; initialization/input safety checks; statistics and distance output compared with `data.ref/`. Some compiler-sensitive distance moments are intentionally disabled in `run.sh`. | Yes |
 | [`cli_test`](cli_test/) | Consistent command-line interface across MPTRAC executables | No-argument errors and `-h`/`--help` behavior for the executables listed by `src/Makefile`; checks generated diagnostics rather than numerical references. | Yes |
 | [`cms_test`](cms_test/) | Conversion and downsampling for Cmultiscale interoperability | NetCDF conversion and extracted map results; requires the external Cmultiscale setup referenced by `run.sh`. | No |
 | [`compress_test`](compress_test/) | Binary and compressed meteorological-data conversion | Round trips through the compressed representation and SHA-256 checks against checked-in references. | Yes |
 | [`coord_test`](coord_test/) | Transport using projected coordinates | Synthetic UTM meteorological input; time-resolved particle positions compared with `data.ref/`. | Yes |
-| [`dd_test`](dd_test/) | MPI domain decomposition and particle exchange | Synthetic wind fields, subdomain migration, CPU/GPU comparisons, and optional performance benchmarks. See the [dedicated guide](dd_test/README.md). | No |
+| [`dd_test`](dd_test/) | MPI domain decomposition and particle exchange | Synthetic wind fields, subdomain migration (including optional isosurface state), CPU/GPU comparisons, and optional performance benchmarks. See the [dedicated guide](dd_test/README.md). | No |
 | [`depo_test`](depo_test/) | Aerosol and gas deposition, wet scavenging, radioactive decay, and ground inventories | Deposition and activity budgets, cloud-regime cases, and coupled radioactive processes compared with `data.ref/`. | Yes |
 | [`dt_test`](dt_test/) | Model time steps, trajectory output intervals, and parameter validation | Short pressure-level trajectories, derived outputs, and rejection of invalid output intervals. | Yes |
 | [`gpu_test`](gpu_test/) | GPU-enabled trajectory calculations and output consistency | Model-level and pressure-level transport; particle, grid, ensemble, profile, sample, station, budget, CSI, and VTK references. Requires an appropriate GPU build/environment. | No |
@@ -30,7 +30,7 @@ for other applications, meteorological data sets, or computing platforms.
 | [`tools_test`](tools_test/) | Small numerical and physical utilities | Time conversion, sedimentation, and NAT-related calculations over parameter grids. | Yes |
 | [`trac_test`](trac_test/) | Main serial/shared-memory transport regression | Model-level and pressure-level trajectories and the associated particle, gridded, ensemble, diagnostic, and VTK outputs. | Yes |
 | [`tropo_test`](tropo_test/) | Tropopause diagnosis and derived products | Cold-point, dynamical, and first/second WMO tropopause definitions; sampling, climatology, and zonal means. | Yes |
-| [`wrapper_test`](wrapper_test/) | C/Fortran interface consistency | Checks structure-variable mappings and compares the Fortran wrapper's transport output with the C implementation. Requires the wrapper build. | No |
+| [`wrapper_test`](wrapper_test/) | C/Fortran interface consistency | Checks structure-variable mappings, `cache_t` size/offsets/array shapes, and agreement of Fortran and C transport output. Requires the wrapper build. | No |
 
 The shared [`tests/data/`](data/) directory contains meteorological input
 files, including ERA-Interim, ERA5 model-level, and projected ERA5 examples,
@@ -101,6 +101,25 @@ with the corresponding code changes. Exact comparisons can be sensitive to
 compiler, library, floating-point, and platform differences; specialized
 GPU and HPC tests should therefore be interpreted in their intended
 environment.
+
+### Documented reference checks
+
+The [systematic scientific and numerical review](https://github.com/slcs-jsc/mptrac/issues/87)
+records targeted checks of selected regression references, including:
+
+| Suite | Documented checks |
+| --- | --- |
+| `depo_test` | Dry-deposition modes and mass budgets, wet scavenging, and analytically checked radioactive deposition/decay cases (Reviews #8–10). |
+| `trac_test` | CFC-11 chemistry references (Review #11) and eight initial-time references associated with the SO₂ chemistry corrections (Review #13). |
+| `kpp_test` | Four revised references reviewed with the KPP interface changes (Review #14). |
+| Sample and CSI output references | Two Sample references checked analytically for the VMR correction and two CSI likelihood references independently verified (Reviews #16B and #16D). |
+| `met_test` | Subgrid statistics checked against input pressure, surface pressure, and representative independent two-pass wind statistics ([accumulation fix](https://github.com/slcs-jsc/mptrac/commit/fc2194175fe1d3b992b68a44f794b4fa4a0c1b96), [precision fix](https://github.com/slcs-jsc/mptrac/commit/bd00f520edb61b6afd5fbe42bd4ae013ae008600)). |
+| `tropo_test` | Four revised sample references checked for the two-pass tropopause standard-deviation calculation ([commit](https://github.com/slcs-jsc/mptrac/commit/51c111c63b50e16b0339073fbfeb9578efdfde56)). |
+
+These checks apply to the documented cases and changes only. They do not
+establish independent scientific provenance for every historical reference.
+Backend runtime agreement (GPU/OpenACC and MPI/DD) remains a separate
+validation task. Compilation alone does not demonstrate numerical agreement.
 
 ## Regression testing and scientific validation
 
