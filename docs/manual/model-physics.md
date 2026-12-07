@@ -201,7 +201,7 @@ FLEXPART (Stohl et al., 2005). All diffusivities are in m²/s.
 | `TURB_DX_TROP` | Free troposphere | Horizontal | 50 |
 | `TURB_DZ_TROP` | Free troposphere | Vertical | 0 |
 | `TURB_DX_STRAT` | Stratosphere | Horizontal | 0 |
-| `TURB_DZ_STRAT` | Stratosphere | Vertical | 0 |
+| `TURB_DZ_STRAT` | Stratosphere | Vertical | 0.1 |
 
 ### Hanna-PBL turbulence
 
