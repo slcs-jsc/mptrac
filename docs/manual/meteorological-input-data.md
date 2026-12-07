@@ -242,7 +242,7 @@ Prepare the data according to the input conventions described above.
 
 ### ERA5
 
-[ERA5](https://www.ecmwf.int/en/forecasts/datasets/reanalysis-datasets/era5)
+[ERA5](https://confluence.ecmwf.int/pages/viewpage.action?pageId=611555221)
 provides hourly global fields on 137 model levels. For trajectory
 calculations, model-level data are preferable where fine vertical
 sampling is important. Data can be obtained from the
@@ -271,9 +271,9 @@ above 1013.25 hPa where needed.
 
 ### Other meteorological data sets
 
-- [ERA-Interim](https://www.ecmwf.int/en/forecasts/dataset/ecmwf-reanalysis-interim)
+- [ERA-Interim](https://confluence.ecmwf.int/spaces/CKB/pages/155337848/ERA-Interim+documentation)
 - [MERRA-2](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/)
-- [JRA-3Q and JRA-55](https://jra.kishou.go.jp/)
+- [JRA-3Q and JRA-55](https://www.data.jma.go.jp/jra/html/)
 - [NCEP/NCAR Reanalysis 1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html)
 - [NCEP/DOE Reanalysis 2](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis2.html)
 - [GFS forecasts](https://nomads.ncep.noaa.gov/)
