@@ -53,8 +53,9 @@ dimensions (level, lat, lon), optionally preceded by a singleton time
 dimension. Surface fields use the corresponding horizontal dimensions.
 The coordinate variables are `lon` and `lat`, in degrees. Use regularly
 spaced, strictly increasing longitudes and monotonic latitudes within
-−90° to 90°. Pressure levels must be finite and strictly descending
-after input conversion. The internal grid needs at least two points
+−90° to 90°. For pressure-level netCDF input, the vertical coordinate is in Pa.
+Pressure levels must be finite and strictly descending after input
+conversion. The internal grid needs at least two points
 in each direction. Consecutive snapshots must have matching grid
 dimensions and coordinates, strictly increasing validity times, and
 matching native-level counts when native-level interpolation is used.
@@ -139,8 +140,11 @@ input, independently of the advection coordinate:
 | 4 | Native levels with half-level hybrid coefficients |
 
 For mode 1, use `PL` (or `pressure`) in Pa, or `PRESS` in hPa.
-For modes 2–4, supply the hybrid coefficients through `MET_NLEV`,
-`MET_LEV_HYAM` and `MET_LEV_HYBM` when needed. The A coefficients
+Mode 2 reads full-level coefficients `hyam` and `hybm` from the netCDF
+file. Modes 3 and 4 require `MET_NLEV`, `MET_LEV_HYAM[i]` and
+`MET_LEV_HYBM[i]` in the control configuration, with one coefficient pair
+per full or half level, respectively. Hybrid coefficients must yield
+strictly ascending eta levels. The A coefficients
 are in Pa and the B coefficients are dimensionless. Full-level
 pressure is calculated as
 
@@ -151,7 +155,8 @@ $$
 with all pressures expressed in Pa. Mode 4 calculates the full-level
 pressure as the logarithmic mean of adjacent half-level pressures.
 
-Select target pressure levels with `MET_PRESS_LEVEL_DEF` or provide
+For native model-level input, select target pressure levels with
+`MET_PRESS_LEVEL_DEF` or provide
 `MET_NP` and `MET_P[i]` in hPa, ordered from highest to lowest
 pressure. The model-level reader interpolates fields onto these levels
 for the pressure-based physics modules. Native-level winds are retained
