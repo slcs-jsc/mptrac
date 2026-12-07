@@ -1308,9 +1308,10 @@ inspection, while binary and netCDF formats are available for selected
 outputs and can reduce I/O costs. VTK supports visualization in ParaView.</p>
 <h2 id="output-configuration-and-scheduling">Output configuration and scheduling</h2>
 <p>Each output type is enabled by specifying a file basename in the control
-file. The basename determines the output file name or the prefix of a
-series of output files. Set the corresponding basename to <code>-</code> to disable
-that output.</p>
+file. All outputs are disabled by default (<code>-</code>). The basename normally
+sets the file name without its extension or the prefix of a series of
+files. For example, <code>ATM_BASENAME = atm</code> and <code>ATM_DT_OUT = 3600</code> request
+hourly particle output. CLaMS trajectory output uses its own file names.</p>
 <table>
 <thead>
 <tr>
@@ -1368,8 +1369,16 @@ Choose intervals that are integer multiples of <code>DT_MOD</code>; incompatible
 intervals produce warnings. Disabled outputs do not require a valid
 interval. Enabled snapshot outputs also write at <code>T_STOP</code>, subject to
 the availability of observations for CSI.</p>
-<p>Profile, sample, and station output instead follow the times of the
-specified observations or stations.</p>
+<p>Profile and sample output instead follow the times in their observation
+files. Station output records particle encounters within the configured
+time range.</p>
+<p>CSI, profile, sample, and station output assign observations or encounters
+to model steps using half-open time windows. When the final step is shorter
+than <code>DT_MOD</code>, adjacent windows meet at the midpoint between their model
+times, avoiding duplicate assignment.</p>
+<p>For domain-decomposed simulations, consult <a href="../parallelization/#output-from-domain-decomposed-runs">output from domain-decomposed
+runs</a> before combining
+results from different ranks.</p>
 <p><code>MET_DT_OUT</code> controls sampling of meteorological quantities along particle
 trajectories rather than file output. Nonpositive values disable sampling;
 a nonfinite value is rejected when such quantities are configured.</p>
@@ -1380,17 +1389,19 @@ particle-based processing, but can be large for simulations with many parcels.</
 <p>The air parcel output is configured using the <code>ATM_*</code> control
 parameters. <code>ATM_TYPE</code> selects the input format and <code>ATM_TYPE_OUT</code> selects the output
 format. If <code>ATM_TYPE_OUT</code> is not specified, the output uses <code>ATM_TYPE</code>.
-The default MPTRAC output filename pattern for time-resolved particle
-output is <code>&lt;ATM_BASENAME&gt;_YYYY_MM_DD_HH_MM_SS.&lt;ext&gt;</code>, i.e. output file
-names include seconds explicitly.</p>
+Except for CLaMS trajectory output (<code>ATM_TYPE_OUT=3</code>), particle files
+follow the pattern <code>&lt;ATM_BASENAME&gt;_YYYY_MM_DD_HH_MM_SS.&lt;ext&gt;</code>.</p>
 <p>Particle files include ensemble and particle IDs when configured. They are
-particle-state output,
-not complete numerical checkpoints: persistent turbulent velocities, random
+particle-state output, not complete numerical checkpoints: persistent turbulent velocities, random
 generator state, internal timestep and output scheduling state, ground
 deposition inventories, and other diagnostic history are not all stored.
 Continuing from a particle file therefore need not reproduce an uninterrupted
 simulation exactly, especially with stochastic or history-dependent processes.</p>
-<p>For ASCII particle data, the second column contains the log-pressure altitude</p>
+<p>ASCII particle files contain particle time (seconds since 2000-01-01
+00:00 UTC), log-pressure altitude, longitude and latitude (degrees),
+followed by the configured quantities in <code>QNT_NAME</code> order. For UTM runs,
+the horizontal coordinates are easting and northing in metres.</p>
+<p>The second column contains the log-pressure altitude</p>
 <div class="arithmatex">\[
 z = H_0 \ln\left(\frac{P_0}{p}\right),
 \]</div>
@@ -1422,11 +1433,11 @@ and netCDF particle files store pressure directly.</p>
 </tr>
 <tr>
 <td>3</td>
-<td>netcdf (CLaMS: trajectory and position file)</td>
+<td>netCDF (CLaMS: trajectory and position file)</td>
 </tr>
 <tr>
 <td>4</td>
-<td>netcdf (CLaMS: position file)</td>
+<td>netCDF (CLaMS: position file)</td>
 </tr>
 </tbody>
 </table>
@@ -1487,7 +1498,7 @@ does not apply this sparse filter.</p>
 </tr>
 <tr>
 <td>1</td>
-<td>netcdf</td>
+<td>netCDF</td>
 </tr>
 </tbody>
 </table>
@@ -1540,8 +1551,8 @@ rules described above. Files follow the pattern
 </tr>
 </tbody>
 </table>
-<p>Blank lines separate longitude scans so that the
-tables can be plotted directly with gnuplot <code>pm3d</code>.</p>
+<p>In ASCII output, blank lines separate longitude scans for plotting with
+gnuplot <code>pm3d</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1638,10 +1649,8 @@ outputs: observations assigned to non-output steps do not contribute to later
 rows. The sampled observations therefore depend on both <code>DT_MOD</code> and
 <code>CSI_DT_OUT</code>. The evaluation at <code>T_STOP</code> uses only its own window, not all
 observations since the previous output; a window without retained verification
-points produces no row. CSI, profile, and sample observations use the same
-half-open window convention. When the final model step is shorter than
-<code>DT_MOD</code>, its window and the preceding window meet at their time midpoint,
-so an observation belongs to only one step.</p>
+points produces no row. The time-window convention is described under
+<a href="#output-configuration-and-scheduling">output configuration and scheduling</a>.</p>
 <h2 id="ensemble-data">Ensemble data</h2>
 <p>Ensemble output summarizes groups of particles sharing a configured ensemble
 index. It reports mean positions and the means and standard deviations of
@@ -1655,14 +1664,14 @@ longitude × latitude grid, together with meteorological profiles of
 pressure, temperature, water vapor, and ozone. These profiles can serve
 as input to radiative transfer models for comparison with satellite
 observations or radiance assimilation. The <code>PROF_*</code> parameters configure
-this output.</p>
+this output; <code>PROF_OBSFILE</code> specifies the observation file.</p>
 <h2 id="sample-data">Sample data</h2>
 <p>Sample output calculates tracer column density and VMR at specified
 observation locations and times, using a horizontal search radius and a
 vertical range. Computational cost grows with both the particle count and
 the number of sampling locations. This output was used to sample MPTRAC
 simulations at TROPOMI observations by Cai et al. (2021). The <code>SAMPLE_*</code>
-parameters configure sampling.</p>
+parameters configure sampling; <code>SAMPLE_OBSFILE</code> specifies the observation file.</p>
 <p>For positive <code>SAMPLE_DZ</code>, this parameter is the <strong>vertical half-width</strong> in
 kilometres around the observation's log-pressure altitude. The output file's
 sixth column retains this half-width. Particle mass within the resulting
@@ -1676,8 +1685,9 @@ normalization. For <code>SAMPLE_DZ &lt;= 0</code>, vertical filtering is disable
 sample VMR is undefined (<code>NaN</code>).</p>
 <h2 id="station-data">Station data</h2>
 <p>Station output records particles within a horizontal search radius of a
-specified station location, regardless of altitude. Station matching uses
-the observation time windows described under <a href="#csi-data">CSI data</a>. The
+specified station location, regardless of altitude. <code>STAT_LON</code>, <code>STAT_LAT</code>,
+and <code>STAT_R</code> define the location and search radius; <code>STAT_T0</code> and <code>STAT_T1</code>
+define the time range. The
 particle quantity <code>stat</code> tracks whether a particle has already been
 recorded, preventing repeat records across model steps. This output has
 been used in backward-trajectory estimates of volcanic emissions
@@ -1686,7 +1696,8 @@ configure station output.</p>
 <h2 id="vtk-data">VTK data</h2>
 <p>VTK (Visualization Toolkit) output stores particle positions and properties
 for three-dimensional visualization. Configure it using the <code>VTK_*</code>
-parameters and the common output scheduling rules above. See the
+parameters and the common output scheduling rules above. Files are named
+<code>&lt;VTK_BASENAME&gt;_NNNNN.vtk</code> with a sequential five-digit index. See the
 <a href="https://github.com/slcs-jsc/mptrac/blob/master/projects/paraview/README.md">ParaView examples</a>
 for visualization instructions.</p>
 
