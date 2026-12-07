@@ -9,12 +9,34 @@ outputs and can reduce I/O costs. VTK supports visualization in ParaView.
 
 ## Output configuration and scheduling
 
-For enabled periodic particle and diagnostic output, `ATM_DT_OUT`,
-`BUDGET_DT_OUT`, `DEPO_DT_OUT`, `CSI_DT_OUT`, `ENS_DT_OUT`, `GRID_DT_OUT`,
-and `VTK_DT_OUT` must be finite and positive, in seconds. A basename of `-`
-disables the corresponding output without requiring its interval. Choose positive intervals that are integer multiples of `DT_MOD`;
-incompatible intervals produce warnings. Enabled snapshot outputs also
-write at `T_STOP`, subject to the availability of observations for CSI.
+Each output type is enabled by specifying a file basename in the control
+file. The basename determines the output file name or the prefix of a
+series of output files. Set the corresponding basename to `-` to disable
+that output.
+
+| Output type | Basename parameter |
+| --- | --- |
+| Particle | `ATM_BASENAME` |
+| Gridded | `GRID_BASENAME` |
+| Mass budget | `BUDGET_BASENAME` |
+| Radionuclide deposition | `DEPO_BASENAME` |
+| CSI | `CSI_BASENAME` |
+| Ensemble | `ENS_BASENAME` |
+| Profile | `PROF_BASENAME` |
+| Sample | `SAMPLE_BASENAME` |
+| Station | `STAT_BASENAME` |
+| VTK | `VTK_BASENAME` |
+
+For periodic output, the corresponding time interval (`ATM_DT_OUT`,
+`GRID_DT_OUT`, `BUDGET_DT_OUT`, `DEPO_DT_OUT`, `CSI_DT_OUT`,
+`ENS_DT_OUT`, or `VTK_DT_OUT`) must be finite and positive, in seconds.
+Choose intervals that are integer multiples of `DT_MOD`; incompatible
+intervals produce warnings. Disabled outputs do not require a valid
+interval. Enabled snapshot outputs also write at `T_STOP`, subject to
+the availability of observations for CSI.
+
+Profile, sample, and station output instead follow the times of the
+specified observations or stations.
 
 `MET_DT_OUT` controls sampling of meteorological quantities along particle
 trajectories rather than file output. Nonpositive values disable sampling;
