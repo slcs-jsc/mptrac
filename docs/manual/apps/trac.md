@@ -22,13 +22,8 @@ or one subdomain per rank in domain decomposition mode. The two
 configurations and their build flags are described under
 [parallelization](../parallelization.md).
 
-Example from the repository:
-
-```bash
-./trac data/dirlist trac.ctl atm_split.tab
-```
-
-Example with command-line overrides:
+Example with command-line overrides (see [Quickstart](../quickstart.md)
+for the complete setup):
 
 ```bash
 ./trac data/dirlist trac.ctl atm_split.tab \
@@ -43,8 +38,5 @@ Practical examples, file syntax, and precedence rules are documented in
 the [control parameters](../control-parameters.md) section of the user
 manual.
 
-For forward radionuclide simulations, `trac` can accumulate dry and wet
-deposition of `Apb210`, `Abe7`, `Acs137`, and `Ai131` on the configured
-horizontal grid. See [model physics](../model-physics.md#radionuclide-decay-and-deposition)
-for the parameterization and [model output data](../model-output-data.md#radionuclide-deposition-data)
-for the ASCII and netCDF formats.
+See [model physics](../model-physics.md) and [model output data](../model-output-data.md)
+for process and diagnostic settings.
