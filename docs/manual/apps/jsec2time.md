@@ -1,15 +1,24 @@
 # jsec2time
 
-This application converts Julian seconds to date.
+Convert seconds since 2000-01-01 00:00 UTC to calendar time.
 
+```bash
+./jsec2time <jsec>
 ```
-# calling jsec2time
-$ ./jsec2time <jsec>
-```
-Converting exemplarily Julian seconds of 539314401.00 after the 1. January 2000 in date results in:
 
+The output fields are year, month, day, hour, minute, second and
+fractional-second remainder.
+
+Example:
+
+```bash
+./jsec2time 86401.25
 ```
-./jsec2time 539314401.00
-2017 2 2 1 0 0 0 0.11
+
+Output:
+
+```text
+2000 1 2 0 0 1 0.25
 ```
-Thus, Julian seconds of 539314401.00 correspond to 2 February 2017 at 01:00:00.11.
+
+See [time2jsec](time2jsec.md) for the inverse conversion.
