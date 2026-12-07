@@ -1,27 +1,31 @@
 # met_sample
 
-Sample meteorological data at given geolocations 
+`met_sample` interpolates meteorological fields to the times and
+positions in a particle input file and writes an ASCII table.
 
+```bash
+./met_sample <ctl> <sample.tab> <atm_in> [KEY VALUE ...]
 ```
-# calling met_sample
-$ ./met_sample  <ctl> <sample.tab> <atm_in>
-```
-The required input parameters are:
-* ctl: The control file, defining the atmospheric grid.
-* sample.tab: Output ascii file with re-sampled meteorological data to the locations provided in atm_in.
-* atm_in: Input file of atm-type. Expected input parameters are a list of data sets containing time, altitude, longitude, and latitude.
 
-Add an example for  calling/applying met_sample.
-```
-# Calling met_sample
-$./met_sample sample.ctl new_file.tab volcanoes.tab 
-```
-The following configuration parameters are effective in met_sample:
+Configure meteorological input with `METBASE`, `DT_MET` and
+`MET_TYPE` as described under [meteorological input data](../meteorological-input-data.md).
+The input locations use the [particle file format](../model-output-data.md#particle-data).
 
-| parameter | purpose | default | 
-|:-----------|:---------|---------:|
-| SAMPLE_GEOPOT     | sample geopotential height | 0 |
-| SAMPLE_GRID_TIME  | sample time      | 0 |
-| SAMPLE_GRID_Z     | sample altitude  | 0 |
-| SAMPLE_GRID_LON   | sample longitude | 0 |
-| SAMPLE_GRID_LAT   | sample latitude  | 0 |
+| Parameter | Purpose | Default |
+| --- | --- | --- |
+| `SAMPLE_GEOPOT` | Interpret input altitude as geopotential height rather than log-pressure altitude for interpolation | 0 |
+| `SAMPLE_GRID_TIME` | Insert blank lines when time changes | 0 |
+| `SAMPLE_GRID_Z` | Insert blank lines when altitude changes | 0 |
+| `SAMPLE_GRID_LON` | Insert blank lines when longitude changes | 0 |
+| `SAMPLE_GRID_LAT` | Insert blank lines when latitude changes | 0 |
+
+The grid flags format the output for plotting; they do not resample the
+input positions onto a new grid. This tool samples meteorological fields,
+not the simulated tracer (see [Sample data](../model-output-data.md#sample-data)
+for tracer sampling).
+
+Example:
+
+```bash
+./met_sample sample.ctl sampled.tab locations.tab
+```
