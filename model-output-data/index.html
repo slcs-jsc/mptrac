@@ -551,6 +551,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#observation-input-for-csi-profile-and-sample-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observation input for CSI, profile and sample data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#csi-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1214,6 +1225,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#observation-input-for-csi-profile-and-sample-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observation input for CSI, profile and sample data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#csi-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1367,7 +1389,9 @@ hourly particle output. CLaMS trajectory output uses its own file names.</p>
 <code>ENS_DT_OUT</code>, or <code>VTK_DT_OUT</code>) must be finite and positive, in seconds.
 Choose intervals that are integer multiples of <code>DT_MOD</code>; incompatible
 intervals produce warnings. Disabled outputs do not require a valid
-interval. Enabled snapshot outputs also write at <code>T_STOP</code>, subject to
+interval. Periodic outputs are scheduled at absolute model times that
+are multiples of their output interval, not relative to the release time.
+Enabled snapshot outputs also write at <code>T_STOP</code>, subject to
 the availability of observations for CSI.</p>
 <p>Profile and sample output instead follow the times in their observation
 files. Station output records particle encounters within the configured
@@ -1402,19 +1426,18 @@ simulation exactly, especially with stochastic or history-dependent processes.</
 followed by the configured quantities in <code>QNT_NAME</code> order. For UTM runs,
 the horizontal coordinates are easting and northing in metres.</p>
 <p>The second column contains the log-pressure altitude</p>
-<div class="arithmatex">\[
+<p>$
 z = H_0 \ln\left(\frac{P_0}{p}\right),
-\]</div>
-<p>where <span class="arithmatex">\(p\)</span> is pressure, <span class="arithmatex">\(H_0 = 7.0\,\mathrm{km}\)</span> is a fixed scale
-height, and <span class="arithmatex">\(P_0 = 1013.25\,\mathrm{hPa}\)</span> is a fixed reference
-pressure. Conversely, ASCII input is converted to the internal pressure
-coordinate using <span class="arithmatex">\(p = P_0 \exp(-z / H_0)\)</span>. This log-pressure altitude
+$</p>
+<p>where <span class="arithmatex">\(p\)</span> is pressure, <span class="arithmatex">\(H_0\)</span> is the fixed scale height of 7 km,
+and <span class="arithmatex">\(P_0\)</span> is the reference pressure of 1013.25 hPa. Conversely,
+ASCII input is converted to pressure using <span class="arithmatex">\(p = P_0 \exp(-z / H_0)\)</span>. This log-pressure altitude
 is derived from pressure and is not a geometric or geopotential height. Binary
 and netCDF particle files store pressure directly.</p>
 <table>
 <thead>
 <tr>
-<th>ATM_TYPE</th>
+<th>ATM_TYPE_OUT</th>
 <th>output format</th>
 </tr>
 </thead>
@@ -1450,12 +1473,16 @@ final initialization file gives the common output snapshot time. Particle
 release times are not represented by that coordinate.</p>
 <h2 id="gridded-data">Gridded data</h2>
 <p>Gridded output aggregates particles on a regular longitude × latitude ×
-log-pressure altitude grid. Particle mass is used to calculate column
-density and, with meteorological data, the corresponding volume mixing
-ratio (VMR). If a particle VMR quantity is configured, its cell mean is
-reported separately.</p>
+log-pressure altitude grid. Particle mass is used to calculate column density (mass divided by
+horizontal cell area). With meteorological temperature and a positive
+<code>MOLMASS</code>, MPTRAC also estimates implicit volume mixing ratio (VMR)
+using air density at the cell centre and the layer thickness. This is
+a layer-mean approximation, not an integral of air mass over the layer.
+If the particle quantity <code>vmr</code> is configured, its cell mean is reported
+separately.</p>
 <p>A single vertical layer can represent a total column over the selected
-altitude range. A longitude band can be used to calculate zonal statistics.
+altitude range. A single longitude cell spanning the full longitude range can be used
+to calculate zonal statistics.
 The <code>GRID_*</code> parameters define the grid and output settings. <code>GRID_TYPE</code>
 selects ASCII or netCDF; files follow the pattern
 <code>&lt;GRID_BASENAME&gt;_YYYY_MM_DD_HH_MM_SS.&lt;ext&gt;</code>.</p>
@@ -1632,6 +1659,17 @@ GRID_LAT0 = -55
 GRID_LAT1 = -25
 GRID_NY = 60
 </code></pre>
+<h2 id="observation-input-for-csi-profile-and-sample-data">Observation input for CSI, profile and sample data</h2>
+<p><code>CSI_OBSFILE</code>, <code>PROF_OBSFILE</code> and <code>SAMPLE_OBSFILE</code> specify observation
+files in a common format. <code>OBS_TYPE=0</code> selects ASCII with five columns:</p>
+<pre><code class="language-text">time altitude longitude latitude observation
+</code></pre>
+<p>Time is in seconds since 2000-01-01 00:00 UTC, altitude in kilometres
+(log-pressure altitude), and horizontal coordinates in degrees.
+The last column contains the observed value (its meaning depends on
+the application). <code>OBS_TYPE=1</code> selects netCDF with dimension <code>nobs</code>
+and variables <code>time</code>, <code>alt</code>, <code>lon</code>, <code>lat</code>, and <code>obs</code>.
+Records must be sorted by nondecreasing time.</p>
 <h2 id="csi-data">CSI data</h2>
 <p>CSI output compares modeled column densities with observations on a regular
 grid (Hoffmann et al., 2016; Heng et al., 2016). User-defined thresholds
@@ -1688,8 +1726,9 @@ sample VMR is undefined (<code>NaN</code>).</p>
 specified station location, regardless of altitude. <code>STAT_LON</code>, <code>STAT_LAT</code>,
 and <code>STAT_R</code> define the location and search radius; <code>STAT_T0</code> and <code>STAT_T1</code>
 define the time range. The
-particle quantity <code>stat</code> tracks whether a particle has already been
-recorded, preventing repeat records across model steps. This output has
+optional particle quantity <code>stat</code> tracks whether a particle has already
+been recorded, preventing repeat records across model steps. Without
+this quantity, repeat records are possible. This output has
 been used in backward-trajectory estimates of volcanic emissions
 (Hoffmann et al., 2016; Wu et al., 2017, 2018). The <code>STAT_*</code> parameters
 configure station output.</p>

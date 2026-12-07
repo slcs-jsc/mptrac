@@ -384,10 +384,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#example-of-an-mptrac-simulation" class="md-nav__link">
+  <a href="#run-the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example of an MPTRAC simulation
+        Run the example
       
     </span>
   </a>
@@ -395,21 +395,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#additional-project-subdirectories" class="md-nav__link">
+  <a href="#adapt-the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Additional project subdirectories
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#further-information" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Further information
+        Adapt the example
       
     </span>
   </a>
@@ -1071,10 +1060,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#example-of-an-mptrac-simulation" class="md-nav__link">
+  <a href="#run-the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example of an MPTRAC simulation
+        Run the example
       
     </span>
   </a>
@@ -1082,21 +1071,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#additional-project-subdirectories" class="md-nav__link">
+  <a href="#adapt-the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Additional project subdirectories
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#further-information" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Further information
+        Adapt the example
       
     </span>
   </a>
@@ -1124,71 +1102,40 @@
 
 
 <h1 id="quickstart">Quickstart</h1>
-<p>A simple example is provided, illustrating how to simulate the
-dispersion of volcanic ash from the eruption of the Puyehue-Cordón
-Caulle volcano, Chile, in June 2011.</p>
-<h2 id="example-of-an-mptrac-simulation">Example of an MPTRAC simulation</h2>
-<p>The example can be found in the <code>projects</code> directory. The <code>projects</code>
-directory can also be used to store results of other simulation and
-experiments with MPTRAC. The simulation is controlled by a shell
-script:</p>
-<pre><code>cd mptrac/projects/example
+<p>The example simulation follows the dispersion of a volcanic tracer from
+the June 2011 Puyehue-Cordón Caulle eruption in Chile. It uses
+meteorological test data supplied with MPTRAC and does not require
+downloading additional meteorological files.</p>
+<h2 id="run-the-example">Run the example</h2>
+<p>First build MPTRAC as described in <a href="../installation/">Installation</a>.
+The example uses Bash and gnuplot (with PNG output support). From the
+repository root, run:</p>
+<pre><code class="language-bash">cd projects/example
 ./run.sh
 </code></pre>
-<p>Please see the script <code>run.sh</code> on how to invoke MPTRAC programs such
-as <code>atm_init</code> and <code>atm_split</code> to initialize trajectory seeds and
-<code>trac</code> to calculate the trajectories.</p>
-<p>The script generates a number of plots of the simulation output at
-different time steps after the eruption by means of the <code>gnuplot</code>
-graphing tool. These plots should look similar to the output already
-provided in the repository.</p>
-<p>This is an example showing the particle output on 6th to 8th of June
-2011:</p>
+<p>The script recreates its local <code>data/</code> and <code>plots/</code> directories, so
+save any previous results that you wish to keep before rerunning it.</p>
+<p>The simulation starts on 5 June 2011 and ends on 8 June 2011.
+The script creates a control file, initializes a release at 10 km
+log-pressure altitude with <code>atm_init</code>, generates 10,000 particles
+with <code>atm_split</code>, and calculates their trajectories with <code>trac</code>.
+Particle and gridded output are written to <code>data/</code>, and gnuplot
+creates figures in <code>plots/</code>. The script compares the generated
+data with the supplied reference files in <code>data.ref/</code>; numerical
+differences can occur between build configurations.</p>
+<p>The particle output for 6–8 June 2011 illustrates the transport of
+the volcanic tracer:</p>
 <p><img alt="MPTRAC particle output for Puyehue simulation" src="../img/puyehue.png" /></p>
-<h2 id="additional-project-subdirectories">Additional project subdirectories</h2>
-<p>In addition to the example simulation, MPTRAC provides several utility scripts and resources in the <code>projects/</code> directory to support your work:</p>
-<ul>
-<li>
-<p><code>projects/meteo/</code>: Contains scripts for downloading meteorological input data from various data centers (e.g., ECMWF, NOAA), which are required for trajectory simulations.</p>
-</li>
-<li>
-<p><code>projects/python/</code>: Includes Python scripts to read, analyze, and visualize MPTRAC output data, such as air parcel trajectories and gridded fields. These can be helpful for creating custom plots and diagnostics.</p>
-</li>
-<li>
-<p><code>projects/paraview/</code>: Provides examples and guidelines for using ParaView to visualize MPTRAC air parcel data in an interactive 3D environment.</p>
-</li>
-</ul>
-<p>These directories offer helpful tools and examples for extending your use of MPTRAC beyond the basic workflow and adapting it to your specific research needs.</p>
-<h2 id="further-information">Further information</h2>
-<p>More detailed information for new users and developers of MPTRAC is
-provided in the <a href="https://slcs-jsc.github.io/mptrac/">user manual</a>, the
-<a href="https://slcs-jsc.github.io/mptrac/doxygen">Doxygen manual</a>, and in
-the <a href="https://github.com/slcs-jsc/mptrac/wiki">GitHub wiki</a>.</p>
-<p>For an in-depth description of the MPTRAC model, including its
-architecture, features, and GPU-based performance optimization, please
-refer to the following publication:</p>
-<blockquote>
-<p>Hoffmann, L., Baumeister, P. F., Cai, Z., Clemens, J., Griessbach, S.,
-Günther, G., Heng, Y., Liu, M., Haghighi Mood, K., Stein, O., Thomas,
-N., Vogel, B., Wu, X., and Zou, L.: Massive-Parallel Trajectory
-Calculations version 2.2 (MPTRAC-2.2): Lagrangian transport
-simulations on graphics processing units (GPUs), Geosci. Model Dev.,
-15, 2731–2762, <a href="https://doi.org/10.5194/gmd-15-2731-2022">https://doi.org/10.5194/gmd-15-2731-2022</a>, 2022.</p>
-</blockquote>
-<p>A concise overview and introduction to MPTRAC is available in this
-open-access article:</p>
-<blockquote>
-<p>Hoffmann, L., Clemens, J., Griessbach, S., Haghighi Mood, K., Heng,
-Y., Khosrawi, F., Liu, M., Lu, Y.-S., Meyer, C., Nobre Wittwer, N.,
-Wu, X., Zou, L., MPTRAC: A high-performance Lagrangian transport
-model for atmospheric air parcel dispersion, Journal of Open Source
-Software, 10(111), 8177, <a href="https://doi.org/10.21105/joss.08177">https://doi.org/10.21105/joss.08177</a>, 2025.</p>
-</blockquote>
-<p>For a complete list of related publications and references, please
-visit the <a href="https://slcs-jsc.github.io/mptrac/references/">MPTRAC references page</a>.</p>
-<p>We are interested in sharing MPTRAC for operational and research
-applications. Please do not hesitate to contact us, if you have any
-further questions or need support.</p>
+<h2 id="adapt-the-example">Adapt the example</h2>
+<p>Use <a href="https://github.com/slcs-jsc/mptrac/blob/master/projects/example/run.sh">projects/example/run.sh</a>
+as a starting point for your own simulation. To configure a different
+release or meteorological dataset, see
+<a href="../applications/">Applications and workflows</a>,
+<a href="../control-parameters/">Control parameters</a>, and
+<a href="../meteorological-input-data/">Meteorological input data</a>.
+The available diagnostics and file formats are described in
+<a href="../model-output-data/">Model output data</a>.</p>
+<p>For scientific background and publications, see <a href="../references/">References</a>.</p>
 
 
 

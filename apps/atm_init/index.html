@@ -997,11 +997,13 @@
 
 
 <h1 id="atm_init">atm_init</h1>
-<p>The application atm_init creates an atmospheric data file with initial air parcel positions. The code will generate air parcels in a simple manner with user-defined settings.</p>
-<pre><code># calling atm_init
-$ ./atm_init  &lt;ctl&gt; &lt;atm_out&gt;
+<p><code>atm_init</code> creates a particle file from a user-defined release grid,
+optionally with stochastic spreading or meteorology-dependent sampling.</p>
+<pre><code>./atm_init &lt;ctl&gt; &lt;atm_out&gt; [KEY VALUE ...]
 </code></pre>
-<p>The following specific configuration parameters can be used to determine the release position:</p>
+<p>Release times are in seconds since 2000-01-01 00:00 UTC, and absolute
+release altitudes are log-pressure altitudes in kilometres. The release
+grid is specified by the following parameters:</p>
 <table>
 <thead>
 <tr>
@@ -1097,11 +1099,13 @@ $ ./atm_init  &lt;ctl&gt; &lt;atm_out&gt;
 are given in degrees. For the special-purpose UTM-grid mode
 (<code>MET_COORD_TYPE = 1</code>), the same parameters refer to UTM easting and
 northing in metres. The horizontal spread parameters (<code>INIT_SLON</code>,
-<code>INIT_SLAT</code>, <code>INIT_ULON</code>, <code>INIT_ULAT</code>, and <code>INIT_SX</code>) use the same
-horizontal coordinate units as the respective met grid: degrees for longitude/latitude grids and
-metres for UTM grids.</p>
+<code>INIT_SLAT</code>, <code>INIT_ULON</code>, and <code>INIT_ULAT</code>) use degrees on geographic
+grids and metres on UTM grids. <code>INIT_SX</code> is an additional Gaussian
+horizontal FWHM specified in kilometres on geographic grids and metres
+on UTM grids.</p>
 <p>The following optional parameters can be used for controlling the release of air parcels:</p>
 <ul>
+<li>INIT_ENS: Ensemble index assigned to each particle when the <code>ens</code> quantity is configured (default 0).</li>
 <li>INIT_REP: This parameter controls the number of air parcels in each release position. The default value is 1.</li>
 <li>INIT_MASS: Total release mass [kg] when <code>INIT_BELLRAD &lt;= 0</code>. The default value is 0.</li>
 <li>INIT_VMR: Volume mixing ratio of each air parcel [ppv]. The default value is 0.</li>
@@ -1115,10 +1119,12 @@ metres for UTM grids.</p>
 <li>INIT_BELLRAD: Radius <code>R</code> [km] of a cosine-bell profile. Within this radius, the particle mass and, if configured, VMR are set directly to <code>w(r) = [1 + cos(pi * r / R)] / 2</code>, where <code>r</code> is the distance from the center of the release domain. Their numerical maxima are 1 kg per particle and 1 ppv, respectively. <code>INIT_MASS</code> does not normalize the bell; total mass depends on the number and spatial distribution of particles. The default is 0 (no bell).</li>
 <li>INIT_IDX_OFFSET: Offset value added to air parcel indices. This parameter allows customization of the starting index for air parcels, which can be useful for domain decomposition or when combining multiple initialization runs. The default value is 0. </li>
 </ul>
-<p>Relative-PBL releases use the local surface pressure and local PBL pressure from the meteorological data to convert <code>z/zi</code> to pressure. Therefore <code>INIT_RELZ0</code> and <code>INIT_RELZ1</code> require meteorological input and a fixed release time (<code>INIT_T0 == INIT_T1</code>, <code>INIT_ST = INIT_UT = 0</code>). They cannot be combined with <code>INIT_Z0</code> and <code>INIT_Z1</code>.</p>
+<p>Relative-PBL releases use the local surface pressure and local PBL pressure from the meteorological data to convert <code>z/zi</code> to pressure. Therefore <code>INIT_RELZ0</code> and <code>INIT_RELZ1</code> require meteorological input and a fixed release time (<code>INIT_T0 == INIT_T1</code>, <code>INIT_ST = INIT_UT = 0</code>). Leave <code>INIT_Z0</code> and <code>INIT_Z1</code> at their default zero values.</p>
 <p>If <code>INIT_RANDOM_RELZ = 0</code>, the code constructs a regular release grid in relative PBL coordinates using <code>INIT_RELZ0</code>, <code>INIT_RELZ1</code>, and <code>INIT_DRELZ</code>. If <code>INIT_RANDOM_RELZ = 1</code>, the vertical position is sampled uniformly at random between <code>INIT_RELZ0</code> and <code>INIT_RELZ1</code> for each parcel.</p>
 <p><code>INIT_REP</code> and <code>INIT_NP</code> serve different purposes: <code>INIT_REP</code> repeats every release position in the configured grid, while <code>INIT_NP</code> is only used together with <code>INIT_WELL_MIXED = 1</code> to keep resampling until a target total number of parcels has been accepted.</p>
-<p><strong>Note:</strong> Instead of using the control file the configuration parameters can also be appended to the function call. </p>
+<p>See <a href="../../control-parameters/">control parameters</a> for command-line overrides
+and <a href="../../model-output-data/#particle-data">model output data</a> for particle
+file conventions.</p>
 
 
 
