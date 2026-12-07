@@ -63,10 +63,6 @@ deposition inventories, and other diagnostic history are not all stored.
 Continuing from a particle file therefore need not reproduce an uninterrupted
 simulation exactly, especially with stochastic or history-dependent processes.
 
-The [`aoa` reference clock](model-physics.md#age-of-air-reference-clock)
-is written as a timestamp in seconds, not elapsed age. Grid and ensemble means of `aoa` remain mean timestamps, rather than
-elapsed ages; their standard deviations are spreads in seconds.
-
 For ASCII particle data, the second column contains the log-pressure altitude
 
 \[
