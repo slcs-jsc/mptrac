@@ -180,11 +180,11 @@ For vertical displacement in approximate height, the implementation uses
 
 $$
 \Delta z = \sqrt{2\,D_z\,|\Delta t|}\,\xi_z
-  + \left(\frac{dD_z}{dz}-\frac{D_z}{H}\right)|\Delta t|,
-
+  + \left(\frac{dD_z}{dz}-\frac{D_z}{H}\right)|\Delta t|.
 $$
 
-where $H=1000H_0=7000$ m is the assumed atmospheric scale height.
+where the assumed atmospheric scale height is $H = 7000\,\mathrm{m}$
+(equivalent to the model constant $H_0 = 7\,\mathrm{km}$).
 The deterministic term accounts for changes in vertical diffusivity and
 the decrease of atmospheric density with height. MPTRAC converts
 $\Delta z$ to a pressure increment using the linearized hydrostatic
@@ -371,7 +371,7 @@ converted to Pa for this calculation. The dynamic viscosity of air,
 
 $$
 \begin{equation}
-  \eta=1.8325 \cdot 10^{-5} \frac{\rm{kg}}{\rm{m}~\rm{s}} \left (\frac{416.16~\sf{K}}{T+120~\rm{K}} \right ) \left (\frac{T}{296.16~\rm{K}} \right )^{1.5},
+  \eta=1.8325 \cdot 10^{-5} \frac{\rm{kg}}{\rm{m}~\rm{s}} \left (\frac{416.16~\mathrm{K}}{T+120~\rm{K}} \right ) \left (\frac{T}{296.16~\rm{K}} \right )^{1.5},
   \end{equation}
 $$
 
@@ -471,8 +471,7 @@ log-pressure altitude boxes and relaxes each supported quantity towards its loca
 for particle $i$ is
 
 $$
-q_i^\prime = q_i + \alpha_i (\overline{q}_\alpha-q_i),
-
+q_i' = q_i + \alpha_i (\overline{q}_\alpha-q_i).
 $$
 
 where the mixing-parameter-weighted target mean
@@ -601,29 +600,29 @@ $$
 with $C=-\Delta_{\rm sol}H/R$ in kelvin and
 $T^\ominus=298.15$ K. Selected species defaults are listed below;
 Sander (2023) provides a current Henry-law compilation. Setting
-`WET_DEPO_SO2_PH` to a positive pH applies an SO$_2$ dissociation
+`WET_DEPO_SO2_PH` to a positive pH applies an SO₂ dissociation
 correction to in-cloud Henry-law scavenging only, as described by
 [Liu et al. (2023)](https://doi.org/10.5194/gmd-16-5197-2023) in their
-improved treatment of SO$_2$ depletion. The mass update is $m_{\rm new}=m_{\rm old}\exp(-\Lambda\Delta t)$;
+improved treatment of SO₂ depletion. The mass update is $m_{\rm new}=m_{\rm old}\exp(-\Lambda\Delta t)$;
 the same factor applies to generic VMR. Negative individual timesteps
 mathematically reverse this loss.
 
 
 | Species      | $H^\ominus$ (mol m$^{-3}$ Pa$^{-1}$ at 298.15 K) | $C$ (K) |
 | ------------ | ------------------ | ------|
-| $\sf{CF_2Cl_2}$ |  3.0 $\cdot 10^{-5}$ | 3500 |
-| $\sf{CFCl_3}$  | 1.1 $\cdot 10^{-4}$ | 3300 |
-| $\sf{CH_4}$    | 1.4 $\cdot 10^{-5}$ | 1600 |
-| $\sf{CO}$      | 9.7 $\cdot 10^{-6}$ | 1300 |
-| $\sf{CO_2}$    | 3.3 $\cdot 10^{-4}$ | 2400 |
-| $\sf{N_2O}$    | 2.4 $\cdot 10^{-4}$ | 2600 |
-| $\sf{NH_3}$    | 5.9 $\cdot 10^{-1}$ | 4200 |
-| $\sf{HNO_3}$   | 2.1 $\cdot 10^3$    | 8700 |
-| $\sf{NO}$      | 1.9 $\cdot 10^{-5}$ | 1600 |
-| $\sf{NO_2}$    | 1.2 $\cdot 10^{-4}$ | 2400 |
-| $\sf{O_3}$     | 1.0 $\cdot 10^{-4}$ | 2800 |
-| $\sf{SF_6}$    | 2.4 $\cdot 10^{-6}$ | 3100 |
-| $\sf{SO_2}$    | 1.3 $\cdot 10^{-2}$ | 2900 |
+| CF₂Cl₂ |  3.0 $\cdot 10^{-5}$ | 3500 |
+| CFCl₃  | 1.1 $\cdot 10^{-4}$ | 3300 |
+| CH₄    | 1.4 $\cdot 10^{-5}$ | 1600 |
+| CO      | 9.7 $\cdot 10^{-6}$ | 1300 |
+| CO₂    | 3.3 $\cdot 10^{-4}$ | 2400 |
+| N₂O    | 2.4 $\cdot 10^{-4}$ | 2600 |
+| NH₃    | 5.9 $\cdot 10^{-1}$ | 4200 |
+| HNO₃   | 2.1 $\cdot 10^3$    | 8700 |
+| NO      | 1.9 $\cdot 10^{-5}$ | 1600 |
+| NO₂    | 1.2 $\cdot 10^{-4}$ | 2400 |
+| O₃     | 1.0 $\cdot 10^{-4}$ | 2800 |
+| SF₆    | 2.4 $\cdot 10^{-6}$ | 3100 |
+| SO₂    | 1.3 $\cdot 10^{-2}$ | 2900 |
 
 ## Dry deposition
 
@@ -685,8 +684,8 @@ runtime validation remain outstanding.
 The hydroxyl radical (OH) is an important oxidant in the atmosphere,
 causing the decomposition of many gas-phase species. The oxidation of
 different gas-phase species with OH can be classified into two main
-categories, bimolecular reactions (e.g., reactions of $\sf{CH_4}$ or
-$\sf{NH_3}$), and termolecular reactions (e.g., CO or $\sf{SO_2}$).
+categories, bimolecular reactions (e.g., reactions of CH₄ or
+NH₃), and termolecular reactions (e.g., CO or SO₂).
 
 `OH_CHEM_REACTION=0` disables OH chemistry. Active modes require a valid
 `CLIM_OH_FILENAME`; `OH_CHEM_BETA` controls optional diurnal variation.
@@ -706,7 +705,7 @@ where $A$ is `OH_CHEM[0]` in cm$^3$ molecule$^{-1}$ s$^{-1}$ and
 $E/R$ is `OH_CHEM[1]` in K. Mode 1 uses only `OH_CHEM[0]`.
 Both modes multiply the coefficient by OH number density to obtain a
 first-order loss rate. The modes and their coefficients can describe
-species other than SO$_2$.
+species other than SO₂.
 
 `OH_CHEM_REACTION=3` uses the existing termolecular falloff expression
 with low- and high-pressure limits
@@ -735,9 +734,9 @@ are listed below.
 
 | Reaction | A (cm³ molecule⁻¹ s⁻¹) | E/R (K) |
 | --- | --- | --- |
-| $\sf{CH}_4+\sf{OH} \to \sf{CH}_3+\rm{H_2O}$ | $2.45\times10^{-12}$ | 1775 |
-| $\sf{NH}_3+\sf{OH} \to \sf{H_2O}+\rm{NH}_2$ | $1.7\times10^{-12}$ | 710 |
-| $\sf{O}_3+\sf{OH} \to \sf{HO}_2+\rm{O}_2$ | $1.7\times10^{-12}$ | 940 |
+| CH₄ + OH → CH₃ + H₂O | $2.45\times10^{-12}$ | 1775 |
+| NH₃ + OH → H₂O + NH₂ | $1.7\times10^{-12}$ | 710 |
+| O₃ + OH → HO₂ + O₂ | $1.7\times10^{-12}$ | 940 |
 
 Based on the bimolecular reaction rate k=k(T) or the termolecular
 reaction rate k=k(T, [M]), the loss of mass of the gas-phase species
@@ -761,18 +760,18 @@ fraction `Cx` when configured. For `SPECIES=SO2`, an empirical
 high-concentration plume correction reduces the effective OH abundance;
 this correction also remains active when `SPECIES` is unspecified for
 compatibility with existing configurations. An explicitly selected other
-species uses the configured OH kinetics without the SO$_2$ plume
+species uses the configured OH kinetics without the SO₂ plume
 correction. The correction coefficients apply to the *numerical mole
 fraction*, not to a value converted to ppbv, and represent the empirical
 oxidant-availability fit of [Liu et al. (2025)](https://doi.org/10.5194/acp-25-4403-2025).
 
 ## Aqueous SO2 oxidation by H2O2
 
-Aqueous oxidation removes SO$_2$ by reaction with dissolved H$_2$O$_2$
+Aqueous oxidation removes SO₂ by reaction with dissolved H₂O₂
 in cloud or rain water. Set `H2O2_CHEM_REACTION=1` to enable this
 simplified parameterization (0 disables it). It requires a valid
 `CLIM_H2O2_FILENAME`. It uses a monthly
-H$_2$O$_2$ mixing-ratio climatology, SO$_2$ dissolution and first
+H₂O₂ mixing-ratio climatology, SO₂ dissolution and first
 dissociation, and the local liquid-water volume fraction. The Henry
 constants stored in MPTRAC have units mol m$^{-3}$ Pa$^{-1}$, so their
 products with $RT$ are dimensionless. The aqueous reaction coefficient
@@ -783,9 +782,9 @@ k(T)=9.1\times10^7\exp\!\left[-\frac{29700}{R}
 \left(\frac1T-\frac1{298.15}\right)\right].
 $$
 
-The resulting effective first-order loss rate multiplies the SO$_2$
-tracer mass or VMR by $\exp(-\lambda\Delta t)$; H$_2$O$_2$ is prescribed
-and is not depleted by this module. The same SO$_2$ plume correction and species-selection rules as in
+The resulting effective first-order loss rate multiplies the SO₂
+tracer mass or VMR by $\exp(-\lambda\Delta t)$; H₂O₂ is prescribed
+and is not depleted by this module. The same SO₂ plume correction and species-selection rules as in
 [OH chemistry](#hydroxyl-chemistry) apply. The aqueous approximation is
 described by [Liu et al. (2023)](https://doi.org/10.5194/gmd-16-5197-2023);
 the reaction-rate temperature dependence uses the positive activation
@@ -795,10 +794,10 @@ displays the opposite exponent sign; MPTRAC retains its existing rate.
 ## Long-lived tracer chemistry
 
 Long-lived tracer chemistry represents photolysis and reaction with
-O($^1$D) for CCl$_4$, CFC-11, CFC-12, and N$_2$O. Enable it with
+O(¹D) for CCl₄, CFC-11, CFC-12, and N₂O. Enable it with
 `TRACER_CHEM=1` (default 0) and configure the desired quantities
 `Cccl4`, `Cccl3f`, `Cccl2f2`, or `Cn2o`. The module requires the
-photolysis file `CLIM_PHOTO` and O($^1$D) file `CLIM_O1D_FILENAME`,
+photolysis file `CLIM_PHOTO` and O(¹D) file `CLIM_O1D_FILENAME`,
 whose default paths point to the bundled climatologies. Prescribed
 [boundary values](#prescribed-tracer-boundary-values) are independent
 of chemistry.
@@ -813,11 +812,11 @@ Here $J$ is the climatological photolysis frequency (s$^{-1}$), $A$ is
 the reaction coefficient (cm$^3$ molecule$^{-1}$ s$^{-1}$), $B$ is its
 temperature parameter (K), $T$ is air temperature (K), and
 $[\mathrm{O}(^1\mathrm{D})]$ is molecular number density (molecules
-cm$^{-3}$) derived from the O($^1$D) mixing-ratio climatology. The
+cm$^{-3}$) derived from the O(¹D) mixing-ratio climatology. The
 photolysis lookup also uses solar zenith angle and total-column ozone.
 The individual particle timestep $\Delta t$ is signed; negative steps
 mathematically reverse the prescribed loss. The halocarbon coefficients
-account for parent-preserving O($^1$D) quenching, following the
+account for parent-preserving O(¹D) quenching, following the
 evaluated reaction channels and direct CFC-11 reactive-rate measurements
 (NASA/JPL Evaluation 19-5; Baasandorj et al., 2013). For CFC-12, JPL
 lists 14% physical quenching, 76% ClO-producing reactions, and 10% other
