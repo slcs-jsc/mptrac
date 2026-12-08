@@ -199,7 +199,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:acf52fbb23e87b8d994fd15c6f5f95aff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reorder particle-specific wind perturbations.  <br /></td></tr>
 <tr class="separator:acf52fbb23e87b8d994fd15c6f5f95aff"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af995f4263f18de3fc22d3cec1d04ef9a" id="r_af995f4263f18de3fc22d3cec1d04ef9a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af995f4263f18de3fc22d3cec1d04ef9a">dd_push</a> (const <a class="el" href="structctl__t.html">ctl_t</a> *ctl, <a class="el" href="structatm__t.html">atm_t</a> *atm, <a class="el" href="structcache__t.html">cache_t</a> *cache, int *npart)</td></tr>
-<tr class="memdesc:af995f4263f18de3fc22d3cec1d04ef9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compact and stage non-local particles for domain decomposition transfer.  <br /></td></tr>
+<tr class="memdesc:af995f4263f18de3fc22d3cec1d04ef9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stage non-local particles for domain decomposition transfer.  <br /></td></tr>
 <tr class="separator:af995f4263f18de3fc22d3cec1d04ef9a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a51ef0f49dd0b6685632993cd6c8480a6" id="r_a51ef0f49dd0b6685632993cd6c8480a6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51ef0f49dd0b6685632993cd6c8480a6">dd_sort</a> (const <a class="el" href="structctl__t.html">ctl_t</a> *ctl, const <a class="el" href="structmet__t.html">met_t</a> *met0, <a class="el" href="structcache__t.html">cache_t</a> *cache, <a class="el" href="structatm__t.html">atm_t</a> *atm, <a class="el" href="structdd__t.html">dd_t</a> *dd, int *npart)</td></tr>
 <tr class="memdesc:a51ef0f49dd0b6685632993cd6c8480a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sort local atmospheric particles and determine export counts for domain decomposition.  <br /></td></tr>
@@ -2718,7 +2718,7 @@ Here is the call graph for this function:</div>
 <p>Assign or update particle subdomain ownership. </p>
 <p>This routine determines whether each atmospheric particle belongs to the local MPI subdomain and updates the domain-decomposition bookkeeping quantities stored in the atmospheric state.</p>
 <p>The particle longitude and latitude are first normalized using <a class="el" href="mptrac_8h.html#a7dbebfcfc3c8880219a85e2506e83077" title="Normalize geographic coordinates to the global grid convention.">dd_normalize_lon_lat()</a> to ensure consistency with the longitude convention and pole handling of the global meteorological grid stored in the domain decomposition structure.</p>
-<p>The particle position is then mapped to global grid indices using <a class="el" href="mptrac_8h.html#a2a3c8ab98f21179741b274439786726d" title="Locate the index of the interval containing a given value in a regular grid.">locate_reg()</a> for longitude and <a class="el" href="mptrac_8h.html#a4e1b87dc3c93a23c89f739adf10b60dc" title="Locate the index of the interval containing a given value in a sorted array.">locate_irr()</a> for latitude. These indices are compared with the index range of the local subdomain owned by the current MPI rank.</p>
+<p>The particle position is then mapped to global grid indices using <a class="el" href="mptrac_8h.html#a2a3c8ab98f21179741b274439786726d" title="Locate the index of the interval containing a given value in a regular grid.">locate_reg()</a> for longitude and <a class="el" href="mptrac_8h.html#a4e1b87dc3c93a23c89f739adf10b60dc" title="Locate the index of the interval containing a given value in a sorted array.">locate_irr()</a> for latitude. These indices are compared with the index range of the local subdomain owned by the current MPI rank, excluding halos. Remainder grid points are assigned to the final block in each direction. Coordinate normalization operates on temporary copies and does not change the stored particle positions.</p>
 <p>If <code>init</code> is nonzero, the routine performs the initial ownership assignment. Particles inside the local subdomain are assigned to the current MPI rank by setting both <code>ctl-&gt;qnt_current_subdomain</code> and <code>ctl-&gt;qnt_target_subdomain</code> to that rank. Particles outside the local subdomain are marked invalid by setting both quantities to <code>-1</code>.</p>
 <p>If <code>init</code> is zero, the routine updates only the destination rank. Particles already marked invalid (<code>qnt_current_subdomain == -1</code>) are skipped. For particles that remain inside the local subdomain, <code>ctl-&gt;qnt_target_subdomain</code> is set to the current MPI rank. For particles that have left the local subdomain, the destination rank is recomputed with <a class="el" href="mptrac_8h.html#a3298410cacc85b4c7443f6a4271852d9" title="Determine MPI subdomain from particle coordinates.">dd_calc_subdomain_from_coords()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -2884,7 +2884,7 @@ Here is the call graph for this function:</div>
 <li><code>atm-&gt;q[ctl-&gt;qnt_target_subdomain][ip] &gt;= 0</code>,</li>
 <li><code>atm-&gt;q[ctl-&gt;qnt_current_subdomain][ip] &gt;= 0</code>.</li>
 </ul>
-<p>For each selected entry, the particle coordinates (<code>time</code>, <code>lon</code>, <code>lat</code>, <code>p</code>), all quantities <code>q[iq]</code>, <code>cache-&gt;dt[ip]</code>, and <code>cache-&gt;uvwp[ip]</code> are copied into <code>particles[ip - atm-&gt;np]</code>.</p>
+<p>For each selected entry, the particle coordinates (<code>time</code>, <code>lon</code>, <code>lat</code>, <code>p</code>), all quantities <code>q[iq]</code>, <code>cache-&gt;dt[ip]</code>, <code>cache-&gt;uvwp[ip]</code>, and <code>cache-&gt;iso_init[ip]</code> are copied into <code>particles[ip - atm-&gt;np]</code>.</p>
 <p>After copying, the atmospheric entry is marked as inactive for local ownership by setting <code>atm-&gt;q[ctl-&gt;qnt_current_subdomain][ip] = -1</code>, and the cached time step <code>cache-&gt;dt[ip]</code> is reset to zero.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -2898,6 +2898,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section note"><dt>Note</dt><dd><ul>
 <li>The current MPI rank is obtained internally from <code>MPI_COMM_WORLD</code>.</li>
+<li>This routine serves the legacy DD_EXCHANGE_MODE=0 path. With OpenACC, the outgoing buffer is copied to the host before returning.</li>
 <li>This routine does not compact the particle buffer; entries corresponding to non-selected atmospheric particles remain untouched.</li>
 <li>When compiled with <code>_OPENACC</code>, the selection and copy loop may run on the accelerator.</li>
 </ul>
@@ -3009,8 +3010,8 @@ Lars Hoffmann </dd></dl>
 </div><div class="memdoc">
 
 <p>Pack outgoing particles and compact local arrays without sorting. </p>
-<p>This routine writes particles assigned to another MPI rank into <code>particles</code>, removes those particles and invalid entries from the active atmosphere, and compacts the particles retained on the current rank into the first <code>nkeep</code> slots. It moves <code>time</code>, <code>p</code>, <code>lon</code>, <code>lat</code>, all quantities <code>q[iq]</code>, and the particle-specific cache values <code>dt</code> and <code>uvwp</code> together. Random values in <code>rs</code> are regenerated before their next use. The shared <code>iso_ps</code> and <code>iso_ts</code> cache series are not changed.</p>
-<p>The caller must first call <a class="el" href="mptrac_8h.html#a9f5414891f681d7d642d6f3178c5bf00" title="Classify particles before direct packing and compaction.">dd_count_outgoing()</a> and provide space for <code>npart</code> outgoing particles. With OpenACC, that call also places source indices in <code>dd-&gt;perm</code>. This routine uses those indices to pack particles on the device before compacting the local arrays, then copies only the outgoing particle buffer to the host for MPI communication. On the CPU, packing and compaction proceed in one sequential pass.</p>
+<p>This routine writes particles assigned to another MPI rank into <code>particles</code>, removes those particles and invalid entries from the active atmosphere (warning if invalid entries are discarded), and compacts the particles retained on the current rank into the first <code>nkeep</code> slots. It moves <code>time</code>, <code>p</code>, <code>lon</code>, <code>lat</code>, all quantities <code>q[iq]</code>, and the particle-specific cache values <code>dt</code>, <code>uvwp</code>, and <code>iso_init</code> together. Random values in <code>rs</code> are regenerated before their next use. The shared <code>iso_ps</code> and <code>iso_ts</code> cache series are not changed.</p>
+<p>The caller must first call <a class="el" href="mptrac_8h.html#a9f5414891f681d7d642d6f3178c5bf00" title="Classify particles before direct packing and compaction.">dd_count_outgoing()</a> and provide space for <code>npart</code> outgoing particles. With OpenACC, that call also places source indices in <code>dd-&gt;perm</code>. This routine uses those indices to pack particles on the device before compacting the local arrays, then copies only the outgoing particle buffer to the host for MPI communication. On the CPU, packing and compaction proceed in one sequential pass, preserving the relative order of retained particles. Classification and packing must use the same particle state.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Control structure containing the subdomain quantity indices and the number of quantities. </td></tr>
@@ -3023,7 +3024,7 @@ Lars Hoffmann </dd></dl>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd><code>dt</code> and <code>uvwp</code> are packed for outgoing particles and preserved for retained particles. Atomic index assignment in OpenACC builds may change particle order relative to the CPU implementation.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd><code>dt</code>, <code>uvwp</code>, and <code>iso_init</code> are packed for outgoing particles and preserved for retained particles. Atomic index assignment in OpenACC builds may change particle order relative to the CPU implementation.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l02054">2054</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -3187,7 +3188,7 @@ Here is the call graph for this function:</div>
 <p>This function maps a particle position to the corresponding MPI rank in the domain-decomposed grid. The longitude and latitude are first normalized using <a class="el" href="mptrac_8h.html#a7dbebfcfc3c8880219a85e2506e83077" title="Normalize geographic coordinates to the global grid convention.">dd_normalize_lon_lat()</a>. The corresponding global grid cell indices are then determined using <a class="el" href="mptrac_8h.html#a2a3c8ab98f21179741b274439786726d" title="Locate the index of the interval containing a given value in a regular grid.">locate_reg()</a> for longitude and <a class="el" href="mptrac_8h.html#a4e1b87dc3c93a23c89f739adf10b60dc" title="Locate the index of the interval containing a given value in a sorted array.">locate_irr()</a> for latitude.</p>
 <p>The grid indices are mapped to the zonal and meridional subdomain blocks defined by ctl-&gt;dd_subdomains_zonal and ctl-&gt;dd_subdomains_meridional. The resulting subdomain indices are converted to an MPI rank assuming the layout:</p>
 <p>rank = zonal_rank * dd_subdomains_meridional + merid_rank</p>
-<p>This implementation works for both regular and irregular latitude grids.</p>
+<p>Longitude must be regularly spaced; latitude may be irregular. Integer division defines the block sizes, with remainder indices assigned to the final block in each direction. The lookup returns a rank, not an outside-domain sentinel.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to control structure. </td></tr>
@@ -3279,10 +3280,10 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Exchange particles between MPI ranks according to their destination rank. </p>
-<p>This routine migrates particles to their assigned destination MPI ranks using collective communication. The destination rank of each particle is read from <code>(*particles)[ip].q[ctl-&gt;qnt_target_subdomain]</code>.</p>
+<p>This routine migrates particles to their assigned destination MPI ranks using host buffers and collective communication on MPI_COMM_WORLD. All ranks must participate, even when they have no outgoing particles. The destination rank of each particle is read from <code>(*particles)[ip].q[ctl-&gt;qnt_target_subdomain]</code>.</p>
 <p>First, the routine counts how many local particles must be sent to each MPI rank, excluding particles whose destination equals the current rank. These counts are exchanged using <code>MPI_Alltoall</code> to determine the number of incoming particles. Temporary send and receive buffers are then allocated, the outgoing particles are packed into the send buffer, and particle data are exchanged with <code>MPI_Alltoallv</code> using the MPI datatype stored in <code>dd-&gt;MPI_Particle</code>.</p>
 <p>After communication, the received particles replace the leading entries of the particle buffer. For each received particle, both <code>ctl-&gt;qnt_target_subdomain</code> and <code>ctl-&gt;qnt_current_subdomain</code> are reset to the current MPI rank.</p>
-<p>If the receive buffer exceeds the currently allocated particle capacity, the particle array is automatically resized using <code>realloc()</code>.</p>
+<p>If the receive buffer exceeds the currently allocated particle capacity, the particle array is automatically resized using <code>realloc()</code>, with new capacity nrecv + nrecv/2 + 1.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Pointer to the control structure containing the quantity indices <code>qnt_target_subdomain</code> and <code>qnt_current_subdomain</code>. </td></tr>
@@ -3296,6 +3297,7 @@ Here is the call graph for this function:</div>
 <dl class="section note"><dt>Note</dt><dd><ul>
 <li>Particles whose destination rank equals the current MPI rank are not packed into the send buffer.</li>
 <li>Destination ranks are validated against the number of MPI tasks and must refer to a valid MPI rank.</li>
+<li>At LOGLEV &gt;= 2, node placement is used to accumulate intra-node and inter-node send counts when the mapping is available.</li>
 <li>Temporary communication buffers are allocated internally and freed before returning.</li>
 </ul>
 </dd></dl>
@@ -3465,7 +3467,7 @@ Lars Hoffmann </dd></dl>
 <p>Initialize the domain decomposition infrastructure. </p>
 <p>This routine initializes the MPI-related data structures required for domain decomposition. It first verifies that the number of MPI ranks in <code>MPI_COMM_WORLD</code> matches the total number of requested subdomains,</p>
 <p><code>ctl-&gt;dd_subdomains_meridional * ctl-&gt;dd_subdomains_zonal</code>.</p>
-<p>It then constructs and commits the MPI datatype <code>dd-&gt;MPI_Particle</code> corresponding to the <code><a class="el" href="structparticle__t.html" title="Particle data.">particle_t</a></code> structure. Its extent is set to <code>sizeof(particle_t)</code> so arrays use the correct stride in MPI exchanges.</p>
+<p>It then constructs and commits the MPI datatype <code>dd-&gt;MPI_Particle</code> corresponding to the <code><a class="el" href="structparticle__t.html" title="Particle data.">particle_t</a></code> structure. Its extent is set to <code>sizeof(particle_t)</code> so arrays use the correct stride in MPI exchanges. The datatype includes the full NQ quantity array, individual timestep, three persistent wind perturbations and the isosurface initialization flag. At LOGLEV &gt;= 2, node placement is discovered with a shared-memory communicator and communication statistics are initialized.</p>
 <p>Finally, the routine performs the initial particle-to-subdomain assignment by calling <a class="el" href="mptrac_8h.html#a68d3a4948deb3dc418875d5185f6d483" title="Assign or update particle subdomain ownership.">dd_assign_subdomains()</a> with <code>init = 1</code>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -3476,6 +3478,8 @@ Lars Hoffmann </dd></dl>
   </dd>
 </dl>
 <dl class="section note"><dt>Note</dt><dd><ul>
+<li>DD must be enabled and more than one subdomain configured.</li>
+<li>The global grid must already be initialized for ownership assignment.</li>
 <li>The routine aborts if the number of MPI ranks does not equal the total number of configured subdomains.</li>
 <li>The committed MPI datatype stored in <code>dd-&gt;MPI_Particle</code> must be released later with <code>MPI_Type_free()</code> when the domain decomposition is finalized.</li>
 </ul>
@@ -3613,10 +3617,10 @@ Here is the call graph for this function:</div>
 <p>This helper routine normalizes a longitude/latitude pair so that it is consistent with the longitude convention of the global meteorological grid stored in the domain decomposition structure.</p>
 <p>The function performs the following steps:</p><ul>
 <li>Normalizes longitude to the grid convention used by <code>dd-&gt;lon_glob</code> (either [-180,180) or [0,360)).</li>
-<li>Wraps latitude values outside the physical range [-90,90] across the poles and shifts longitude by 180° accordingly.</li>
+<li>Reflects latitude once across a pole if outside [-90,90], shifting longitude by 180° accordingly. This assumes at most one pole crossing.</li>
 <li>Renormalizes longitude again after pole crossing.</li>
 </ul>
-<p>This ensures that coordinates used for domain-decomposition checks and subdomain index calculations are always mapped consistently to the global grid representation.</p>
+<p>This ensures that coordinates used for domain-decomposition checks and subdomain index calculations are mapped consistently for finite coordinates within the supported range to the global grid representation.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">dd</td><td>Pointer to the domain decomposition structure containing the global longitude grid (<code>dd-&gt;lon_glob</code>). </td></tr>
@@ -3699,12 +3703,12 @@ Here is the call graph for this function:</div>
 <p>This routine appends particles from the temporary domain-decomposition particle buffer to the atmospheric particle arrays. The particles are written into the index range</p>
 <p>[atm-&gt;np, atm-&gt;np + npart)</p>
 <p>of the atmospheric state.</p>
-<p>For each transferred particle, the routine copies the particle coordinates (<code>time</code>, <code>lon</code>, <code>lat</code>, <code>p</code>) and all particle quantities <code>q[iq]</code> into the atmospheric arrays and restores the individual time step and all three <code>uvwp</code> components into the cache.</p>
+<p>For each transferred particle, the routine copies the particle coordinates (<code>time</code>, <code>lon</code>, <code>lat</code>, <code>p</code>) and all particle quantities <code>q[iq]</code> into the atmospheric arrays and restores the individual time step all three <code>uvwp</code> components, and <code>iso_init</code> into the cache.</p>
 <p>After all particles have been copied, the total number of atmospheric particles <code>atm-&gt;np</code> is increased by <code>npart</code>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Pointer to the control structure containing the number of quantities <code>nq</code>. </td></tr>
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">cache</td><td>Pointer to the cache structure. The cached time-step values and <code>uvwp</code> are restored from <code>particles</code>. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">cache</td><td>Pointer to the cache structure. The cached time-step values, <code>uvwp</code> and <code>iso_init</code> are restored from <code>particles</code>. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">particles</td><td>Buffer containing the particles to be appended to the atmospheric state. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">npart</td><td>Number of valid particles stored in <code>particles</code>. </td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">atm</td><td>Pointer to the atmospheric state. The particle data are appended to its arrays, and <code>atm-&gt;np</code> is incremented accordingly.</td></tr>
@@ -3878,7 +3882,7 @@ Lars Hoffmann </dd></dl>
 <p>Applies the same source-index mapping as <a class="el" href="mptrac_8h.html#aa47bb24433c8220341f0a2dc36729364" title="Reorder a double array according to particle source indices.">sort_array()</a> to all three components of <code>cache-&gt;uvwp</code>. Each float component is staged in the caller-provided double buffer before being written back. The particle's isosurface initialization state is reordered as well; shared balloon data are not modified.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">cache</td><td>Cache containing the wind perturbations to reorder. </td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">cache</td><td>Cache containing wind perturbations and isosurface initialization flags to reorder. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">perm</td><td>Source index for each of the <code>np</code> destination particles. </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">tmp</td><td>Temporary buffer with room for at least <code>np</code> doubles. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">np</td><td>Number of destination particles to reorder.</td></tr>
@@ -3971,7 +3975,7 @@ Lars Hoffmann </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p>Compact and stage non-local particles for domain decomposition transfer. </p>
+<p>Stage non-local particles for domain decomposition transfer. </p>
 <p>This routine scans all local atmospheric particles and moves those that need to be transferred to other MPI ranks to a contiguous region at the end of the particle arrays (starting at index <code>atm-&gt;np</code>).</p>
 <p>A particle is selected for transfer if:</p><ul>
 <li><code>atm-&gt;q</code>[ctl-&gt;qnt_current_subdomain][ip] != -1 (particle is active), AND</li>
@@ -3981,7 +3985,7 @@ Lars Hoffmann </dd></dl>
 <li>All particle data (time, p, lon, lat, all quantities q[iq]) are copied to the end of the respective arrays</li>
 <li>The original particle is marked as invalid by setting both <code>q</code>[ctl-&gt;qnt_target_subdomain][ip] = -1 and <code>q</code>[ctl-&gt;qnt_current_subdomain][ip] = -1</li>
 <li>The cached time step <code>cache-&gt;dt</code>[ip] is copied to the new location and reset to zero at the original position</li>
-<li>All three <code>cache-&gt;uvwp</code>[ip] components are copied to the staged entry</li>
+<li>All three <code>cache-&gt;uvwp</code>[ip] components and the isosurface initialization flag are copied to the staged entry</li>
 </ul>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -3994,7 +3998,7 @@ Lars Hoffmann </dd></dl>
 </dl>
 <dl class="section note"><dt>Note</dt><dd><ul>
 <li>The current MPI rank is obtained internally from <code>MPI_COMM_WORLD</code>.</li>
-<li>This routine performs a compaction operation: valid local particles remain in [0, atm-&gt;np), non-local particles are moved to [atm-&gt;np, atm-&gt;np + npart).</li>
+<li>This legacy DD_EXCHANGE_MODE=0 routine does not compact the active arrays or change atm-&gt;np. Invalidated source slots remain in place until a later sorting/compaction operation. Outgoing copies occupy [atm-&gt;np, atm-&gt;np + npart).</li>
 <li>When compiled with <code>_OPENACC</code>, the selection and copy operations execute on the accelerator using atomic operations for the counter.</li>
 <li>The routine reports an error if the active particles and staged copies exceed the compile-time capacity <code>NP</code>; no out-of-bounds copy is made.</li>
 </ul>
@@ -4123,7 +4127,7 @@ Lars Hoffmann </dd></dl>
 <li>particles with a valid subdomain but destination on another rank receive a key larger than any valid grid-box key,</li>
 <li>particles with subdomain index <code>-1</code> receive the largest keys and are moved to the end of the arrays.</li>
 </ul>
-<p>The resulting permutation is applied to all particle arrays (<code>time</code>, <code>p</code>, <code>lon</code>, <code>lat</code>, and all quantities <code>q[iq]</code>) and their persistent particle-specific cache values (<code>dt</code> and <code>uvwp</code>). Random values in <code>rs</code> are regenerated before use; shared cache data remain unchanged.</p>
+<p>The resulting permutation is applied to all particle arrays (<code>time</code>, <code>p</code>, <code>lon</code>, <code>lat</code>, and all quantities <code>q[iq]</code>) and their persistent particle-specific cache values (<code>dt</code>, <code>uvwp</code>, and <code>iso_init</code>). Random values in <code>rs</code> are regenerated before use; shared cache data remain unchanged.</p>
 <p>After sorting, the routine</p><ul>
 <li>counts the number of particles that remain on the current rank,</li>
 <li>counts the number of particles that must be exported to other ranks,</li>
@@ -4143,6 +4147,7 @@ Lars Hoffmann </dd></dl>
   </dd>
 </dl>
 <dl class="section note"><dt>Note</dt><dd><ul>
+<li>Used by the legacy sorted DD exchange path (DD_EXCHANGE_MODE=0).</li>
 <li>The current MPI rank is obtained internally from <code>MPI_COMM_WORLD</code>.</li>
 <li>When compiled with <code>_OPENACC</code>, key generation, counting, and selected data movement may execute on the accelerator.</li>
 <li>When compiled with <code>THRUST</code>, sorting may use the GPU-based <code>thrustSortWrapper</code>; otherwise a GSL-based index sort is used.</li>
@@ -8202,7 +8207,7 @@ Lars Hoffmann </dd></dl>
 <div class="ttc" id="amptrac_8c_html_a9f5414891f681d7d642d6f3178c5bf00"><div class="ttname"><a href="#a9f5414891f681d7d642d6f3178c5bf00">dd_count_outgoing</a></div><div class="ttdeci">void dd_count_outgoing(const ctl_t *ctl, const atm_t *atm, dd_t *dd, int *nkeep, int *npart)</div><div class="ttdoc">Classify particles before direct packing and compaction.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l02796">mptrac.c:2796</a></div></div>
 <div class="ttc" id="amptrac_8c_html_ab00c921714a16b063769d5562c7ab41a"><div class="ttname"><a href="#ab00c921714a16b063769d5562c7ab41a">dd_atm2particles</a></div><div class="ttdeci">void dd_atm2particles(const ctl_t *ctl, cache_t *cache, atm_t *atm, particle_t *particles, const int npart)</div><div class="ttdoc">Copy migratable atmospheric particles from the ATM state into a particle buffer.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l02002">mptrac.c:2002</a></div></div>
 <div class="ttc" id="amptrac_8c_html_ab245e130e5bd4686db1cffec3c2f0e3c"><div class="ttname"><a href="#ab245e130e5bd4686db1cffec3c2f0e3c">dd_communicate_particles</a></div><div class="ttdeci">void dd_communicate_particles(const ctl_t *ctl, const dd_t *dd, particle_t **particles, int *npart, int *capacity)</div><div class="ttdoc">Exchange particles between MPI ranks according to their destination rank.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l02206">mptrac.c:2206</a></div></div>
-<div class="ttc" id="amptrac_8c_html_af995f4263f18de3fc22d3cec1d04ef9a"><div class="ttname"><a href="#af995f4263f18de3fc22d3cec1d04ef9a">dd_push</a></div><div class="ttdeci">void dd_push(const ctl_t *ctl, atm_t *atm, cache_t *cache, int *npart)</div><div class="ttdoc">Compact and stage non-local particles for domain decomposition transfer.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l02602">mptrac.c:2602</a></div></div>
+<div class="ttc" id="amptrac_8c_html_af995f4263f18de3fc22d3cec1d04ef9a"><div class="ttname"><a href="#af995f4263f18de3fc22d3cec1d04ef9a">dd_push</a></div><div class="ttdeci">void dd_push(const ctl_t *ctl, atm_t *atm, cache_t *cache, int *npart)</div><div class="ttdoc">Stage non-local particles for domain decomposition transfer.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l02602">mptrac.c:2602</a></div></div>
 <div class="ttc" id="astructctl__t_html_a50e87c0c4763d5c4703adf03fd588f0e"><div class="ttname"><a href="structctl__t.html#a50e87c0c4763d5c4703adf03fd588f0e">ctl_t::dd_sort_dt</a></div><div class="ttdeci">double dd_sort_dt</div><div class="ttdoc">Sorting time interval for the compactification (DD_EXCHANGE_MODE=0).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03665">mptrac.h:3665</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
@@ -8222,7 +8227,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="68,365,99,346,137,328,152,322,154,327,139,333,102,351,70,370"/>
 <area shape="rect" href="mptrac_8c.html#a86b56b9f39f9a179f0fd1c2c06072fe7" title="Copy received particles from the communication buffer into the atmospheric state." alt="" coords="166,491,286,516"/>
 <area shape="poly" title=" " alt="" coords="59,393,91,435,114,458,139,477,152,484,150,489,136,482,110,462,87,438,55,396"/>
-<area shape="rect" href="mptrac_8c.html#af995f4263f18de3fc22d3cec1d04ef9a" title="Compact and stage non&#45;local particles for domain decomposition transfer." alt="" coords="191,540,261,566"/>
+<area shape="rect" href="mptrac_8c.html#af995f4263f18de3fc22d3cec1d04ef9a" title="Stage non&#45;local particles for domain decomposition transfer." alt="" coords="191,540,261,566"/>
 <area shape="poly" title=" " alt="" coords="55,393,84,458,108,495,139,527,157,537,176,544,175,549,155,542,136,531,104,498,79,460,51,395"/>
 <area shape="rect" href="mptrac_8c.html#a51ef0f49dd0b6685632993cd6c8480a6" title="Sort local atmospheric particles and determine export counts for domain decomposition." alt="" coords="194,244,258,270"/>
 <area shape="poly" title=" " alt="" coords="55,366,87,323,110,299,136,279,177,262,179,267,139,283,113,303,91,326,59,369"/>
@@ -15308,7 +15313,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="504,567,594,567,594,572,504,573"/>
 <area shape="rect" href="mptrac_8c.html#a86b56b9f39f9a179f0fd1c2c06072fe7" title="Copy received particles from the communication buffer into the atmospheric state." alt="" coords="613,605,734,631"/>
 <area shape="poly" title=" " alt="" coords="505,577,599,599,598,604,503,582"/>
-<area shape="rect" href="mptrac_8c.html#af995f4263f18de3fc22d3cec1d04ef9a" title="Compact and stage non&#45;local particles for domain decomposition transfer." alt="" coords="638,359,709,384"/>
+<area shape="rect" href="mptrac_8c.html#af995f4263f18de3fc22d3cec1d04ef9a" title="Stage non&#45;local particles for domain decomposition transfer." alt="" coords="638,359,709,384"/>
 <area shape="poly" title=" " alt="" coords="503,562,521,555,535,544,549,526,556,508,558,470,561,432,568,413,584,394,602,381,622,374,624,379,604,386,587,397,573,415,566,433,564,471,561,509,554,529,539,548,523,560,505,567"/>
 <area shape="rect" href="mptrac_8c.html#a51ef0f49dd0b6685632993cd6c8480a6" title="Sort local atmospheric particles and determine export counts for domain decomposition." alt="" coords="641,655,706,680"/>
 <area shape="poly" title=" " alt="" coords="483,581,529,611,586,641,627,655,626,660,584,646,526,616,480,586"/>
@@ -20487,8 +20492,9 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 <dl class="section note"><dt>Note</dt><dd><ul>
-<li>Requires MPI when compiled with <code>-DMPI</code>.</li>
-<li>The domain decomposition is performed in index space; the global grid may therefore have irregular spacing (e.g. Gaussian latitudes).</li>
+<li>Requires a DD build with MPI. Longitude must be regular; latitude may be irregular. Remainder points belong to the last block of each axis.</li>
+<li>Zonal halos are added only when there is more than one zonal subdomain. Meridional halos do not wrap at the global latitude boundaries.</li>
+<li>The domain decomposition is performed in index space; the global latitude grid may therefore have irregular spacing (e.g. Gaussian latitudes).</li>
 <li>Zonal periodicity is handled by constructing additional boundary halo hyperslabs with appropriate longitude shifts.</li>
 </ul>
 </dd></dl>
@@ -27266,7 +27272,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:53:25 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 20:54:59 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>

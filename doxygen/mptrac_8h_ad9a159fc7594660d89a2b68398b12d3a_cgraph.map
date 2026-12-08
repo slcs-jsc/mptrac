@@ -89,7 +89,7 @@
 <area shape="poly" id="edge29_Node000022_Node000029" title=" " alt="" coords="504,567,594,567,594,572,504,573"/>
 <area shape="rect" id="Node000032" href="$mptrac_8c.html#a86b56b9f39f9a179f0fd1c2c06072fe7" title="Copy received particles from the communication buffer into the atmospheric state." alt="" coords="613,605,734,631"/>
 <area shape="poly" id="edge30_Node000022_Node000032" title=" " alt="" coords="505,577,599,599,598,604,503,582"/>
-<area shape="rect" id="Node000033" href="$mptrac_8c.html#af995f4263f18de3fc22d3cec1d04ef9a" title="Compact and stage non&#45;local particles for domain decomposition transfer." alt="" coords="638,359,709,384"/>
+<area shape="rect" id="Node000033" href="$mptrac_8c.html#af995f4263f18de3fc22d3cec1d04ef9a" title="Stage non&#45;local particles for domain decomposition transfer." alt="" coords="638,359,709,384"/>
 <area shape="poly" id="edge31_Node000022_Node000033" title=" " alt="" coords="503,562,521,555,535,544,549,526,556,508,558,470,561,432,568,413,584,394,602,381,622,374,624,379,604,386,587,397,573,415,566,433,564,471,561,509,554,529,539,548,523,560,505,567"/>
 <area shape="rect" id="Node000034" href="$mptrac_8c.html#a51ef0f49dd0b6685632993cd6c8480a6" title="Sort local atmospheric particles and determine export counts for domain decomposition." alt="" coords="641,655,706,680"/>
 <area shape="poly" id="edge32_Node000022_Node000034" title=" " alt="" coords="483,581,529,611,586,641,627,655,626,660,584,646,526,616,480,586"/>
