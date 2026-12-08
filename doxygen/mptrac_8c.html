@@ -7344,8 +7344,8 @@ Here is the call graph for this function:</div>
 <p>Apply boundary conditions to particles based on meteorological and climatological data. </p>
 <p>This function applies boundary conditions to particles based on specified criteria, including latitude, pressure, surface layer parameters, and climatological data. It loops over each particle and checks whether it satisfies the specified boundary conditions. If a particle satisfies the conditions, its properties such as mass, volume mixing ratio, and the age-of-air reference timestamp are updated accordingly.</p>
 <p>It checks for quantity flags to determine which properties need to be updated. If the latitude or pressure of a particle falls outside the specified ranges, it skips the particle. It also considers surface layer parameters such as surface pressure, height, zeta range, and planetary boundary layer. If a particle is within the specified surface layer boundaries, its properties are updated accordingly.</p>
-<p>The function updates properties such as mass and volume mixing ratio if the corresponding flags are set. It retrieves volume mixing ratio values for various trace gases (e.g., CFC-10, CFC-11, N2O, SF6) from climatological time series data and updates the particle properties accordingly. Additionally, it resets <code>aoa</code> to the current particle time [s since 2000-01-01 00:00 UTC]. Elapsed age is observation time minus this reference timestamp.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>The function updates properties such as mass and volume mixing ratio if the corresponding flags are set. It retrieves volume mixing ratio values for various trace gases (e.g., CFC-10, CFC-11, CFC-12, N2O, SF6) from climatological time series data and updates the particle properties accordingly. Additionally, it resets <code>aoa</code> to the current particle time [s since 2000-01-01 00:00 UTC]. Elapsed age is observation time minus this reference timestamp.</p>
+<p>Only particles with nonzero individual timesteps participate. Prescribed mass and VMR may include a linear trend in absolute model time. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
     <tr><td class="paramname">cache</td><td>Pointer to the cache structure for temporary data and random numbers. </td></tr>
@@ -7538,7 +7538,7 @@ Here is the call graph for this function:</div>
 
 <p>Computes gridded chemical tracer concentrations (volume mixing ratio) from individual air parcel mass data and assigns them back to the parcels. </p>
 <p>This function aggregates the mass of tracer particles onto a 3D chemical grid (longitude × latitude × altitude), accounting for either single or ensemble simulations depending on <code>ctl-&gt;nens</code>. It then interpolates meteorological temperature fields and computes volume mixing ratios, storing them in the specified tracer quantity (e.g., <code>ctl-&gt;qnt_Cx</code>).</p>
-<p>If the molar mass is undefined or required quantity indices are missing, the function exits early.</p>
+<p>Missing mass or Cx quantity indices cause an early return. A nonpositive molar mass or a projected meteorological grid causes a fatal error. Aggregation is rank-local; particles excluded by the time window, grid, timestep or ensemble selection retain their previous Cx value.</p>
 <p>Parallelization is supported via OpenMP or OpenACC.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -7844,7 +7844,7 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<p>The function uses OpenMP for parallel processing, iterating over each point in the atmosphere (atm-&gt;np) to initialize chemical species concentrations. It performs the following steps:</p><ul>
+<p>The function uses OpenMP or OpenACC and initializes all particles, including those with zero individual timestep. Climatologies use the configured geographic reference latitude for UTM grids. It performs the following steps:</p><ul>
 <li>Interpolates H2O and O3 data from meteorological input if the respective quantity flags (ctl-&gt;qnt_Ch2o and ctl-&gt;qnt_Co3) are set.</li>
 <li>Sets the concentrations of OH, HO2, H2O2, and O1D using climatological data if the respective quantity flags are set.</li>
 </ul>
@@ -7950,7 +7950,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Performs convective mixing of atmospheric particles. </p>
-<p>Randomly redistributes particle pressure within a PBL or CAPE/EL column. A positive CIN threshold additionally limits ECP to columns with CIN at or below that threshold. ECP requires a finite EL pressure above the surface; PBL-only redistribution does not require EL. Particles with zero individual timestep are skipped. Particle number and tracer mass are not directly changed.</p>
+<p>Randomly redistributes particle pressure within a PBL or CAPE/EL column. Draws uniformly between the endpoint p/T values and maps the draw linearly back to pressure, which is equivalent to uniform pressure sampling for distinct endpoint p/T values. Persistent turbulent velocities are not reset. A positive CIN threshold additionally limits ECP to columns with CIN at or below that threshold. ECP requires a finite EL pressure above the surface; PBL-only redistribution does not require EL. Particles with zero individual timestep are skipped. Particle number and tracer mass are not directly changed.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Pointer to the control structure with simulation settings. </td></tr>
@@ -8266,7 +8266,7 @@ Here is the call graph for this function:</div>
 <p>Simulate exponential decay processes for atmospheric particles. </p>
 <p>This function simulates decay processes for atmospheric particles based on their mass or volume mixing ratio. It loops over each particle and calculates the decay rate using weighting factors for tropospheric and stratospheric lifetimes. Exponential decay is then calculated, and the mass or volume mixing ratio of particles is updated accordingly. Loss rates can also be calculated and updated based on the decay process.</p>
 <p>The function checks for quantity flags to ensure that mass or volume mixing ratio data is available. It then calculates the weighting factor based on the particle's location in the atmosphere and sets the lifetime accordingly. Exponential decay is calculated using the time step and the lifetime, and the particle's mass or volume mixing ratio is updated. Loss rates can also be updated based on the decay process.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>The lifetime, not the decay rate, is linearly blended using the climatological tropopause weight. The exponential uses the signed particle timestep, so backward steps mathematically reverse the loss. Both mass and VMR are updated if present; mass-loss and loss-rate diagnostics are updated only when mass is available. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
     <tr><td class="paramname">cache</td><td>Pointer to the cache structure for temporary data and random numbers. </td></tr>
@@ -8371,7 +8371,7 @@ Here is the call graph for this function:</div>
 <p>Simulate mesoscale diffusion for atmospheric particles. </p>
 <p>This function simulates mesoscale diffusion for atmospheric particles, including horizontal and vertical wind fluctuations. It calculates standard deviations of local wind data and temporal correlations for mesoscale fluctuations. Mesoscale wind fluctuations are then calculated based on the provided random numbers and turbulence parameters. The particle positions are updated accordingly.</p>
 <p>The function loops over each particle and calculates indices for interpolation of wind data. It then computes standard deviations of local wind data and temporal correlations for mesoscale fluctuations. Based on the turbulence parameters and provided random numbers, it calculates horizontal and vertical mesoscale wind fluctuations. Finally, it updates the particle positions based on the calculated wind fluctuations.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>The stochastic correlation uses the absolute particle timestep; displacement uses the signed timestep. Persistent wind perturbations in cache are updated. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
     <tr><td class="paramname">cache</td><td>Pointer to the cache structure for temporary data and random numbers. </td></tr>
@@ -8381,7 +8381,7 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>Control parameters <code>TURB_MESOX</code> and <code>TURB_MESOZ</code> define the subgrid-scale variability as a fraction of the grid-scale variance. Stohl et al. (2005) recommend a default value of 0.16 for both parameters, providing a standard approach for turbulence representation. However, recent findings by Bakels et al. (2024) suggest disabling this approach to improve model accuracy under certain conditions. It is advised to evaluate the applicability of these recommendations based on the specific simulation context and objectives.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Control parameters <code>TURB_MESOX</code> and <code>TURB_MESOZ</code> define the subgrid-scale velocity standard deviations as a fraction of the local grid-scale standard deviations (16 values from two meteorological snapshots). Stohl et al. (2005) recommend a default value of 0.16 for both parameters, providing a standard approach for turbulence representation. However, recent findings by Bakels et al. (2024) suggest disabling this approach to improve model accuracy under certain conditions. It is advised to evaluate the applicability of these recommendations based on the specific simulation context and objectives.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l04630">4630</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -8510,7 +8510,7 @@ Here is the call graph for this function:</div>
 
 <p>Computes particle diffusion within the planetary boundary layer (PBL). </p>
 <p>This function handles the effects of turbulence on particles within the PBL. It calculates turbulent velocity variances, Lagrangian timescales, and updates particle positions and perturbations based on random fluctuations and boundary layer physics. This module adapts the approach of Ryall and Maryon (1998) and Stohl et al. (2005).</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Invalid PBL layers and pathological turbulence states are skipped. Vertical motion is reflected at the surface and PBL top; persistent turbulent velocities are cleared for active particles above the PBL. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing model settings. </td></tr>
     <tr><td class="paramname">cache</td><td>Pointer to the cache structure for temporary data and random numbers. </td></tr>
@@ -8521,9 +8521,9 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 <p>The function:</p><ul>
-<li>Allocates memory for random numbers and generates them using <code>module_rng</code>.</li>
+<li>Generates random numbers in the existing cache using <a class="el" href="mptrac_8h.html#aab313e4929e7379aca2aee1ee36873d9" title="Generate random numbers using various methods and distributions.">module_rng()</a>.</li>
 <li>Loops over all particles to compute their behavior within the boundary layer.</li>
-<li>Handles both stable/neutral and unstable conditions based on the surface sensible heat flux.</li>
+<li>Distinguishes neutral, unstable and stable regimes using the Monin-Obukhov length.</li>
 <li>Calculates turbulent velocity variances (<code>sig_u</code>, <code>sig_w</code>), their vertical derivatives, and Lagrangian timescales (<code>tau_u</code>, <code>tau_w</code>).</li>
 <li>Updates particle velocity perturbations and positions using turbulent diffusion equations.</li>
 <li>Uses ensemble-wide substeps of at most <code>DT_PBL</code> seconds, preserving each particle's signed individual timestep and refreshing random numbers each substep.</li>
@@ -8881,15 +8881,14 @@ Here is the call graph for this function:</div>
   </dd>
 </dl>
 <p>The function performs the following operations:</p><ul>
-<li>Allocates temporary arrays for random number generation.</li>
-<li>Generates random numbers for simulating diffusion effects.</li>
+<li>- Generates random numbers for simulating diffusion effects.</li>
 <li>Loops over atmospheric particles to compute and apply:<ul>
 <li>Horizontal turbulent diffusion, based on prescribed diffusivity values.</li>
 <li>Vertical turbulent diffusion, using vertical diffusivity values.</li>
 </ul>
 </li>
-<li>Cleans up allocated resources after processing.</li>
 </ul>
+<p>Random draws use the existing cache. The displacement uses the absolute particle timestep; vertical diffusion includes a well-mixed drift from a centered finite difference of vertical diffusivity. With Hanna PBL diffusion enabled, particles starting above the PBL are reflected at its top and the model top when a trial vertical displacement crosses a boundary.</p>
 <p>Turbulent diffusivity parameters are derived from control inputs and weighted based on atmospheric layer influences (PBL, troposphere, stratosphere).</p>
 <dl class="section note"><dt>Note</dt><dd><ul>
 <li>Control parameters <code>TURB_DX_PBL</code>, <code>TURB_DX_TROP</code>, <code>TURB_DX_STRAT</code>, <code>TURB_DZ_PBL</code>, <code>TURB_DZ_TROP</code>, and <code>TURB_DZ_STRAT</code> define horizontal and vertical diffusivities (in units of m**2 s**-1) in the PBL, troposphere, and stratosphere, respectively.</li>
@@ -9638,7 +9637,7 @@ Here is the call graph for this function:</div>
 
 <p>Apply the isosurface module to adjust atmospheric properties. </p>
 <p>This function applies the isosurface module to adjust atmospheric properties based on the initialized particle quantity or balloon cache. It interpolates and restores atmospheric pressure, density, or potential temperature according to the specified isosurface mode in the control structure.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Mode 2 restores pressure using the stored p/T ratio and locally interpolated temperature; mode 3 restores pressure from stored potential temperature. Both skip uninitialized particles. Mode 4 linearly interpolates the shared balloon pressure series, holding endpoint values outside its time range. The module does not require a nonzero particle timestep. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
     <tr><td class="paramname">cache</td><td>Pointer to the cache structure for temporary data and random numbers. </td></tr>
@@ -9980,7 +9979,7 @@ Here is the call graph for this function:</div>
 
 <p>Update atmospheric properties through interparcel mixing. </p>
 <p>This function updates atmospheric properties by performing interparcel mixing based on the given meteorological and climatological data. It calculates the indices of grid boxes and performs mixing for various quantities such as mass, volume mixing ratio, and other chemical species concentrations. Only particles with nonzero individual time steps participate. Geographic mixing boxes are evaluated locally on each MPI rank.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Mixing is evaluated separately per ensemble when ensembles are enabled. The relaxation fraction uses the configured mixing interval (or DT_MOD), not the individual timestep. The tropospheric and stratospheric inverse timescales are blended using the climatological tropopause weight. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
     <tr><td class="paramname">cache</td><td>Pointer to the cache structure containing individual time steps. </td></tr>
@@ -10535,9 +10534,7 @@ Here is the call graph for this function:</div>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>The function initializes a timer to measure the execution time of the position update process. </dd>
 <dd>
-Position and pressure updates are performed for each particle using linear interpolation. </dd>
-<dd>
-Longitude and latitude are adjusted to ensure they remain within valid ranges.</dd></dl>
+Only particles with nonzero individual timesteps are processed. Geographic coordinates are normalized across the poles and into [-180,180) longitude; UTM coordinates are clamped to the meteorological grid. Vertical reflection is in log-pressure height: p becomes p_boundary squared divided by p. The surface check is performed only for p &gt; 300 hPa and when the model-top correction was not applied.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l05992">5992</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -11094,11 +11091,11 @@ Squares spaces initial counters by 2^48 values; task 0 retains the original sequ
 </dl>
 <dl class="section note"><dt>Note</dt><dd>The function selects the appropriate random number generator based on the specified method and the random number generator type defined in the control structure (ctl-&gt;rng_type). </dd>
 <dd>
-For uniform distribution, the generated random numbers are in the range [0, 1). </dd>
+Uniform endpoint conventions depend on the backend: GSL uses [0,1), Squares may include either endpoint, and cuRAND uses (0,1]. GSL uses the Ziggurat algorithm for normal draws; Squares uses Box-Muller pairs. </dd>
 <dd>
-For normal distribution, the Box-Muller transform is used to generate pairs of random numbers and transform them into a normal distribution. </dd>
+The output buffer must accommodate backend padding: Squares writes n+1 values; cuRAND writes at least four values for uniform or positive normal counts and rounds positive normal counts up to an even number. In OpenACC builds, GSL draws are copied to the device; Squares and cuRAND generate directly on the device. </dd>
 <dd>
-If cuRAND is not available (CURAND macro not defined), the function returns an error message.</dd></dl>
+Requesting cuRAND without CURAND support causes a fatal error.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l06334">6334</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -11255,7 +11252,7 @@ If cuRAND is not available (CURAND macro not defined), the function returns an e
 </dl>
 <dl class="section note"><dt>Note</dt><dd>The sedimentation velocity is calculated using the <code>sedi</code> function, which takes atmospheric pressure, temperature, particle radius, and particle density as inputs. </dd>
 <dd>
-The pressure change for each particle is calculated based on the sedimentation velocity and the specified time step using the <code>DZ2DP</code> function.</dd></dl>
+The pressure change for each particle is calculated based on the sedimentation velocity and the signed individual timestep using the <a class="el" href="mptrac_8h.html#a8d7cc5a9d3263cea4b432e83ab58c286" title="Convert a change in altitude to a change in pressure.">DZ2DP()</a> macro. Particles with zero individual timestep are skipped.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l06442">6442</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -11467,7 +11464,7 @@ Here is the call graph for this function:</div>
 
 <p>Calculate time steps for air parcels based on specified conditions. </p>
 <p>This function calculates the time steps for air parcels based on specified conditions, including the direction of simulation, start and stop times, and a given target time. It adjusts the time step for each air parcel accordingly and checks for horizontal boundary conditions of local meteorological data.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>Eligible particles receive the signed difference t - particle time; all others receive zero. Without DD, particles on or outside a local grid boundary are disabled. With DD enabled, particles marked with subdomain index -1 are disabled instead. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
     <tr><td class="paramname">cache</td><td>Pointer to the cache structure for temporary data and random numbers. </td></tr>
@@ -11549,7 +11546,7 @@ It also checks for horizontal boundaries of local meteorological data and adjust
 
 <p>Initialize start time and time interval for time-stepping. </p>
 <p>This function initializes the start time and time interval for time-stepping based on the direction of simulation and the provided atmospheric data. It sets the start time according to the minimum or maximum time in the atmospheric data, depending on the simulation direction. Additionally, it checks the time interval and adjusts the start time accordingly for rounding purposes.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+<p>If T_STOP is unspecified, the opposite extreme of particle times is used. A nonpositive duration in the integration direction is rejected before rounding the start time down (forward) or up (backward) to a multiple of DT_MOD. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
     <tr><td class="paramname">atm</td><td>Pointer to the atmospheric data structure containing air parcel information.</td></tr>
@@ -27241,7 +27238,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:43:03 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 20:47:27 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
