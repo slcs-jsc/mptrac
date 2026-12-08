@@ -6390,12 +6390,15 @@ void module_advect_init(
  *
  * The function updates properties such as mass and volume mixing
  * ratio if the corresponding flags are set. It retrieves volume
- * mixing ratio values for various trace gases (e.g., CFC-10, CFC-11,
+ * mixing ratio values for various trace gases (e.g., CFC-10, CFC-11, CFC-12,
  * N2O, SF6) from climatological time series data and updates the
  * particle properties accordingly. Additionally, it resets `aoa` to the
  * current particle time [s since 2000-01-01 00:00 UTC]. Elapsed age is
  * observation time minus this reference timestamp.
  *
+ *
+ * Only particles with nonzero individual timesteps participate. Prescribed
+ * mass and VMR may include a linear trend in absolute model time.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param clim Pointer to the climatological data structure containing time series data.
@@ -6596,6 +6599,12 @@ void module_dd(
  * volume mixing ratio is updated. Loss rates can also be updated
  * based on the decay process.
  *
+ *
+ * The lifetime, not the decay rate, is linearly blended using the
+ * climatological tropopause weight. The exponential uses the signed particle
+ * timestep, so backward steps mathematically reverse the loss. Both mass and
+ * VMR are updated if present; mass-loss and loss-rate diagnostics are updated
+ * only when mass is available.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param clim Pointer to the climate data structure containing atmospheric data.
@@ -6628,6 +6637,9 @@ void module_decay(
  * wind fluctuations. Finally, it updates the particle positions based
  * on the calculated wind fluctuations.
  *
+ *
+ * The stochastic correlation uses the absolute particle timestep; displacement
+ * uses the signed timestep. Persistent wind perturbations in cache are updated.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param met0 Pointer to the meteorological data structure at the current time step.
@@ -6635,7 +6647,8 @@ void module_decay(
  * @param atm Pointer to the atmospheric data structure containing particle information.
  *
  * @note Control parameters `TURB_MESOX` and `TURB_MESOZ` define the 
- * subgrid-scale variability as a fraction of the grid-scale variance. 
+ * subgrid-scale velocity standard deviations as a fraction of the local
+ * grid-scale standard deviations (16 values from two meteorological snapshots). 
  * Stohl et al. (2005) recommend a default value of 0.16 for both 
  * parameters, providing a standard approach for turbulence representation. 
  * However, recent findings by Bakels et al. (2024) suggest disabling this 
@@ -6661,6 +6674,10 @@ void module_diff_meso(
  * on random fluctuations and boundary layer physics. This module adapts
  * the approach of Ryall and Maryon (1998) and Stohl et al. (2005).
  *
+ *
+ * Invalid PBL layers and pathological turbulence states are skipped. Vertical
+ * motion is reflected at the surface and PBL top; persistent turbulent
+ * velocities are cleared for active particles above the PBL.
  * @param ctl    Pointer to the control structure containing model settings.
  * @param cache  Pointer to the cache structure for temporary data and random numbers.
  * @param met0   Pointer to the meteorological data structure for the current timestep.
@@ -6668,9 +6685,9 @@ void module_diff_meso(
  * @param atm    Pointer to the atmospheric data structure containing particle states.
  *
  * The function:
- * - Allocates memory for random numbers and generates them using `module_rng`.
+ * - Generates random numbers in the existing cache using module_rng().
  * - Loops over all particles to compute their behavior within the boundary layer.
- * - Handles both stable/neutral and unstable conditions based on the surface sensible heat flux.
+ * - Distinguishes neutral, unstable and stable regimes using the Monin-Obukhov length.
  * - Calculates turbulent velocity variances (`sig_u`, `sig_w`), their vertical derivatives, 
  *   and Lagrangian timescales (`tau_u`, `tau_w`).
  * - Updates particle velocity perturbations and positions using turbulent diffusion equations.
@@ -6859,6 +6876,12 @@ void module_isosurf_init(
  * potential temperature according to the specified isosurface mode in
  * the control structure.
  *
+ *
+ * Mode 2 restores pressure using the stored p/T ratio and locally interpolated
+ * temperature; mode 3 restores pressure from stored potential temperature.
+ * Both skip uninitialized particles. Mode 4 linearly interpolates the shared
+ * balloon pressure series, holding endpoint values outside its time range.
+ * The module does not require a nonzero particle timestep.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param met0 Pointer to the meteorological data structure at the current time step.
@@ -6946,6 +6969,11 @@ void module_meteo(
  * with nonzero individual time steps participate. Geographic mixing
  * boxes are evaluated locally on each MPI rank.
  *
+ *
+ * Mixing is evaluated separately per ensemble when ensembles are enabled.
+ * The relaxation fraction uses the configured mixing interval (or DT_MOD),
+ * not the individual timestep. The tropospheric and stratospheric inverse
+ * timescales are blended using the climatological tropopause weight.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure containing individual time steps.
  * @param clim Pointer to the climate data structure containing climatological data.
@@ -7119,10 +7147,15 @@ void module_rng_init(
  *
  * @note The function selects the appropriate random number generator based on the specified method and 
  * the random number generator type defined in the control structure (ctl->rng_type).
- * @note For uniform distribution, the generated random numbers are in the range [0, 1).
- * @note For normal distribution, the Box-Muller transform is used to generate pairs of random numbers 
- * and transform them into a normal distribution.
- * @note If cuRAND is not available (CURAND macro not defined), the function returns an error message.
+ * @note Uniform endpoint conventions depend on the backend: GSL uses [0,1),
+ * Squares may include either endpoint, and cuRAND uses (0,1]. GSL uses
+ * the Ziggurat algorithm for normal draws; Squares uses Box-Muller pairs.
+ * @note The output buffer must accommodate backend padding: Squares writes
+ * n+1 values; cuRAND writes at least four values for uniform or positive
+ * normal counts and rounds positive normal counts up to an even number.
+ * In OpenACC builds, GSL draws are copied to the device; Squares and cuRAND
+ * generate directly on the device.
+ * @note Requesting cuRAND without CURAND support causes a fatal error.
  *
  * @author Lars Hoffmann
  */
@@ -7330,6 +7363,11 @@ void module_sort(
  * for each air parcel accordingly and checks for horizontal boundary
  * conditions of local meteorological data.
  *
+ *
+ * Eligible particles receive the signed difference t - particle time; all
+ * others receive zero. Without DD, particles on or outside a local grid
+ * boundary are disabled. With DD enabled, particles marked with subdomain
+ * index -1 are disabled instead.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param met0 Pointer to the initial meteorological data structure.
@@ -7361,6 +7399,10 @@ void module_timesteps(
  * simulation direction. Additionally, it checks the time interval and
  * adjusts the start time accordingly for rounding purposes.
  *
+ *
+ * If T_STOP is unspecified, the opposite extreme of particle times is used.
+ * A nonpositive duration in the integration direction is rejected before
+ * rounding the start time down (forward) or up (backward) to a multiple of DT_MOD.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param atm Pointer to the atmospheric data structure containing air parcel information.
  *
