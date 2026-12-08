@@ -36,8 +36,8 @@ static gsl_rng *rng[NTHREADS];
 /*! Counter variable of Squares random number generator. */
 static uint64_t rng_ctr;
 
-/*! State variables of cuRAND random number generator. */
 #ifdef CURAND
+/*! State variables of cuRAND random number generator. */
 static curandGenerator_t rng_curand;
 #endif
 
