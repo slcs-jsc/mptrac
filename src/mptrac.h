@@ -4076,6 +4076,24 @@ typedef struct {
   /*! Auxiliary temporary array for sorting. */
   double tmp[NP];
 
+  /*! Host-only geometry for global NetCDF slice redistribution (eight entries per rank). */
+  unsigned long long *met_nc_geometry;
+
+  /*! Host-only global horizontal slice, allocated lazily on reader ranks. */
+  float *met_nc_global;
+
+  /*! Host-only buffer for the largest packed DD window. */
+  float *met_nc_packed;
+
+  /*! Host-only local horizontal slice. */
+  float *met_nc_local;
+
+  /*! Cached MPI rank for global NetCDF slice redistribution. */
+  int met_nc_rank;
+
+  /*! Cached MPI size for global NetCDF slice redistribution. */
+  int met_nc_size;
+
 #endif
 
 } dd_t;
@@ -8855,6 +8873,84 @@ int read_met_nc(
   met_t * met,
   dd_t * dd,
   int *pv_supplied);
+
+#ifdef DD
+/**
+ * @brief Prepare host buffers for global NetCDF slice redistribution.
+ *
+ * All ranks gather their DD read windows once per meteorological file.
+ * The local and packing buffers are sized to the current grid; the global
+ * slice is allocated only when a rank first reads a field. Call
+ * dd_met_nc_free() after the file has been read.
+ *
+ * @param dd Domain decomposition state and destination for the buffers.
+ * @param met Local meteorological grid dimensions including halos.
+ * @author OpenAI Codex
+ */
+void dd_met_nc_init(dd_t *dd, const met_t *met);
+
+/**
+ * @brief Release host buffers used for global NetCDF slice redistribution.
+ *
+ * Clears the buffer pointers so the same DD state can be initialized for
+ * another meteorological file.
+ *
+ * @param dd Domain decomposition state containing the buffers.
+ * @author OpenAI Codex
+ */
+void dd_met_nc_free(dd_t *dd);
+
+/**
+ * @brief Pack a rank's DD window from a global horizontal field.
+ *
+ * Copies the inner window and periodic longitude halo, including corners,
+ * into a latitude-major buffer with longitude fastest.
+ *
+ * @param global Complete horizontal field.
+ * @param packed Destination DD window.
+ * @param geometry Eight window geometry entries for the destination rank.
+ * @param nx Number of longitudes in the global field.
+ * @author OpenAI Codex
+ */
+void dd_met_nc_pack(const float *global, float *packed,
+		    const unsigned long long *geometry, size_t nx);
+
+/**
+ * @brief Read and redistribute one global horizontal NetCDF slice.
+ *
+ * The selected reader rank reads the first time record and sends packed
+ * windows to the other ranks in chunks no larger than INT_MAX elements.
+ * Reader rank selection and MPI communication follow the level index.
+ *
+ * @param ncid Open NetCDF file identifier.
+ * @param varid NetCDF variable identifier.
+ * @param ndims Variable dimension count (3 for surface, 4 for levels).
+ * @param level Zero-based level index; zero for surface fields.
+ * @param dd Domain decomposition state with initialized host buffers.
+ * @return Rank-local raw float slice, overwritten by the next call and
+ * invalidated by dd_met_nc_free().
+ * @author OpenAI Codex
+ */
+const float *dd_met_nc_read(int ncid, int varid, int ndims, int level,
+		    dd_t *dd);
+
+/**
+ * @brief Validate a NetCDF variable for global horizontal-slice reading.
+ *
+ * Requires time first, latitude before longitude, and global grid lengths;
+ * four-dimensional fields must also contain the expected vertical levels.
+ * Invalid layouts cause a fatal error.
+ *
+ * @param ncid Open NetCDF file identifier.
+ * @param varid NetCDF variable identifier.
+ * @param ndims Expected dimension count (3 or 4).
+ * @param dd Domain decomposition state with global grid dimensions.
+ * @param levels Expected level count for four-dimensional fields.
+ * @author OpenAI Codex
+ */
+void dd_met_nc_check_var(int ncid, int varid, int ndims, const dd_t *dd,
+			 int levels);
+#endif
 
 /**
  * @brief Reads meteorological grid data from NetCDF files with domain decomposition.

@@ -55,6 +55,8 @@ implementation supports MPI-DD NetCDF files with dimensions
 fields; it rejects other conventions. Each reader rank temporarily needs
 one global float32 horizontal field plus a buffer for the largest local
 slice. All ranks keep one local slice. No global 3D field is allocated.
+The redistribution buffers belong to the DD state, remain on the host,
+and are released after each meteorological file.
 For example, a 40,000 × 20,000 field needs about 3.2 GB for the global
 buffer alone. With zonal DD, the present grid geometry expects a periodic
 longitude grid without a duplicate 360° endpoint; the duplicate-endpoint

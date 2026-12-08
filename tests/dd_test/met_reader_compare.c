@@ -35,11 +35,12 @@ int main(int argc, char **argv) {
   if (size != ctl->dd_subdomains_zonal * ctl->dd_subdomains_meridional)
     ERRMSG("Layout does not match MPI size!");
 
+  int pv_supplied = 0;
   ctl->met_nc_read_mode = 0;
-  if (!read_met_nc(argv[2], ctl, old, old_dd))
+  if (!read_met_nc(argv[2], ctl, old, old_dd, &pv_supplied))
     ERRMSG("Existing reader failed!");
   ctl->met_nc_read_mode = 1;
-  if (!read_met_nc(argv[2], ctl, global, global_dd))
+  if (!read_met_nc(argv[2], ctl, global, global_dd, &pv_supplied))
     ERRMSG("Global 2-D reader failed!");
 
   const unsigned char *a = (const unsigned char *) old;

@@ -7023,8 +7023,11 @@ void mptrac_free(
 
   /* Free MPI datatype... */
 #ifdef DD
-  if (dd != NULL && dd->MPI_Particle != MPI_DATATYPE_NULL)
-    MPI_Type_free(&dd->MPI_Particle);
+  if (dd != NULL) {
+    dd_met_nc_free(dd);
+    if (dd->MPI_Particle != MPI_DATATYPE_NULL)
+      MPI_Type_free(&dd->MPI_Particle);
+  }
 #endif
   free(dd);
 }
@@ -11225,30 +11228,10 @@ int read_met_nc_levels(
 /*****************************************************************************/
 
 #ifdef DD
-/*! File-local redistribution workspace. The eight geometry entries per rank are
- * y/x starts, y/x counts, periodic x start/count, and the two x offsets.
- */
-static struct {
-  unsigned long long *geometry;
-  float *global, *packed, *local;
-  size_t global_elements, packed_elements, local_elements;
-  int rank, size;
-} met_global_2d;
+void dd_met_nc_init(dd_t *dd, const met_t *met) {
 
-/**
- * @brief Prepare reusable buffers and gather the exact DD read windows once.
- *
- * Called collectively by all MPI ranks for the current meteorological file.
- * Allocates the local and packing buffers; the global buffer is allocated
- * lazily when this rank first reads a complete horizontal slice.
- *
- * @param dd Domain decomposition geometry and global grid dimensions.
- * @param met Local meteorological grid dimensions including halos.
- */
-static void met_global_2d_init(const dd_t *dd, const met_t *met) {
-
-  MPI_Comm_rank(MPI_COMM_WORLD, &met_global_2d.rank);
-  MPI_Comm_size(MPI_COMM_WORLD, &met_global_2d.size);
+  MPI_Comm_rank(MPI_COMM_WORLD, &dd->met_nc_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &dd->met_nc_size);
   const unsigned long long own[8] = {
     dd->subdomain_start[2], dd->subdomain_start[3],
     dd->subdomain_count[2], dd->subdomain_count[3],
@@ -11256,22 +11239,22 @@ static void met_global_2d_init(const dd_t *dd, const met_t *met) {
     (unsigned long long) dd->halo_offset_start,
     (unsigned long long) dd->halo_offset_end
   };
-  ALLOC(met_global_2d.geometry, unsigned long long,
-	8 * (size_t) met_global_2d.size);
-  MPI_Allgather(own, 8, MPI_UNSIGNED_LONG_LONG, met_global_2d.geometry,
+  ALLOC(dd->met_nc_geometry, unsigned long long,
+	8 * (size_t) dd->met_nc_size);
+  MPI_Allgather(own, 8, MPI_UNSIGNED_LONG_LONG, dd->met_nc_geometry,
 		8, MPI_UNSIGNED_LONG_LONG, MPI_COMM_WORLD);
 
   const size_t nx = (size_t) dd->nx_glob, ny = (size_t) dd->ny_glob;
   if (nx > SIZE_MAX / ny || nx * ny > SIZE_MAX / sizeof(float))
     ERRMSG("Global 2-D meteorological field exceeds addressable memory!");
-  met_global_2d.global_elements = nx * ny;
-  met_global_2d.local_elements = (size_t) met->nx * (size_t) met->ny;
-  if (met_global_2d.local_elements > SIZE_MAX / sizeof(float))
+  const size_t local_elements = (size_t) met->nx * (size_t) met->ny;
+  if (local_elements > SIZE_MAX / sizeof(float))
     ERRMSG("Local 2-D meteorological field exceeds addressable memory!");
-  ALLOC(met_global_2d.local, float, met_global_2d.local_elements);
+  ALLOC(dd->met_nc_local, float, local_elements);
 
-  for (int rank = 0; rank < met_global_2d.size; rank++) {
-    const unsigned long long *g = met_global_2d.geometry + 8 * rank;
+  size_t packed_elements = 0;
+  for (int rank = 0; rank < dd->met_nc_size; rank++) {
+    const unsigned long long *g = dd->met_nc_geometry + 8 * rank;
     if (g[3] > SIZE_MAX - g[5])
       ERRMSG("Invalid DD window width for global 2-D redistribution!");
     const size_t width = (size_t) g[3] + (size_t) g[5];
@@ -11284,31 +11267,27 @@ static void met_global_2d_init(const dd_t *dd, const met_t *met) {
 	|| g[0] + g[2] > ny || g[1] + g[3] > nx
 	|| g[4] + g[5] > nx)
       ERRMSG("Invalid DD window for global 2-D redistribution!");
-    if (count > met_global_2d.packed_elements)
-      met_global_2d.packed_elements = count;
+    if (count > packed_elements)
+      packed_elements = count;
   }
-  ALLOC(met_global_2d.packed, float, met_global_2d.packed_elements);
+  ALLOC(dd->met_nc_packed, float, packed_elements);
 }
 
-/*! Release all host buffers after the current meteorological file. */
-static void met_global_2d_free(void) {
+void dd_met_nc_free(dd_t *dd) {
 
-  free(met_global_2d.geometry);
-  free(met_global_2d.global);
-  free(met_global_2d.packed);
-  free(met_global_2d.local);
-  memset(&met_global_2d, 0, sizeof(met_global_2d));
+  free(dd->met_nc_geometry);
+  free(dd->met_nc_global);
+  free(dd->met_nc_packed);
+  free(dd->met_nc_local);
+  dd->met_nc_geometry = NULL;
+  dd->met_nc_global = NULL;
+  dd->met_nc_packed = NULL;
+  dd->met_nc_local = NULL;
+  dd->met_nc_rank = 0;
+  dd->met_nc_size = 0;
 }
 
-/**
- * @brief Pack both DD windows, including the exact periodic halo and corners.
- *
- * @param[in] global Complete horizontal field in latitude-major order with longitude fastest.
- * @param[out] packed Destination slice, including halos, with longitude fastest.
- * @param[in] g Eight geometry entries for the destination rank.
- * @param nx Number of longitudes in the global field.
- */
-static void met_global_2d_pack(
+void dd_met_nc_pack(
   const float *global,
   float *packed,
   const unsigned long long *g,
@@ -11326,57 +11305,43 @@ static void met_global_2d_pack(
   }
 }
 
-/**
- * @brief Read one complete horizontal slice, then distribute local raw floats.
- *
- * All ranks participate in the same call sequence. The reader rank is selected
- * by the level index modulo the number of ranks. Only the first time record
- * is read; the values are distributed before local meteorological conversion.
- *
- * @param ncid Open netCDF file identifier.
- * @param varid netCDF variable identifier.
- * @param ndims Number of variable dimensions (3 for surface fields, 4 for model levels).
- * @param level Zero-based vertical level index; use zero for surface fields.
- * @param dd Domain decomposition geometry and global grid dimensions.
- * @return Pointer to the rank-local raw float buffer, overwritten by the next
- * call and invalidated by met_global_2d_free().
- */
-static const float *met_global_2d_read(
+const float *dd_met_nc_read(
   const int ncid,
   const int varid,
   const int ndims,
   const int level,
-  const dd_t *dd) {
+  dd_t *dd) {
 
-  const int reader = level % met_global_2d.size;
-  if (met_global_2d.rank == reader) {
+  const int reader = level % dd->met_nc_size;
+  if (dd->met_nc_rank == reader) {
     SELECT_TIMER("MET_READ", "INPUT");
-    if (met_global_2d.global == NULL)
-      ALLOC(met_global_2d.global, float, met_global_2d.global_elements);
+    if (dd->met_nc_global == NULL)
+      ALLOC(dd->met_nc_global, float,
+	    (size_t) dd->nx_glob * (size_t) dd->ny_glob);
     if (ndims == 4) {
       const size_t start[4] = { 0, (size_t) level, 0, 0 };
       const size_t count[4] = { 1, 1, (size_t) dd->ny_glob,
 	(size_t) dd->nx_glob };
       NC(nc_get_vara_float(ncid, varid, start, count,
-			   met_global_2d.global));
+			   dd->met_nc_global));
     } else {
       const size_t start[3] = { 0, 0, 0 };
       const size_t count[3] = { 1, (size_t) dd->ny_glob,
 	(size_t) dd->nx_glob };
       NC(nc_get_vara_float(ncid, varid, start, count,
-			   met_global_2d.global));
+			   dd->met_nc_global));
     }
   }
 
-  for (int rank = 0; rank < met_global_2d.size; rank++) {
-    const unsigned long long *g = met_global_2d.geometry + 8 * rank;
+  for (int rank = 0; rank < dd->met_nc_size; rank++) {
+    const unsigned long long *g = dd->met_nc_geometry + 8 * rank;
     const size_t elements = (size_t) g[2] * ((size_t) g[3] + (size_t) g[5]);
-    if (met_global_2d.rank == reader) {
+    if (dd->met_nc_rank == reader) {
       SELECT_TIMER("MET_PACK", "INPUT");
-      float *target = rank == reader ? met_global_2d.local :
-	met_global_2d.packed;
-      met_global_2d_pack(met_global_2d.global, target, g,
-			 (size_t) dd->nx_glob);
+      float *target = rank == reader ? dd->met_nc_local :
+	dd->met_nc_packed;
+      dd_met_nc_pack(dd->met_nc_global, target, g,
+		     (size_t) dd->nx_glob);
       if (rank != reader) {
 	SELECT_TIMER("MET_MPI", "INPUT");
 	for (size_t offset = 0; offset < elements;) {
@@ -11387,34 +11352,21 @@ static const float *met_global_2d_read(
 	  offset += (size_t) count;
 	}
       }
-    } else if (met_global_2d.rank == rank) {
+    } else if (dd->met_nc_rank == rank) {
       SELECT_TIMER("MET_MPI", "INPUT");
       for (size_t offset = 0; offset < elements;) {
 	const int count = (int) MIN(elements - offset, (size_t) INT_MAX);
-	if (MPI_Recv(met_global_2d.local + offset, count, MPI_FLOAT, reader,
+	if (MPI_Recv(dd->met_nc_local + offset, count, MPI_FLOAT, reader,
 		     0, MPI_COMM_WORLD, MPI_STATUS_IGNORE) != MPI_SUCCESS)
 	  ERRMSG("Failed to receive meteorological field!");
 	offset += (size_t) count;
       }
     }
   }
-  return met_global_2d.local;
+  return dd->met_nc_local;
 }
 
-/**
- * @brief Check the netCDF layout required by global horizontal-slice redistribution.
- *
- * Requires a nonempty first time dimension, followed by a vertical dimension
- * for 4D fields, then latitude and longitude matching the global grid.
- * Unsupported layouts cause a fatal error.
- *
- * @param ncid Open netCDF file identifier.
- * @param varid netCDF variable identifier.
- * @param ndims Expected number of dimensions (3 or 4).
- * @param dd Domain decomposition geometry and global grid dimensions.
- * @param levels Expected number of vertical levels for 4D fields.
- */
-static void met_global_2d_check_var(
+void dd_met_nc_check_var(
   const int ncid,
   const int varid,
   const int ndims,
@@ -11615,9 +11567,9 @@ int read_met_nc_2d(
 
 #ifdef DD
     if (ctl->met_nc_read_mode == 1) {
-      met_global_2d_check_var(ncid, varid, 3, dd, 0);
+      dd_met_nc_check_var(ncid, varid, 3, dd, 0);
       NC(nc_var_par_access(ncid, varid, NC_INDEPENDENT));
-      const float *help = met_global_2d_read(ncid, varid, 3, varid, dd);
+      const float *help = dd_met_nc_read(ncid, varid, 3, varid, dd);
       SELECT_TIMER("MET_CONVERT", "INPUT");
       omp_set_dynamic(1);
 #pragma omp parallel for default(shared)
@@ -11949,10 +11901,10 @@ int read_met_nc_3d(
 
 #ifdef DD
     if (ctl->met_nc_read_mode == 1) {
-      met_global_2d_check_var(ncid, varid, 4, dd, met->np);
+      dd_met_nc_check_var(ncid, varid, 4, dd, met->np);
       NC(nc_var_par_access(ncid, varid, NC_INDEPENDENT));
       for (int ip = 0; ip < met->np; ip++) {
-	const float *help = met_global_2d_read(ncid, varid, 4, ip, dd);
+	const float *help = dd_met_nc_read(ncid, varid, 4, ip, dd);
 	SELECT_TIMER("MET_CONVERT", "INPUT");
 	omp_set_dynamic(1);
 #pragma omp parallel for default(shared)
@@ -12732,7 +12684,7 @@ int read_met_nc(
   SELECT_TIMER("GET_MET", "INPUT");
 #ifdef DD
   if (ctl->dd && ctl->met_nc_read_mode == 1)
-    met_global_2d_init(dd, met);
+    dd_met_nc_init(dd, met);
 #endif
 
   /* Read surface data... */
@@ -12746,7 +12698,7 @@ int read_met_nc(
 
 #ifdef DD
   if (ctl->dd && ctl->met_nc_read_mode == 1)
-    met_global_2d_free();
+    dd_met_nc_free(dd);
 #endif
 
   /* Close file... */
