@@ -11624,10 +11624,10 @@ Here is the call graph for this function:</div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">met0</td><td>Pointer to the meteorological data at the first time step. </td></tr>
-    <tr><td class="paramname">heights0</td><td>Array of native-level vertical coordinates at the first time step. </td></tr>
+    <tr><td class="paramname">height0</td><td>Array of native-level vertical coordinates at the first time step. </td></tr>
     <tr><td class="paramname">array0</td><td>Array containing meteorological variable values at the first time step. </td></tr>
     <tr><td class="paramname">met1</td><td>Pointer to the meteorological data at the second time step. </td></tr>
-    <tr><td class="paramname">heights1</td><td>Array of native-level vertical coordinates at the second time step. </td></tr>
+    <tr><td class="paramname">height1</td><td>Array of native-level vertical coordinates at the second time step. </td></tr>
     <tr><td class="paramname">array1</td><td>Array containing meteorological variable values at the second time step. </td></tr>
     <tr><td class="paramname">ts</td><td>Absolute interpolation time [s] on the same time axis as met0 and met1. </td></tr>
     <tr><td class="paramname">height</td><td>Vertical coordinate at which to interpolate (e.g., pressure or zeta). </td></tr>
@@ -11643,7 +11643,7 @@ Here is the call graph for this function:</div>
 <p>The function first adjusts geographic or projected coordinates to the grid convention. It then calculates the horizontal indices (<code>ci[0]</code> and <code>ci[1]</code>) based on the provided longitude and latitude. Next, it locates the vertical indices for each edge of the column based on the provided height.</p>
 <p>The function then calculates the weighting factors for time, longitude, latitude, and altitude. It iterates over the interpolation process to determine the altitude weighting factor. After initializing the interpolation parameters, it calculates the interpolated variable value and stores it in the memory location pointed to by <code>var</code>.</p>
 <p>Time and vertical weights are not clamped, allowing extrapolation from the selected intervals. This is intended primarily to tolerate small boundary excursions from integration, diffusion, or floating-point rounding.</p>
-<dl class="section note"><dt>Note</dt><dd>Ensure that all arrays (<code>heights0</code>, <code>array0</code>, <code>heights1</code>, <code>array1</code>, <code>ci</code>, <code>cw</code>) have sufficient memory allocated before calling this function. At least three indices and four weights are required. Reuse requires the same vertical-coordinate fields and interpolation time.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Ensure that all arrays (<code>height0</code>, <code>array0</code>, <code>height1</code>, <code>array1</code>, <code>ci</code>, <code>cw</code>) have sufficient memory allocated before calling this function. At least three indices and four weights are required. Reuse requires the same vertical-coordinate fields and interpolation time.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Jan Clemens </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03138">3138</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -33717,7 +33717,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 21:14:37 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 21:26:02 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
