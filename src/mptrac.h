@@ -9781,12 +9781,16 @@ double tropo_weight(
  *
  * The `write_atm_asc` function writes the atmospheric data stored in
  * the `atm` structure to an ASCII file specified by `filename` or to
- * pipe to gnuplot if requested.
+ * pipe to gnuplot if requested. The output window is t +/- DT_MOD/2
+ * (inclusive). ATM_FILTER=2 omits particles outside this window;
+ * ATM_FILTER=1 retains their coordinates but writes NaN for their quantities.
+ * Other filter values retain all particles and quantities. The vertical
+ * coordinate is pressure altitude [km], not pressure.
  *
  * @param filename A string representing the name of the file to write the data to.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param atm A pointer to an `atm_t` structure containing atmospheric data.
- * @param t The current time used for filtering and timestamping.
+ * @param t Output model time [s since 2000-01-01 00:00 UTC].
  * 
  * The function performs the following steps:
  * - Sets the time interval for the output data based on the control parameters.
@@ -9810,7 +9814,9 @@ void write_atm_asc(
  * The `write_atm_bin` function writes the air parcel data stored in
  * the `atm` structure to a binary file specified by `filename`. The
  * function includes versioning information and ensures that all
- * relevant data arrays are written in a consistent binary format.
+ * relevant data arrays are written in native C binary representations.
+ * Version 100 stores all particles, irrespective of ATM_FILTER, and
+ * quantity arrays in control-file order; the final marker is 999.
  *
  * @param filename A string representing the name of the file to write the data to.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -9839,7 +9845,8 @@ void write_atm_bin(
  * parcel data into it. The data includes time, latitude, longitude,
  * pressure, and other specified quantities. The function defines the
  * dimensions and variables, sets global attributes, and writes the
- * data to the file.
+ * data to the file. Only geographic grids are supported. The diagnosed
+ * quantity zeta_d is required and is written as ZETA [K].
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -9867,12 +9874,15 @@ void write_atm_clams(
  * CLaMS model to a NetCDF file. The file is created and populated
  * with data including time, latitude, longitude, pressure, and other
  * quantities. The function also handles the creation of a final
- * initialization file at the last time step.
+ * initialization file at the last time step. Only geographic grids are
+ * supported. The quantity zeta_d is required, and diabatic trajectories
+ * additionally require zeta. A static output counter tracks successive
+ * records and is reset at the simulation start.
  *
  * @param dirname A string representing the directory name where the file will be created.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param atm A pointer to an `atm_t` structure containing atmospheric data.
- * @param t The current time in seconds since a reference epoch.
+ * @param t Output model time [s since 2000-01-01 00:00 UTC].
  *
  * The function performs the following steps:
  * - Determines the start and stop times of the calculation.
@@ -9897,7 +9907,9 @@ void write_atm_clams_traj(
  * parcel data into it.  The data includes time, pressure, longitude,
  * latitude, and other specified quantities.  The function defines the
  * dimensions and variables, sets global attributes, and writes the
- * data to the file.
+ * data to the file. All particles are written without ATM_FILTER selection.
+ * The coordinate variables time, press, lon and lat and configured quantities
+ * are double precision on the obs dimension; pressure is in hPa.
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -10280,8 +10292,9 @@ void write_grid_nc(
  *
  * This function writes meteorological data from the `met_t` structure to a binary file. The 
  * data includes grid and surface data, as well as multi-level data such as temperature, 
- * velocity components, and atmospheric properties. The compression options for multi-level 
- * data (ZFP) are controlled via the `ctl_t` structure. The function supports multiple variables, 
+ * velocity components, and atmospheric properties. The binary format version is 104. MET_TYPE selects raw, packed,
+ * or optionally compiled compression formats for multi-level data.
+ * Native model-level fields are not serialized. The function supports multiple variables, 
  * such as surface pressure, temperature, wind components, and cloud properties.
  *
  * @param filename A constant character pointer representing the name of the file to write the 
@@ -10300,7 +10313,7 @@ void write_grid_nc(
  * - Surface data (e.g., pressure, temperature, wind components) are written using the `write_met_bin_2d` 
  * helper function.
  * - Multi-level (3D) data such as geopotential height, temperature, and wind velocity are written 
- * using the `write_met_bin_3d` function with optional ZFP compression settings.
+ * using the `write_met_bin_3d` function with the encoding selected by MET_TYPE.
  * 
  * @author Lars Hoffmann
  */
@@ -10407,12 +10420,16 @@ void write_met_bin_3d(
  *
  * @note
  * - The function uses the NetCDF-4 format for efficient data storage.
- * - It defines the grid dimensions (time, longitude, latitude, pressure levels) and adds global 
- * attributes like units and descriptions for each variable.
+ * - It defines a single time slice, horizontal coordinates and pressure levels,
+ * with units and descriptions attached to individual variables. Native model-level
+ * fields are not written.
  * - The surface variables include surface pressure, geopotential, 2-meter temperature, and wind 
- * components, which are defined on a 2D grid (latitude × longitude).
+ * components, which are defined with dimensions (time, latitude, longitude), or (time, y, x).
  * - The level variables, such as temperature, wind velocities, and cloud properties, are defined 
- * on a 3D grid (pressure level × latitude × longitude).
+ * with dimensions (time, pressure level, latitude, longitude), or (time, pressure level, y, x).
+ * - Pressure and pressure velocity are converted from hPa and hPa/s to Pa and Pa/s.
+ * Water vapor and ozone mole fractions are multiplied by their molar mass ratios
+ * relative to air to obtain mass-based quantities.
  *
  * @author
  * Lars Hoffmann
@@ -10596,12 +10613,17 @@ void write_station(
  * The `write_vtk` function writes VTK data to a file specified by the
  * `filename` parameter. It takes control parameters (`ctl`), an
  * atmospheric data structure (`atm`), and a time value (`t`) as
- * input.
+ * input. Only geographic grids are supported. Particles are sampled with
+ * VTK_STRIDE and selected within t +/- DT_MOD/2 (inclusive). Output is
+ * legacy VTK 3.0 ASCII POLYDATA. VTK_SPHERE selects Cartesian coordinates
+ * normalized by Earth radius; otherwise longitude, latitude and scaled
+ * pressure altitude are written. VTK_SCALE and VTK_OFFSET modify altitude
+ * in both representations.
  *
  * @param filename A string representing the filename where the VTK data will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param atm A pointer to an `atm_t` structure representing atmospheric data.
- * @param t A double value representing the time at which the VTK data is being written.
+ * @param t Output model time [s since 2000-01-01 00:00 UTC].
  *
  * The function performs the following steps:
  * - Sets a timer and logs information about writing VTK data.
