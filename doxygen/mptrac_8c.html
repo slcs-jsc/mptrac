@@ -18239,21 +18239,14 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Extrapolates meteorological data. </p>
-<p>This function extrapolates meteorological data by filling missing or invalid data points with values from the nearest valid point above. Extrapolation is performed column-wise, ensuring that missing data points are replaced with valid values.</p>
+<p>This function scans each pressure column from the model top downward until the first nonfinite temperature or wind component is encountered. From that level downward, temperature, winds, humidity, ozone and cloud fields are copied from the adjacent level above. It is intended for missing near-surface or below-ground data, not arbitrary gaps.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">met</td><td>A pointer to a structure containing meteorological data.</td></tr>
+    <tr><td class="paramname">met</td><td>Meteorological fields, modified in place. </td></tr>
   </table>
   </dd>
 </dl>
-<p>The function performs the following steps:</p><ul>
-<li>Sets up a timer to monitor the extrapolation time.</li>
-<li>Loops over each grid column in parallel.</li>
-<li>Finds the lowest valid data point within each column.</li>
-<li>Extrapolates missing or invalid data points by copying values from the nearest valid point above.</li>
-<li>Updates the meteorological data structure with the extrapolated values.</li>
-</ul>
-<dl class="section note"><dt>Note</dt><dd>Extrapolation is performed by copying values from the nearest valid point above to fill missing or invalid data points. OpenMP is utilized for parallelization to enhance performance by distributing the computation across multiple threads.</dd></dl>
+<dl class="section pre"><dt>Precondition</dt><dd>The topmost level must contain finite temperature and winds.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l10487">10487</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -20109,7 +20102,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Interpolates meteorological data to specified pressure levels. </p>
-<p>This function interpolates meteorological data from model levels to pressure levels. The interpolation is performed in parallel over the spatial grid defined in the meteorological data structure.</p>
+<p>This function interpolates meteorological data from model levels to pressure levels. Linear interpolation in pressure is performed in parallel over the spatial grid defined in the meteorological data structure.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>A pointer to a control structure containing the number of pressure levels (<code>met_np</code>) and the pressure levels themselves (<code>met_p</code>). </td></tr>
@@ -20127,7 +20120,7 @@ Here is the call graph for this function:</div>
 <li>Interpolates the meteorological variable to the specified pressure levels.</li>
 <li>Copies the interpolated data back into the <code>var</code> array.</li>
 </ul>
-<dl class="section note"><dt>Note</dt><dd>The interpolation is performed in parallel using OpenMP.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Source pressure profiles may be ascending or descending. Target pressures outside the source range are clamped to the nearest endpoint. The input variable is overwritten, but met-&gt;np and met-&gt;p are not changed. The interpolation is performed in parallel using OpenMP.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l12571">12571</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -20210,9 +20203,9 @@ Here is the call graph for this function:</div>
 <p>The function performs the following steps:</p><ul>
 <li>Sets up a timer to monitor the processing time.</li>
 <li>Iterates over each grid point in parallel using OpenMP.</li>
-<li>Identifies inversions in both zeta and pressure profiles and interpolates linearly between them to make the profiles monotone increasing.</li>
+<li>Identifies inversions in both zeta and pressure profiles and interpolates linearly between them to make zeta increase and pressure decrease with native level index.</li>
 </ul>
-<dl class="section note"><dt>Note</dt><dd>This function is crucial for maintaining the physical consistency of meteorological profiles, ensuring accurate atmospheric simulations.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Only active for ADVECT_VERT_COORD=1. Interpolation across inversions uses the hybrid coordinate. The algorithm requires an upper level beyond each inversion with a value that restores the expected ordering.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Jan Clemens </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l12613">12613</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -20907,7 +20900,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Applies periodic boundary conditions to meteorological data along longitudinal axis. </p>
-<p>This function applies periodic boundary conditions to meteorological data along the longitudinal axis. It checks if the difference between the last and first longitudes and the difference between the second and first longitudes are approximately equal to 360 degrees, indicating periodicity. If the condition is met, the function increases the longitude counter, sets the longitude value for the new grid point, and copies meteorological data from the first grid point to the last grid point to ensure periodicity.</p>
+<p>This function applies periodic boundary conditions to meteorological data along the longitudinal axis. It checks if the sum of the longitude span and the first grid spacing is approximately equal to 360 degrees, indicating periodicity. If the condition is met, the function increases the longitude counter, sets the longitude value for the new grid point, and copies meteorological data from the first grid point to the last grid point to ensure periodicity.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">met</td><td>A pointer to a structure containing meteorological data.</td></tr>
@@ -20916,7 +20909,7 @@ Here is the call graph for this function:</div>
 </dl>
 <p>The function performs the following steps:</p><ul>
 <li>Sets timer for performance monitoring.</li>
-<li>Checks if the difference between the last and first longitudes and the difference between the second and first longitudes are approximately equal to 360 degrees, indicating periodicity.</li>
+<li>Checks if the sum of the longitude span and the first grid spacing is approximately equal to 360 degrees, indicating periodicity.</li>
 <li>If periodicity is confirmed:<ul>
 <li>Increases the longitude counter.</li>
 <li>Sets the longitude value for the new grid point by adding the difference between the second and first longitudes to the longitude of the penultimate grid point.</li>
@@ -21010,7 +21003,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Applies a fix for polar winds in meteorological data. </p>
-<p>This function applies a fix for polar winds in meteorological data, particularly focusing on the u and v wind components. It checks if the latitudes at the top and bottom of the grid are close to the poles. If so, it transforms the winds at 89-degree latitude into Cartesian coordinates, takes their mean, and replaces the winds at 90-degree latitude with this mean, effectively fixing the unrealistic behavior of winds at the poles.</p>
+<p>This function applies a fix for polar winds in meteorological data, particularly focusing on the u and v wind components. It checks if the latitudes at the top and bottom of the grid are close to the poles. If so, it transforms the winds at the adjacent latitude ring into Cartesian coordinates, takes their mean, and replaces the winds at 90-degree latitude with this mean, effectively fixing the unrealistic behavior of winds at the poles.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">met</td><td>A pointer to a structure containing meteorological data.</td></tr>
@@ -21021,18 +21014,20 @@ Here is the call graph for this function:</div>
 <li>Sets a timer for performance monitoring.</li>
 <li>Checks if the latitudes at the top and bottom of the grid are close to the poles (within 0.001 degree latitude of the poles).</li>
 <li>For each hemisphere (north and south):<ul>
-<li>Sets latitude indices for 89 degrees and 90 degrees.</li>
+<li>Sets latitude indices for the adjacent latitude ring and the polar row.</li>
 <li>Determines the sign of longitude adjustments based on the hemisphere.</li>
 <li>Constructs lookup tables for cosine and sine of longitudes.</li>
 <li>Loops over pressure levels and performs the following operations:<ul>
-<li>Transforms u and v wind components at 89 degrees latitude into Cartesian coordinates and calculates their mean.</li>
+<li>Transforms u and v wind components at the adjacent latitude ring into Cartesian coordinates and calculates their mean.</li>
 <li>Replaces u and v wind components at 90 degrees latitude with the calculated mean, effectively fixing the polar winds.</li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
-<dl class="section note"><dt>Note</dt><dd>This function is useful for correcting unrealistic behavior of winds near the poles in meteorological data, which can affect various atmospheric simulations. </dd>
+<dl class="section note"><dt>Note</dt><dd>Projected grids and grids without both polar rows are left unchanged. </dd>
+<dd>
+This function is useful for correcting unrealistic behavior of winds near the poles in meteorological data, which can affect various atmospheric simulations. </dd>
 <dd>
 Based on a Python code provided by Jens-Uwe Grooß.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
@@ -21285,7 +21280,7 @@ Based on a Python code by Mathew Barlow (<a href="https://github.com/mathewbarlo
 </div><div class="memdoc">
 
 <p>Calculates the total column ozone from meteorological ozone data. </p>
-<p>This function calculates the total column ozone from the provided meteorological ozone data. It integrates ozone concentrations over altitude to obtain the column ozone density. The result is then converted to Dobson units, which represent the thickness of the ozone layer if compressed into one layer at standard temperature and pressure.</p>
+<p>This function calculates the total column ozone from the provided meteorological ozone data. It integrates ozone mass per unit area hydrostatically in pressure coordinates, using the mean mole fraction of each adjacent level pair. Only complete layers whose lower pressure level is at or above the local surface are included; no partial surface layer is integrated. The result is then converted to Dobson units, which represent the thickness of the ozone layer if compressed into one layer at standard temperature and pressure.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">met</td><td>A pointer to a structure containing meteorological ozone data.</td></tr>
@@ -21295,7 +21290,7 @@ Based on a Python code by Mathew Barlow (<a href="https://github.com/mathewbarlo
 <p>The function performs the following steps:</p><ul>
 <li>Sets a timer for performance monitoring.</li>
 <li>Loops over columns in longitude and latitude:<ul>
-<li>Integrates ozone concentrations over altitude.</li>
+<li>Integrates ozone mole fractions weighted by pressure thickness, molar mass ratio and inverse gravity.</li>
 <li>Converts the integrated ozone density to Dobson units.</li>
 </ul>
 </li>
@@ -21353,7 +21348,7 @@ Based on a Python code by Mathew Barlow (<a href="https://github.com/mathewbarlo
 </div><div class="memdoc">
 
 <p>Downsamples meteorological data based on specified parameters. </p>
-<p>This function downsamples meteorological data based on the provided control parameters. It reduces the resolution of meteorological data by averaging over specified intervals in longitude, latitude, and altitude.</p>
+<p>This function downsamples meteorological data based on the provided control parameters. It reduces the resolution of meteorological data by averaging over specified intervals in longitude, latitude, and pressure-level indices. Smoothing uses separable tapered weights, normalized at each sampled grid point; the longitude stencil wraps, while latitude and pressure stencils are truncated at the edges.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>A pointer to a structure containing control parameters for downsampling. </td></tr>
@@ -27261,7 +27256,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:49:09 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 20:49:47 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
