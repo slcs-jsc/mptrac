@@ -4240,7 +4240,7 @@ void broadcast_large_data(
  * uses the spherical Earth approximation for the conversion.
  *
  * @param x Pointer to an array containing the Cartesian coordinates (x, y, z) in kilometers.
- * @param z Pointer to a double where the computed altitude (above the reference ellipsoid) will be stored, in kilometers.
+ * @param z Pointer to a double where the computed altitude (above the reference sphere) will be stored, in kilometers.
  * @param lon Pointer to a double where the computed longitude (in degrees) will be stored.
  * @param lat Pointer to a double where the computed latitude (in degrees) will be stored.
  *
@@ -4260,14 +4260,15 @@ void cart2geo(
  * applies a diurnal correction if the correction factor
  * (oh_chem_beta) is greater than zero. The diurnal correction
  * accounts for the variation in OH concentration due to changes in
- * the solar zenith angle.
+ * the solar zenith angle. The cosine is bounded below by the cosine of 85 degrees.
+ * For UTM grids, the configured geographic reference coordinates are used.
  *
  * @param ctl  Pointer to the control structure containing configuration parameters.
  * @param clim Pointer to the climatology structure containing OH data.
- * @param t    Time at which the OH concentration is to be calculated.
- * @param lon  Longitude at which the OH concentration is to be calculated.
- * @param lat  Latitude at which the OH concentration is to be calculated.
- * @param p    Pressure level at which the OH concentration is to be calculated.
+ * @param t    Time [s since 2000-01-01 00:00 UTC].
+ * @param lon  Longitude [deg] for geographic grids.
+ * @param lat  Latitude [deg] for geographic grids.
+ * @param p    Pressure [hPa].
  * @return     The OH concentration at the specified time, location, and pressure,
  *             possibly adjusted by a diurnal correction.
  *
@@ -4290,7 +4291,10 @@ double clim_oh(
  * concentration and integrates the day/night correction factor over
  * longitude. The correction factor is based on the solar zenith
  * angle, and it adjusts the OH data to account for diurnal
- * variations. The corrected OH data is scaled accordingly.
+ * variations. Each climatological value is divided by the mean correction
+ * factor evaluated at 1-degree longitude intervals, preserving the zonal
+ * mean when clim_oh() applies the local correction. A nonpositive or
+ * nonfinite normalization factor causes a fatal error.
  *
  * @param ctl  Pointer to the control structure containing configuration parameters,
  *             including the correction factor (oh_chem_beta).
@@ -4317,10 +4321,10 @@ void clim_oh_diurnal_correction(
  *             of pressure, SZA, and ozone column.
  * @param photo Pointer to the climatology data structure containing arrays of valid 
  *              pressure levels, SZAs, and ozone columns.
- * @param p    Pressure at which the photolysis rate is to be calculated.
- * @param sza  Solar zenith angle at which the photolysis rate is to be calculated.
- * @param o3c  Ozone column at which the photolysis rate is to be calculated.
- * @return     The interpolated photolysis rate for the specified conditions. If the 
+ * @param p    Pressure [hPa].
+ * @param sza  Solar zenith angle [rad].
+ * @param o3c  Total ozone column [DU].
+ * @return     The interpolated photolysis rate [1/s]. If the 
  *             calculated rate is negative, it returns 0.0.
  *
  * This function performs the following steps:
@@ -4351,13 +4355,13 @@ double clim_photo(
  * @param clim Pointer to the climatology structure containing tropopause 
  *             pressure data.
  * @param t    Time for which the tropopause pressure is to be calculated, 
- *             in seconds since the beginning of the year.
- * @param lat  Latitude at which the tropopause pressure is to be calculated.
- * @return     The interpolated tropopause pressure for the specified time 
+ *             in seconds since 2000-01-01 00:00 UTC.
+ * @param lat  Latitude [deg].
+ * @return     The interpolated tropopause pressure [hPa] for the specified time 
  *             and latitude.
  *
  * This function performs the following steps:
- * 1. Calculates the number of seconds since the beginning of the year.
+ * 1. Reduces time modulo a 365.25-day climatological year.
  * 2. Determines the appropriate indices in the climatology data for 
  *    interpolation based on time and latitude.
  * 3. Interpolates the tropopause pressure using linear interpolation 
@@ -4398,7 +4402,7 @@ void clim_tropo_init(
  * variables based on the input time and the provided data points.
  *
  * @param ts Pointer to the time series structure containing data points.
- * @param t Time at which to interpolate the climatological variable (in seconds).
+ * @param t Time [s since 2000-01-01 00:00 UTC].
  * @return Interpolated value of the climatological variable at the given time.
  *
  * This function performs linear interpolation between the closest data points
@@ -4419,16 +4423,15 @@ double clim_ts(
  * in the form of monthly mean zonal mean values.
  *
  * @param zm Pointer to the climatological zonal mean structure containing data points.
- * @param t Time at which to interpolate the climatological variable (in seconds since the beginning of the year).
+ * @param t Time at which to interpolate the climatological variable (in seconds since 2000-01-01 00:00 UTC).
  * @param lat Latitude at which to interpolate the climatological variable (in degrees).
  * @param p Pressure at which to interpolate the climatological variable (in hPa).
  * @return Interpolated value of the climatological variable at the given pressure, latitude, and time.
  *
  * This function performs trilinear interpolation between the nearest
- * data points to the input time `t`, latitude `lat`, and pressure or
- * altitude `p`. If the input values are outside the range of the
- * provided data, the function extrapolates by using the nearest
- * boundary values.
+ * data points in time, latitude and pressure. Time is reduced modulo
+ * a 365.25-day climatological year. Pressure and latitude are clamped
+ * to the input grid bounds. Negative interpolated values are set to zero.
  *
  * @author Lars Hoffmann
  */
@@ -4839,14 +4842,14 @@ void compress_lz4(
  * in radiative transfer and photochemical calculations to avoid unnecessary use
  * of trigonometric inverse functions.
  *
- * @param sec Seconds elapsed since 2000-01-01T12:00Z.
+ * @param sec Seconds elapsed since 2000-01-01T00:00Z.
  * @param lon Observer's longitude in degrees.
  * @param lat Observer's latitude in degrees.
  * @return The cosine of the solar zenith angle (dimensionless, range [-1, 1]).
  *
  * The cosine of the solar zenith angle is computed based on the observer's position
  * (longitude and latitude) and the specified time in seconds elapsed since
- * 2000-01-01T12:00Z.
+ * 2000-01-01T00:00Z.
  *
  * @note The input longitude and latitude must be specified in degrees.
  *
@@ -4902,7 +4905,9 @@ void day2doy(
  * The particle position is then mapped to global grid indices using
  * ::locate_reg() for longitude and ::locate_irr() for latitude. These
  * indices are compared with the index range of the local subdomain
- * owned by the current MPI rank.
+ * owned by the current MPI rank, excluding halos. Remainder grid points
+ * are assigned to the final block in each direction. Coordinate normalization
+ * operates on temporary copies and does not change the stored particle positions.
  *
  * If @p init is nonzero, the routine performs the initial ownership
  * assignment. Particles inside the local subdomain are assigned to the
@@ -4960,7 +4965,7 @@ void dd_assign_subdomains(
  * - `atm->q[ctl->qnt_current_subdomain][ip] >= 0`.
  *
  * For each selected entry, the particle coordinates (`time`, `lon`,
- * `lat`, `p`), all quantities `q[iq]`, `cache->dt[ip]`, and `cache->uvwp[ip]`
+ * `lat`, `p`), all quantities `q[iq]`, `cache->dt[ip]`, `cache->uvwp[ip]`, and `cache->iso_init[ip]`
  * are copied into `particles[ip - atm->np]`.
  *
  * After copying, the atmospheric entry is marked as inactive for local
@@ -4987,6 +4992,8 @@ void dd_assign_subdomains(
  *
  * @note
  * - The current MPI rank is obtained internally from `MPI_COMM_WORLD`.
+ * - This routine serves the legacy DD_EXCHANGE_MODE=0 path. With OpenACC,
+ *   the outgoing buffer is copied to the host before returning.
  * - This routine does not compact the particle buffer; entries
  *   corresponding to non-selected atmospheric particles remain
  *   untouched.
@@ -5008,10 +5015,10 @@ void dd_atm2particles(
  *
  * This routine writes particles assigned to another MPI rank into
  * @p particles, removes those particles and invalid entries from the
- * active atmosphere, and compacts the particles retained on the current
+ * active atmosphere (warning if invalid entries are discarded), and compacts the particles retained on the current
  * rank into the first @p nkeep slots. It moves `time`, `p`, `lon`, `lat`,
- * all quantities `q[iq]`, and the particle-specific cache values `dt` and
- * `uvwp` together. Random values in `rs` are regenerated
+ * all quantities `q[iq]`, and the particle-specific cache values `dt`, `uvwp`, and
+ * `iso_init` together. Random values in `rs` are regenerated
  * before their next use. The shared `iso_ps` and `iso_ts` cache series are
  * not changed.
  *
@@ -5020,7 +5027,9 @@ void dd_atm2particles(
  * indices in `dd->perm`. This routine uses those indices to pack particles
  * on the device before compacting the local arrays, then copies only the
  * outgoing particle buffer to the host for MPI communication. On the CPU,
- * packing and compaction proceed in one sequential pass.
+ * packing and compaction proceed in one sequential pass, preserving the
+ * relative order of retained particles. Classification and packing must use
+ * the same particle state.
  *
  * @param[in]     ctl       Control structure containing the subdomain
  *                        quantity indices and the number of quantities.
@@ -5035,7 +5044,7 @@ void dd_atm2particles(
  * @param[in]     nkeep     Number of particles retained on this rank.
  * @param[in]     npart     Number of particles sent to other ranks.
  *
- * @note `dt` and `uvwp` are packed for outgoing particles and preserved for
+ * @note `dt`, `uvwp`, and `iso_init` are packed for outgoing particles and preserved for
  *       retained particles. Atomic index assignment in OpenACC builds may change
  *       particle order relative to the CPU implementation.
  *
@@ -5066,7 +5075,10 @@ void dd_pack_compact(
  *
  *   rank = zonal_rank * dd_subdomains_meridional + merid_rank
  *
- * This implementation works for both regular and irregular latitude grids.
+ * Longitude must be regularly spaced; latitude may be irregular. Integer
+ * division defines the block sizes, with remainder indices assigned to
+ * the final block in each direction. The lookup returns a rank, not an
+ * outside-domain sentinel.
  *
  * @param ctl Pointer to control structure.
  * @param dd  Pointer to domain decomposition structure.
@@ -5088,7 +5100,8 @@ int dd_calc_subdomain_from_coords(
  * @brief Exchange particles between MPI ranks according to their destination rank.
  *
  * This routine migrates particles to their assigned destination MPI
- * ranks using collective communication. The destination rank of each
+ * ranks using host buffers and collective communication on MPI_COMM_WORLD.
+ * All ranks must participate, even when they have no outgoing particles. The destination rank of each
  * particle is read from `(*particles)[ip].q[ctl->qnt_target_subdomain]`.
  *
  * First, the routine counts how many local particles must be sent to
@@ -5106,7 +5119,7 @@ int dd_calc_subdomain_from_coords(
  *
  * If the receive buffer exceeds the currently allocated particle
  * capacity, the particle array is automatically resized using
- * `realloc()`.
+ * `realloc()`, with new capacity nrecv + nrecv/2 + 1.
  *
  * @param[in]     ctl        Pointer to the control structure containing
  *                           the quantity indices `qnt_target_subdomain` and
@@ -5133,6 +5146,8 @@ int dd_calc_subdomain_from_coords(
  *   not packed into the send buffer.
  * - Destination ranks are validated against the number of MPI tasks and
  *   must refer to a valid MPI rank.
+ * - At LOGLEV >= 2, node placement is used to accumulate intra-node and
+ *   inter-node send counts when the mapping is available.
  * - Temporary communication buffers are allocated internally and freed
  *   before returning.
  *
@@ -5159,6 +5174,10 @@ void dd_communicate_particles(
  * It then constructs and commits the MPI datatype `dd->MPI_Particle`
  * corresponding to the `particle_t` structure. Its extent is set to
  * `sizeof(particle_t)` so arrays use the correct stride in MPI exchanges.
+ * The datatype includes the full NQ quantity array, individual timestep,
+ * three persistent wind perturbations and the isosurface initialization flag.
+ * At LOGLEV >= 2, node placement is discovered with a shared-memory
+ * communicator and communication statistics are initialized.
  *
  * Finally, the routine performs the initial particle-to-subdomain
  * assignment by calling ::dd_assign_subdomains() with `init = 1`.
@@ -5175,6 +5194,8 @@ void dd_communicate_particles(
  *                      ::dd_assign_subdomains().
  *
  * @note
+ * - DD must be enabled and more than one subdomain configured.
+ * - The global grid must already be initialized for ownership assignment.
  * - The routine aborts if the number of MPI ranks does not equal the
  *   total number of configured subdomains.
  * - The committed MPI datatype stored in `dd->MPI_Particle` must be
@@ -5199,12 +5220,12 @@ void dd_init(
  * The function performs the following steps:
  * - Normalizes longitude to the grid convention used by `dd->lon_glob`
  *   (either [-180,180) or [0,360)).
- * - Wraps latitude values outside the physical range [-90,90] across the
- *   poles and shifts longitude by 180° accordingly.
+ * - Reflects latitude once across a pole if outside [-90,90], shifting
+ *   longitude by 180° accordingly. This assumes at most one pole crossing.
  * - Renormalizes longitude again after pole crossing.
  *
  * This ensures that coordinates used for domain-decomposition checks and
- * subdomain index calculations are always mapped consistently to the
+ * subdomain index calculations are mapped consistently for finite coordinates within the supported range to the
  * global grid representation.
  *
  * @param[in]     dd   Pointer to the domain decomposition structure
@@ -5241,7 +5262,7 @@ void dd_normalize_lon_lat(
  * For each transferred particle, the routine copies the particle
  * coordinates (`time`, `lon`, `lat`, `p`) and all particle quantities
  * `q[iq]` into the atmospheric arrays and restores the individual time step
- * and all three `uvwp` components into the cache.
+ * all three `uvwp` components, and `iso_init` into the cache.
  *
  * After all particles have been copied, the total number of
  * atmospheric particles `atm->np` is increased by `npart`.
@@ -5249,7 +5270,7 @@ void dd_normalize_lon_lat(
  * @param[in]     ctl         Pointer to the control structure
  *                            containing the number of quantities `nq`.
  * @param[in,out] cache       Pointer to the cache structure. The
- *                            cached time-step values and `uvwp` are
+ *                            cached time-step values, `uvwp` and `iso_init` are
  *                            restored from @p particles.
  * @param[in]     particles   Buffer containing the particles to be
  *                            appended to the atmospheric state.
@@ -5280,7 +5301,7 @@ void dd_particles2atm(
 
 
 /**
- * @brief Compact and stage non-local particles for domain decomposition transfer.
+ * @brief Stage non-local particles for domain decomposition transfer.
  *
  * This routine scans all local atmospheric particles and moves those
  * that need to be transferred to other MPI ranks to a contiguous region
@@ -5298,7 +5319,8 @@ void dd_particles2atm(
  *   @c q[ctl->qnt_current_subdomain][ip] = -1
  * - The cached time step @c cache->dt[ip] is copied to the new location and
  *   reset to zero at the original position
- * - All three @c cache->uvwp[ip] components are copied to the staged entry
+ * - All three @c cache->uvwp[ip] components and the isosurface initialization
+ *   flag are copied to the staged entry
  *
  * @param[in]     ctl    Pointer to the control structure containing the
  *                       quantity indices @c qnt_target_subdomain and
@@ -5315,8 +5337,9 @@ void dd_particles2atm(
  *
  * @note
  * - The current MPI rank is obtained internally from @c MPI_COMM_WORLD.
- * - This routine performs a compaction operation: valid local particles
- *   remain in [0, atm->np), non-local particles are moved to
+ * - This legacy DD_EXCHANGE_MODE=0 routine does not compact the active
+ *   arrays or change atm->np. Invalidated source slots remain in place
+ *   until a later sorting/compaction operation. Outgoing copies occupy
  *   [atm->np, atm->np + npart).
  * - When compiled with @c _OPENACC, the selection and copy operations
  *   execute on the accelerator using atomic operations for the counter.
@@ -5403,9 +5426,12 @@ void dd_count_outgoing(
  * @param[in]  ncid NetCDF file identifier returned by `nc_open()`.
  *
  * @note
- * - Requires MPI when compiled with `-DMPI`.
+ * - Requires a DD build with MPI. Longitude must be regular; latitude may
+ *   be irregular. Remainder points belong to the last block of each axis.
+ * - Zonal halos are added only when there is more than one zonal subdomain.
+ *   Meridional halos do not wrap at the global latitude boundaries.
  * - The domain decomposition is performed in index space; the global
- *   grid may therefore have irregular spacing (e.g. Gaussian latitudes).
+ *   latitude grid may therefore have irregular spacing (e.g. Gaussian latitudes).
  * - Zonal periodicity is handled by constructing additional boundary
  *   halo hyperslabs with appropriate longitude shifts.
  *
@@ -5438,7 +5464,7 @@ void dd_read_met_nc_grid(
  *
  * The resulting permutation is applied to all particle arrays
  * (`time`, `p`, `lon`, `lat`, and all quantities `q[iq]`) and their
- * persistent particle-specific cache values (`dt` and `uvwp`).
+ * persistent particle-specific cache values (`dt`, `uvwp`, and `iso_init`).
  * Random values in `rs` are regenerated before use; shared cache data
  * remain unchanged.
  *
@@ -5470,6 +5496,7 @@ void dd_read_met_nc_grid(
  *                       other MPI ranks.
  *
  * @note
+ * - Used by the legacy sorted DD exchange path (DD_EXCHANGE_MODE=0).
  * - The current MPI rank is obtained internally from `MPI_COMM_WORLD`.
  * - When compiled with `_OPENACC`, key generation, counting, and
  *   selected data movement may execute on the accelerator.
@@ -5697,7 +5724,9 @@ void get_tropo(
  * values to fit within the specified longitude and latitude
  * arrays. The longitude is wrapped within a 360-degree range, and the
  * latitude is clamped within the valid range defined by the latitude
- * array.
+ * array. Longitude is adjusted by one revolution if necessary after
+ * taking the remainder modulo 360; it is not clamped to a regional grid.
+ * The longitude array must be ascending; latitude may have either ordering.
  *
  * @param[in] lons Pointer to an array of valid longitude values.
  * @param[in] nlon Number of elements in the longitude array.
@@ -5725,7 +5754,8 @@ void intpol_check_lon_lat(
  *
  * This function constrains the given UTM easting and northing values
  * so they remain within the limits defined by the provided x and y
- * coordinate arrays.
+ * coordinate arrays. Both coordinates are in metres; either array ordering
+ * is accepted.
  *
  * @param[in] lons Pointer to an array of valid x/easting values.
  * @param[in] nlon Number of elements in the x/easting array.
@@ -5754,25 +5784,25 @@ void intpol_check_cartesian(
  * This function interpolates meteorological variables to a specified
  * position and time. It calculates the interpolated value based on
  * the values provided at two time steps and performs interpolation in
- * time, longitude, latitude, and altitude dimensions.
+ * time, horizontal coordinates, and a column-dependent vertical coordinate.
  *
  * @param met0 Pointer to the meteorological data at the first time step.
- * @param height0 Array containing heights at the first time step.
+ * @param heights0 Array of native-level vertical coordinates at the first time step.
  * @param array0 Array containing meteorological variable values at the first time step.
  * @param met1 Pointer to the meteorological data at the second time step.
- * @param height1 Array containing heights at the second time step.
+ * @param heights1 Array of native-level vertical coordinates at the second time step.
  * @param array1 Array containing meteorological variable values at the second time step.
  * @param ts Absolute interpolation time [s] on the same time axis as met0 and met1.
  * @param height Vertical coordinate at which to interpolate (e.g., pressure or zeta).
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated variable value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
- * The function first restricts the longitude within the range [0,
- * 360) degrees.  It then calculates the horizontal indices (`ci[0]`
+ * The function first adjusts geographic or projected coordinates to the grid
+ * convention. It then calculates the horizontal indices (`ci[0]`
  * and `ci[1]`) based on the provided longitude and latitude. Next, it
  * locates the vertical indices for each edge of the column based on
  * the provided height.
@@ -5788,8 +5818,10 @@ void intpol_check_cartesian(
  * selected intervals. This is intended primarily to tolerate small boundary
  * excursions from integration, diffusion, or floating-point rounding.
  *
- * @note Ensure that all arrays (`height0`, `array0`, `height1`, `array1`, `ci`, `cw`)
- *       have sufficient memory allocated before calling this function.
+ * @note Ensure that all arrays (`heights0`, `array0`, `heights1`, `array1`, `ci`, `cw`)
+ *       have sufficient memory allocated before calling this function. At least
+ *       three indices and four weights are required. Reuse requires the
+ *       same vertical-coordinate fields and interpolation time.
  *
  * @author Jan Clemens
  */
@@ -5820,13 +5852,13 @@ void intpol_met_4d_zeta(
  *
  * @param met Pointer to the meteorological data.
  * @param array Array containing meteorological variable values.
- * @param p Pressure level at which to interpolate.
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param p Pressure [hPa].
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated variable value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
  * The function first checks the longitude and adjusts it if necessary
  * to ensure it falls within the valid range. It then calculates the
@@ -5841,6 +5873,9 @@ void intpol_met_4d_zeta(
  * Pressures outside the level range are linearly extrapolated using the
  * nearest level interval, primarily to tolerate small boundary excursions.
  *
+ * @note No missing-value fallback is applied; nonfinite inputs can propagate.
+ * @note The horizontal longitude/easting axis must be regular. Geographic
+ * latitude is clamped; UTM coordinates are clamped on both axes.
  * @note Ensure that the `array`, `ci`, and `cw` arrays have sufficient memory allocated
  *       before calling this function.
  *
@@ -5867,12 +5902,12 @@ void intpol_met_space_3d(
  *
  * @param met Pointer to the meteorological data.
  * @param array Array containing meteorological variable values.
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated variable value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
  * The function first checks the longitude and adjusts it if necessary
  * to ensure it falls within the valid range. It then calculates the
@@ -5886,6 +5921,8 @@ void intpol_met_space_3d(
  * of valid and missing data; selecting only finite corners would expand valid
  * regions, for example for a second tropopause or land-sea classifications.
  *
+ * @note The horizontal longitude/easting axis must be regular. Geographic
+ * latitude is clamped; UTM coordinates are clamped on both axes.
  * @note Ensure that the `array`, `ci`, and `cw` arrays have sufficient memory allocated
  *       before calling this function.
  *
@@ -5913,14 +5950,14 @@ void intpol_met_space_2d(
  * @param array0 3D array of meteorological data at time t0.
  * @param met1 Pointer to the meteorological data at time t1.
  * @param array1 3D array of meteorological data at time t1.
- * @param ts Time stamp at which to interpolate.
- * @param p Pressure level at which to interpolate.
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param ts Model time [s since 2000-01-01 00:00 UTC].
+ * @param p Pressure [hPa].
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
  * The function first performs spatial interpolation for both time
  * instances (t0 and t1) using the `intpol_met_space_3d` function. It
@@ -5932,6 +5969,11 @@ void intpol_met_space_2d(
  * Times outside the two meteorological timestamps are linearly extrapolated,
  * primarily to tolerate small boundary excursions.
  *
+ * @note Both snapshots must have matching grids and distinct, ordered times.
+ * Spatial indices and weights calculated for met0 are reused for met1.
+ * @note No missing-value fallback is applied; nonfinite inputs can propagate.
+ * @note The horizontal longitude/easting axis must be regular. Geographic
+ * latitude is clamped; UTM coordinates are clamped on both axes.
  * @note Ensure that the `ci` and `cw` arrays have sufficient memory allocated
  *       before calling this function.
  *
@@ -5963,27 +6005,31 @@ void intpol_met_time_3d(
  * @param array0 2D array of meteorological data at time t0.
  * @param met1 Pointer to the meteorological data at time t1.
  * @param array1 2D array of meteorological data at time t1.
- * @param ts Time stamp at which to interpolate.
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param ts Model time [s since 2000-01-01 00:00 UTC].
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
  * The function first performs spatial interpolation for both time
  * instances (t0 and t1) using the `intpol_met_space_2d` function. It
  * then calculates the weighting factor `wt` based on the time stamp
  * `ts`. Finally, it performs temporal interpolation using the
  * interpolated values at t0 and t1 along with the weighting factor to
- * compute the final interpolated value stored in `var`.  If one of
- * the interpolated values is not finite, it selects the valid value
- * based on the weighting factor `wt`.
+ * compute the final interpolated value stored in `var`.  If either
+ * spatial value is nonfinite, the value from the nearer timestamp is
+ * returned, even if it is nonfinite (ties select met0).
  *
  * When both spatial values are finite, times outside the two meteorological
  * timestamps are linearly extrapolated, primarily to tolerate small boundary
  * excursions.
  *
+ * @note Both snapshots must have matching grids and distinct, ordered times.
+ * Spatial indices and weights calculated for met0 are reused for met1.
+ * @note The horizontal longitude/easting axis must be regular. Geographic
+ * latitude is clamped; UTM coordinates are clamped on both axes.
  * @note Ensure that the `ci` and `cw` arrays have sufficient memory allocated
  *       before calling this function.
  *
@@ -6007,9 +6053,11 @@ void intpol_met_time_2d(
  *
  * This function performs interpolation of tropopause data at a given
  * latitude, longitude, and time.  The interpolation can be performed
- * using either linear interpolation or nearest neighbor
- * interpolation.  The standard deviation of the data points used in
- * the interpolation is also computed.
+ * using trilinear interpolation only when method is 1 and all eight
+ * neighboring samples are finite; otherwise nearest-neighbor sampling
+ * is used, even if the selected sample is nonfinite. The population
+ * standard deviation is computed from all finite neighboring samples,
+ * independently of the interpolation method (zero if none are finite).
  *
  * @param time0 Time corresponding to the first data array `array0`.
  * @param array0 A 2D array of tropopause data at `time0`. The dimensions are `EX` by `EY`.
@@ -6022,7 +6070,7 @@ void intpol_met_time_2d(
  * @param time The specific time at which to interpolate the data.
  * @param lon The specific longitude at which to interpolate the data.
  * @param lat The specific latitude at which to interpolate the data.
- * @param method Interpolation method: `1` for linear interpolation, otherwise nearest neighbor interpolation is used.
+ * @param method Interpolation method: `1` for linear interpolation if all samples are finite, otherwise nearest neighbor.
  * @param var Pointer to the variable where the interpolated value will be stored.
  * @param sigma Pointer to the variable where the standard deviation of the data points will be stored.
  *
@@ -6062,7 +6110,7 @@ void intpol_tropo_3d(
  * components, including year, month, day, hour, minute, and
  * second. It also calculates the fractional part of the seconds.
  *
- * @param jsec Julian seconds to convert.
+ * @param jsec Seconds since 2000-01-01 00:00 UTC.
  * @param year Pointer to store the year.
  * @param mon Pointer to store the month.
  * @param day Pointer to store the day.
@@ -6097,19 +6145,19 @@ void jsec2time(
  * This function calculates the kernel weight based on altitude and
  * given kernel data. It takes arrays of altitudes (`kz`) and
  * corresponding weights (`kw`), the number of data points (`nk`), and
- * the current altitude (`p`) as input.
+ * the current pressure (`p`) as input.
  *
- * @param kz Array of altitudes.
+ * @param kz Array of strictly increasing pressure altitudes [km].
  * @param kw Array of corresponding weights.
  * @param nk Number of data points.
- * @param p Current altitude.
+ * @param p Pressure [hPa].
  * @return The calculated kernel weight.
  *
  * If the number of data points is less than 2 (`nk < 2`), the
  * function returns a default weight of 1.0.
  *
  * The function first computes the altitude `z` based on the current
- * altitude `p`.  Then it checks whether `z` is outside the range of
+ * pressure `p` using Z(p).  Then it checks whether `z` is outside the range of
  * altitudes in the kernel data.  If so, it returns the corresponding
  * weight at the nearest altitude boundary.  Otherwise, it
  * interpolates linearly between the two closest altitudes in the
@@ -6146,7 +6194,7 @@ double kernel_weight(
  * - \f$ T \f$ is the temperature in Kelvin.
  * - \f$ L_v \f$ is the latent heat of vaporization.
  * - \f$ r = \frac{{S_h(h_2o)}}{{1 - S_h(h_2o)}} \f$ is a term based on the water vapor mixing ratio.
- * - \f$ S_h(h_2o) \f$ is the saturation vapor pressure relative to the pressure at saturation.
+ * - \f$ S_h(h_2o) \f$ is the specific humidity approximation computed by SH(h2o).
  * - \f$ C_{pd} \f$ is the specific heat of dry air at constant pressure.
  * - \f$ \epsilon \f$ is the ratio of the gas constants for dry air and water vapor.
  *
@@ -6204,10 +6252,9 @@ void level_definitions(
  * @param xx Pointer to the sorted array.
  * @param n Size of the array.
  * @param x Value to be located.
- * @return Index of the interval containing the value `x`.
+ * @return Lower array index of the bracketing interval, in [0, n-2].
  *
- * The function assumes that the array `xx` is sorted in ascending
- * order.  It returns the index of the interval where the value `x` is
+ * The function assumes that the array `xx` is strictly monotonic (ascending or descending), with at least two elements.  It returns the index of the interval where the value `x` is
  * located.  If the value `x` is outside the range of the array, the
  * function returns the index of the closest interval.
  *
@@ -6222,17 +6269,18 @@ int locate_irr(
  * @brief Locate the index of the interval containing a given value in an irregularly spaced array.
  *
  * This function performs a binary search to locate the interval in the array `xx` such that 
- * `xx[ig] <= x < xx[ig + 1]`. If the value `x` lies within the interval specified by the initial 
+ * `xx[ig] <= x < xx[ig + 1]` for ascending arrays, or
+ * `xx[ig] >= x > xx[ig + 1]` for descending arrays. If the value `x` lies within the interval specified by the initial 
  * guess index `ig`, the function returns `ig`. Otherwise, it searches the array to find the correct interval.
  *
  * @param xx Pointer to the array of floats representing the irregularly spaced intervals. 
  *           The array must be of size `n`.
  * @param n The number of elements in the array `xx`.
  * @param x The value to locate within the intervals of the array `xx`.
- * @param ig The initial guess index. If the interval `[xx[ig], xx[ig+1])` contains `x`, 
+ * @param ig The initial guess index in [0, n-2]. If the guessed interval contains `x`, 
  *           the function returns `ig` directly.
  * 
- * @return The index `i` such that `xx[i] <= x < xx[i + 1]`. If `x` is out of bounds, 
+ * @return The lower array index of the bracketing interval (ascending or descending). If `x` is out of bounds, 
  *         it returns the index of the closest interval.
  *
  * @note The function assumes that the array `xx` contains at least two elements.
@@ -6262,7 +6310,7 @@ int locate_irr_float(
  * @return Index of the interval containing the value `x`.
  *
  * The function assumes that the array `xx` represents a regular grid
- * with equally spaced points.  It calculates the index of the
+ * with at least two equally spaced, strictly monotonic points.  It calculates the index of the
  * interval where the value `x` is located based on the spacing
  * between grid points.  If the value `x` is outside the range of the
  * grid, the function returns the index of the closest interval.
@@ -6275,7 +6323,7 @@ int locate_reg(
   const double x);
 
 /**
- * @brief Locate the four vertical indizes of a box for a given height value.
+ * @brief Locate the four vertical indices of a box for a given vertical coordinate value.
  *
  * This function locates the vertical indices corresponding to a given
  * height in a 3D irregular grid.  It calculates the indices based on
@@ -6285,8 +6333,9 @@ int locate_reg(
  * @param np Size of the profile (number of data points).
  * @param lon_ap_ind Index of the longitude.
  * @param lat_ap_ind Index of the latitude.
- * @param alt_ap Height value.
- * @param ind Pointer to an array to store the resulting indices.
+ * @param alt_ap Vertical coordinate value in the same units as profiles.
+ * @param ind Output array of four bracketing indices in corner order (x,y),
+ *           (x+1,y), (x,y+1), (x+1,y+1).
  *
  * The function calculates the indices corresponding to the specified
  * height in the 3D irregular grid. It stores the resulting indices
@@ -6386,12 +6435,15 @@ void module_advect_init(
  *
  * The function updates properties such as mass and volume mixing
  * ratio if the corresponding flags are set. It retrieves volume
- * mixing ratio values for various trace gases (e.g., CFC-10, CFC-11,
+ * mixing ratio values for various trace gases (e.g., CFC-10, CFC-11, CFC-12,
  * N2O, SF6) from climatological time series data and updates the
  * particle properties accordingly. Additionally, it resets `aoa` to the
  * current particle time [s since 2000-01-01 00:00 UTC]. Elapsed age is
  * observation time minus this reference timestamp.
  *
+ *
+ * Only particles with nonzero individual timesteps participate. Prescribed
+ * mass and VMR may include a linear trend in absolute model time.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param clim Pointer to the climatological data structure containing time series data.
@@ -6420,8 +6472,10 @@ void module_bound_cond(
  * temperature fields and computes volume mixing ratios, storing them in the
  * specified tracer quantity (e.g., `ctl->qnt_Cx`).
  *
- * If the molar mass is undefined or required quantity indices are missing,
- * the function exits early.
+ * Missing mass or Cx quantity indices cause an early return. A nonpositive
+ * molar mass or a projected meteorological grid causes a fatal error.
+ * Aggregation is rank-local; particles excluded by the time window, grid,
+ * timestep or ensemble selection retain their previous Cx value.
  *
  * Parallelization is supported via OpenMP or OpenACC.
  *
@@ -6478,9 +6532,9 @@ void module_chem_grid(
  * @param atm   Pointer to the air parcel data structure.
  * 
  * @details
- * The function uses OpenMP for parallel processing, iterating over
- * each point in the atmosphere (atm->np) to initialize chemical
- * species concentrations.  It performs the following steps:
+ * The function uses OpenMP or OpenACC and initializes all particles,
+ * including those with zero individual timestep. Climatologies use the
+ * configured geographic reference latitude for UTM grids.  It performs the following steps:
  * - Interpolates H2O and O3 data from meteorological input if the
  *   respective quantity flags (ctl->qnt_Ch2o and ctl->qnt_Co3) are set.
  * - Sets the concentrations of OH, HO2, H2O2, and O1D using
@@ -6500,6 +6554,9 @@ void module_chem_init(
  * @brief Performs convective mixing of atmospheric particles.
  *
  * Randomly redistributes particle pressure within a PBL or CAPE/EL column.
+ * Draws uniformly between the endpoint p/T values and maps the draw linearly
+ * back to pressure, which is equivalent to uniform pressure sampling for
+ * distinct endpoint p/T values. Persistent turbulent velocities are not reset.
  * A positive CIN threshold additionally limits ECP to columns with CIN at
  * or below that threshold. ECP requires a finite EL pressure above the
  * surface; PBL-only redistribution does not require EL. Particles with
@@ -6592,6 +6649,12 @@ void module_dd(
  * volume mixing ratio is updated. Loss rates can also be updated
  * based on the decay process.
  *
+ *
+ * The lifetime, not the decay rate, is linearly blended using the
+ * climatological tropopause weight. The exponential uses the signed particle
+ * timestep, so backward steps mathematically reverse the loss. Both mass and
+ * VMR are updated if present; mass-loss and loss-rate diagnostics are updated
+ * only when mass is available.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param clim Pointer to the climate data structure containing atmospheric data.
@@ -6624,6 +6687,9 @@ void module_decay(
  * wind fluctuations. Finally, it updates the particle positions based
  * on the calculated wind fluctuations.
  *
+ *
+ * The stochastic correlation uses the absolute particle timestep; displacement
+ * uses the signed timestep. Persistent wind perturbations in cache are updated.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param met0 Pointer to the meteorological data structure at the current time step.
@@ -6631,7 +6697,8 @@ void module_decay(
  * @param atm Pointer to the atmospheric data structure containing particle information.
  *
  * @note Control parameters `TURB_MESOX` and `TURB_MESOZ` define the 
- * subgrid-scale variability as a fraction of the grid-scale variance. 
+ * subgrid-scale velocity standard deviations as a fraction of the local
+ * grid-scale standard deviations (16 values from two meteorological snapshots). 
  * Stohl et al. (2005) recommend a default value of 0.16 for both 
  * parameters, providing a standard approach for turbulence representation. 
  * However, recent findings by Bakels et al. (2024) suggest disabling this 
@@ -6657,6 +6724,10 @@ void module_diff_meso(
  * on random fluctuations and boundary layer physics. This module adapts
  * the approach of Ryall and Maryon (1998) and Stohl et al. (2005).
  *
+ *
+ * Invalid PBL layers and pathological turbulence states are skipped. Vertical
+ * motion is reflected at the surface and PBL top; persistent turbulent
+ * velocities are cleared for active particles above the PBL.
  * @param ctl    Pointer to the control structure containing model settings.
  * @param cache  Pointer to the cache structure for temporary data and random numbers.
  * @param met0   Pointer to the meteorological data structure for the current timestep.
@@ -6664,9 +6735,9 @@ void module_diff_meso(
  * @param atm    Pointer to the atmospheric data structure containing particle states.
  *
  * The function:
- * - Allocates memory for random numbers and generates them using `module_rng`.
+ * - Generates random numbers in the existing cache using module_rng().
  * - Loops over all particles to compute their behavior within the boundary layer.
- * - Handles both stable/neutral and unstable conditions based on the surface sensible heat flux.
+ * - Distinguishes neutral, unstable and stable regimes using the Monin-Obukhov length.
  * - Calculates turbulent velocity variances (`sig_u`, `sig_w`), their vertical derivatives, 
  *   and Lagrangian timescales (`tau_u`, `tau_w`).
  * - Updates particle velocity perturbations and positions using turbulent diffusion equations.
@@ -6707,12 +6778,16 @@ void module_diff_pbl(
  *
  * @details
  * The function performs the following operations:
- * - Allocates temporary arrays for random number generation.
- * - Generates random numbers for simulating diffusion effects.
+ * * - Generates random numbers for simulating diffusion effects.
  * - Loops over atmospheric particles to compute and apply:
  *   - Horizontal turbulent diffusion, based on prescribed diffusivity values.
  *   - Vertical turbulent diffusion, using vertical diffusivity values.
- * - Cleans up allocated resources after processing.
+ *
+ * Random draws use the existing cache. The displacement uses the absolute
+ * particle timestep; vertical diffusion includes a well-mixed drift from
+ * a centered finite difference of vertical diffusivity. With Hanna PBL
+ * diffusion enabled, particles starting above the PBL are reflected at its
+ * top and the model top when a trial vertical displacement crosses a boundary.
  *
  * Turbulent diffusivity parameters are derived from control inputs and weighted 
  * based on atmospheric layer influences (PBL, troposphere, stratosphere).
@@ -6762,6 +6837,11 @@ void module_diff_turb(
  * timesteps mathematically reverse the loss. Invalid local surface pressure
  * leaves the particle unchanged.
  *
+ *
+ * The surface-layer pressure threshold is ps * exp(-DRY_DEPO_DZ / (1000 * H0)),
+ * using the model's pressure-altitude relation. Mass-loss and loss-rate diagnostics
+ * are updated only if the mass quantity is configured.
+ *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param met0 Pointer to the meteorological data structure at the current time step.
@@ -6785,6 +6865,12 @@ void module_dry_depo(
  * climatology, SO2 solubility and dissociation, and liquid cloud and
  * rain water. H2O2 itself is not updated.
  *
+ *
+ * Only geographic grids are supported. The Cx correction is applied only
+ * for SO2 or unspecified SPECIES. Invalid meteorological or chemical inputs
+ * and nonfinite exponential factors leave the particle unchanged. The loss
+ * uses the signed particle timestep.
+ *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param clim Pointer to the climatological data structure.
@@ -6802,8 +6888,8 @@ void module_dry_depo(
  *       k(T) = k(298.15 K) exp[-E/R (1/T - 1/298.15 K)].
  * @note If the particle has a quantity flag for either mass (ctl->qnt_m) or volume mixing
  *       ratio (ctl->qnt_vmr), the function updates the quantity based on the exponential decay.
- * @note If the particle has a loss rate quantity flag (ctl->qnt_loss_rate), the function
- *       accumulates the reaction rate coefficient to quantify the loss rate.
+ * @note If both mass and loss-rate quantities are configured, the function
+ *       accumulates the reaction rate coefficient in the loss-rate diagnostic.
  *
  * @author Mingzhao Liu
  */
@@ -6855,6 +6941,12 @@ void module_isosurf_init(
  * potential temperature according to the specified isosurface mode in
  * the control structure.
  *
+ *
+ * Mode 2 restores pressure using the stored p/T ratio and locally interpolated
+ * temperature; mode 3 restores pressure from stored potential temperature.
+ * Both skip uninitialized particles. Mode 4 linearly interpolates the shared
+ * balloon pressure series, holding endpoint values outside its time range.
+ * The module does not require a nonzero particle timestep.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param met0 Pointer to the meteorological data structure at the current time step.
@@ -6878,7 +6970,8 @@ void module_isosurf(
  * PreProcessor (KPP) integration scheme for atmospheric particles. It
  * loops over each particle in the atmospheric data structure and
  * integrates chemical reactions over a specified time step using the
- * KPP algorithm.
+ * Rodas3 Rosenbrock solver, with scalar relative tolerance 1e-3 and
+ * absolute tolerance 1.0 in the solver's concentration units.
  *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
@@ -6893,7 +6986,8 @@ void module_isosurf(
  *       release within the KPP interval.
  * @note KPP initialization converts mixing ratios to molecular number densities.
  *       Results are written back only after a successful solver step with a
- *       finite, nonnegative SO2 concentration.
+ *       finite, nonnegative SO2 concentration and finite values for all
+ *       integrated species.
  *
  * @author Mingzhao Liu
  */
@@ -6942,6 +7036,11 @@ void module_meteo(
  * with nonzero individual time steps participate. Geographic mixing
  * boxes are evaluated locally on each MPI rank.
  *
+ *
+ * Mixing is evaluated separately per ensemble when ensembles are enabled.
+ * The relaxation fraction uses the configured mixing interval (or DT_MOD),
+ * not the individual timestep. The tropospheric and stratospheric inverse
+ * timescales are blended using the climatological tropopause weight.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure containing individual time steps.
  * @param clim Pointer to the climate data structure containing climatological data.
@@ -7013,6 +7112,15 @@ void module_mixing_help(
  * configured and `SPECIES` is SO2 or unspecified; it is not used for an
  * explicitly selected different species.
  *
+ *
+ * OH_CHEM_REACTION selects a constant rate coefficient (1), an Arrhenius
+ * bimolecular coefficient (2), or a pressure-dependent termolecular falloff
+ * coefficient (3). The pseudo-first-order rate is the coefficient times OH
+ * mole fraction, molecular number density and the optional plume correction.
+ * Loss uses the signed particle timestep; mass-loss and loss-rate diagnostics
+ * require the mass quantity. Invalid rates or nonfinite exponential factors
+ * leave the particle unchanged.
+ *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param clim Pointer to the climate data structure containing climatological data.
@@ -7061,8 +7169,12 @@ void module_oh_chem(
  * @param reflect Select reflection (1) or clamping (0) at vertical boundaries.
  *
  * @note The function initializes a timer to measure the execution time of the position update process.
- * @note Position and pressure updates are performed for each particle using linear interpolation.
- * @note Longitude and latitude are adjusted to ensure they remain within valid ranges.
+ * @note Only particles with nonzero individual timesteps are processed.
+ * Geographic coordinates are normalized across the poles and into [-180,180)
+ * longitude; UTM coordinates are clamped to the meteorological grid.
+ * Vertical reflection is in log-pressure height: p becomes p_boundary squared
+ * divided by p. The surface check is performed only for p > 300 hPa and
+ * when the model-top correction was not applied.
  *
  * @author Lars Hoffmann
  */
@@ -7115,10 +7227,15 @@ void module_rng_init(
  *
  * @note The function selects the appropriate random number generator based on the specified method and 
  * the random number generator type defined in the control structure (ctl->rng_type).
- * @note For uniform distribution, the generated random numbers are in the range [0, 1).
- * @note For normal distribution, the Box-Muller transform is used to generate pairs of random numbers 
- * and transform them into a normal distribution.
- * @note If cuRAND is not available (CURAND macro not defined), the function returns an error message.
+ * @note Uniform endpoint conventions depend on the backend: GSL uses [0,1),
+ * Squares may include either endpoint, and cuRAND uses (0,1]. GSL uses
+ * the Ziggurat algorithm for normal draws; Squares uses Box-Muller pairs.
+ * @note The output buffer must accommodate backend padding: Squares writes
+ * n+1 values; cuRAND writes at least four values for uniform or positive
+ * normal counts and rounds positive normal counts up to an even number.
+ * In OpenACC builds, GSL draws are copied to the device; Squares and cuRAND
+ * generate directly on the device.
+ * @note Requesting cuRAND without CURAND support causes a fatal error.
  *
  * @author Lars Hoffmann
  */
@@ -7156,6 +7273,11 @@ void module_rng(
  * The update is performed only if the corresponding tracer index in
  * the control structure is non-negative.
  *
+ *
+ * Existing Pb-210 is decayed first. The simplified daughter source adds the
+ * lost Rn-222 activity multiplied by the ratio of Pb-210 to Rn-222 decay
+ * constants, neglecting decay of the newly produced daughter during the step.
+ *
  * @param[in]  ctl   Control structure containing tracer indices.
  * @param[in]  cache Cache structure providing particle timesteps.
  * @param[in,out] atm Atmospheric state containing particle tracer fields
@@ -7181,6 +7303,11 @@ void module_radio_decay(
  *
  * @note This module requires a latitude/longitude meteorological grid and is
  * not currently supported with domain decomposition (DD).
+ *
+ *
+ * Airborne activity is reduced even outside the deposition output grid;
+ * removed activity is accumulated only within that grid. Invalid wet rates
+ * are treated as zero independently of dry deposition.
  *
  * @param[in] ctl Control parameters, quantity indices, and deposition grid.
  * @param[in] cache Per-particle model timesteps.
@@ -7217,7 +7344,8 @@ void module_radio_depo(
  * @note The sedimentation velocity is calculated using the `sedi` function, which takes atmospheric pressure, 
  * temperature, particle radius, and particle density as inputs.
  * @note The pressure change for each particle is calculated based on the sedimentation velocity and the 
- * specified time step using the `DZ2DP` function.
+ * signed individual timestep using the DZ2DP() macro. Particles with
+ * zero individual timestep are skipped.
  *
  * @author Lars Hoffmann
  */
@@ -7263,7 +7391,7 @@ void sort_array(
  * isosurface initialization state is reordered as well; shared balloon data
  * are not modified.
  *
- * @param[in,out] cache  Cache containing the wind perturbations to reorder.
+ * @param[in,out] cache  Cache containing wind perturbations and isosurface initialization flags to reorder.
  * @param[in]     perm   Source index for each of the @p np destination particles.
  * @param[out]    tmp    Temporary buffer with room for at least @p np doubles.
  * @param[in]     np     Number of destination particles to reorder.
@@ -7326,6 +7454,11 @@ void module_sort(
  * for each air parcel accordingly and checks for horizontal boundary
  * conditions of local meteorological data.
  *
+ *
+ * Eligible particles receive the signed difference t - particle time; all
+ * others receive zero. Without DD, particles on or outside a local grid
+ * boundary are disabled. With DD enabled, particles marked with subdomain
+ * index -1 are disabled instead.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param met0 Pointer to the initial meteorological data structure.
@@ -7357,6 +7490,10 @@ void module_timesteps(
  * simulation direction. Additionally, it checks the time interval and
  * adjusts the start time accordingly for rounding purposes.
  *
+ *
+ * If T_STOP is unspecified, the opposite extreme of particle times is used.
+ * A nonpositive duration in the integration direction is rejected before
+ * rounding the start time down (forward) or up (backward) to a multiple of DT_MOD.
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param atm Pointer to the atmospheric data structure containing air parcel information.
  *
@@ -7379,6 +7516,12 @@ void module_timesteps_init(
  * change in tracer concentrations over time based on reaction rates
  * and environmental factors such as temperature, ozone concentration,
  * solar zenith angle, and O(1D) volume mixing ratio.
+ *
+ *
+ * Only geographic grids are supported. Each configured tracer mole fraction
+ * is multiplied by the exponential of minus the signed timestep times the sum
+ * of its photolysis and O(1D) reaction rates. Invalid rates leave the corresponding
+ * tracer unchanged. No reaction products are accumulated.
  *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
@@ -7421,6 +7564,11 @@ void module_tracer_chem(
  * coefficients are used to calculate the exponential decay of mass or
  * volume mixing ratio over time due to wet deposition.
  *
+ *
+ * Particles at or above cloud top and precipitation rates below 0.01 mm/h
+ * are excluded. Invalid temperatures and scavenging coefficients are skipped.
+ * Mass-loss and loss-rate diagnostics require the mass quantity.
+ *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param met0 Pointer to the initial meteorological data structure.
@@ -7456,34 +7604,30 @@ void module_wet_depo(
 /**
  * @brief Allocates and initializes memory resources for MPTRAC.
  *
- * This function handles memory allocation for various data structures
- * and sets up GPU resources if available. It also creates the
- * necessary data regions on GPUs for OpenACC-enabled execution. Each
- * output parameter is optional; pass NULL for structures that are not
- * needed.
+ * Allocates zero-initialized host structures using calloc. Each argument
+ * is an optional pointer to a pointer; pass NULL to omit a structure.
+ * In OpenACC builds, the routine initializes the GPU and creates device
+ * storage for each requested structure (dd only in DD builds). Device
+ * storage is not initialized from the host at allocation time.
  *
- * @param[out] ctl Pointer to the control structure (ctl_t).
- * @param[out] cache Pointer to the cache structure (cache_t).
- * @param[out] clim Pointer to the climatology structure (clim_t).
- * @param[out] met0 Pointer to the first meteorology structure (met_t).
- * @param[out] met1 Pointer to the second meteorology structure (met_t).
- * @param[out] atm Pointer to the atmospheric structure (atm_t).
- * @param[out] depo Pointer to the radionuclide ground-inventory structure (depo_t).
- * @param[out] dd  pointer to an `dd_t` structure containing MPI information, including rank and neighbours.
+ * @param[out] ctl Address of the pointer receiving the control structure (ctl_t).
+ * @param[out] cache Address of the pointer receiving the cache structure (cache_t).
+ * @param[out] clim Address of the pointer receiving the climatology structure (clim_t).
+ * @param[out] met0 Address of the pointer receiving the first meteorology structure (met_t).
+ * @param[out] met1 Address of the pointer receiving the second meteorology structure (met_t).
+ * @param[out] atm Address of the pointer receiving the atmospheric structure (atm_t).
+ * @param[out] depo Address of the pointer receiving the radionuclide ground-inventory structure (depo_t).
+ * @param[out] dd Address of the pointer receiving the domain decomposition structure (dd_t).
  *
  * @note This function uses OpenACC for GPU initialization and memory
  *       management. If OpenACC is not enabled, the GPU-specific code
  *       is ignored.
  *
- * @pre The function requires an environment supporting OpenACC for
- *      GPU operations. MPI support is optional but assumed if
- *      compiled with MPI.
- *
- * @post Allocated structures are ready for use, and data regions on
- *       GPUs are initialized if OpenACC is enabled.
- *
- * @throws Runtime error if no GPU devices are available when OpenACC
- *         is enabled.
+ * @post Host storage is allocated and zero-initialized; in DD builds the
+ *       MPI particle datatype is initially MPI_DATATYPE_NULL. Device data
+ *       must be synchronized after host initialization and before use.
+ * @warning Allocation failure or absence of an NVIDIA GPU in an OpenACC
+ *          build causes a fatal error.
  *
  * @author Lars Hoffmann
  */
@@ -7502,7 +7646,11 @@ void mptrac_alloc(
  *
  * This function releases the memory allocated for various data
  * structures and deletes any associated data regions on GPUs if
- * OpenACC is enabled. Every argument may be NULL.
+ * OpenACC is enabled. Every argument may be NULL. Device data are deleted
+ * without copying results back; explicitly synchronize required results first.
+ * DD cleanup frees the committed particle datatype, if present, and releases
+ * process-wide node-mapping statistics. Call before MPI_Finalize() when DD
+ * resources have been initialized.
  *
  * @param[in] ctl Pointer to the control structure (ctl_t) to be freed.
  * @param[in] cache Pointer to the cache structure (cache_t) to be freed.
@@ -7519,8 +7667,8 @@ void mptrac_alloc(
  * @pre Non-NULL input pointers must have been returned through the
  *      corresponding argument of mptrac_alloc().
  *
- * @post All input pointers are freed, and the associated data regions
- *       on GPUs are deleted if OpenACC is enabled.
+ * @post Non-NULL structures are freed and their device allocations deleted.
+ *       The caller's pointer variables are not set to NULL.
  *
  * @warning Ensure that the input pointers are not used after calling
  *          this function as they will be invalidated.
@@ -7544,7 +7692,11 @@ void mptrac_free(
  * and updates the provided pointers to the met0 and met1 structures
  * accordingly. It handles both the initialization and subsequent
  * updates of the meteorological data based on the direction of time
- * integration.
+ * integration. Both buffers must already be allocated. The routine may
+ * exchange their pointers; met0 is always earlier than met1. Calls at
+ * T_START reload both snapshots, while subsequent calls outside the loaded
+ * time interval replace one snapshot. Updated snapshots are transferred
+ * to the device in OpenACC builds.
  *
  * @param ctl Pointer to the control structure containing configuration settings.
  * @param clim Pointer to the climate structure.
@@ -7557,14 +7709,18 @@ void mptrac_free(
  * - Initializes meteorological data on the first call or when the simulation restarts.
  * - Reads new meteorological data when advancing forward or backward in time.
  * - Swaps pointers to manage double buffering of the meteorological data.
- * - Performs caching to optimize subsequent data retrieval.
- * - Ensures consistency of the meteorological grids.
+ * - Optionally prefetches the next file into the operating system file cache
+ *   using MET_CACHE.
+ * - Checks strictly ordered timestamps, matching coordinate types and grid
+ *   dimensions, coordinate differences within 0.001, and matching native
+ *   level counts when required.
  *
- * @note This function utilizes GPU acceleration with OpenACC directives if enabled.
+ * @note Initialization state is process-wide (static); independent concurrent
+ *       model instances are not supported by this routine.
  * @note Ensure that `ctl`, `clim`, `met0`, and `met1` are properly initialized before calling this function.
  *
  * @see get_met_filename
- * @see read_met
+ * @see mptrac_read_met()
  * @see SELECT_TIMER
  * @see LOG
  * @see ERRMSG
@@ -7585,18 +7741,23 @@ void mptrac_get_met(
  *
  * This function sets up the necessary components and subsystems for the MPTRAC 
  * module, including timesteps, random number generation, and GPU memory updates.
+ * Call after reading control, climatology and initial particle data on the
+ * host. Zeta advection requires identical initial particle times. For
+ * isosurface modes 2 and 3, per-particle initialization flags are reset.
+ * The routine does not load meteorological snapshots or initialize DD.
  *
  * @param ctl   Pointer to the control structure containing configuration and state information.
  * @param cache Pointer to the cache structure used for data storage and retrieval.
  * @param clim  Pointer to the climatology structure containing climate-related data.
  * @param atm   Pointer to the atmospheric structure containing atmospheric state data.
- * @param depo  Pointer to inventories allocated and zero-initialized by mptrac_alloc().
- * @param ntask Number of tasks or threads to initialize for the random number generator.
+ * @param depo Pointer to ground inventories initialized by the caller (normally
+ *             zero-initialized by mptrac_alloc()). Existing inventories are not reset.
+ * @param ntask Task identifier used to seed random number streams (not a task count).
  *
  * The function performs the following operations:
  * - Initializes the timesteps using the `module_timesteps_init` function.
  * - Initializes the random number generator using the `module_rng_init` function.
- * - Updates GPU memory using the `mptrac_update_device` function.
+ * - Transfers control, cache, climatology, particles and ground inventories to the device.
  *
  * @author Lars Hoffmann
  */
@@ -7619,11 +7780,13 @@ void mptrac_init(
  * @param filename The name of the file containing the atmospheric data.
  * @param ctl      A pointer to the control structure (`ctl_t`) that specifies the type of data.
  * @param atm      A pointer to the atmospheric structure (`atm_t`) that will be populated with the data.
- * @return         Returns 1 on success, and 0 on failure.
+ * @return         Returns 1 on success or 0 if the reader cannot open the input file.
+ * Unsupported formats, empty particle sets and required-data errors are fatal.
  *
  * This function performs the following steps:
  * - Sets a timer for performance measurement.
- * - Initializes the atmospheric structure.
+ * - Resets atm->np to zero before reading into host storage; other fields
+ * are not globally cleared. Device synchronization is the caller's responsibility.
  * - Logs the file being read.
  * - Reads data from the file based on the specified type (`ctl->atm_type`):
  *   - `0` for ASCII data
@@ -7655,7 +7818,11 @@ int mptrac_read_atm(
  * specified control settings and stores the data in the provided
  * `clim_t` structure. It handles initialization of tropopause
  * climatology, photolysis rates, and multiple gas species'
- * climatologies and time series.
+ * climatologies and time series. Configured filenames beginning with a
+ * hyphen disable the corresponding read. Activated OH and H2O2 chemistry
+ * require valid zonal-mean climatologies; enabled long-lived tracer chemistry
+ * for a configured reactive tracer requires photolysis and O(1D) data.
+ * Reads and validation operate on host storage.
  *
  * @param ctl   A pointer to the control structure (`ctl_t`) that specifies file names and parameters for climatology data.
  * @param clim  A pointer to the climatology structure (`clim_t`) that will be populated with the data.
@@ -7722,7 +7889,7 @@ void mptrac_read_ctl(
  * @brief Reads meteorological data from a file, supporting multiple formats and MPI broadcasting.
  *
  * This function reads meteorological data from a file specified by the `filename` parameter. It supports 
- * both NetCDF and binary formats based on the `met_type` field in the `ctl_t` structure. The function can 
+ * NetCDF, binary and optionally GRIB formats based on the `met_type` field in the `ctl_t` structure. The function can 
  * also handle parallel processing with MPI, broadcasting the data across ranks if required by the 
  * configuration.
  *
@@ -7735,7 +7902,16 @@ void mptrac_read_ctl(
  * @param met A pointer to a `met_t` structure that will store the meteorological data read from the file.
  * @param dd A pointer to an `dd_t` structure containing MPI information, including rank and neighbours.
  *
- * @return Returns an integer, where 1 indicates success.
+ * @return Returns 1 on success or 0 on file-open failure on the reading rank.
+ * Unsupported formats and invalid grid coordinates cause fatal errors.
+ *
+ * @note NetCDF and GRIB inputs undergo meteorological preprocessing;
+ * binary inputs are treated as already processed. Geographic longitude
+ * must be strictly increasing, latitude finite and within geographic bounds
+ * where applicable, and pressure finite and strictly descending. Input PV
+ * is retained if supplied by the NetCDF reader. With MPI sharing enabled,
+ * rank zero reads and broadcasts the complete met_t structure; all ranks
+ * must participate. This routine writes host storage, not device storage.
  *
  * @note
  * - The function logs the action of reading meteorological data, including the file name.
@@ -7763,16 +7939,26 @@ int mptrac_read_met(
  * applying advection, diffusion, convection, and other processes such as 
  * sedimentation, chemistry, and deposition. Each process is conditionally 
  * executed based on the control settings provided in the `ctl` structure.
+ * The caller must initialize the model and provide meteorological snapshots
+ * bracketing the step; in OpenACC builds the device copies must be current.
+ * The first call at T_START initializes isosurface, advection and chemistry
+ * state. Subsequent calls advance eligible particles to the supplied target
+ * time. Transport and final position checks precede DD exchange; meteorological
+ * diagnostics and the first boundary-condition application precede loss,
+ * mixing, chemistry and deposition modules. Boundary conditions are applied
+ * again at the end. Output is a separate call to mptrac_write_output().
  *
  * @param ctl   Pointer to the control structure containing model parameters and settings.
  * @param cache Pointer to the cache structure used for intermediate calculations.
  * @param clim  Pointer to the climatology structure containing climatological data.
- * @param met0  Pointer to the current meteorological data structure.
- * @param met1  Pointer to the next meteorological data structure.
+ * @param met0  Address of the pointer to the earlier meteorological snapshot.
+ * @param met1  Address of the pointer to the later meteorological snapshot.
  * @param atm   Pointer to the atmosphere structure containing air parcel data.
  * @param depo  Pointer to cumulative radionuclide ground inventories.
- * @param t     Current simulation time in seconds.
- * @param dd MPI information required for the domain decomposition.
+ * @param t     Target model time [s since 2000-01-01 00:00 UTC].
+ * @param dd Domain decomposition state, required when DD is enabled.
+ * @note Particle state and persistent cache remain on the device in OpenACC
+ *       builds; synchronize explicitly before direct host access.
  *
  * @author Lars Hoffmann
  */
@@ -7793,7 +7979,9 @@ void mptrac_run_timestep(
  * The `mptrac_write_atm` function writes the air parcel data stored in the
  * `atm` structure to a file specified by `filename`. The format of
  * the output file is determined by the `atm_type_out` field in the
- * `ctl` control structure.
+ * `ctl` control structure. This function reads host data; synchronize the
+ * atmospheric state first if it was modified on the device. For format 3,
+ * filename denotes an output directory rather than an individual file.
  *
  * @param filename A string representing the name of the file to write the data to.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -7828,8 +8016,9 @@ void mptrac_write_atm(
  * This function handles writing meteorological data based on the specified control (`ctl_t`) and 
  * meteorological data (`met_t`) structures. The file format and compression type are determined 
  * by the `met_type` in the control structure. The function supports netCDF, binary output, and 
- * various compression methods (ZFP, ZSTD, CMS), while providing error handling for unsupported 
- * configurations.
+ * various compression methods (ZFP, ZSTD, CMS, SZ3, LZ4), while providing error handling for unsupported 
+ * configurations. MET_TYPE=6 (GRIB) is input-only. Native model-level
+ * fields are not written; the supplied host structure must be current.
  *
  * @param filename A constant character pointer representing the name of the file to write the 
  * meteorological data to.
@@ -7873,7 +8062,13 @@ void mptrac_write_met(
  * files in the directory specified by the `dirname` parameter. The
  * function takes control parameters (`ctl`), two meteorological data
  * structures (`met0` and `met1`), an atmospheric data structure
- * (`atm`), and a time value (`t`) as input.
+ * (`atm`), ground inventories (`depo`), and a time value (`t`) as input.
+ * Call at every model timestep, including T_START and T_STOP. Enabled
+ * ATM, GRID, BUDGET, DEPO, ENS and VTK outputs are scheduled at absolute
+ * model-time multiples of their output intervals or at T_STOP. CSI, PROF,
+ * SAMPLE and STAT writers are invoked at each step when enabled and
+ * manage their own timing. In OpenACC builds, atmospheric and deposition
+ * data are copied to the host only when their outputs require them.
  *
  * @param dirname A string representing the directory path where output files will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -7881,13 +8076,14 @@ void mptrac_write_met(
  * @param met1 A pointer to a `met_t` structure representing the second set of meteorological data.
  * @param atm A pointer to an `atm_t` structure representing atmospheric data.
  * @param depo A pointer to the cumulative radionuclide ground inventories.
- * @param t A double value representing the time at which the output is being written.
+ * @param t Output model time [s since 2000-01-01 00:00 UTC].
  *
  * The function performs the following steps:
  * - Parses the input time (`t`) to extract year, month, day, hour, minute, and second.
  * - Updates host memory if necessary based on control parameters.
  * - Writes atmospheric data to files if specified by control parameters.
  * - Writes gridded data to files if specified by control parameters.
+ * - Writes mass-budget data if configured.
  * - Writes cumulative radionuclide deposition if specified by control parameters.
  * - Writes CSI (Critical Success Index) data to files if specified by control parameters.
  * - Writes ensemble data to files if specified by control parameters.
@@ -7914,7 +8110,7 @@ void mptrac_write_output(
  * @brief Updates device memory for specified data structures.
  *
  * This function updates the GPU memory with the data from the provided
- * host data structures (`ctl`, `cache`, `clim`, `atm`) using OpenACC directives.
+ * host data structures (`ctl`, `cache`, `clim`, `met0`, `met1`, `atm`) using OpenACC directives.
  * It ensures that the host data is transferred to the device for further computation.
  *
  * @param[in] ctl Pointer to the `ctl_t` structure. If not `NULL`, the corresponding
@@ -7923,14 +8119,18 @@ void mptrac_write_output(
  *                  device memory for `cache` is updated.
  * @param[in] clim Pointer to the `clim_t` structure. If not `NULL`, the corresponding
  *                 device memory for `clim` is updated.
- * @param[in] met0 Pointer to the first `met_t` structure. If not `NULL`, the corresponding
+ * @param[in] met0 Address of the pointer to the first `met_t` structure. If not `NULL`, the corresponding
  *                 device memory for `met0` is updated.
- * @param[in] met1 Pointer to the second `met_t` structure. If not `NULL`, the corresponding
+ * @param[in] met1 Address of the pointer to the second `met_t` structure. If not `NULL`, the corresponding
  *                 device memory for `met1` is updated.
  * @param[in] atm Pointer to the `atm_t` structure. If not `NULL`, the corresponding
  *                device memory for `atm` is updated.
  *
- * @note The function assumes that OpenACC is enabled and uses the `#pragma acc update` 
+ * @note Without OpenACC, this routine is a no-op. With OpenACC, every non-NULL
+ *       argument must refer to an existing device allocation. The whole
+ *       structure is transferred, not just its active array elements.
+ *       Ground inventories and DD state are not handled by this API.
+ *       It uses the `#pragma acc update` 
  *       directive for device memory synchronization. Each update operation is wrapped
  *       with a timer labeled as "UPDATE_DEVICE" for performance tracking.
  *
@@ -7952,7 +8152,7 @@ void mptrac_update_device(
  * @brief Updates host memory for specified data structures.
  *
  * This function transfers data from the device (GPU) memory back to the host memory 
- * for the provided data structures (`ctl`, `cache`, `clim`, `atm`) using OpenACC directives.
+ * for the provided data structures (`ctl`, `cache`, `clim`, `met0`, `met1`, `atm`) using OpenACC directives.
  * It ensures that the latest data from the device is synchronized with the host.
  *
  * @param[in] ctl Pointer to the `ctl_t` structure. If not `NULL`, the corresponding
@@ -7961,14 +8161,18 @@ void mptrac_update_device(
  *                  host memory for `cache` is updated from the device.
  * @param[in] clim Pointer to the `clim_t` structure. If not `NULL`, the corresponding
  *                 host memory for `clim` is updated from the device.
- * @param[in] met0 Pointer to the first `met_t` structure. If not `NULL`, the corresponding
+ * @param[in] met0 Address of the pointer to the first `met_t` structure. If not `NULL`, the corresponding
  *                 host memory for `met0` is updated.
- * @param[in] met1 Pointer to the second `met_t` structure. If not `NULL`, the corresponding
+ * @param[in] met1 Address of the pointer to the second `met_t` structure. If not `NULL`, the corresponding
  *                 host memory for `met1` is updated.
  * @param[in] atm Pointer to the `atm_t` structure. If not `NULL`, the corresponding
  *                host memory for `atm` is updated from the device.
  *
- * @note The function assumes that OpenACC is enabled and uses the `#pragma acc update` 
+ * @note Without OpenACC, this routine is a no-op. With OpenACC, every non-NULL
+ *       argument must refer to an existing device allocation. The whole
+ *       structure is transferred, not just its active array elements.
+ *       Ground inventories and DD state are not handled by this API.
+ *       It uses the `#pragma acc update` 
  *       directive for host memory synchronization. Each update operation is wrapped
  *       with a timer labeled as "UPDATE_HOST" for performance tracking.
  *
@@ -8029,12 +8233,12 @@ double nat_temperature(
  *
  * @param ctl Pointer to the control structure containing configuration parameters.
  * @param atm Pointer to the atmospheric data structure containing pressure levels.
- * @param ip Index of the pressure level in the atmospheric data array.
- * @param pbl Pressure at the planetary boundary layer.
- * @param ps Surface pressure.
+ * @param ip Particle index in the atmospheric data array.
+ * @param pbl Pressure at the PBL top [hPa].
+ * @param ps Surface pressure [hPa].
  * @return Weighting factor for the specified pressure level:
- *         - Returns 1.0 if the pressure is above the upper boundary (`p0`).
- *         - Returns 0.0 if the pressure is below the lower boundary (`p1`).
+ *         - Returns 1.0 if the particle pressure exceeds pbl (below the PBL top).
+ *         - Returns 0.0 if the particle pressure is smaller than pbl - TURB_PBL_TRANS * (ps - pbl) (above the transition layer).
  *         - Returns a linearly interpolated value between 1.0 and 0.0 for pressures within the transition range.
  *
  * @author Lars Hoffmann
@@ -8052,12 +8256,15 @@ double pbl_weight(
  * This function reads air parcel data from an ASCII file and stores
  * the data in the provided `atm_t` structure. It reads each line of
  * the file, extracts the necessary data fields, and converts the
- * altitude to pressure.
+ * pressure altitude [km] to pressure [hPa]. Records are appended starting at
+ * atm->np, which the caller must initialize. Time is in seconds since
+ * 2000-01-01 00:00 UTC; horizontal coordinates are degrees or metres
+ * according to the configured grid. Quantities follow control-file order.
  *
  * @param filename The name of the ASCII file containing the atmospheric data.
  * @param ctl      A pointer to the control structure (`ctl_t`) that specifies the number of quantities.
  * @param atm      A pointer to the atmospheric structure (`atm_t`) that will be populated with the data.
- * @return         Returns 1 on success, and 0 on failure.
+ * @return         Returns 1 after reading, or 0 if the file cannot be opened. Exceeding NP is fatal.
  *
  * This function performs the following steps:
  * - Attempts to open the specified file for reading.
@@ -8089,12 +8296,14 @@ int read_atm_asc(
  * This function reads air parcel data from a binary file and stores
  * the data in the provided `atm_t` structure. It checks the version
  * of the binary data, reads the data values, and verifies the
- * integrity of the data read.
+ * integrity of the data read. Only version 100 is supported. The file
+ * stores native C binary representations; quantity count and order must
+ * match the control file. The particle count must be in [1, NP].
  *
  * @param filename The name of the binary file containing the atmospheric data.
  * @param ctl      A pointer to the control structure (`ctl_t`) that specifies the number of quantities.
  * @param atm      A pointer to the atmospheric structure (`atm_t`) that will be populated with the data.
- * @return         Returns 1 on success, and 0 on failure.
+ * @return         Returns 1 on success, or 0 if the file cannot be opened. Invalid contents are fatal.
  *
  * This function performs the following steps:
  * - Attempts to open the specified file for reading.
@@ -8124,12 +8333,14 @@ int read_atm_bin(
  * This function opens a NetCDF file, reads various atmospheric parameters, 
  * and stores them in the provided `atm_t` structure. It handles both zeta
  * and pressure coordinate systems depending on the control settings.
+ * Only geographic coordinates are supported. Scalar fallback time is
+ * assigned to all particles; additional requested quantities are optional.
  *
  * @param[in] filename Path to the NetCDF file containing atmospheric data.
  * @param[in] ctl Pointer to the control structure containing configuration settings.
  * @param[out] atm Pointer to the atmospheric data structure where the data will be stored.
  *
- * @return Returns 1 on success, 0 on failure.
+ * @return Returns 1 on success, 0 if the file cannot be opened. Required-variable and dimension errors are fatal.
  *
  * @details
  * - Opens the NetCDF file in read-only mode.
@@ -8153,12 +8364,14 @@ int read_atm_clams(
  * This function reads air parcel data from a netCDF file and stores
  * the data in the provided `atm_t` structure.  It retrieves the
  * dimensions, geolocations (time, pressure, longitude, latitude), and
- * specified variables from the file.
+ * specified variables from the file. The required coordinate variables are
+ * time, press, lon and lat, with particle dimension obs. Pressure is in hPa;
+ * additional quantities are optional and identified by their configured names.
  *
  * @param filename The name of the netCDF file containing the atmospheric data.
  * @param ctl      A pointer to the control structure (`ctl_t`) that specifies the number of quantities and their names.
  * @param atm      A pointer to the atmospheric structure (`atm_t`) that will be populated with the data.
- * @return         Returns 1 on success, and 0 on failure.
+ * @return         Returns 1 on success, or 0 if the file cannot be opened. Required-variable and dimension errors are fatal.
  *
  * This function performs the following steps:
  * - Attempts to open the specified netCDF file for reading.
@@ -8245,7 +8458,7 @@ void read_clim_photo_help(
  *
  * @param filename  A string containing the path to the file containing the climatological time series data.
  * @param ts        A pointer to the time series structure (`clim_ts_t`) that will be populated with the data.
- * @return          Returns 1 on success, and 0 on failure (e.g., if the file cannot be opened or data is invalid).
+ * @return          Returns 1 on success, or 0 if the file cannot be opened. Nonascending times or invalid point counts are fatal.
  *
  * The function performs the following steps:
  * - Logs the initiation of reading the climatological time series.
@@ -8301,10 +8514,11 @@ void read_clim_zm(
  * data. It also updates the variable pointed to by `nk` with the
  * number of data points read. Heights must be finite and strictly
  * increasing. Weights must be finite and nonnegative, with at least one
- * positive weight.
+ * positive weight. At least two and fewer than EP data pairs are required.
+ * Missing files or invalid kernel data cause a fatal error.
  *
  * @param filename  A string containing the path to the file containing kernel function data.
- * @param kz        A double array to store the height levels of the kernel function.
+ * @param kz        A double array to store the pressure altitude levels [km] of the kernel function.
  * @param kw        A double array to store the weights corresponding to the height levels.
  * @param nk        A pointer to an integer variable representing the number of data points read.
  *
@@ -8331,8 +8545,7 @@ void read_kernel(
  *
  * This function reads meteorological data from a binary file and populates the provided `met_t` structure 
  * with the data. It checks the binary file's format version and `met_type`, ensuring compatibility with the 
- * control structure (`ctl_t`). The function reads time, grid, surface data, and multi-level data, and supports 
- * different binary file versions.
+ * control structure (`ctl_t`). The function reads time, grid, surface data, and multi-level data, using binary format version 104.
  *
  * @param filename A constant character pointer representing the name of the binary file to read the 
  * meteorological data from.
@@ -8528,22 +8741,14 @@ void read_met_detrend(
 /**
  * @brief Extrapolates meteorological data.
  *
- * This function extrapolates meteorological data by filling missing
- * or invalid data points with values from the nearest valid point
- * above.  Extrapolation is performed column-wise, ensuring that
- * missing data points are replaced with valid values.
+ * This function scans each pressure column from the model top downward
+ * until the first nonfinite temperature or wind component is encountered.
+ * From that level downward, temperature, winds, humidity, ozone and
+ * cloud fields are copied from the adjacent level above. It is intended
+ * for missing near-surface or below-ground data, not arbitrary gaps.
  *
- * @param met A pointer to a structure containing meteorological data.
- *
- * The function performs the following steps:
- * - Sets up a timer to monitor the extrapolation time.
- * - Loops over each grid column in parallel.
- * - Finds the lowest valid data point within each column.
- * - Extrapolates missing or invalid data points by copying values from the nearest valid point above.
- * - Updates the meteorological data structure with the extrapolated values.
- *
- * @note Extrapolation is performed by copying values from the nearest valid point above to fill missing or invalid data points.
- *       OpenMP is utilized for parallelization to enhance performance by distributing the computation across multiple threads.
+ * @param met Meteorological fields, modified in place.
+ * @pre The topmost level must contain finite temperature and winds.
  *
  * @author Lars Hoffmann
  */
@@ -8585,17 +8790,16 @@ void read_met_geopot(
  *
  * This function reads meteorological data from a grib file specified
  * by the `filename` parameter, using the ECCODES library. It reads
- * grid, surface, and vertical level data, processes the data and
- * calculates various derived meteorological fields such as
- * geopotential heights, potential vorticity, cloud properties, and
- * convective available potential energy (CAPE).
+ * grid, surface, and vertical level data, constructs native-level pressures from hybrid coefficients and surface
+ * pressure. Subsequent meteorological preprocessing and derived diagnostics
+ * are performed by mptrac_read_met().
  *
  * @param filename A constant character pointer representing the name of the grib files to read the 
  * meteorological data from. The sf or ml suffixes indicating surface or multi-level data should be replaced with XX.
  * @param ctl A pointer to a `ctl_t` structure, which contains control parameters for reading and 
  * processing the meteorological data.
  * @param met A pointer to a `met_t` structure that will store the meteorological data read and 
- * processed from the NetCDF file.
+ * read from the GRIB files.
  *
  * @return Returns 1 on success, or 0 if the file cannot be opened.
  *
@@ -8700,7 +8904,7 @@ void read_met_grib_surface(
  * @brief Interpolates meteorological data to specified pressure levels.
  *
  * This function interpolates meteorological data from model levels to pressure levels.
- * The interpolation is performed in parallel over the spatial grid defined in the 
+ * Linear interpolation in pressure is performed in parallel over the spatial grid defined in the 
  * meteorological data structure.
  *
  * @param[in] ctl A pointer to a control structure containing the number of pressure levels (`met_np`)
@@ -8720,7 +8924,10 @@ void read_met_grib_surface(
  * - Interpolates the meteorological variable to the specified pressure levels.
  * - Copies the interpolated data back into the `var` array.
  *
- * @note The interpolation is performed in parallel using OpenMP.
+ * @note Source pressure profiles may be ascending or descending. Target
+ * pressures outside the source range are clamped to the nearest endpoint.
+ * The input variable is overwritten, but met->np and met->p are not changed.
+ * The interpolation is performed in parallel using OpenMP.
  *
  * @author Lars Hoffmann
  */
@@ -8745,9 +8952,11 @@ void read_met_ml2pl(
  * The function performs the following steps:
  * - Sets up a timer to monitor the processing time.
  * - Iterates over each grid point in parallel using OpenMP.
- * - Identifies inversions in both zeta and pressure profiles and interpolates linearly between them to make the profiles monotone increasing.
+ * - Identifies inversions in both zeta and pressure profiles and interpolates linearly between them to make zeta increase and pressure decrease with native level index.
  *
- * @note This function is crucial for maintaining the physical consistency of meteorological profiles, ensuring accurate atmospheric simulations.
+ * @note Only active for ADVECT_VERT_COORD=1. Interpolation across inversions
+ * uses the hybrid coordinate. The algorithm requires an upper level beyond
+ * each inversion with a value that restores the expected ordering.
  *
  * @author Jan Clemens
  */
@@ -8759,10 +8968,9 @@ void read_met_monotonize(
  * @brief Reads meteorological data from a NetCDF file and processes it.
  *
  * This function reads meteorological data from a NetCDF file specified by the `filename` parameter, 
- * using the NetCDF library. It reads grid, surface, and vertical level data, processes the data 
- * (including extrapolation, boundary conditions, and downsampling), and calculates various derived 
- * meteorological fields such as geopotential heights, potential vorticity, cloud properties, and 
- * convective available potential energy (CAPE).
+ * using the NetCDF library. It reads grid, surface, and vertical level data, including native-level
+ * conversion as configured. Further meteorological preprocessing and derived
+ * diagnostics are performed by mptrac_read_met().
  *
  * @param filename A constant character pointer representing the name of the NetCDF file to read the 
  * meteorological data from.
@@ -8927,13 +9135,21 @@ void read_met_nc_surface(
  * @param dest The destination array to store the read data.
  * @param scl A scaling factor to apply to the read data.
  * @param init Flag indicating whether to initialize the destination array before reading.
- * @return Returns 1 on success, 0 on failure.
+ * @return Returns 1 if a named variable is read, or 0 if no candidate exists.
+ * NetCDF read errors are fatal.
  *
  * The function performs the following steps:
  * - Checks if the specified variable exists in the NetCDF file.
  * - Reads packed data if scaling factors are available, otherwise reads unpacked data.
  * - Handles missing values and scaling factors appropriately.
  * - Copies the data to the destination array, applying the scaling factor if provided.
+ *
+ * @note Packed short decoding requires MET_NC_SCALE, both scale_factor and
+ * add_offset attributes, no DD, and MET_CONVENTION=0. Otherwise the float
+ * read path is used. Missing markers (except zero) and values with magnitude
+ * at least 1e14 before the caller's scaling are mapped to NaN.
+ * With init=0, scaled values are added to the existing destination;
+ * with init nonzero, the destination is reset before accumulation.
  *
  * @author Lars Hoffmann
  */
@@ -8965,13 +9181,19 @@ int read_met_nc_2d(
  * @param dd A pointer to an `dd_t` structure containing MPI information, including rank and neighbours.
  * @param dest The destination array to store the read data.
  * @param scl A scaling factor to apply to the read data.
- * @return Returns 1 on success, 0 on failure.
+ * @return Returns 1 if a named variable is read, or 0 if no candidate exists.
+ * NetCDF read errors are fatal.
  *
  * The function performs the following steps:
  * - Checks if the specified variable exists in the NetCDF file.
  * - Reads packed data if scaling factors are available, otherwise reads unpacked data.
  * - Handles missing values and scaling factors appropriately.
  * - Copies the data to the destination array, applying the scaling factor if provided.
+ *
+ * @note Packed short decoding requires MET_NC_SCALE, both scale_factor and
+ * add_offset attributes, no DD, and MET_CONVENTION=0. Otherwise the float
+ * read path is used. Missing markers (except zero) and values with magnitude
+ * at least 1e14 before the caller's scaling are mapped to NaN.
  *
  * @author Lars Hoffmann
  */
@@ -9039,9 +9261,8 @@ void read_met_pbl(
  *
  * This function applies periodic boundary conditions to
  * meteorological data along the longitudinal axis.  It checks if the
- * difference between the last and first longitudes and the difference
- * between the second and first longitudes are approximately equal to
- * 360 degrees, indicating periodicity.  If the condition is met, the
+ * sum of the longitude span and the first grid spacing is approximately
+ * equal to 360 degrees, indicating periodicity.  If the condition is met, the
  * function increases the longitude counter, sets the longitude value
  * for the new grid point, and copies meteorological data from the
  * first grid point to the last grid point to ensure periodicity.
@@ -9050,8 +9271,8 @@ void read_met_pbl(
  *
  * The function performs the following steps:
  * - Sets timer for performance monitoring.
- * - Checks if the difference between the last and first longitudes and the difference between the second and first longitudes
- *   are approximately equal to 360 degrees, indicating periodicity.
+ * - Checks if the sum of the longitude span and the first grid spacing
+ *   is approximately equal to 360 degrees, indicating periodicity.
  * - If periodicity is confirmed:
  *   - Increases the longitude counter.
  *   - Sets the longitude value for the new grid point by adding the difference between the second and first longitudes
@@ -9074,7 +9295,7 @@ void read_met_periodic(
  * This function applies a fix for polar winds in meteorological data,
  * particularly focusing on the u and v wind components.  It checks if
  * the latitudes at the top and bottom of the grid are close to the
- * poles.  If so, it transforms the winds at 89-degree latitude into
+ * poles.  If so, it transforms the winds at the adjacent latitude ring into
  * Cartesian coordinates, takes their mean, and replaces the winds at
  * 90-degree latitude with this mean, effectively fixing the
  * unrealistic behavior of winds at the poles.
@@ -9085,13 +9306,14 @@ void read_met_periodic(
  * - Sets a timer for performance monitoring.
  * - Checks if the latitudes at the top and bottom of the grid are close to the poles (within 0.001 degree latitude of the poles).
  * - For each hemisphere (north and south):
- *   - Sets latitude indices for 89 degrees and 90 degrees.
+ *   - Sets latitude indices for the adjacent latitude ring and the polar row.
  *   - Determines the sign of longitude adjustments based on the hemisphere.
  *   - Constructs lookup tables for cosine and sine of longitudes.
  *   - Loops over pressure levels and performs the following operations:
- *     - Transforms u and v wind components at 89 degrees latitude into Cartesian coordinates and calculates their mean.
+ *     - Transforms u and v wind components at the adjacent latitude ring into Cartesian coordinates and calculates their mean.
  *     - Replaces u and v wind components at 90 degrees latitude with the calculated mean, effectively fixing the polar winds.
  *
+ * @note Projected grids and grids without both polar rows are left unchanged.
  * @note This function is useful for correcting unrealistic behavior of winds near the poles in meteorological data, which can affect various atmospheric simulations.
  * @note Based on a Python code provided by Jens-Uwe Grooß.
  *
@@ -9138,8 +9360,10 @@ void read_met_pv(
  * @brief Calculates the total column ozone from meteorological ozone data.
  *
  * This function calculates the total column ozone from the provided
- * meteorological ozone data.  It integrates ozone concentrations over
- * altitude to obtain the column ozone density.  The result is then
+ * meteorological ozone data.  It integrates ozone mass per unit area hydrostatically in pressure
+ * coordinates, using the mean mole fraction of each adjacent level pair.
+ * Only complete layers whose lower pressure level is at or above the
+ * local surface are included; no partial surface layer is integrated.  The result is then
  * converted to Dobson units, which represent the thickness of the
  * ozone layer if compressed into one layer at standard temperature
  * and pressure.
@@ -9149,7 +9373,7 @@ void read_met_pv(
  * The function performs the following steps:
  * - Sets a timer for performance monitoring.
  * - Loops over columns in longitude and latitude:
- *   - Integrates ozone concentrations over altitude.
+ *   - Integrates ozone mole fractions weighted by pressure thickness, molar mass ratio and inverse gravity.
  *   - Converts the integrated ozone density to Dobson units.
  *
  * @note Total column ozone is a critical metric for understanding ozone distribution in the atmosphere, with implications for climate, air quality, and UV radiation.
@@ -9165,7 +9389,9 @@ void read_met_ozone(
  * This function downsamples meteorological data based on the provided
  * control parameters.  It reduces the resolution of meteorological
  * data by averaging over specified intervals in longitude, latitude,
- * and altitude.
+ * and pressure-level indices. Smoothing uses separable tapered weights,
+ * normalized at each sampled grid point; the longitude stencil wraps,
+ * while latitude and pressure stencils are truncated at the edges.
  *
  * @param ctl A pointer to a structure containing control parameters for downsampling.
  * @param met A pointer to a structure containing meteorological data to be downsampled.
@@ -9424,7 +9650,7 @@ double sedi(
  * @param x2 The array of x-coordinates where interpolation is required.
  * @param y2 The array to store the interpolated y-values.
  * @param n2 The number of points to interpolate.
- * @param method The interpolation method: 1 for cubic spline, 0 for linear interpolation.
+ * @param method The interpolation method: 1 for cubic spline, any other value for linear interpolation.
  *
  * If the method is set to 1 (cubic spline interpolation):
  * - The function initializes a cubic spline interpolator using GSL.
@@ -9436,7 +9662,9 @@ double sedi(
  * - It locates the interval where each interpolation point falls and calculates the interpolated y-value using linear interpolation.
  * - The interpolated y-values are stored in the provided y2 array.
  *
- * @note The x-coordinates in both arrays (x and x2) must be sorted in ascending order.
+ * @note Input x must be strictly increasing (at least three points for cubic
+ * spline or two for linear interpolation). Evaluation points x2 need not
+ * be sorted. Both methods return the nearest endpoint value outside the grid.
  *
  * @author Lars Hoffmann
  */
@@ -9503,10 +9731,10 @@ float stddev(
   const int n);
 
 /**
- * @brief Converts time components to seconds since January 1, 2000, 12:00:00 UTC.
+ * @brief Converts time components to seconds since January 1, 2000, 00:00:00 UTC.
  *
  * This function calculates the number of seconds elapsed since
- * January 1, 2000, 12:00:00 UTC, based on the provided year, month,
+ * January 1, 2000, 00:00:00 UTC, based on the provided year, month,
  * day, hour, minute, and second. It also includes a fractional part
  * to represent the remaining seconds.
  *
@@ -9517,9 +9745,9 @@ float stddev(
  * @param min The minute (0-59).
  * @param sec The second (0-59).
  * @param remain The fractional part of seconds.
- * @param jsec Pointer to store the calculated number of seconds since January 1, 2000, 12:00:00 UTC.
+ * @param jsec Pointer to store the calculated number of seconds since January 1, 2000, 00:00:00 UTC.
  *
- * The function calculates the time elapsed since January 1, 2000, 12:00:00 UTC, up to the specified time and includes
+ * The function calculates the time elapsed since January 1, 2000, 00:00:00 UTC, up to the specified time and includes
  * any fractional seconds indicated by the "remain" parameter.
  *
  * @note The function uses the timegm function, which is similar to mktime but operates in UTC.
@@ -9607,15 +9835,16 @@ double time_from_filename(
  * @brief Computes a weighting factor based on tropopause pressure.
  *
  * This function calculates a weighting factor for a given pressure value in relation to 
- * the tropopause pressure. The weighting factor is determined as follows:
- * - Returns 1 if the pressure is greater than a calculated upper limit.
- * - Returns 0 if the pressure is less than a calculated lower limit.
+ * the tropopause pressure. The climatological tropopause pressure pt is evaluated at the particle time
+ * and latitude (UTM reference latitude for projected grids). The weighting factor is determined as follows:
+ * - Returns 1 if the pressure is greater than pt / 0.866877899.
+ * - Returns 0 if the pressure is less than pt * 0.866877899.
  * - Linearly interpolates between 1 and 0 within the range defined by the upper and lower limits.
  *
  * @param[in] ctl Pointer to the control data structure.
  * @param[in] clim Pointer to the climatology data structure.
  * @param[in] atm Pointer to the atmospheric data structure.
- * @param[in] ip Index of the pressure value to evaluate within the atmospheric data.
+ * @param[in] ip Particle index in the atmospheric data.
  * 
  * @return Weighting factor (double) in the range [0, 1].
  *
@@ -9632,12 +9861,16 @@ double tropo_weight(
  *
  * The `write_atm_asc` function writes the atmospheric data stored in
  * the `atm` structure to an ASCII file specified by `filename` or to
- * pipe to gnuplot if requested.
+ * pipe to gnuplot if requested. The output window is t +/- DT_MOD/2
+ * (inclusive). ATM_FILTER=2 omits particles outside this window;
+ * ATM_FILTER=1 retains their coordinates but writes NaN for their quantities.
+ * Other filter values retain all particles and quantities. The vertical
+ * coordinate is pressure altitude [km], not pressure.
  *
  * @param filename A string representing the name of the file to write the data to.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param atm A pointer to an `atm_t` structure containing atmospheric data.
- * @param t The current time used for filtering and timestamping.
+ * @param t Output model time [s since 2000-01-01 00:00 UTC].
  * 
  * The function performs the following steps:
  * - Sets the time interval for the output data based on the control parameters.
@@ -9661,7 +9894,9 @@ void write_atm_asc(
  * The `write_atm_bin` function writes the air parcel data stored in
  * the `atm` structure to a binary file specified by `filename`. The
  * function includes versioning information and ensures that all
- * relevant data arrays are written in a consistent binary format.
+ * relevant data arrays are written in native C binary representations.
+ * Version 100 stores all particles, irrespective of ATM_FILTER, and
+ * quantity arrays in control-file order; the final marker is 999.
  *
  * @param filename A string representing the name of the file to write the data to.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -9690,7 +9925,8 @@ void write_atm_bin(
  * parcel data into it. The data includes time, latitude, longitude,
  * pressure, and other specified quantities. The function defines the
  * dimensions and variables, sets global attributes, and writes the
- * data to the file.
+ * data to the file. Only geographic grids are supported. The diagnosed
+ * quantity zeta_d is required and is written as ZETA [K].
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -9718,12 +9954,15 @@ void write_atm_clams(
  * CLaMS model to a NetCDF file. The file is created and populated
  * with data including time, latitude, longitude, pressure, and other
  * quantities. The function also handles the creation of a final
- * initialization file at the last time step.
+ * initialization file at the last time step. Only geographic grids are
+ * supported. The quantity zeta_d is required, and diabatic trajectories
+ * additionally require zeta. A static output counter tracks successive
+ * records and is reset at the simulation start.
  *
  * @param dirname A string representing the directory name where the file will be created.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param atm A pointer to an `atm_t` structure containing atmospheric data.
- * @param t The current time in seconds since a reference epoch.
+ * @param t Output model time [s since 2000-01-01 00:00 UTC].
  *
  * The function performs the following steps:
  * - Determines the start and stop times of the calculation.
@@ -9748,7 +9987,9 @@ void write_atm_clams_traj(
  * parcel data into it.  The data includes time, pressure, longitude,
  * latitude, and other specified quantities.  The function defines the
  * dimensions and variables, sets global attributes, and writes the
- * data to the file.
+ * data to the file. All particles are written without ATM_FILTER selection.
+ * The coordinate variables time, press, lon and lat and configured quantities
+ * are double precision on the obs dimension; pressure is in hPa.
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -9778,6 +10019,12 @@ void write_atm_nc(
  * Domain-decomposed runs report the local budget of each subdomain.
  * Missing mass-loss quantities are reported as NaN.
  *
+ *
+ * The selected particles are those within t +/- DT_MOD/2 (inclusive),
+ * not necessarily those with nonzero individual timesteps. The total row
+ * uses ensemble ID -999. Mass plus accumulated configured losses is also
+ * reported. The output stream is retained between calls and closed at T_STOP.
+ *
  * @param filename Path to the budget output file.
  * @param ctl Pointer to the control structure.
  * @param atm Pointer to the atmospheric data structure.
@@ -9801,6 +10048,12 @@ void write_budget(
  * number of hits, misses, and false alarms, bias, probability of
  * detection, false alarm rate, equitable threat score, and
  * correlation coefficients.
+ *
+ *
+ * Only geographic grids are supported and particle mass is required.
+ * Each snapshot uses an independent half-open time window for both
+ * observations and particles; nonfinite observations are excluded.
+ * Output is written at CSI_DT_OUT multiples or the simulation end.
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -9880,6 +10133,14 @@ void write_csi_ens(
  * and calculates statistics such as means and standard deviations for
  * each ensemble, along with latitude, longitude, altitude, and time
  * information.
+ *
+ *
+ * Only geographic grids are supported. Particles in the inclusive time
+ * window t +/- DT_MOD/2 are grouped by their configured ensemble ID.
+ * The horizontal mean is derived from averaged Cartesian positions on the reference
+ * sphere, and altitude is averaged separately.
+ * Quantity standard deviations are population statistics; empty groups
+ * are omitted.
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -9971,6 +10232,15 @@ void write_depo_nc(
  * data to a specified output file either in ASCII or netCDF format
  * based on the configuration parameters provided in the `ctl`
  * structure.
+ *
+ *
+ * Only geographic grids are supported. Particles are selected within the
+ * inclusive time window t +/- DT_MOD/2 and half-open spatial grid bounds.
+ * Column density is kernel-weighted mass divided by cell area [kg/m2];
+ * quantity means and population standard deviations are normalized by the
+ * sum of kernel weights. Implicit VMR requires mass, positive molar mass
+ * and meteorological data, using air density at the cell center and the
+ * layer thickness. Missing prerequisites produce NaN.
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -10131,8 +10401,9 @@ void write_grid_nc(
  *
  * This function writes meteorological data from the `met_t` structure to a binary file. The 
  * data includes grid and surface data, as well as multi-level data such as temperature, 
- * velocity components, and atmospheric properties. The compression options for multi-level 
- * data (ZFP) are controlled via the `ctl_t` structure. The function supports multiple variables, 
+ * velocity components, and atmospheric properties. The binary format version is 104. MET_TYPE selects raw, packed,
+ * or optionally compiled compression formats for multi-level data.
+ * Native model-level fields are not serialized. The function supports multiple variables, 
  * such as surface pressure, temperature, wind components, and cloud properties.
  *
  * @param filename A constant character pointer representing the name of the file to write the 
@@ -10151,7 +10422,7 @@ void write_grid_nc(
  * - Surface data (e.g., pressure, temperature, wind components) are written using the `write_met_bin_2d` 
  * helper function.
  * - Multi-level (3D) data such as geopotential height, temperature, and wind velocity are written 
- * using the `write_met_bin_3d` function with optional ZFP compression settings.
+ * using the `write_met_bin_3d` function with the encoding selected by MET_TYPE.
  * 
  * @author Lars Hoffmann
  */
@@ -10258,12 +10529,16 @@ void write_met_bin_3d(
  *
  * @note
  * - The function uses the NetCDF-4 format for efficient data storage.
- * - It defines the grid dimensions (time, longitude, latitude, pressure levels) and adds global 
- * attributes like units and descriptions for each variable.
+ * - It defines a single time slice, horizontal coordinates and pressure levels,
+ * with units and descriptions attached to individual variables. Native model-level
+ * fields are not written.
  * - The surface variables include surface pressure, geopotential, 2-meter temperature, and wind 
- * components, which are defined on a 2D grid (latitude × longitude).
+ * components, which are defined with dimensions (time, latitude, longitude), or (time, y, x).
  * - The level variables, such as temperature, wind velocities, and cloud properties, are defined 
- * on a 3D grid (pressure level × latitude × longitude).
+ * with dimensions (time, pressure level, latitude, longitude), or (time, pressure level, y, x).
+ * - Pressure and pressure velocity are converted from hPa and hPa/s to Pa and Pa/s.
+ * Water vapor and ozone mole fractions are multiplied by their molar mass ratios
+ * relative to air to obtain mass-based quantities.
  *
  * @author
  * Lars Hoffmann
@@ -10341,6 +10616,12 @@ void write_met_nc_3d(
  * atmospheric data structure (`atm`), and a time value (`t`) as
  * input.
  *
+ *
+ * Only geographic grids are supported; particle mass and positive molar
+ * mass are required. Observations and particles are selected using half-open
+ * time windows. Profiles are written for horizontal grid cells containing
+ * observations, with model tracer VMR derived from gridded particle mass.
+ *
  * @param filename A string representing the filename where the profile data will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param met0 A pointer to a `met_t` structure representing the first set of meteorological data.
@@ -10378,6 +10659,14 @@ void write_prof(
  * two meteorological data structures (`met0` and `met1`), an
  * atmospheric data structure (`atm`), and a time value (`t`) as
  * input.
+ *
+ *
+ * Only geographic grids are supported. The horizontal selection uses
+ * Cartesian chord distance on the reference sphere, with nominal area
+ * pi * SAMPLE_DX squared. A positive SAMPLE_DZ restricts particle pressure
+ * to the observation-centered layer. For positive molar mass and layer
+ * depth, VMR is normalized by the atmospheric pressure thickness clipped
+ * to the surface and model top. Column density uses the optional kernel.
  *
  * @param filename A string representing the filename where the sample data will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -10417,6 +10706,14 @@ void write_sample(
  * (`ctl`), an atmospheric data structure (`atm`), and a time value
  * (`t`) as input.
  *
+ *
+ * Only geographic grids are supported. Station proximity is evaluated
+ * using Cartesian chord distance on the reference sphere. In addition to
+ * the half-open snapshot window, STAT_T0 and STAT_T1 restrict particle time.
+ * If the stat quantity is configured, previously flagged particles are
+ * skipped and newly selected particles are flagged in place, including
+ * synchronization of the flag to the device in OpenACC builds.
+ *
  * @param filename A string representing the filename where the station data will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param atm A pointer to an `atm_t` structure representing atmospheric data.
@@ -10447,12 +10744,17 @@ void write_station(
  * The `write_vtk` function writes VTK data to a file specified by the
  * `filename` parameter. It takes control parameters (`ctl`), an
  * atmospheric data structure (`atm`), and a time value (`t`) as
- * input.
+ * input. Only geographic grids are supported. Particles are sampled with
+ * VTK_STRIDE and selected within t +/- DT_MOD/2 (inclusive). Output is
+ * legacy VTK 3.0 ASCII POLYDATA. VTK_SPHERE selects Cartesian coordinates
+ * normalized by Earth radius; otherwise longitude, latitude and scaled
+ * pressure altitude are written. VTK_SCALE and VTK_OFFSET modify altitude
+ * in both representations.
  *
  * @param filename A string representing the filename where the VTK data will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param atm A pointer to an `atm_t` structure representing atmospheric data.
- * @param t A double value representing the time at which the VTK data is being written.
+ * @param t Output model time [s since 2000-01-01 00:00 UTC].
  *
  * The function performs the following steps:
  * - Sets a timer and logs information about writing VTK data.
