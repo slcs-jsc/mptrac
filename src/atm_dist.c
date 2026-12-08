@@ -32,7 +32,21 @@
 void usage(
   void);
 
-/*! Calculate a statistic on finite values only. */
+/**
+ * @brief Calculate a statistic on finite values only.
+ *
+ * The finite input values are copied to the workspace before evaluation.
+ * Supported statistics are mean, stddev, min, max, skew, kurt, absdev,
+ * median and mad (case-insensitive). The absdev statistic is evaluated
+ * relative to zero. An unrecognized statistic causes a fatal error
+ * if finite values are available.
+ *
+ * @param[in] data Input array.
+ * @param np Number of input values.
+ * @param[in] param Name of the statistic.
+ * @param[out] work Scratch array with space for at least np doubles.
+ * @return Requested statistic, or NAN if no finite input values remain.
+ */
 double finite_stat(
   const double *data,
   int np,
@@ -458,7 +472,6 @@ void usage(
 
 /*****************************************************************************/
 
-/*! Calculate a statistic on finite values only. */
 double finite_stat(
   const double *data,
   int np,
