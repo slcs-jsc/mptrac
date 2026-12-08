@@ -4240,7 +4240,7 @@ void broadcast_large_data(
  * uses the spherical Earth approximation for the conversion.
  *
  * @param x Pointer to an array containing the Cartesian coordinates (x, y, z) in kilometers.
- * @param z Pointer to a double where the computed altitude (above the reference ellipsoid) will be stored, in kilometers.
+ * @param z Pointer to a double where the computed altitude (above the reference sphere) will be stored, in kilometers.
  * @param lon Pointer to a double where the computed longitude (in degrees) will be stored.
  * @param lat Pointer to a double where the computed latitude (in degrees) will be stored.
  *
@@ -4260,14 +4260,15 @@ void cart2geo(
  * applies a diurnal correction if the correction factor
  * (oh_chem_beta) is greater than zero. The diurnal correction
  * accounts for the variation in OH concentration due to changes in
- * the solar zenith angle.
+ * the solar zenith angle. The cosine is bounded below by the cosine of 85 degrees.
+ * For UTM grids, the configured geographic reference coordinates are used.
  *
  * @param ctl  Pointer to the control structure containing configuration parameters.
  * @param clim Pointer to the climatology structure containing OH data.
- * @param t    Time at which the OH concentration is to be calculated.
- * @param lon  Longitude at which the OH concentration is to be calculated.
- * @param lat  Latitude at which the OH concentration is to be calculated.
- * @param p    Pressure level at which the OH concentration is to be calculated.
+ * @param t    Time [s since 2000-01-01 00:00 UTC].
+ * @param lon  Longitude [deg] for geographic grids.
+ * @param lat  Latitude [deg] for geographic grids.
+ * @param p    Pressure [hPa].
  * @return     The OH concentration at the specified time, location, and pressure,
  *             possibly adjusted by a diurnal correction.
  *
@@ -4290,7 +4291,10 @@ double clim_oh(
  * concentration and integrates the day/night correction factor over
  * longitude. The correction factor is based on the solar zenith
  * angle, and it adjusts the OH data to account for diurnal
- * variations. The corrected OH data is scaled accordingly.
+ * variations. Each climatological value is divided by the mean correction
+ * factor evaluated at 1-degree longitude intervals, preserving the zonal
+ * mean when clim_oh() applies the local correction. A nonpositive or
+ * nonfinite normalization factor causes a fatal error.
  *
  * @param ctl  Pointer to the control structure containing configuration parameters,
  *             including the correction factor (oh_chem_beta).
@@ -4317,10 +4321,10 @@ void clim_oh_diurnal_correction(
  *             of pressure, SZA, and ozone column.
  * @param photo Pointer to the climatology data structure containing arrays of valid 
  *              pressure levels, SZAs, and ozone columns.
- * @param p    Pressure at which the photolysis rate is to be calculated.
- * @param sza  Solar zenith angle at which the photolysis rate is to be calculated.
- * @param o3c  Ozone column at which the photolysis rate is to be calculated.
- * @return     The interpolated photolysis rate for the specified conditions. If the 
+ * @param p    Pressure [hPa].
+ * @param sza  Solar zenith angle [rad].
+ * @param o3c  Total ozone column [DU].
+ * @return     The interpolated photolysis rate [1/s]. If the 
  *             calculated rate is negative, it returns 0.0.
  *
  * This function performs the following steps:
@@ -4351,13 +4355,13 @@ double clim_photo(
  * @param clim Pointer to the climatology structure containing tropopause 
  *             pressure data.
  * @param t    Time for which the tropopause pressure is to be calculated, 
- *             in seconds since the beginning of the year.
- * @param lat  Latitude at which the tropopause pressure is to be calculated.
- * @return     The interpolated tropopause pressure for the specified time 
+ *             in seconds since 2000-01-01 00:00 UTC.
+ * @param lat  Latitude [deg].
+ * @return     The interpolated tropopause pressure [hPa] for the specified time 
  *             and latitude.
  *
  * This function performs the following steps:
- * 1. Calculates the number of seconds since the beginning of the year.
+ * 1. Reduces time modulo a 365.25-day climatological year.
  * 2. Determines the appropriate indices in the climatology data for 
  *    interpolation based on time and latitude.
  * 3. Interpolates the tropopause pressure using linear interpolation 
@@ -4398,7 +4402,7 @@ void clim_tropo_init(
  * variables based on the input time and the provided data points.
  *
  * @param ts Pointer to the time series structure containing data points.
- * @param t Time at which to interpolate the climatological variable (in seconds).
+ * @param t Time [s since 2000-01-01 00:00 UTC].
  * @return Interpolated value of the climatological variable at the given time.
  *
  * This function performs linear interpolation between the closest data points
@@ -4419,16 +4423,15 @@ double clim_ts(
  * in the form of monthly mean zonal mean values.
  *
  * @param zm Pointer to the climatological zonal mean structure containing data points.
- * @param t Time at which to interpolate the climatological variable (in seconds since the beginning of the year).
+ * @param t Time at which to interpolate the climatological variable (in seconds since 2000-01-01 00:00 UTC).
  * @param lat Latitude at which to interpolate the climatological variable (in degrees).
  * @param p Pressure at which to interpolate the climatological variable (in hPa).
  * @return Interpolated value of the climatological variable at the given pressure, latitude, and time.
  *
  * This function performs trilinear interpolation between the nearest
- * data points to the input time `t`, latitude `lat`, and pressure or
- * altitude `p`. If the input values are outside the range of the
- * provided data, the function extrapolates by using the nearest
- * boundary values.
+ * data points in time, latitude and pressure. Time is reduced modulo
+ * a 365.25-day climatological year. Pressure and latitude are clamped
+ * to the input grid bounds. Negative interpolated values are set to zero.
  *
  * @author Lars Hoffmann
  */
@@ -4839,14 +4842,14 @@ void compress_lz4(
  * in radiative transfer and photochemical calculations to avoid unnecessary use
  * of trigonometric inverse functions.
  *
- * @param sec Seconds elapsed since 2000-01-01T12:00Z.
+ * @param sec Seconds elapsed since 2000-01-01T00:00Z.
  * @param lon Observer's longitude in degrees.
  * @param lat Observer's latitude in degrees.
  * @return The cosine of the solar zenith angle (dimensionless, range [-1, 1]).
  *
  * The cosine of the solar zenith angle is computed based on the observer's position
  * (longitude and latitude) and the specified time in seconds elapsed since
- * 2000-01-01T12:00Z.
+ * 2000-01-01T00:00Z.
  *
  * @note The input longitude and latitude must be specified in degrees.
  *
@@ -6062,7 +6065,7 @@ void intpol_tropo_3d(
  * components, including year, month, day, hour, minute, and
  * second. It also calculates the fractional part of the seconds.
  *
- * @param jsec Julian seconds to convert.
+ * @param jsec Seconds since 2000-01-01 00:00 UTC.
  * @param year Pointer to store the year.
  * @param mon Pointer to store the month.
  * @param day Pointer to store the day.
@@ -6097,19 +6100,19 @@ void jsec2time(
  * This function calculates the kernel weight based on altitude and
  * given kernel data. It takes arrays of altitudes (`kz`) and
  * corresponding weights (`kw`), the number of data points (`nk`), and
- * the current altitude (`p`) as input.
+ * the current pressure (`p`) as input.
  *
- * @param kz Array of altitudes.
+ * @param kz Array of strictly increasing pressure altitudes [km].
  * @param kw Array of corresponding weights.
  * @param nk Number of data points.
- * @param p Current altitude.
+ * @param p Pressure [hPa].
  * @return The calculated kernel weight.
  *
  * If the number of data points is less than 2 (`nk < 2`), the
  * function returns a default weight of 1.0.
  *
  * The function first computes the altitude `z` based on the current
- * altitude `p`.  Then it checks whether `z` is outside the range of
+ * pressure `p` using Z(p).  Then it checks whether `z` is outside the range of
  * altitudes in the kernel data.  If so, it returns the corresponding
  * weight at the nearest altitude boundary.  Otherwise, it
  * interpolates linearly between the two closest altitudes in the
@@ -6146,7 +6149,7 @@ double kernel_weight(
  * - \f$ T \f$ is the temperature in Kelvin.
  * - \f$ L_v \f$ is the latent heat of vaporization.
  * - \f$ r = \frac{{S_h(h_2o)}}{{1 - S_h(h_2o)}} \f$ is a term based on the water vapor mixing ratio.
- * - \f$ S_h(h_2o) \f$ is the saturation vapor pressure relative to the pressure at saturation.
+ * - \f$ S_h(h_2o) \f$ is the specific humidity approximation computed by SH(h2o).
  * - \f$ C_{pd} \f$ is the specific heat of dry air at constant pressure.
  * - \f$ \epsilon \f$ is the ratio of the gas constants for dry air and water vapor.
  *
@@ -6204,10 +6207,9 @@ void level_definitions(
  * @param xx Pointer to the sorted array.
  * @param n Size of the array.
  * @param x Value to be located.
- * @return Index of the interval containing the value `x`.
+ * @return Lower array index of the bracketing interval, in [0, n-2].
  *
- * The function assumes that the array `xx` is sorted in ascending
- * order.  It returns the index of the interval where the value `x` is
+ * The function assumes that the array `xx` is strictly monotonic (ascending or descending), with at least two elements.  It returns the index of the interval where the value `x` is
  * located.  If the value `x` is outside the range of the array, the
  * function returns the index of the closest interval.
  *
@@ -6222,17 +6224,18 @@ int locate_irr(
  * @brief Locate the index of the interval containing a given value in an irregularly spaced array.
  *
  * This function performs a binary search to locate the interval in the array `xx` such that 
- * `xx[ig] <= x < xx[ig + 1]`. If the value `x` lies within the interval specified by the initial 
+ * `xx[ig] <= x < xx[ig + 1]` for ascending arrays, or
+ * `xx[ig] >= x > xx[ig + 1]` for descending arrays. If the value `x` lies within the interval specified by the initial 
  * guess index `ig`, the function returns `ig`. Otherwise, it searches the array to find the correct interval.
  *
  * @param xx Pointer to the array of floats representing the irregularly spaced intervals. 
  *           The array must be of size `n`.
  * @param n The number of elements in the array `xx`.
  * @param x The value to locate within the intervals of the array `xx`.
- * @param ig The initial guess index. If the interval `[xx[ig], xx[ig+1])` contains `x`, 
+ * @param ig The initial guess index in [0, n-2]. If the guessed interval contains `x`, 
  *           the function returns `ig` directly.
  * 
- * @return The index `i` such that `xx[i] <= x < xx[i + 1]`. If `x` is out of bounds, 
+ * @return The lower array index of the bracketing interval (ascending or descending). If `x` is out of bounds, 
  *         it returns the index of the closest interval.
  *
  * @note The function assumes that the array `xx` contains at least two elements.
@@ -6262,7 +6265,7 @@ int locate_irr_float(
  * @return Index of the interval containing the value `x`.
  *
  * The function assumes that the array `xx` represents a regular grid
- * with equally spaced points.  It calculates the index of the
+ * with at least two equally spaced, strictly monotonic points.  It calculates the index of the
  * interval where the value `x` is located based on the spacing
  * between grid points.  If the value `x` is outside the range of the
  * grid, the function returns the index of the closest interval.
@@ -6275,7 +6278,7 @@ int locate_reg(
   const double x);
 
 /**
- * @brief Locate the four vertical indizes of a box for a given height value.
+ * @brief Locate the four vertical indices of a box for a given vertical coordinate value.
  *
  * This function locates the vertical indices corresponding to a given
  * height in a 3D irregular grid.  It calculates the indices based on
@@ -6285,8 +6288,9 @@ int locate_reg(
  * @param np Size of the profile (number of data points).
  * @param lon_ap_ind Index of the longitude.
  * @param lat_ap_ind Index of the latitude.
- * @param alt_ap Height value.
- * @param ind Pointer to an array to store the resulting indices.
+ * @param alt_ap Vertical coordinate value in the same units as profiles.
+ * @param ind Output array of four bracketing indices in corner order (x,y),
+ *           (x+1,y), (x,y+1), (x+1,y+1).
  *
  * The function calculates the indices corresponding to the specified
  * height in the 3D irregular grid. It stores the resulting indices
@@ -8029,12 +8033,12 @@ double nat_temperature(
  *
  * @param ctl Pointer to the control structure containing configuration parameters.
  * @param atm Pointer to the atmospheric data structure containing pressure levels.
- * @param ip Index of the pressure level in the atmospheric data array.
- * @param pbl Pressure at the planetary boundary layer.
- * @param ps Surface pressure.
+ * @param ip Particle index in the atmospheric data array.
+ * @param pbl Pressure at the PBL top [hPa].
+ * @param ps Surface pressure [hPa].
  * @return Weighting factor for the specified pressure level:
- *         - Returns 1.0 if the pressure is above the upper boundary (`p0`).
- *         - Returns 0.0 if the pressure is below the lower boundary (`p1`).
+ *         - Returns 1.0 if the particle pressure exceeds pbl (below the PBL top).
+ *         - Returns 0.0 if the particle pressure is smaller than pbl - TURB_PBL_TRANS * (ps - pbl) (above the transition layer).
  *         - Returns a linearly interpolated value between 1.0 and 0.0 for pressures within the transition range.
  *
  * @author Lars Hoffmann
@@ -9424,7 +9428,7 @@ double sedi(
  * @param x2 The array of x-coordinates where interpolation is required.
  * @param y2 The array to store the interpolated y-values.
  * @param n2 The number of points to interpolate.
- * @param method The interpolation method: 1 for cubic spline, 0 for linear interpolation.
+ * @param method The interpolation method: 1 for cubic spline, any other value for linear interpolation.
  *
  * If the method is set to 1 (cubic spline interpolation):
  * - The function initializes a cubic spline interpolator using GSL.
@@ -9436,7 +9440,9 @@ double sedi(
  * - It locates the interval where each interpolation point falls and calculates the interpolated y-value using linear interpolation.
  * - The interpolated y-values are stored in the provided y2 array.
  *
- * @note The x-coordinates in both arrays (x and x2) must be sorted in ascending order.
+ * @note Input x must be strictly increasing (at least three points for cubic
+ * spline or two for linear interpolation). Evaluation points x2 need not
+ * be sorted. Both methods return the nearest endpoint value outside the grid.
  *
  * @author Lars Hoffmann
  */
@@ -9503,10 +9509,10 @@ float stddev(
   const int n);
 
 /**
- * @brief Converts time components to seconds since January 1, 2000, 12:00:00 UTC.
+ * @brief Converts time components to seconds since January 1, 2000, 00:00:00 UTC.
  *
  * This function calculates the number of seconds elapsed since
- * January 1, 2000, 12:00:00 UTC, based on the provided year, month,
+ * January 1, 2000, 00:00:00 UTC, based on the provided year, month,
  * day, hour, minute, and second. It also includes a fractional part
  * to represent the remaining seconds.
  *
@@ -9517,9 +9523,9 @@ float stddev(
  * @param min The minute (0-59).
  * @param sec The second (0-59).
  * @param remain The fractional part of seconds.
- * @param jsec Pointer to store the calculated number of seconds since January 1, 2000, 12:00:00 UTC.
+ * @param jsec Pointer to store the calculated number of seconds since January 1, 2000, 00:00:00 UTC.
  *
- * The function calculates the time elapsed since January 1, 2000, 12:00:00 UTC, up to the specified time and includes
+ * The function calculates the time elapsed since January 1, 2000, 00:00:00 UTC, up to the specified time and includes
  * any fractional seconds indicated by the "remain" parameter.
  *
  * @note The function uses the timegm function, which is similar to mktime but operates in UTC.
@@ -9607,15 +9613,16 @@ double time_from_filename(
  * @brief Computes a weighting factor based on tropopause pressure.
  *
  * This function calculates a weighting factor for a given pressure value in relation to 
- * the tropopause pressure. The weighting factor is determined as follows:
- * - Returns 1 if the pressure is greater than a calculated upper limit.
- * - Returns 0 if the pressure is less than a calculated lower limit.
+ * the tropopause pressure. The climatological tropopause pressure pt is evaluated at the particle time
+ * and latitude (UTM reference latitude for projected grids). The weighting factor is determined as follows:
+ * - Returns 1 if the pressure is greater than pt / 0.866877899.
+ * - Returns 0 if the pressure is less than pt * 0.866877899.
  * - Linearly interpolates between 1 and 0 within the range defined by the upper and lower limits.
  *
  * @param[in] ctl Pointer to the control data structure.
  * @param[in] clim Pointer to the climatology data structure.
  * @param[in] atm Pointer to the atmospheric data structure.
- * @param[in] ip Index of the pressure value to evaluate within the atmospheric data.
+ * @param[in] ip Particle index in the atmospheric data.
  * 
  * @return Weighting factor (double) in the range [0, 1].
  *
