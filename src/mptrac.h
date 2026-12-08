@@ -6792,6 +6792,11 @@ void module_diff_turb(
  * timesteps mathematically reverse the loss. Invalid local surface pressure
  * leaves the particle unchanged.
  *
+ *
+ * The surface-layer pressure threshold is ps * exp(-DRY_DEPO_DZ / (1000 * H0)),
+ * using the model's pressure-altitude relation. Mass-loss and loss-rate diagnostics
+ * are updated only if the mass quantity is configured.
+ *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param met0 Pointer to the meteorological data structure at the current time step.
@@ -6815,6 +6820,12 @@ void module_dry_depo(
  * climatology, SO2 solubility and dissociation, and liquid cloud and
  * rain water. H2O2 itself is not updated.
  *
+ *
+ * Only geographic grids are supported. The Cx correction is applied only
+ * for SO2 or unspecified SPECIES. Invalid meteorological or chemical inputs
+ * and nonfinite exponential factors leave the particle unchanged. The loss
+ * uses the signed particle timestep.
+ *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param clim Pointer to the climatological data structure.
@@ -6832,8 +6843,8 @@ void module_dry_depo(
  *       k(T) = k(298.15 K) exp[-E/R (1/T - 1/298.15 K)].
  * @note If the particle has a quantity flag for either mass (ctl->qnt_m) or volume mixing
  *       ratio (ctl->qnt_vmr), the function updates the quantity based on the exponential decay.
- * @note If the particle has a loss rate quantity flag (ctl->qnt_loss_rate), the function
- *       accumulates the reaction rate coefficient to quantify the loss rate.
+ * @note If both mass and loss-rate quantities are configured, the function
+ *       accumulates the reaction rate coefficient in the loss-rate diagnostic.
  *
  * @author Mingzhao Liu
  */
@@ -7056,6 +7067,15 @@ void module_mixing_help(
  * configured and `SPECIES` is SO2 or unspecified; it is not used for an
  * explicitly selected different species.
  *
+ *
+ * OH_CHEM_REACTION selects a constant rate coefficient (1), an Arrhenius
+ * bimolecular coefficient (2), or a pressure-dependent termolecular falloff
+ * coefficient (3). The pseudo-first-order rate is the coefficient times OH
+ * mole fraction, molecular number density and the optional plume correction.
+ * Loss uses the signed particle timestep; mass-loss and loss-rate diagnostics
+ * require the mass quantity. Invalid rates or nonfinite exponential factors
+ * leave the particle unchanged.
+ *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param clim Pointer to the climate data structure containing climatological data.
@@ -7208,6 +7228,11 @@ void module_rng(
  * The update is performed only if the corresponding tracer index in
  * the control structure is non-negative.
  *
+ *
+ * Existing Pb-210 is decayed first. The simplified daughter source adds the
+ * lost Rn-222 activity multiplied by the ratio of Pb-210 to Rn-222 decay
+ * constants, neglecting decay of the newly produced daughter during the step.
+ *
  * @param[in]  ctl   Control structure containing tracer indices.
  * @param[in]  cache Cache structure providing particle timesteps.
  * @param[in,out] atm Atmospheric state containing particle tracer fields
@@ -7233,6 +7258,11 @@ void module_radio_decay(
  *
  * @note This module requires a latitude/longitude meteorological grid and is
  * not currently supported with domain decomposition (DD).
+ *
+ *
+ * Airborne activity is reduced even outside the deposition output grid;
+ * removed activity is accumulated only within that grid. Invalid wet rates
+ * are treated as zero independently of dry deposition.
  *
  * @param[in] ctl Control parameters, quantity indices, and deposition grid.
  * @param[in] cache Per-particle model timesteps.
@@ -7442,6 +7472,12 @@ void module_timesteps_init(
  * and environmental factors such as temperature, ozone concentration,
  * solar zenith angle, and O(1D) volume mixing ratio.
  *
+ *
+ * Only geographic grids are supported. Each configured tracer mole fraction
+ * is multiplied by the exponential of minus the signed timestep times the sum
+ * of its photolysis and O(1D) reaction rates. Invalid rates leave the corresponding
+ * tracer unchanged. No reaction products are accumulated.
+ *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
  * @param clim Pointer to the climatological data structure.
@@ -7482,6 +7518,11 @@ void module_tracer_chem(
  * particles and gases inside and below cloud layers.  The scavenging
  * coefficients are used to calculate the exponential decay of mass or
  * volume mixing ratio over time due to wet deposition.
+ *
+ *
+ * Particles at or above cloud top and precipitation rates below 0.01 mm/h
+ * are excluded. Invalid temperatures and scavenging coefficients are skipped.
+ * Mass-loss and loss-rate diagnostics require the mass quantity.
  *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
