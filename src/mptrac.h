@@ -4219,7 +4219,7 @@ typedef struct {
  * @brief Broadcast a large byte buffer from rank zero in MPI_COMM_WORLD.
  *
  * Broadcasts the byte count first, then transfers the buffer in chunks of
- * at most 2147483647 bytes to stay within the MPI integer count limit.
+ * at most INT_MAX bytes to stay within the MPI integer count limit.
  * All ranks must call the routine and provide buffers large enough for
  * the byte count supplied by rank zero. Requires an initialized MPI environment.
  *
