@@ -28,14 +28,35 @@
    Functions...
    ------------------------------------------------------------ */
 
-/*! Compute PBL weight for a pressure level. */
+/**
+ * @brief Compute the PBL weight used in timestep diagnostics.
+ *
+ * The weight is one below the PBL top and decreases linearly in pressure
+ * across the transition layer above it, reaching zero at
+ * pbl - pbl_trans * (ps - pbl).
+ *
+ * @param p Evaluation pressure [hPa].
+ * @param pbl Pressure at the PBL top [hPa].
+ * @param ps Surface pressure [hPa].
+ * @param pbl_trans Transition thickness relative to the PBL pressure depth [1].
+ * @return PBL weight [1].
+ */
 static double pbl_weight_dt(
   const double p,
   const double pbl,
   const double ps,
   const double pbl_trans);
 
-/*! Compute tropospheric weight for a pressure level. */
+/**
+ * @brief Compute the tropospheric weight used in timestep diagnostics.
+ *
+ * The weight decreases linearly in pressure from one at pt / 0.866877899
+ * to zero at pt * 0.866877899, and is constant outside this interval.
+ *
+ * @param p Evaluation pressure [hPa].
+ * @param pt Tropopause pressure [hPa].
+ * @return Tropospheric weight [1].
+ */
 static double tropo_weight_dt(
   const double p,
   const double pt);
