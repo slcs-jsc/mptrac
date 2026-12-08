@@ -255,7 +255,7 @@
 #define CPD 1003.5
 #endif
 
-/*! Ratio of the specific gas constant of dry air and water vapor [1]. */
+/*! Ratio of dry-air to water-vapor specific gas constants (RA/Rv = MH2O/MA) [1]. */
 #ifndef EPS
 #define EPS (MH2O / MA)
 #endif
@@ -265,7 +265,7 @@
 #define G0 9.80665
 #endif
 
-/*! Scale height [km]. */
+/*! Constant reference scale height of the exponential pressure-altitude relation [km]. */
 #ifndef H0
 #define H0 7.0
 #endif
@@ -350,7 +350,7 @@
 #define H2O2_SO2_RATE_REF 9.1e7
 #endif
 
-/*! Temperature parameter for the aqueous H2O2-SO2 rate [K]. */
+/*! Activation energy of the aqueous H2O2-SO2 rate [J/mol]; divided by RI in the rate expression. */
 #ifndef H2O2_SO2_RATE_TEMP
 #define H2O2_SO2_RATE_TEMP 29700.
 #endif
@@ -539,17 +539,17 @@
    Dimensions...
    ------------------------------------------------------------ */
 
-/*! Maximum number of pressure levels for meteo data. */
+/*! Compile-time capacity for pressure and native model levels. */
 #ifndef EP
 #define EP 140
 #endif
 
-/*! Maximum number of longitudes for meteo data. */
+/*! Compile-time x-axis capacity of a meteorological grid, including local halos with DD. */
 #ifndef EX
 #define EX 1444
 #endif
 
-/*! Maximum number of latitudes for meteo data. */
+/*! Compile-time y-axis capacity of a meteorological grid, including local halos with DD. */
 #ifndef EY
 #define EY 724
 #endif
@@ -559,17 +559,17 @@
 #define LEN 5000
 #endif
 
-/*! Number of 3-D meteorological variables. */
+/*! Number of pressure-level fields in the binary meteorological format and per-field compression settings (must be 13: z, t, u, v, w, pv, h2o, o3, lwc, rwc, iwc, swc, cc). */
 #ifndef METVAR
 #define METVAR 13
 #endif
 
-/*! Maximum number of atmospheric data points. */
+/*! Compile-time air-parcel array capacity (per MPI rank). */
 #ifndef NP
 #define NP 10000000
 #endif
 
-/*! Maximum number of quantities per data point. */
+/*! Compile-time capacity for quantities per air parcel. */
 #ifndef NQ
 #define NQ 15
 #endif
@@ -599,7 +599,7 @@
 #define CY 250
 #endif
 
-/*! Maximum number of total column ozone data for climatological data. */
+/*! Compile-time capacity of the total-column-ozone axis of photolysis climatologies. */
 #ifndef CO3
 #define CO3 30
 #endif
@@ -624,12 +624,12 @@
 #define CTS 1000
 #endif
 
-/*! Maximum number of longitudes of global meteo data. */
+/*! Compile-time x-axis capacity of the global meteorological grid in DD. */
 #ifndef DD_EX_GLOB
 #define DD_EX_GLOB (EX * 16)
 #endif
 
-/*! Maximum number of latitudes of global meteo data. */
+/*! Compile-time y-axis capacity of the global meteorological grid in DD. */
 #ifndef DD_EY_GLOB
 #define DD_EY_GLOB (EY * 16)
 #endif
@@ -639,22 +639,15 @@
    ------------------------------------------------------------ */
 
 /**
- * @brief Allocate memory for a pointer with error handling.
+ * @brief Allocate zero-initialized host memory with calloc().
  *
- * This macro allocates memory for a pointer of a given type and size
- * using the `calloc` function.  It includes error handling to check
- * if memory allocation was successful.  If the code is being compiled
- * with OpenACC support (_OPENACC macro defined), it additionally
- * checks if the code is running on a GPU device, and if not, it
- * raises an error.
+ * In OpenACC builds, also require at least one visible NVIDIA device.
+ * This check does not allocate device memory or establish a data region.
+ * A failed device check or allocation terminates the program via ERRMSG().
  *
- * @param ptr Pointer variable to be allocated.
- * @param type Data type of the pointer.
- * @param n Number of elements to allocate memory for.
- *
- * @note If the code is compiled without OpenACC support, the
- * conditional check for GPU device is skipped.
- *
+ * @param ptr Writable pointer variable receiving the allocation.
+ * @param type Element type.
+ * @param n Number of elements.
  * @author Lars Hoffmann
  */
 #ifdef _OPENACC
@@ -723,11 +716,11 @@
  * where:
  *   - k is the rate constant.
  *   - a is the pre-exponential factor or frequency factor.
- *   - b is the activation energy.
+ *   - b is the activation energy divided by the molar gas constant [K].
  *   - T is the temperature in Kelvin.
  *
  * @param a Pre-exponential factor or frequency factor.
- * @param b Activation energy.
+ * @param b Signed activation-temperature parameter [K].
  * @param t Temperature in Kelvin.
  * @return Calculated rate constant based on the Arrhenius equation.
  *
@@ -745,8 +738,8 @@
  * Otherwise, returns @p v unchanged.
  *
  * This macro works with any numeric type (e.g., int, float, double).
- * All arguments are evaluated exactly once — avoid passing expressions
- * with side effects (e.g., ++ operators or function calls).
+ * Arguments may be evaluated more than once. Require lo <= hi and
+ * use side-effect-free arguments.
  *
  * @param v   Input value to clamp.
  * @param lo  Lower bound.
@@ -804,7 +797,7 @@
  * corresponding to a given longitude difference at a specific
  * latitude using the formula:
  *
- * \f[ dx = dlon \times \pi \times RE / 180 times \cos(lat), \f]
+ * \f[ dx = dlon \times \pi \times RE / 180 \times \cos(lat), \f]
  *
  * where:
  *   - dx is the distance in the x-direction (east-west).
@@ -868,7 +861,7 @@
  * \f[ dz = - (dp) \times H_0 / p \f]
  *
  * where:
- *   - dz is the change in height (altitude) in meters.
+ *   - dz is the change in reference pressure altitude in kilometers.
  *   - dp is the pressure difference in hPa.
  *   - H0 is a reference scale height in km.
  *   - p is the reference pressure in hPa.
@@ -928,7 +921,7 @@
  * @brief Convert a change in altitude to a change in pressure.
  *
  * This macro calculates the change in pressure corresponding to a
- * given change in altitude.  It uses the hydrostatic equation:
+ * given change in altitude.  It uses the linearized exponential pressure-altitude relation:
  *
  * \f[ dp = -\left(dz \times \frac{p}{H_0}\right) \f]
  *
@@ -1115,8 +1108,9 @@
  * @param y The divisor.
  * @return The floating-point remainder of x divided by y.
  *
- * @note Macro has been added as a substitute when a GPU version of
- * fmod() is missing.
+ * @note Substitute for fmod() on devices. The divisor must be nonzero
+ * and the truncated quotient must fit in an int. Arguments may be
+ * evaluated more than once.
  *
  * @author Lars Hoffmann
  */
@@ -1230,14 +1224,14 @@
   double cw[4] = {0.0, 0.0, 0.0, 0.0}; int ci[3] = {0, 0, 0};
 
 /**
- * @brief Perform 2D interpolation for a meteorological variable.
+ * @brief Interpolate a 2-D meteorological field at the current parcel.
  *
- * This macro performs 2D interpolation for a given meteorological variable at a specific time and location.
+ * Uses enclosing met0, met1, atm, ip, ci and cw variables. Writes
+ * into the local scalar named var; it does not return a value.
  *
- * @param var The variable to interpolate.
- * @param init A flag indicating whether to initialize the interpolation arrays (`cw` and `ci`). Set to 1 for initialization, 0 otherwise.
- * @return The interpolated value of the variable `var`.
- *
+ * @param var Meteorological member name and writable result variable.
+ * @param init Nonzero to calculate indices and weights; zero to reuse
+ *             them at the same interpolation point on compatible grids.
  * @author Lars Hoffmann
  */
 #define INTPOL_2D(var, init)						do { \
@@ -1247,15 +1241,14 @@
   } while (0)
 
 /**
- * @brief Perform 3D interpolation for a meteorological variable.
+ * @brief Interpolate a 3-D meteorological field at the current parcel.
  *
- * This macro performs 3D interpolation for a given meteorological
- * variable at a specific time, pressure level, and location.
+ * Uses enclosing met0, met1, atm, ip, ci and cw variables. Writes
+ * into the local scalar named var; it does not return a value.
  *
- * @param var The variable to interpolate.
- * @param init A flag indicating whether to initialize the interpolation arrays (`cw` and `ci`). Set to 1 for initialization, 0 otherwise.
- * @return The interpolated value of the variable `var`.
- *
+ * @param var Meteorological member name and writable result variable.
+ * @param init Nonzero to calculate indices and weights; zero to reuse
+ *             them at the same interpolation point on compatible grids.
  * @author Lars Hoffmann
  */
 #define INTPOL_3D(var, init)						do { \
@@ -1268,13 +1261,14 @@
 /**
  * @brief Interpolate multiple meteorological variables in space.
  *
- * This macro performs spatial interpolation for multiple
- * meteorological variables at a given pressure level, longitude, and
- * latitude.
+ * This macro uses enclosing met, ci and cw variables and writes to
+ * local scalars named after the meteorological fields. The first call
+ * initializes the interpolation indices and weights; subsequent calls
+ * reuse them.
  *
- * @param p The pressure level at which to interpolate the variables.
- * @param lon The longitude at which to interpolate the variables.
- * @param lat The latitude at which to interpolate the variables.
+ * @param p Interpolation pressure [hPa].
+ * @param lon Longitude [deg] or UTM x [m].
+ * @param lat Latitude [deg] or UTM y [m].
  *
  * @author Lars Hofmann
  */
@@ -1321,14 +1315,15 @@
 /**
  * @brief Interpolate multiple meteorological variables in time.
  *
- * This macro performs temporal interpolation for multiple
- * meteorological variables at a given time, pressure level,
- * longitude, and latitude.
+ * This macro performs spatial and temporal interpolation using enclosing
+ * met0, met1, ci and cw variables and writes to local scalars named
+ * after the meteorological fields. The first call initializes the
+ * interpolation indices and weights; subsequent calls reuse them.
  *
- * @param time The time at which to interpolate the variables.
- * @param p The pressure level at which to interpolate the variables.
- * @param lon The longitude at which to interpolate the variables.
- * @param lat The latitude at which to interpolate the variables.
+ * @param time Interpolation time [s since 2000-01-01 UTC].
+ * @param p Interpolation pressure [hPa].
+ * @param lon Longitude [deg] or UTM x [m].
+ * @param lat Latitude [deg] or UTM y [m].
  *
  * @author Lars Hoffmann
  */
@@ -1421,10 +1416,8 @@
  *
  * @return The larger of the two values, `a` or `b`.
  *
- * @note Both `a` and `b` are evaluated twice. If `a` or `b` have side
- * effects (e.g., increment operators, function calls), the side
- * effects will occur more than once. This can lead to unexpected
- * behavior.
+ * @note Both arguments are evaluated for the comparison; the selected
+ * argument is evaluated again. Use side-effect-free arguments.
  *
  * @warning The macro does not perform type checking, so `a` and `b`
  * should be of compatible types to avoid potential issues with
@@ -1442,7 +1435,7 @@
  * information about the variables stored in the file and their
  * corresponding columns.
  *
- * @param out Pointer to the file stream where the header will be written.
+ * Requires a writable FILE stream named out in the enclosing scope.
  *
  * @author Lars Hoffmann
  */
@@ -1523,10 +1516,8 @@
  *
  * @return The smaller of the two values, `a` or `b`.
  *
- * @note Both `a` and `b` are evaluated twice. If `a` or `b` have side
- * effects (e.g., increment operators, function calls), the side
- * effects will occur more than once. This can lead to unexpected
- * behavior.
+ * @note Both arguments are evaluated for the comparison; the selected
+ * argument is evaluated again. Use side-effect-free arguments.
  *
  * @warning The macro does not perform type checking, so `a` and `b`
  * should be of compatible types to avoid potential issues with
@@ -1574,7 +1565,8 @@
  * This macro defines a NetCDF variable with the specified name, data
  * type, dimensions, long name, and units. It also sets the
  * `long_name` and `units` attributes for the variable.
- * It enables compression and quantizatio of the data.
+ * It optionally enables deflate compression and Granular BitRound
+ * quantization. Requires enclosing ncid and varid variables.
  *
  * @param varname Name of the variable.
  * @param type Data type of the variable.
@@ -1584,10 +1576,6 @@
  * @param units Units of the variable.
  * @param level zlib compression level (0 = off).
  * @param quant Number of digits for quantization (0 = off).
- *
- * @note To enable ZSTD compression, replace `nc_def_var_deflate()` by
- * `nc_def_var_filter()` below. Use dynamic linking, static linking does not work.
- * Set environment variable `HDF5_PLUGIN_PATH` to `./libs/build/share/netcdf-plugins/`.
  *
  * @author Lars Hoffmann
  */
@@ -1637,7 +1625,8 @@
  * is set to true, it forces the retrieval of the variable, raising an
  * error if the variable does not exist.  If `force` is false, it
  * retrieves the variable if it exists and issues a warning if it does
- * not.
+ * not, leaving the destination unchanged in that case.
+ * Requires enclosing ncid and varid variables and sufficient destination storage.
  *
  * @param varname Name of the variable to retrieve.
  * @param ptr Pointer to the memory location where the data will be stored.
@@ -1820,7 +1809,10 @@
  * @param ip0 The starting index of the loop (inclusive).
  * @param ip1 The ending index of the loop (exclusive).
  * @param check_dt Flag indicating whether to check the array `dt` for non-zero values.
- * @param ... Optional pragma directives to be applied.
+ * @param ... String literal for an additional OpenACC pragma; ignored
+ *            in CPU builds.
+ * @note Uses enclosing cache when check_dt is nonzero and declares
+ *       ip0_const, ip1_const and loop index ip. The caller supplies the loop body.
  *
  * @author Lars Hoffmann
  */
@@ -1922,7 +1914,7 @@
  * 
  * @param p The total pressure in hPa (hectopascals).
  * @param h2o The water vapor mixing ratio in ppv (parts per volume).
- * @return The partial water vapor pressure.
+ * @return The partial water vapor pressure [hPa].
  *
  * The partial water vapor pressure is calculated using the formula:
  *
@@ -1932,7 +1924,7 @@
  * - \f$ P_{\textrm{w}}(p, h_2o) \f$ is the partial water vapor pressure,
  * - \f$ p \f$ is the total pressure in hPa,
  * - \f$ h_2o \f$ is the water vapor mixing ratio in ppv,
- * - \f$ \epsilon \f$ is the factor to account for saturation vapor pressure over water.
+ * - \f$ \epsilon \f$ is the ratio of dry-air to water-vapor specific gas constants (EPS).
  *
  * @note The constant \f$ \epsilon \f$ must be defined before using this macro.
  * 
@@ -2048,8 +2040,8 @@
  *
  * This macro sets the value of a specific atmospheric quantity at a
  * given index 'ip'.  The macro first checks if the control index
- * 'ctl->qnt' is non-negative before assigning the value, ensuring
- * that the quantity index is valid.
+ * 'ctl->qnt' is non-negative before assigning the value, skipping unconfigured quantities. The caller must ensure that any
+ * nonnegative index is within the active quantity range.
  * 
  * @param qnt The index representing the atmospheric quantity to set.
  * @param val The value to set for the atmospheric quantity.
@@ -2094,11 +2086,11 @@
  * @brief Compute specific humidity from water vapor volume mixing ratio.
  *
  * This macro calculates the specific humidity from the water vapor
- * volume mixing ratio.  Specific humidity represents the ratio of the
- * mass of water vapor to the total mass of air and is dimensionless.
+ * volume mixing ratio.  Uses the dilute-vapor approximation EPS times the volume mixing
+ * ratio, floored at 0.1 ppmv before multiplication.
  * 
  * @param h2o The water vapor volume mixing ratio.
- * @return The specific humidity.
+ * @return Approximate specific humidity [kg/kg].
  *
  * @note The macro assumes that 'EPS' is defined and represents the ratio of the molecular weight of water vapor to the molecular weight of dry air.
  *
@@ -2114,6 +2106,7 @@
  * 
  * @param x The input value.
  * @return The square of the input value.
+ * @warning The argument is evaluated twice; use a side-effect-free expression.
  *
  * @author Lars Hoffmann
  */
@@ -2223,12 +2216,12 @@
  *
  * The virtual potential temperature (\f$ \theta_v \f$) is computed as
  *
- * \f[ \theta_v = \theta \left( 1 + \frac{0.61 \times q}{\epsilon} \right), \f]
+ * \f[ \theta_v = \theta (1 + (1-\epsilon) \max(h_2o, 0.1 \times 10^{-6})), \f]
  *
  * where:
  * - \f$ \theta_v \f$ is the virtual potential temperature.
  * - \f$ \theta \f$ is the potential temperature.
- * - \f$ q \f$ is the specific humidity.
+ * - \f$ h_2o \f$ is the fractional water vapor volume mixing ratio.
  * - \f$ \epsilon \f$ is the ratio of the molecular weight of water vapor to dry air.
  * 
  * @author Lars Hoffmann
@@ -2343,12 +2336,12 @@
  * Formula:
  * The geopotential height difference (dz) is computed as a function of the
  * difference in natural logarithm of pressure (lnp) between the two levels,
- * the average virtual temperature (ThetaVirt) of the two levels, the specific
- * gas constant for dry air (RI), and the acceleration due to gravity at the
+ * the average virtual temperature (TVIRT) of the two levels, the universal
+ * molar gas constant (RI), and the acceleration due to gravity at the
  * surface of the Earth (G0).
  * 
  * @note
- * The specific gas constant for dry air (RI), the molar mass of dry air (MA),
+ * The universal molar gas constant (RI), the molar mass of dry air (MA),
  * and the acceleration due to gravity at the surface of the Earth (G0) are
  * typically defined as constants specific to the atmosphere.
  * 
@@ -2366,10 +2359,10 @@
  * - If `p/ps <= 0.3`, the function returns 1.0 multiplied by `THETA(p, t)`.
  * - Otherwise, it computes a sine function transformation scaled by `THETA(p, t)`.
  *
- * @param ps Surface pressure.
- * @param p  Pressure at the given level.
- * @param t  Temperature at the given level.
- * @return Computed zeta vertical coordinate value.
+ * @param ps Surface pressure [hPa].
+ * @param p  Pressure at the given level [hPa].
+ * @param t  Temperature at the given level [K].
+ * @return Computed zeta vertical coordinate [K].
  * 
  * @author Lars Hoffmann
  */
@@ -2574,8 +2567,10 @@
  * @brief Control parameters.
  * 
  * This structure contains all control parameters used by the MPTRAC
- * model. The struct is used to collect and to easily pass the control
- * parameters on to the various functions.
+ * model. mptrac_read_ctl() initializes the control settings and quantity
+ * indices. Named qnt_* indices are zero-based indices into atm_t::q,
+ * or -1 if the quantity is not configured. Only nq entries of the
+ * quantity metadata arrays are active (capacity NQ).
  */
 typedef struct {
 
@@ -2583,7 +2578,7 @@ typedef struct {
      Quantity parameters...
      ------------------------------------------------------------ */
 
-  /*! Number of quantities. */
+  /*! Number of active quantities (capacity NQ). */
   int nq;
 
   /*! Quantity names. */
@@ -2682,7 +2677,7 @@ typedef struct {
   /*! Quantity array index for meridional wind. */
   int qnt_v;
 
-  /*! Quantity array index for vertical velocity. */
+  /*! Quantity array index for pressure velocity [hPa/s]. */
   int qnt_w;
 
   /*! Quantity array index for water vapor volume mixing ratio. */
@@ -2718,7 +2713,7 @@ typedef struct {
   /*! Quantity array index for pressure at lifted condensation level (LCL). */
   int qnt_plcl;
 
-  /*! Quantity array index for pressure at level of free convection (LCF). */
+  /*! Quantity array index for pressure at level of free convection (LFC). */
   int qnt_plfc;
 
   /*! Quantity array index for pressure at equilibrium level (EL). */
@@ -2799,7 +2794,7 @@ typedef struct {
   /*! Quantity array index for diagnosed zeta vertical coordinate. */
   int qnt_zeta_d;
 
-  /*! Quantity array index for velocity of zeta vertical coordinate. */
+  /*! Quantity array index for zeta tendency diagnostic (stored in K/s; default quantity metadata currently specifies K/day). */
   int qnt_zeta_dot;
 
   /*! Quantity array index for eta vertical coordinate. */
@@ -2808,7 +2803,7 @@ typedef struct {
   /*! Quantity array index for diagnosed eta vertical coordinate. */
   int qnt_eta_d;
 
-  /*! Quantity array index for velocity of eta vertical coordinate. */
+  /*! Quantity array index for eta velocity diagnostic [1/s]. */
   int qnt_eta_dot;
 
   /*! Quantity array index for virtual temperature. */
@@ -2820,7 +2815,7 @@ typedef struct {
   /*! Quantity array index for horizontal wind. */
   int qnt_vh;
 
-  /*! Quantity array index for vertical velocity. */
+  /*! Quantity array index for diagnosed geometric vertical velocity [m/s], using the reference scale height. */
   int qnt_vz;
 
   /*! Quantity array index for potential vorticity. */
@@ -2829,13 +2824,13 @@ typedef struct {
   /*! Quantity array index for dew point temperature. */
   int qnt_tdew;
 
-  /*! Quantity array index for T_ice. */
+  /*! Quantity array index for frost point temperature. */
   int qnt_tice;
 
-  /*! Quantity array index for T_STS. */
+  /*! Quantity array index for STS existence temperature. */
   int qnt_tsts;
 
-  /*! Quantity array index for T_NAT. */
+  /*! Quantity array index for NAT existence temperature. */
   int qnt_tnat;
 
   /*! Quantity array index for trace species x volume mixing ratio (chemistry code). */
@@ -2914,13 +2909,13 @@ typedef struct {
   /*! Direction flag (1=forward calculation, -1=backward calculation). */
   int direction;
 
-  /*! Start time of simulation [s]. */
+  /*! Derived simulation start time [s since 2000-01-01 UTC], aligned to the model timestep. */
   double t_start;
 
-  /*! Stop time of simulation [s]. */
+  /*! Simulation stop time [s since 2000-01-01 UTC]; values above 1e99 select the endpoint from parcel times. */
   double t_stop;
 
-  /*! Time step of simulation [s]. */
+  /*! Nominal positive model timestep magnitude [s] (default 180); must not exceed DT_MET. */
   double dt_mod;
 
   /* ------------------------------------------------------------
@@ -2930,13 +2925,13 @@ typedef struct {
   /*! Basename for meteo data. */
   char metbase[LEN];
 
-  /*! Time step of meteo data [s]. */
+  /*! Interval between meteorological input times [s] (default 3600). */
   double dt_met;
 
-  /*! Meteo data layout (0=[lev, lat, lon], 1=[lon, lat, lev]). */
+  /*! Input meteorological array layout (0=[lev, lat, lon], 1=[lon, lat, lev]); does not change the internal storage layout. */
   int met_convention;
 
-  /*! Type of coordinates for meteo data (-1=detect, 0=lat/lon [deg], 1=UTM [m]). */
+  /*! Meteorological and particle horizontal coordinates (0=longitude/latitude [deg], default; 1=UTM x/y [m]). */
   int met_coord_type;
 
   /*! Reference latitude [deg] for UTM grid. */
@@ -2968,7 +2963,7 @@ typedef struct {
   /*! zlib compression level of netCDF meteo files (0=off). */
   int met_nc_level;
 
-  /*! Number of digits for quantization of netCDF meteo files (0=off). */
+  /*! Number of significant decimal digits for Granular BitRound quantization of netCDF meteorological fields (0=off). */
   int met_nc_quant;
 
   /*! ZSTD compression level (from -5 to 22, default=-3). */
@@ -2983,16 +2978,16 @@ typedef struct {
   /*! Apply an additional ZSTD compression step to PCK payloads (0=off, 1=on). */
   int met_pck_zstd;
 
-  /*! ZFP compression precision. */
+  /*! ZFP fixed precision [bits], per METVAR field; positive precision excludes positive tolerance. */
   int met_zfp_prec[METVAR];
 
-  /*! ZFP compression tolerance. */
+  /*! ZFP absolute error tolerance, per METVAR field; positive tolerance excludes positive precision. */
   double met_zfp_tol[METVAR];
 
-  /*! SZ3 compression precision. */
+  /*! SZ3 relative error setting, per METVAR field; positive precision gives error bound 2^(-precision). */
   int met_sz3_prec[METVAR];
 
-  /*! SZ3 compression tolerance. */
+  /*! SZ3 absolute error tolerance, per METVAR field; positive tolerance excludes positive precision. */
   double met_sz3_tol[METVAR];
 
   /*! Apply levelwise [0,1] scaling before lossy compression (0=off, 1=on). */
@@ -3019,49 +3014,49 @@ typedef struct {
   /*! cmultiscale compression epsilon. */
   double met_cms_eps[METVAR];
 
-  /*! Stride for longitudes. */
+  /*! X-axis subsampling stride in grid points (>=1). */
   int met_dx;
 
-  /*! Stride for latitudes. */
+  /*! Y-axis subsampling stride in grid points (>=1). */
   int met_dy;
 
-  /*! Stride for pressure levels. */
+  /*! Pressure-axis subsampling stride in grid points (>=1). */
   int met_dp;
 
-  /*! Smoothing for longitudes. */
+  /*! X-axis triangular smoothing half-width in grid points (1=no smoothing). */
   int met_sx;
 
-  /*! Smoothing for latitudes. */
+  /*! Y-axis triangular smoothing half-width in grid points (1=no smoothing). */
   int met_sy;
 
-  /*! Smoothing for pressure levels. */
+  /*! Pressure-axis triangular smoothing half-width in grid points (1=no smoothing). */
   int met_sp;
 
-  /*! FWHM of horizontal Gaussian used for detrending [km]. */
+  /*! FWHM of horizontal Gaussian used for detrending [km]; nonpositive disables detrending. */
   double met_detrend;
 
-  /*! Number of target pressure levels. */
+  /*! Number of target pressure levels (capacity EP); 0 requests no explicit target grid unless a predefined grid is selected. */
   int met_np;
 
   /*! Target pressure levels [hPa]. */
   double met_p[EP];
 
-  /*! Use predefined pressure levels or not. */
+  /*! Predefined target pressure grid identifier (0 to 7); negative uses explicit MET_NP and MET_P settings. */
   int met_press_level_def;
 
   /*! Number of meteo data model levels. */
   int met_nlev;
 
-  /*! Meteo data model level a coefficients. */
+  /*! Input hybrid A coefficients [Pa]. */
   double met_lev_hyam[EP];
 
-  /*! Meteo data model level b coefficients. */
+  /*! Input hybrid B coefficients [1]. */
   double met_lev_hybm[EP];
 
-  /*! Longitudinal smoothing of geopotential heights. */
+  /*! X-axis geopotential-height smoothing width in grid points (0=off, negative=automatic). */
   int met_geopot_sx;
 
-  /*! Latitudinal smoothing of geopotential heights. */
+  /*! Y-axis geopotential-height smoothing width in grid points (0=off, negative=automatic). */
   int met_geopot_sy;
 
   /*! Try to read relative humidity (0=no, 1=yes). */
@@ -3105,11 +3100,11 @@ typedef struct {
      Geophysical module parameters...
      ------------------------------------------------------------ */
 
-  /*! Time step for sorting of particle data [s]. */
+  /*! Particle sorting interval [s]; nonpositive disables periodic sorting. */
   double sort_dt;
 
-  /*! Isosurface parameter
-     (0=none, 1=pressure, 2=density, 3=theta, 4=balloon). */
+  /*! Isosurface mode (0=none, 1=pressure, 2=density, 3=theta, 4=balloon).
+     Modes 1 to 3 require the iso_var quantity; mode 4 requires balloon data. */
   int isosurf;
 
   /*! Balloon position filename. */
@@ -3118,17 +3113,18 @@ typedef struct {
   /*! Advection scheme (1=Euler, 2=midpoint). */
   int advect;
 
-  /*! Vertical velocity of air parcels
-     (0=omega_on_plev, 1=zetadot_on_mlev, 2=omega_on_mlev, 3=etadot_on_mlev). */
+  /*! Advection vertical coordinate (0=pressure on pressure levels, 1=zeta on native levels,
+     2=pressure on native levels, 3=eta on native levels). Modes 1 and 3 require
+     netCDF input and the respective parcel coordinate quantity; mode 3 requires MET_VERT_COORD=3. */
   int advect_vert_coord;
 
-  /*! Random number generator (0=GSL, 1=Squares, 2=cuRAND). */
+  /*! Random number generator (0=GSL, 1=Squares, default, 2=cuRAND with CURAND support). */
   int rng_type;
 
   /*! Diffusion switch (0=off, 1=on). */
   int diffusion;
 
-  /*! PBL turbulence scheme (0=none, 1=closure). */
+  /*! PBL turbulence scheme (0=fixed diffusivity/mesoscale, 1=Hanna closure); Hanna excludes nonzero mesoscale fluctuation factors when diffusion is enabled. */
   int turb_pbl_scheme;
 
   /*! Maximum internal Hanna-PBL timestep [s] (default: 2 s). */
@@ -3167,13 +3163,13 @@ typedef struct {
   /*! Depth of PBL transition layer (fraction of PBL pressure thickness). */
   double conv_pbl_trans;
 
-  /*! CAPE threshold for convection module [J/kg]. */
+  /*! Minimum CAPE for convection [J/kg]; negative disables CAPE-triggered convection. */
   double conv_cape;
 
-  /*! CIN threshold for convection module [J/kg]. */
+  /*! Maximum CIN for CAPE-triggered convection [J/kg]; nonpositive disables the CIN criterion. */
   double conv_cin;
 
-  /*! Time interval for convection module [s]. */
+  /*! Convection interval [s]; nonpositive runs at every model step, positive must align with DT_MOD when active. */
   double conv_dt;
 
   /*! Boundary conditions mass per particle [kg]. */
@@ -3188,10 +3184,10 @@ typedef struct {
   /*! Boundary conditions volume mixing ratio trend [ppv/s]. */
   double bound_vmr_trend;
 
-  /*! Boundary conditions minimum longitude [deg]. */
+  /*! Lower latitude (or UTM y coordinate) of boundary-condition region [deg or m]. */
   double bound_lat0;
 
-  /*! Boundary conditions maximum longitude [deg]. */
+  /*! Upper latitude (or UTM y coordinate) of boundary-condition region [deg or m]. */
   double bound_lat1;
 
   /*! Boundary conditions bottom pressure [hPa]. */
@@ -3661,7 +3657,7 @@ typedef struct {
      fit within the global grid and local EX/EY array capacities. */
   int dd_halos_size;
 
-  /*! Sorting time interval for the compactification (DD_EXCHANGE_MODE=0). */
+  /*! Sorting interval for compactification in DD_EXCHANGE_MODE=0 [s]. */
   double dd_sort_dt;
 
   /*! Particle exchange: 0=sort/push (default), 1=direct pack/compact. */
@@ -3680,26 +3676,28 @@ typedef struct {
  * This structure contains information related to air parcel data,
  * including the number of air parcels, their respective times,
  * pressures, longitudes, latitudes, and various user-defined
- * attributes.
+ * attributes. Arrays use structure-of-arrays storage with fixed capacity
+ * NP; only indices below np and quantity indices below ctl_t::nq
+ * are active.
  */
 typedef struct {
 
-  /*! Number of air parcels. */
+  /*! Number of active air parcels (capacity NP, per rank with DD). */
   int np;
 
-  /*! Time [s]. */
+  /*! Parcel times [s since 2000-01-01 UTC]. */
   double time[NP];
 
   /*! Pressure [hPa]. */
   double p[NP];
 
-  /*! Longitude [deg]. */
+  /*! Longitude [deg] or UTM x coordinate [m]. */
   double lon[NP];
 
-  /*! Latitude [deg]. */
+  /*! Latitude [deg] or UTM y coordinate [m]. */
   double lat[NP];
 
-  /*! Quantity data (for various, user-defined attributes). */
+  /*! Quantity values in the units specified by ctl_t::qnt_unit. */
   double q[NQ][NP];
 
 } atm_t;
@@ -3714,25 +3712,25 @@ typedef struct {
  */
 typedef struct {
 
-  /*! Time [s]. */
+  /*! Time [s since 2000-01-01 UTC]. */
   double time;
 
   /*! Pressure [hPa]. */
   double p;
 
-  /*! Longitude [deg]. */
+  /*! Longitude [deg] or UTM x coordinate [m]. */
   double lon;
 
-  /*! Latitude [deg]. */
+  /*! Latitude [deg] or UTM y coordinate [m]. */
   double lat;
 
-  /*! Individual time step [s]. */
+  /*! Signed individual timestep [s]; zero for an inactive parcel. */
   double dt;
 
-  /*! Quantity data (for various, user-defined attributes). */
+  /*! Quantity values in the units specified by ctl_t::qnt_unit. */
   double q[NQ];
 
-  /*! Correlated velocity perturbations: horizontal [m/s], mesoscale vertical [hPa/s]. */
+  /*! Correlated velocity perturbations: horizontal [m/s], vertical [hPa/s] for mesoscale diffusion or [m/s] for Hanna PBL. */
   float uvwp[3];
 
   /*! Isosurface reference state: 0 unset, 1 active, 2 saved before a met-file boundary. */
@@ -3744,14 +3742,16 @@ typedef struct {
 /**
  * @brief Cache data structure.
  * 
- * This structure contains shared balloon data and particle wind perturbations.
+ * This structure contains shared balloon data and runtime particle state.
+ * Particle-indexed state follows the ordering of atm_t, including during
+ * sorting and MPI migration. The random-number array is scratch storage.
  */
 typedef struct {
 
   /*! Shared balloon pressure time series [hPa] for ISOSURF=4. */
   double iso_ps[NP];
 
-  /*! Shared balloon times [s] for ISOSURF=4. */
+  /*! Shared balloon times [s since 2000-01-01 UTC] for ISOSURF=4. */
   double iso_ts[NP];
 
   /*! Isosurface balloon number of data points. */
@@ -3760,13 +3760,13 @@ typedef struct {
   /*! Per-particle reference state for ISOSURF=2 or 3 (0 unset, 1 active, 2 saved). */
   uint8_t iso_init[NP];
 
-  /*! Wind perturbations: horizontal [m/s], mesoscale vertical [hPa/s]. */
+  /*! Wind perturbations: horizontal [m/s], vertical [hPa/s] for mesoscale diffusion or [m/s] for Hanna PBL. */
   float uvwp[NP][3];
 
-  /*! Random numbers. */
+  /*! Random-number scratch buffer; extra element permits paired generation for odd sample counts. */
   double rs[3 * NP + 1];
 
-  /*! Timesteps [s]. */
+  /*! Signed parcel timesteps [s]; zero skips inactive parcels. */
   double dt[NP];
 
 } cache_t;
@@ -3803,7 +3803,8 @@ typedef struct {
  * 
  * This structure contains climatological data related to photolysis
  * rates at various pressure levels, solar zenith angles, and total
- * ozone columns.
+ * ozone columns. Rate arrays are indexed [pressure][solar zenith angle][ozone column];
+ * np, nsza and no3c give active extents, not allocated capacities.
  */
 typedef struct {
 
@@ -3866,7 +3867,7 @@ typedef struct {
   /*! Number of timesteps. */
   int ntime;
 
-  /*! Time [s]. */
+  /*! Ascending time axis [(decimal year - 2000) * 365.25 * 86400 s]. */
   double time[CTS];
 
   /*! Volume mixing ratio [ppv]. */
@@ -3892,10 +3893,10 @@ typedef struct {
   /*! Number of pressure levels. */
   int np;
 
-  /*! Time [s]. */
+  /*! Climatological time axis [s within a 365.25-day year]. */
   double time[CT];
 
-  /*! Latitude [deg]. */
+  /*! Geographic latitude [deg]. */
   double lat[CY];
 
   /*! Pressure [hPa]. */
@@ -3921,7 +3922,7 @@ typedef struct {
   /*! Number of tropopause latitudes. */
   int tropo_nlat;
 
-  /*! Tropopause time steps [s]. */
+  /*! Tropopause climatology time axis [s within a 365.25-day year]. */
   double tropo_time[12];
 
   /*! Tropopause latitudes [deg]. */
@@ -3970,20 +3971,24 @@ typedef struct {
  *
  * This structure holds meteorological data such as time, dimensions,
  * coordinates, surface properties, atmospheric profiles, and derived
- * variables of a given meteorological model.
+ * variables of a given meteorological model. Internally, 2-D fields are
+ * indexed [x][y] and 3-D fields [x][y][level], with fixed capacities
+ * EX, EY and EP. nx, ny, np and npl describe the active extents.
+ * With DD, the horizontal extents include local halos. Pressure levels
+ * are strictly descending; native-level fields use npl rather than np.
  */
 typedef struct {
 
-  /*! Time [s]. */
+  /*! Time [s since 2000-01-01 UTC]. */
   double time;
 
   /*! Grid type: 0=lat/lon [deg], 1=UTM [m]. */
   int coord_type;
 
-  /*! Number of longitudes. */
+  /*! Number of active x coordinates (capacity EX). */
   int nx;
 
-  /*! Number of latitudes. */
+  /*! Number of active y coordinates (capacity EY). */
   int ny;
 
   /*! Number of pressure levels. */
@@ -3992,10 +3997,10 @@ typedef struct {
   /*! Number of model levels. */
   int npl;
 
-  /*! Longitudes [deg]. */
+  /*! Longitude [deg] or UTM x [m], strictly ascending. */
   double lon[EX];
 
-  /*! Latitudes [deg]. */
+  /*! Latitude [deg] or UTM y [m]. */
   double lat[EY];
 
   /*! Pressure levels [hPa]. */
@@ -4007,10 +4012,10 @@ typedef struct {
   /*! Model level a coefficients [Pa]. */
   double hyam[EP];
 
-  /*! Model level b coefficients. */
+  /*! Model level B coefficients [1]. */
   double hybm[EP];
 
-  /*! Model level eta values. */
+  /*! Model level eta values [1], computed from A/(100*P0) + B. */
   double eta[EP];
 
   /*! Surface pressure [hPa]. */
@@ -4043,7 +4048,7 @@ typedef struct {
   /*! Sea surface temperature [K]. */
   float sst[EX][EY];
 
-  /*! Boundary layer pressure [hPa]. */
+  /*! Pressure at the planetary boundary layer top [hPa]. */
   float pbl[EX][EY];
 
   /*! Tropopause pressure [hPa]. */
@@ -4136,10 +4141,10 @@ typedef struct {
   /*! Vertical velocity on model levels [hPa/s]. */
   float wl[EX][EY][EP];
 
-  /*! Zeta on model levels [K]. */
+  /*! Native-level vertical coordinate: zeta [K] or eta [1] when eta is used or diagnosed. */
   float zetal[EX][EY][EP];
 
-  /*! Vertical velocity on model levels [K/s]. */
+  /*! Native-level coordinate tendency: zeta [K/s] or eta [1/s], according to ADVECT_VERT_COORD. */
   float zeta_dotl[EX][EY][EP];
 
 } met_t;
@@ -4147,7 +4152,9 @@ typedef struct {
 /*!
  * @brief Domain decomposition data structure.
  *
- * This structure holds information about the domain decomposition and MPI.
+ * This structure holds global grid coordinates, local netCDF hyperslab
+ * descriptors and MPI particle-exchange state. Global coordinate capacities
+ * are DD_EX_GLOB and DD_EY_GLOB; local fields reside in met_t.
  */
 typedef struct {
 
