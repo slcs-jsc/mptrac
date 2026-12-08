@@ -3425,46 +3425,37 @@ $(function(){ initResizable(false); });
 <div class="line"><a id="l09930" name="l09930"></a><span class="lineno"> 9930</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
 <div class="line"><a id="l09931" name="l09931"></a><span class="lineno"> 9931</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm);</div>
 <div class="line"><a id="l09932" name="l09932"></a><span class="lineno"> 9932</span> </div>
-<div class="line"><a id="l09949" name="l09949"></a><span class="lineno"> 9949</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#acb19d726de139fe1b8fd7a7699b236a8">write_budget</a>(</div>
-<div class="line"><a id="l09950" name="l09950"></a><span class="lineno"> 9950</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l09951" name="l09951"></a><span class="lineno"> 9951</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l09952" name="l09952"></a><span class="lineno"> 9952</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
-<div class="line"><a id="l09953" name="l09953"></a><span class="lineno"> 9953</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l09954" name="l09954"></a><span class="lineno"> 9954</span> </div>
-<div class="line"><a id="l09983" name="l09983"></a><span class="lineno"> 9983</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#afe2f86cb96a4de47d262cf7776164d46">write_csi</a>(</div>
-<div class="line"><a id="l09984" name="l09984"></a><span class="lineno"> 9984</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l09985" name="l09985"></a><span class="lineno"> 9985</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l09986" name="l09986"></a><span class="lineno"> 9986</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
-<div class="line"><a id="l09987" name="l09987"></a><span class="lineno"> 9987</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l09988" name="l09988"></a><span class="lineno"> 9988</span> </div>
-<div class="line"><a id="l10029" name="l10029"></a><span class="lineno"><a class="line" href="mptrac_8h.html#a26de995e28ccaf098f62a6cc007ba312">10029</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a26de995e28ccaf098f62a6cc007ba312">write_csi_ens</a>(</div>
-<div class="line"><a id="l10030" name="l10030"></a><span class="lineno">10030</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10031" name="l10031"></a><span class="lineno">10031</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10032" name="l10032"></a><span class="lineno">10032</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
-<div class="line"><a id="l10033" name="l10033"></a><span class="lineno">10033</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l10034" name="l10034"></a><span class="lineno">10034</span> </div>
-<div class="line"><a id="l10062" name="l10062"></a><span class="lineno">10062</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a4036654b5bb8eaf257500214c2f0407d">write_ens</a>(</div>
-<div class="line"><a id="l10063" name="l10063"></a><span class="lineno">10063</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10064" name="l10064"></a><span class="lineno">10064</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10065" name="l10065"></a><span class="lineno">10065</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
-<div class="line"><a id="l10066" name="l10066"></a><span class="lineno">10066</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l10067" name="l10067"></a><span class="lineno">10067</span> </div>
-<div class="line"><a id="l10080" name="l10080"></a><span class="lineno">10080</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a076aafdc84ad82f4b05925c5d8801150">write_depo</a>(</div>
-<div class="line"><a id="l10081" name="l10081"></a><span class="lineno">10081</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10082" name="l10082"></a><span class="lineno">10082</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10083" name="l10083"></a><span class="lineno">10083</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structdepo__t.html">depo_t</a> * depo,</div>
-<div class="line"><a id="l10084" name="l10084"></a><span class="lineno">10084</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l10085" name="l10085"></a><span class="lineno">10085</span> </div>
-<div class="line"><a id="l10097" name="l10097"></a><span class="lineno">10097</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a2a023c3af1433054ddd85578ab0803d4">write_depo_asc</a>(</div>
-<div class="line"><a id="l10098" name="l10098"></a><span class="lineno">10098</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10099" name="l10099"></a><span class="lineno">10099</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10100" name="l10100"></a><span class="lineno">10100</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *data,</div>
-<div class="line"><a id="l10101" name="l10101"></a><span class="lineno">10101</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t,</div>
-<div class="line"><a id="l10102" name="l10102"></a><span class="lineno">10102</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lon,</div>
-<div class="line"><a id="l10103" name="l10103"></a><span class="lineno">10103</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lat,</div>
-<div class="line"><a id="l10104" name="l10104"></a><span class="lineno">10104</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *area);</div>
+<div class="line"><a id="l09955" name="l09955"></a><span class="lineno"> 9955</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#acb19d726de139fe1b8fd7a7699b236a8">write_budget</a>(</div>
+<div class="line"><a id="l09956" name="l09956"></a><span class="lineno"> 9956</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l09957" name="l09957"></a><span class="lineno"> 9957</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l09958" name="l09958"></a><span class="lineno"> 9958</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
+<div class="line"><a id="l09959" name="l09959"></a><span class="lineno"> 9959</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
+<div class="line"><a id="l09960" name="l09960"></a><span class="lineno"> 9960</span> </div>
+<div class="line"><a id="l09995" name="l09995"></a><span class="lineno"> 9995</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#afe2f86cb96a4de47d262cf7776164d46">write_csi</a>(</div>
+<div class="line"><a id="l09996" name="l09996"></a><span class="lineno"> 9996</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l09997" name="l09997"></a><span class="lineno"> 9997</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l09998" name="l09998"></a><span class="lineno"> 9998</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
+<div class="line"><a id="l09999" name="l09999"></a><span class="lineno"> 9999</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
+<div class="line"><a id="l10000" name="l10000"></a><span class="lineno">10000</span> </div>
+<div class="line"><a id="l10041" name="l10041"></a><span class="lineno"><a class="line" href="mptrac_8h.html#a26de995e28ccaf098f62a6cc007ba312">10041</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a26de995e28ccaf098f62a6cc007ba312">write_csi_ens</a>(</div>
+<div class="line"><a id="l10042" name="l10042"></a><span class="lineno">10042</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10043" name="l10043"></a><span class="lineno">10043</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10044" name="l10044"></a><span class="lineno">10044</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
+<div class="line"><a id="l10045" name="l10045"></a><span class="lineno">10045</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
+<div class="line"><a id="l10046" name="l10046"></a><span class="lineno">10046</span> </div>
+<div class="line"><a id="l10082" name="l10082"></a><span class="lineno">10082</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a4036654b5bb8eaf257500214c2f0407d">write_ens</a>(</div>
+<div class="line"><a id="l10083" name="l10083"></a><span class="lineno">10083</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10084" name="l10084"></a><span class="lineno">10084</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10085" name="l10085"></a><span class="lineno">10085</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
+<div class="line"><a id="l10086" name="l10086"></a><span class="lineno">10086</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
+<div class="line"><a id="l10087" name="l10087"></a><span class="lineno">10087</span> </div>
+<div class="line"><a id="l10100" name="l10100"></a><span class="lineno">10100</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a076aafdc84ad82f4b05925c5d8801150">write_depo</a>(</div>
+<div class="line"><a id="l10101" name="l10101"></a><span class="lineno">10101</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10102" name="l10102"></a><span class="lineno">10102</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10103" name="l10103"></a><span class="lineno">10103</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structdepo__t.html">depo_t</a> * depo,</div>
+<div class="line"><a id="l10104" name="l10104"></a><span class="lineno">10104</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
 <div class="line"><a id="l10105" name="l10105"></a><span class="lineno">10105</span> </div>
-<div class="line"><a id="l10117" name="l10117"></a><span class="lineno">10117</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ad5658bf46d3988dd7ecab254fd60ddee">write_depo_nc</a>(</div>
+<div class="line"><a id="l10117" name="l10117"></a><span class="lineno">10117</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a2a023c3af1433054ddd85578ab0803d4">write_depo_asc</a>(</div>
 <div class="line"><a id="l10118" name="l10118"></a><span class="lineno">10118</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
 <div class="line"><a id="l10119" name="l10119"></a><span class="lineno">10119</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
 <div class="line"><a id="l10120" name="l10120"></a><span class="lineno">10120</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *data,</div>
@@ -3473,144 +3464,153 @@ $(function(){ initResizable(false); });
 <div class="line"><a id="l10123" name="l10123"></a><span class="lineno">10123</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lat,</div>
 <div class="line"><a id="l10124" name="l10124"></a><span class="lineno">10124</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *area);</div>
 <div class="line"><a id="l10125" name="l10125"></a><span class="lineno">10125</span> </div>
-<div class="line"><a id="l10165" name="l10165"></a><span class="lineno">10165</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#af185d3a188bc2279135c58c8d5f24795">write_grid</a>(</div>
-<div class="line"><a id="l10166" name="l10166"></a><span class="lineno">10166</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10167" name="l10167"></a><span class="lineno">10167</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10168" name="l10168"></a><span class="lineno">10168</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met0,</div>
-<div class="line"><a id="l10169" name="l10169"></a><span class="lineno">10169</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met1,</div>
-<div class="line"><a id="l10170" name="l10170"></a><span class="lineno">10170</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
-<div class="line"><a id="l10171" name="l10171"></a><span class="lineno">10171</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l10172" name="l10172"></a><span class="lineno">10172</span> </div>
-<div class="line"><a id="l10218" name="l10218"></a><span class="lineno">10218</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a543c818eac1224703400c9554104d643">write_grid_asc</a>(</div>
-<div class="line"><a id="l10219" name="l10219"></a><span class="lineno">10219</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10220" name="l10220"></a><span class="lineno">10220</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10221" name="l10221"></a><span class="lineno">10221</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *cd,</div>
-<div class="line"><a id="l10222" name="l10222"></a><span class="lineno">10222</span>  <span class="keywordtype">double</span> *mean[<a class="code hl_define" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>],</div>
-<div class="line"><a id="l10223" name="l10223"></a><span class="lineno">10223</span>  <span class="keywordtype">double</span> *sigma[<a class="code hl_define" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>],</div>
-<div class="line"><a id="l10224" name="l10224"></a><span class="lineno">10224</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *vmr_impl,</div>
-<div class="line"><a id="l10225" name="l10225"></a><span class="lineno">10225</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t,</div>
-<div class="line"><a id="l10226" name="l10226"></a><span class="lineno">10226</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *z,</div>
-<div class="line"><a id="l10227" name="l10227"></a><span class="lineno">10227</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lon,</div>
-<div class="line"><a id="l10228" name="l10228"></a><span class="lineno">10228</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lat,</div>
-<div class="line"><a id="l10229" name="l10229"></a><span class="lineno">10229</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *area,</div>
-<div class="line"><a id="l10230" name="l10230"></a><span class="lineno">10230</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dz,</div>
-<div class="line"><a id="l10231" name="l10231"></a><span class="lineno">10231</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> *np);</div>
-<div class="line"><a id="l10232" name="l10232"></a><span class="lineno">10232</span> </div>
-<div class="line"><a id="l10275" name="l10275"></a><span class="lineno">10275</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ae0a8f7561c1902f48e3ba8e9731eba9f">write_grid_nc</a>(</div>
-<div class="line"><a id="l10276" name="l10276"></a><span class="lineno">10276</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10277" name="l10277"></a><span class="lineno">10277</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10278" name="l10278"></a><span class="lineno">10278</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *cd,</div>
-<div class="line"><a id="l10279" name="l10279"></a><span class="lineno">10279</span>  <span class="keywordtype">double</span> *mean[<a class="code hl_define" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>],</div>
-<div class="line"><a id="l10280" name="l10280"></a><span class="lineno">10280</span>  <span class="keywordtype">double</span> *sigma[<a class="code hl_define" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>],</div>
-<div class="line"><a id="l10281" name="l10281"></a><span class="lineno">10281</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *vmr_impl,</div>
-<div class="line"><a id="l10282" name="l10282"></a><span class="lineno">10282</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t,</div>
-<div class="line"><a id="l10283" name="l10283"></a><span class="lineno">10283</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *z,</div>
-<div class="line"><a id="l10284" name="l10284"></a><span class="lineno">10284</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lon,</div>
-<div class="line"><a id="l10285" name="l10285"></a><span class="lineno">10285</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lat,</div>
-<div class="line"><a id="l10286" name="l10286"></a><span class="lineno">10286</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *area,</div>
-<div class="line"><a id="l10287" name="l10287"></a><span class="lineno">10287</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dz,</div>
-<div class="line"><a id="l10288" name="l10288"></a><span class="lineno">10288</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> *np);</div>
-<div class="line"><a id="l10289" name="l10289"></a><span class="lineno">10289</span> </div>
-<div class="line"><a id="l10320" name="l10320"></a><span class="lineno">10320</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#af330c627ed04b0ae7098b89e2577e733">write_met_bin</a>(</div>
-<div class="line"><a id="l10321" name="l10321"></a><span class="lineno">10321</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10322" name="l10322"></a><span class="lineno">10322</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10323" name="l10323"></a><span class="lineno">10323</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met);</div>
-<div class="line"><a id="l10324" name="l10324"></a><span class="lineno">10324</span> </div>
-<div class="line"><a id="l10352" name="l10352"></a><span class="lineno">10352</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ac27e0e729035eecb9097b57538aa1669">write_met_bin_2d</a>(</div>
-<div class="line"><a id="l10353" name="l10353"></a><span class="lineno">10353</span>  FILE * out,</div>
-<div class="line"><a id="l10354" name="l10354"></a><span class="lineno">10354</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met,</div>
-<div class="line"><a id="l10355" name="l10355"></a><span class="lineno">10355</span>  <span class="keywordtype">float</span> var[<a class="code hl_define" href="mptrac_8h.html#a6c2e35fdcd9091ccada629895fa1d034">EX</a>][<a class="code hl_define" href="mptrac_8h.html#a423a96c51fa2ea8a6406113803acbbc1">EY</a>],</div>
-<div class="line"><a id="l10356" name="l10356"></a><span class="lineno">10356</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *varname);</div>
-<div class="line"><a id="l10357" name="l10357"></a><span class="lineno">10357</span> </div>
-<div class="line"><a id="l10397" name="l10397"></a><span class="lineno">10397</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a9c8a1e81cd4b8cb2edf0bab11f61a1bf">write_met_bin_3d</a>(</div>
-<div class="line"><a id="l10398" name="l10398"></a><span class="lineno">10398</span>  FILE * out,</div>
-<div class="line"><a id="l10399" name="l10399"></a><span class="lineno">10399</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10400" name="l10400"></a><span class="lineno">10400</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met,</div>
-<div class="line"><a id="l10401" name="l10401"></a><span class="lineno">10401</span>  <span class="keywordtype">float</span> var[<a class="code hl_define" href="mptrac_8h.html#a6c2e35fdcd9091ccada629895fa1d034">EX</a>][<a class="code hl_define" href="mptrac_8h.html#a423a96c51fa2ea8a6406113803acbbc1">EY</a>][<a class="code hl_define" href="mptrac_8h.html#adb5bf6fbe6405b09bad71e89e1da5850">EP</a>],</div>
-<div class="line"><a id="l10402" name="l10402"></a><span class="lineno">10402</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *varname,</div>
-<div class="line"><a id="l10403" name="l10403"></a><span class="lineno">10403</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> metvar,</div>
-<div class="line"><a id="l10404" name="l10404"></a><span class="lineno">10404</span>  FILE * level_log);</div>
-<div class="line"><a id="l10405" name="l10405"></a><span class="lineno">10405</span> </div>
-<div class="line"><a id="l10437" name="l10437"></a><span class="lineno">10437</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a92ad405ee98c55d656f4b9fcb4957503">write_met_nc</a>(</div>
-<div class="line"><a id="l10438" name="l10438"></a><span class="lineno">10438</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10439" name="l10439"></a><span class="lineno">10439</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10440" name="l10440"></a><span class="lineno">10440</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met);</div>
-<div class="line"><a id="l10441" name="l10441"></a><span class="lineno">10441</span> </div>
-<div class="line"><a id="l10464" name="l10464"></a><span class="lineno">10464</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a0bed36c022857a81c5d80e45e8be582a">write_met_nc_2d</a>(</div>
-<div class="line"><a id="l10465" name="l10465"></a><span class="lineno">10465</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> ncid,</div>
-<div class="line"><a id="l10466" name="l10466"></a><span class="lineno">10466</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *varname,</div>
-<div class="line"><a id="l10467" name="l10467"></a><span class="lineno">10467</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met,</div>
-<div class="line"><a id="l10468" name="l10468"></a><span class="lineno">10468</span>  <span class="keywordtype">float</span> var[<a class="code hl_define" href="mptrac_8h.html#a6c2e35fdcd9091ccada629895fa1d034">EX</a>][<a class="code hl_define" href="mptrac_8h.html#a423a96c51fa2ea8a6406113803acbbc1">EY</a>],</div>
-<div class="line"><a id="l10469" name="l10469"></a><span class="lineno">10469</span>  <span class="keyword">const</span> <span class="keywordtype">float</span> scl);</div>
+<div class="line"><a id="l10137" name="l10137"></a><span class="lineno">10137</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ad5658bf46d3988dd7ecab254fd60ddee">write_depo_nc</a>(</div>
+<div class="line"><a id="l10138" name="l10138"></a><span class="lineno">10138</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10139" name="l10139"></a><span class="lineno">10139</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10140" name="l10140"></a><span class="lineno">10140</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *data,</div>
+<div class="line"><a id="l10141" name="l10141"></a><span class="lineno">10141</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t,</div>
+<div class="line"><a id="l10142" name="l10142"></a><span class="lineno">10142</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lon,</div>
+<div class="line"><a id="l10143" name="l10143"></a><span class="lineno">10143</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lat,</div>
+<div class="line"><a id="l10144" name="l10144"></a><span class="lineno">10144</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *area);</div>
+<div class="line"><a id="l10145" name="l10145"></a><span class="lineno">10145</span> </div>
+<div class="line"><a id="l10194" name="l10194"></a><span class="lineno">10194</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#af185d3a188bc2279135c58c8d5f24795">write_grid</a>(</div>
+<div class="line"><a id="l10195" name="l10195"></a><span class="lineno">10195</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10196" name="l10196"></a><span class="lineno">10196</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10197" name="l10197"></a><span class="lineno">10197</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met0,</div>
+<div class="line"><a id="l10198" name="l10198"></a><span class="lineno">10198</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met1,</div>
+<div class="line"><a id="l10199" name="l10199"></a><span class="lineno">10199</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
+<div class="line"><a id="l10200" name="l10200"></a><span class="lineno">10200</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
+<div class="line"><a id="l10201" name="l10201"></a><span class="lineno">10201</span> </div>
+<div class="line"><a id="l10247" name="l10247"></a><span class="lineno">10247</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a543c818eac1224703400c9554104d643">write_grid_asc</a>(</div>
+<div class="line"><a id="l10248" name="l10248"></a><span class="lineno">10248</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10249" name="l10249"></a><span class="lineno">10249</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10250" name="l10250"></a><span class="lineno">10250</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *cd,</div>
+<div class="line"><a id="l10251" name="l10251"></a><span class="lineno">10251</span>  <span class="keywordtype">double</span> *mean[<a class="code hl_define" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>],</div>
+<div class="line"><a id="l10252" name="l10252"></a><span class="lineno">10252</span>  <span class="keywordtype">double</span> *sigma[<a class="code hl_define" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>],</div>
+<div class="line"><a id="l10253" name="l10253"></a><span class="lineno">10253</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *vmr_impl,</div>
+<div class="line"><a id="l10254" name="l10254"></a><span class="lineno">10254</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t,</div>
+<div class="line"><a id="l10255" name="l10255"></a><span class="lineno">10255</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *z,</div>
+<div class="line"><a id="l10256" name="l10256"></a><span class="lineno">10256</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lon,</div>
+<div class="line"><a id="l10257" name="l10257"></a><span class="lineno">10257</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lat,</div>
+<div class="line"><a id="l10258" name="l10258"></a><span class="lineno">10258</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *area,</div>
+<div class="line"><a id="l10259" name="l10259"></a><span class="lineno">10259</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dz,</div>
+<div class="line"><a id="l10260" name="l10260"></a><span class="lineno">10260</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> *np);</div>
+<div class="line"><a id="l10261" name="l10261"></a><span class="lineno">10261</span> </div>
+<div class="line"><a id="l10304" name="l10304"></a><span class="lineno">10304</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ae0a8f7561c1902f48e3ba8e9731eba9f">write_grid_nc</a>(</div>
+<div class="line"><a id="l10305" name="l10305"></a><span class="lineno">10305</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10306" name="l10306"></a><span class="lineno">10306</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10307" name="l10307"></a><span class="lineno">10307</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *cd,</div>
+<div class="line"><a id="l10308" name="l10308"></a><span class="lineno">10308</span>  <span class="keywordtype">double</span> *mean[<a class="code hl_define" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>],</div>
+<div class="line"><a id="l10309" name="l10309"></a><span class="lineno">10309</span>  <span class="keywordtype">double</span> *sigma[<a class="code hl_define" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>],</div>
+<div class="line"><a id="l10310" name="l10310"></a><span class="lineno">10310</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *vmr_impl,</div>
+<div class="line"><a id="l10311" name="l10311"></a><span class="lineno">10311</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t,</div>
+<div class="line"><a id="l10312" name="l10312"></a><span class="lineno">10312</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *z,</div>
+<div class="line"><a id="l10313" name="l10313"></a><span class="lineno">10313</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lon,</div>
+<div class="line"><a id="l10314" name="l10314"></a><span class="lineno">10314</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *lat,</div>
+<div class="line"><a id="l10315" name="l10315"></a><span class="lineno">10315</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> *area,</div>
+<div class="line"><a id="l10316" name="l10316"></a><span class="lineno">10316</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dz,</div>
+<div class="line"><a id="l10317" name="l10317"></a><span class="lineno">10317</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> *np);</div>
+<div class="line"><a id="l10318" name="l10318"></a><span class="lineno">10318</span> </div>
+<div class="line"><a id="l10349" name="l10349"></a><span class="lineno">10349</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#af330c627ed04b0ae7098b89e2577e733">write_met_bin</a>(</div>
+<div class="line"><a id="l10350" name="l10350"></a><span class="lineno">10350</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10351" name="l10351"></a><span class="lineno">10351</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10352" name="l10352"></a><span class="lineno">10352</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met);</div>
+<div class="line"><a id="l10353" name="l10353"></a><span class="lineno">10353</span> </div>
+<div class="line"><a id="l10381" name="l10381"></a><span class="lineno">10381</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ac27e0e729035eecb9097b57538aa1669">write_met_bin_2d</a>(</div>
+<div class="line"><a id="l10382" name="l10382"></a><span class="lineno">10382</span>  FILE * out,</div>
+<div class="line"><a id="l10383" name="l10383"></a><span class="lineno">10383</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met,</div>
+<div class="line"><a id="l10384" name="l10384"></a><span class="lineno">10384</span>  <span class="keywordtype">float</span> var[<a class="code hl_define" href="mptrac_8h.html#a6c2e35fdcd9091ccada629895fa1d034">EX</a>][<a class="code hl_define" href="mptrac_8h.html#a423a96c51fa2ea8a6406113803acbbc1">EY</a>],</div>
+<div class="line"><a id="l10385" name="l10385"></a><span class="lineno">10385</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *varname);</div>
+<div class="line"><a id="l10386" name="l10386"></a><span class="lineno">10386</span> </div>
+<div class="line"><a id="l10426" name="l10426"></a><span class="lineno">10426</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a9c8a1e81cd4b8cb2edf0bab11f61a1bf">write_met_bin_3d</a>(</div>
+<div class="line"><a id="l10427" name="l10427"></a><span class="lineno">10427</span>  FILE * out,</div>
+<div class="line"><a id="l10428" name="l10428"></a><span class="lineno">10428</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10429" name="l10429"></a><span class="lineno">10429</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met,</div>
+<div class="line"><a id="l10430" name="l10430"></a><span class="lineno">10430</span>  <span class="keywordtype">float</span> var[<a class="code hl_define" href="mptrac_8h.html#a6c2e35fdcd9091ccada629895fa1d034">EX</a>][<a class="code hl_define" href="mptrac_8h.html#a423a96c51fa2ea8a6406113803acbbc1">EY</a>][<a class="code hl_define" href="mptrac_8h.html#adb5bf6fbe6405b09bad71e89e1da5850">EP</a>],</div>
+<div class="line"><a id="l10431" name="l10431"></a><span class="lineno">10431</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *varname,</div>
+<div class="line"><a id="l10432" name="l10432"></a><span class="lineno">10432</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> metvar,</div>
+<div class="line"><a id="l10433" name="l10433"></a><span class="lineno">10433</span>  FILE * level_log);</div>
+<div class="line"><a id="l10434" name="l10434"></a><span class="lineno">10434</span> </div>
+<div class="line"><a id="l10466" name="l10466"></a><span class="lineno">10466</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a92ad405ee98c55d656f4b9fcb4957503">write_met_nc</a>(</div>
+<div class="line"><a id="l10467" name="l10467"></a><span class="lineno">10467</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10468" name="l10468"></a><span class="lineno">10468</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10469" name="l10469"></a><span class="lineno">10469</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met);</div>
 <div class="line"><a id="l10470" name="l10470"></a><span class="lineno">10470</span> </div>
-<div class="line"><a id="l10494" name="l10494"></a><span class="lineno">10494</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ae14d46547d2b1260b2ba857499b180d7">write_met_nc_3d</a>(</div>
-<div class="line"><a id="l10495" name="l10495"></a><span class="lineno">10495</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> ncid,</div>
-<div class="line"><a id="l10496" name="l10496"></a><span class="lineno">10496</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *varname,</div>
-<div class="line"><a id="l10497" name="l10497"></a><span class="lineno">10497</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met,</div>
-<div class="line"><a id="l10498" name="l10498"></a><span class="lineno">10498</span>  <span class="keywordtype">float</span> var[<a class="code hl_define" href="mptrac_8h.html#a6c2e35fdcd9091ccada629895fa1d034">EX</a>][<a class="code hl_define" href="mptrac_8h.html#a423a96c51fa2ea8a6406113803acbbc1">EY</a>][<a class="code hl_define" href="mptrac_8h.html#adb5bf6fbe6405b09bad71e89e1da5850">EP</a>],</div>
-<div class="line"><a id="l10499" name="l10499"></a><span class="lineno">10499</span>  <span class="keyword">const</span> <span class="keywordtype">float</span> scl);</div>
-<div class="line"><a id="l10500" name="l10500"></a><span class="lineno">10500</span> </div>
-<div class="line"><a id="l10531" name="l10531"></a><span class="lineno">10531</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a8d5476c104eaa958ba0564597bee9c3b">write_prof</a>(</div>
-<div class="line"><a id="l10532" name="l10532"></a><span class="lineno">10532</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10533" name="l10533"></a><span class="lineno">10533</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10534" name="l10534"></a><span class="lineno">10534</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met0,</div>
-<div class="line"><a id="l10535" name="l10535"></a><span class="lineno">10535</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met1,</div>
-<div class="line"><a id="l10536" name="l10536"></a><span class="lineno">10536</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
-<div class="line"><a id="l10537" name="l10537"></a><span class="lineno">10537</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l10538" name="l10538"></a><span class="lineno">10538</span> </div>
-<div class="line"><a id="l10570" name="l10570"></a><span class="lineno">10570</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#af0cd0b75f7269ad20dc88ce4114ab5f1">write_sample</a>(</div>
-<div class="line"><a id="l10571" name="l10571"></a><span class="lineno">10571</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10572" name="l10572"></a><span class="lineno">10572</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10573" name="l10573"></a><span class="lineno">10573</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met0,</div>
-<div class="line"><a id="l10574" name="l10574"></a><span class="lineno">10574</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met1,</div>
-<div class="line"><a id="l10575" name="l10575"></a><span class="lineno">10575</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
-<div class="line"><a id="l10576" name="l10576"></a><span class="lineno">10576</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l10577" name="l10577"></a><span class="lineno">10577</span> </div>
-<div class="line"><a id="l10604" name="l10604"></a><span class="lineno">10604</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#aaf952d2078d652006af74cc8ac4cd913">write_station</a>(</div>
-<div class="line"><a id="l10605" name="l10605"></a><span class="lineno">10605</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10606" name="l10606"></a><span class="lineno">10606</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10607" name="l10607"></a><span class="lineno">10607</span>  <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
-<div class="line"><a id="l10608" name="l10608"></a><span class="lineno">10608</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l10609" name="l10609"></a><span class="lineno">10609</span> </div>
-<div class="line"><a id="l10643" name="l10643"></a><span class="lineno">10643</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ad9cf70f782a54ee8eb8fa87c80f936d2">write_vtk</a>(</div>
-<div class="line"><a id="l10644" name="l10644"></a><span class="lineno">10644</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
-<div class="line"><a id="l10645" name="l10645"></a><span class="lineno">10645</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
-<div class="line"><a id="l10646" name="l10646"></a><span class="lineno">10646</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
-<div class="line"><a id="l10647" name="l10647"></a><span class="lineno">10647</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
-<div class="line"><a id="l10648" name="l10648"></a><span class="lineno">10648</span> </div>
-<div class="line"><a id="l10649" name="l10649"></a><span class="lineno">10649</span><span class="comment">/* ------------------------------------------------------------</span></div>
-<div class="line"><a id="l10650" name="l10650"></a><span class="lineno">10650</span><span class="comment">   OpenACC routines...</span></div>
-<div class="line"><a id="l10651" name="l10651"></a><span class="lineno">10651</span><span class="comment">   ------------------------------------------------------------ */</span></div>
-<div class="line"><a id="l10652" name="l10652"></a><span class="lineno">10652</span> </div>
-<div class="line"><a id="l10653" name="l10653"></a><span class="lineno">10653</span><span class="preprocessor">#ifdef _OPENACC</span></div>
-<div class="line"><a id="l10654" name="l10654"></a><span class="lineno">10654</span><span class="preprocessor">#pragma acc routine (clim_oh)</span></div>
-<div class="line"><a id="l10655" name="l10655"></a><span class="lineno">10655</span><span class="preprocessor">#pragma acc routine (clim_photo)</span></div>
-<div class="line"><a id="l10656" name="l10656"></a><span class="lineno">10656</span><span class="preprocessor">#pragma acc routine (clim_tropo)</span></div>
-<div class="line"><a id="l10657" name="l10657"></a><span class="lineno">10657</span><span class="preprocessor">#pragma acc routine (clim_ts)</span></div>
-<div class="line"><a id="l10658" name="l10658"></a><span class="lineno">10658</span><span class="preprocessor">#pragma acc routine (clim_zm)</span></div>
-<div class="line"><a id="l10659" name="l10659"></a><span class="lineno">10659</span><span class="preprocessor">#pragma acc routine (cos_sza)</span></div>
-<div class="line"><a id="l10660" name="l10660"></a><span class="lineno">10660</span><span class="preprocessor">#pragma acc routine (dd_calc_subdomain_from_coords)</span></div>
-<div class="line"><a id="l10661" name="l10661"></a><span class="lineno">10661</span><span class="preprocessor">#pragma acc routine (dd_normalize_lon_lat)</span></div>
-<div class="line"><a id="l10662" name="l10662"></a><span class="lineno">10662</span><span class="preprocessor">#pragma acc routine (intpol_check_lon_lat)</span></div>
-<div class="line"><a id="l10663" name="l10663"></a><span class="lineno">10663</span><span class="preprocessor">#pragma acc routine (intpol_met_4d_zeta)</span></div>
-<div class="line"><a id="l10664" name="l10664"></a><span class="lineno">10664</span><span class="preprocessor">#pragma acc routine (intpol_met_space_3d)</span></div>
-<div class="line"><a id="l10665" name="l10665"></a><span class="lineno">10665</span><span class="preprocessor">#pragma acc routine (intpol_met_space_2d)</span></div>
-<div class="line"><a id="l10666" name="l10666"></a><span class="lineno">10666</span><span class="preprocessor">#pragma acc routine (intpol_met_time_3d)</span></div>
-<div class="line"><a id="l10667" name="l10667"></a><span class="lineno">10667</span><span class="preprocessor">#pragma acc routine (intpol_met_time_2d)</span></div>
-<div class="line"><a id="l10668" name="l10668"></a><span class="lineno">10668</span><span class="preprocessor">#pragma acc routine (kernel_weight)</span></div>
-<div class="line"><a id="l10669" name="l10669"></a><span class="lineno">10669</span><span class="preprocessor">#pragma acc routine (lapse_rate)</span></div>
-<div class="line"><a id="l10670" name="l10670"></a><span class="lineno">10670</span><span class="preprocessor">#pragma acc routine (locate_irr)</span></div>
-<div class="line"><a id="l10671" name="l10671"></a><span class="lineno">10671</span><span class="preprocessor">#pragma acc routine (locate_irr_float)</span></div>
-<div class="line"><a id="l10672" name="l10672"></a><span class="lineno">10672</span><span class="preprocessor">#pragma acc routine (locate_reg)</span></div>
-<div class="line"><a id="l10673" name="l10673"></a><span class="lineno">10673</span><span class="preprocessor">#pragma acc routine (locate_vert)</span></div>
-<div class="line"><a id="l10674" name="l10674"></a><span class="lineno">10674</span><span class="preprocessor">#pragma acc routine (nat_temperature)</span></div>
-<div class="line"><a id="l10675" name="l10675"></a><span class="lineno">10675</span><span class="preprocessor">#pragma acc routine (pbl_weight)</span></div>
-<div class="line"><a id="l10676" name="l10676"></a><span class="lineno">10676</span><span class="preprocessor">#pragma acc routine (sedi)</span></div>
-<div class="line"><a id="l10677" name="l10677"></a><span class="lineno">10677</span><span class="preprocessor">#pragma acc routine (stddev)</span></div>
-<div class="line"><a id="l10678" name="l10678"></a><span class="lineno">10678</span><span class="preprocessor">#pragma acc routine (tropo_weight)</span></div>
-<div class="line"><a id="l10679" name="l10679"></a><span class="lineno">10679</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l10680" name="l10680"></a><span class="lineno">10680</span> </div>
-<div class="line"><a id="l10681" name="l10681"></a><span class="lineno">10681</span><span class="preprocessor">#endif </span><span class="comment">/* LIBTRAC_H */</span><span class="preprocessor"></span></div>
+<div class="line"><a id="l10493" name="l10493"></a><span class="lineno">10493</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a0bed36c022857a81c5d80e45e8be582a">write_met_nc_2d</a>(</div>
+<div class="line"><a id="l10494" name="l10494"></a><span class="lineno">10494</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> ncid,</div>
+<div class="line"><a id="l10495" name="l10495"></a><span class="lineno">10495</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *varname,</div>
+<div class="line"><a id="l10496" name="l10496"></a><span class="lineno">10496</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met,</div>
+<div class="line"><a id="l10497" name="l10497"></a><span class="lineno">10497</span>  <span class="keywordtype">float</span> var[<a class="code hl_define" href="mptrac_8h.html#a6c2e35fdcd9091ccada629895fa1d034">EX</a>][<a class="code hl_define" href="mptrac_8h.html#a423a96c51fa2ea8a6406113803acbbc1">EY</a>],</div>
+<div class="line"><a id="l10498" name="l10498"></a><span class="lineno">10498</span>  <span class="keyword">const</span> <span class="keywordtype">float</span> scl);</div>
+<div class="line"><a id="l10499" name="l10499"></a><span class="lineno">10499</span> </div>
+<div class="line"><a id="l10523" name="l10523"></a><span class="lineno">10523</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ae14d46547d2b1260b2ba857499b180d7">write_met_nc_3d</a>(</div>
+<div class="line"><a id="l10524" name="l10524"></a><span class="lineno">10524</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> ncid,</div>
+<div class="line"><a id="l10525" name="l10525"></a><span class="lineno">10525</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *varname,</div>
+<div class="line"><a id="l10526" name="l10526"></a><span class="lineno">10526</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met,</div>
+<div class="line"><a id="l10527" name="l10527"></a><span class="lineno">10527</span>  <span class="keywordtype">float</span> var[<a class="code hl_define" href="mptrac_8h.html#a6c2e35fdcd9091ccada629895fa1d034">EX</a>][<a class="code hl_define" href="mptrac_8h.html#a423a96c51fa2ea8a6406113803acbbc1">EY</a>][<a class="code hl_define" href="mptrac_8h.html#adb5bf6fbe6405b09bad71e89e1da5850">EP</a>],</div>
+<div class="line"><a id="l10528" name="l10528"></a><span class="lineno">10528</span>  <span class="keyword">const</span> <span class="keywordtype">float</span> scl);</div>
+<div class="line"><a id="l10529" name="l10529"></a><span class="lineno">10529</span> </div>
+<div class="line"><a id="l10566" name="l10566"></a><span class="lineno">10566</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#a8d5476c104eaa958ba0564597bee9c3b">write_prof</a>(</div>
+<div class="line"><a id="l10567" name="l10567"></a><span class="lineno">10567</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10568" name="l10568"></a><span class="lineno">10568</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10569" name="l10569"></a><span class="lineno">10569</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met0,</div>
+<div class="line"><a id="l10570" name="l10570"></a><span class="lineno">10570</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met1,</div>
+<div class="line"><a id="l10571" name="l10571"></a><span class="lineno">10571</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
+<div class="line"><a id="l10572" name="l10572"></a><span class="lineno">10572</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
+<div class="line"><a id="l10573" name="l10573"></a><span class="lineno">10573</span> </div>
+<div class="line"><a id="l10613" name="l10613"></a><span class="lineno">10613</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#af0cd0b75f7269ad20dc88ce4114ab5f1">write_sample</a>(</div>
+<div class="line"><a id="l10614" name="l10614"></a><span class="lineno">10614</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10615" name="l10615"></a><span class="lineno">10615</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10616" name="l10616"></a><span class="lineno">10616</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met0,</div>
+<div class="line"><a id="l10617" name="l10617"></a><span class="lineno">10617</span>  <a class="code hl_struct" href="structmet__t.html">met_t</a> * met1,</div>
+<div class="line"><a id="l10618" name="l10618"></a><span class="lineno">10618</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
+<div class="line"><a id="l10619" name="l10619"></a><span class="lineno">10619</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
+<div class="line"><a id="l10620" name="l10620"></a><span class="lineno">10620</span> </div>
+<div class="line"><a id="l10655" name="l10655"></a><span class="lineno">10655</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#aaf952d2078d652006af74cc8ac4cd913">write_station</a>(</div>
+<div class="line"><a id="l10656" name="l10656"></a><span class="lineno">10656</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10657" name="l10657"></a><span class="lineno">10657</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10658" name="l10658"></a><span class="lineno">10658</span>  <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
+<div class="line"><a id="l10659" name="l10659"></a><span class="lineno">10659</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
+<div class="line"><a id="l10660" name="l10660"></a><span class="lineno">10660</span> </div>
+<div class="line"><a id="l10694" name="l10694"></a><span class="lineno">10694</span><span class="keywordtype">void</span> <a class="code hl_function" href="mptrac_8h.html#ad9cf70f782a54ee8eb8fa87c80f936d2">write_vtk</a>(</div>
+<div class="line"><a id="l10695" name="l10695"></a><span class="lineno">10695</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> *filename,</div>
+<div class="line"><a id="l10696" name="l10696"></a><span class="lineno">10696</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> * ctl,</div>
+<div class="line"><a id="l10697" name="l10697"></a><span class="lineno">10697</span>  <span class="keyword">const</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> * atm,</div>
+<div class="line"><a id="l10698" name="l10698"></a><span class="lineno">10698</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t);</div>
+<div class="line"><a id="l10699" name="l10699"></a><span class="lineno">10699</span> </div>
+<div class="line"><a id="l10700" name="l10700"></a><span class="lineno">10700</span><span class="comment">/* ------------------------------------------------------------</span></div>
+<div class="line"><a id="l10701" name="l10701"></a><span class="lineno">10701</span><span class="comment">   OpenACC routines...</span></div>
+<div class="line"><a id="l10702" name="l10702"></a><span class="lineno">10702</span><span class="comment">   ------------------------------------------------------------ */</span></div>
+<div class="line"><a id="l10703" name="l10703"></a><span class="lineno">10703</span> </div>
+<div class="line"><a id="l10704" name="l10704"></a><span class="lineno">10704</span><span class="preprocessor">#ifdef _OPENACC</span></div>
+<div class="line"><a id="l10705" name="l10705"></a><span class="lineno">10705</span><span class="preprocessor">#pragma acc routine (clim_oh)</span></div>
+<div class="line"><a id="l10706" name="l10706"></a><span class="lineno">10706</span><span class="preprocessor">#pragma acc routine (clim_photo)</span></div>
+<div class="line"><a id="l10707" name="l10707"></a><span class="lineno">10707</span><span class="preprocessor">#pragma acc routine (clim_tropo)</span></div>
+<div class="line"><a id="l10708" name="l10708"></a><span class="lineno">10708</span><span class="preprocessor">#pragma acc routine (clim_ts)</span></div>
+<div class="line"><a id="l10709" name="l10709"></a><span class="lineno">10709</span><span class="preprocessor">#pragma acc routine (clim_zm)</span></div>
+<div class="line"><a id="l10710" name="l10710"></a><span class="lineno">10710</span><span class="preprocessor">#pragma acc routine (cos_sza)</span></div>
+<div class="line"><a id="l10711" name="l10711"></a><span class="lineno">10711</span><span class="preprocessor">#pragma acc routine (dd_calc_subdomain_from_coords)</span></div>
+<div class="line"><a id="l10712" name="l10712"></a><span class="lineno">10712</span><span class="preprocessor">#pragma acc routine (dd_normalize_lon_lat)</span></div>
+<div class="line"><a id="l10713" name="l10713"></a><span class="lineno">10713</span><span class="preprocessor">#pragma acc routine (intpol_check_lon_lat)</span></div>
+<div class="line"><a id="l10714" name="l10714"></a><span class="lineno">10714</span><span class="preprocessor">#pragma acc routine (intpol_met_4d_zeta)</span></div>
+<div class="line"><a id="l10715" name="l10715"></a><span class="lineno">10715</span><span class="preprocessor">#pragma acc routine (intpol_met_space_3d)</span></div>
+<div class="line"><a id="l10716" name="l10716"></a><span class="lineno">10716</span><span class="preprocessor">#pragma acc routine (intpol_met_space_2d)</span></div>
+<div class="line"><a id="l10717" name="l10717"></a><span class="lineno">10717</span><span class="preprocessor">#pragma acc routine (intpol_met_time_3d)</span></div>
+<div class="line"><a id="l10718" name="l10718"></a><span class="lineno">10718</span><span class="preprocessor">#pragma acc routine (intpol_met_time_2d)</span></div>
+<div class="line"><a id="l10719" name="l10719"></a><span class="lineno">10719</span><span class="preprocessor">#pragma acc routine (kernel_weight)</span></div>
+<div class="line"><a id="l10720" name="l10720"></a><span class="lineno">10720</span><span class="preprocessor">#pragma acc routine (lapse_rate)</span></div>
+<div class="line"><a id="l10721" name="l10721"></a><span class="lineno">10721</span><span class="preprocessor">#pragma acc routine (locate_irr)</span></div>
+<div class="line"><a id="l10722" name="l10722"></a><span class="lineno">10722</span><span class="preprocessor">#pragma acc routine (locate_irr_float)</span></div>
+<div class="line"><a id="l10723" name="l10723"></a><span class="lineno">10723</span><span class="preprocessor">#pragma acc routine (locate_reg)</span></div>
+<div class="line"><a id="l10724" name="l10724"></a><span class="lineno">10724</span><span class="preprocessor">#pragma acc routine (locate_vert)</span></div>
+<div class="line"><a id="l10725" name="l10725"></a><span class="lineno">10725</span><span class="preprocessor">#pragma acc routine (nat_temperature)</span></div>
+<div class="line"><a id="l10726" name="l10726"></a><span class="lineno">10726</span><span class="preprocessor">#pragma acc routine (pbl_weight)</span></div>
+<div class="line"><a id="l10727" name="l10727"></a><span class="lineno">10727</span><span class="preprocessor">#pragma acc routine (sedi)</span></div>
+<div class="line"><a id="l10728" name="l10728"></a><span class="lineno">10728</span><span class="preprocessor">#pragma acc routine (stddev)</span></div>
+<div class="line"><a id="l10729" name="l10729"></a><span class="lineno">10729</span><span class="preprocessor">#pragma acc routine (tropo_weight)</span></div>
+<div class="line"><a id="l10730" name="l10730"></a><span class="lineno">10730</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l10731" name="l10731"></a><span class="lineno">10731</span> </div>
+<div class="line"><a id="l10732" name="l10732"></a><span class="lineno">10732</span><span class="preprocessor">#endif </span><span class="comment">/* LIBTRAC_H */</span><span class="preprocessor"></span></div>
 <div class="ttc" id="amptrac_8h_html_a01594c9f21549808fcf2f2f8be781e79"><div class="ttname"><a href="mptrac_8h.html#a01594c9f21549808fcf2f2f8be781e79">read_met_geopot</a></div><div class="ttdeci">void read_met_geopot(const ctl_t *ctl, met_t *met)</div><div class="ttdoc">Calculates geopotential heights from meteorological data.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l10527">mptrac.c:10527</a></div></div>
 <div class="ttc" id="amptrac_8h_html_a045ffa06d9f954b6a558e19a46388049"><div class="ttname"><a href="mptrac_8h.html#a045ffa06d9f954b6a558e19a46388049">dd_init</a></div><div class="ttdeci">void dd_init(const ctl_t *ctl, dd_t *dd, atm_t *atm)</div><div class="ttdoc">Initialize the domain decomposition infrastructure.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l02343">mptrac.c:2343</a></div></div>
 <div class="ttc" id="amptrac_8h_html_a05b49c662c073f89e86804f7856622a0"><div class="ttname"><a href="mptrac_8h.html#a05b49c662c073f89e86804f7856622a0">LEN</a></div><div class="ttdeci">#define LEN</div><div class="ttdoc">Maximum length of ASCII data lines.</div><div class="ttdef"><b>Definition</b> <a href="#l00559">mptrac.h:559</a></div></div>
@@ -4159,7 +4159,7 @@ $(function(){ initResizable(false); });
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:52:41 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 20:53:25 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
