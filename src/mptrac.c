@@ -7558,7 +7558,7 @@ void mptrac_read_ctl(
       SET_QNT(qnt_zeta, "zeta", "zeta coordinate", "K")
       SET_QNT(qnt_zeta_d, "zeta_d", "diagnosed zeta coordinate", "K")
       SET_QNT(qnt_zeta_dot, "zeta_dot", "velocity of zeta coordinate",
-	      "K/day")
+	      "K/s")
       SET_QNT(qnt_eta, "eta", "eta coordinate", "1")
       SET_QNT(qnt_eta_d, "eta_d", "diagnosed eta coordinate", "1")
       SET_QNT(qnt_eta_dot, "eta_dot", "velocity of eta coordinate", "1/s")

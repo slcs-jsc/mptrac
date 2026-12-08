@@ -2656,7 +2656,7 @@ typedef struct {
   /*! Quantity array index for diagnosed zeta vertical coordinate. */
   int qnt_zeta_d;
 
-  /*! Quantity array index for zeta tendency diagnostic (stored in K/s; default quantity metadata currently specifies K/day). */
+  /*! Quantity array index for zeta tendency diagnostic [K/s]. */
   int qnt_zeta_dot;
 
   /*! Quantity array index for eta vertical coordinate. */

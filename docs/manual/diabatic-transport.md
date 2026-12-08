@@ -47,6 +47,7 @@ All particles in the initial file must have the same initialization time in
 this mode; staggered releases are rejected. Initial pressure is derived from
 the supplied particle `zeta`. The netCDF reader accepts `ZETA` or `zeta` in K,
 and `ZETA_DOT_TOT`, `ZETA_DOT_clr`, or `zeta_dot_clr` in K/day (converted to K/s).
+The optional particle diagnostic `zeta_dot` is stored and output in K/s.
 The pressure-level target grid is described under
 [predefined pressure level sets](meteorological-input-data.md#predefined-pressure-level-sets).
 
