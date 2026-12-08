@@ -44,12 +44,12 @@ static curandGenerator_t rng_curand;
 /*****************************************************************************/
 
 #ifdef MPI
+/*! Maximum byte count for one MPI_Bcast call. */
+#define CHUNK_SIZE 2147483647
+
 void broadcast_large_data(
   void *data,
   size_t N) {
-
-/*! Maximum byte count for one MPI_Bcast call. */
-#define CHUNK_SIZE 2147483647
 
   /* Broadcast the size of the data first... */
   MPI_Bcast(&N, 1, MPI_UINT64_T, 0, MPI_COMM_WORLD);
