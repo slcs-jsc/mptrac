@@ -9939,6 +9939,12 @@ void write_atm_nc(
  * Domain-decomposed runs report the local budget of each subdomain.
  * Missing mass-loss quantities are reported as NaN.
  *
+ *
+ * The selected particles are those within t +/- DT_MOD/2 (inclusive),
+ * not necessarily those with nonzero individual timesteps. The total row
+ * uses ensemble ID -999. Mass plus accumulated configured losses is also
+ * reported. The output stream is retained between calls and closed at T_STOP.
+ *
  * @param filename Path to the budget output file.
  * @param ctl Pointer to the control structure.
  * @param atm Pointer to the atmospheric data structure.
@@ -9962,6 +9968,12 @@ void write_budget(
  * number of hits, misses, and false alarms, bias, probability of
  * detection, false alarm rate, equitable threat score, and
  * correlation coefficients.
+ *
+ *
+ * Only geographic grids are supported and particle mass is required.
+ * Each snapshot uses an independent half-open time window for both
+ * observations and particles; nonfinite observations are excluded.
+ * Output is written at CSI_DT_OUT multiples or the simulation end.
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -10041,6 +10053,14 @@ void write_csi_ens(
  * and calculates statistics such as means and standard deviations for
  * each ensemble, along with latitude, longitude, altitude, and time
  * information.
+ *
+ *
+ * Only geographic grids are supported. Particles in the inclusive time
+ * window t +/- DT_MOD/2 are grouped by their configured ensemble ID.
+ * The horizontal mean is derived from averaged Cartesian positions on the reference
+ * sphere, and altitude is averaged separately.
+ * Quantity standard deviations are population statistics; empty groups
+ * are omitted.
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -10132,6 +10152,15 @@ void write_depo_nc(
  * data to a specified output file either in ASCII or netCDF format
  * based on the configuration parameters provided in the `ctl`
  * structure.
+ *
+ *
+ * Only geographic grids are supported. Particles are selected within the
+ * inclusive time window t +/- DT_MOD/2 and half-open spatial grid bounds.
+ * Column density is kernel-weighted mass divided by cell area [kg/m2];
+ * quantity means and population standard deviations are normalized by the
+ * sum of kernel weights. Implicit VMR requires mass, positive molar mass
+ * and meteorological data, using air density at the cell center and the
+ * layer thickness. Missing prerequisites produce NaN.
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -10507,6 +10536,12 @@ void write_met_nc_3d(
  * atmospheric data structure (`atm`), and a time value (`t`) as
  * input.
  *
+ *
+ * Only geographic grids are supported; particle mass and positive molar
+ * mass are required. Observations and particles are selected using half-open
+ * time windows. Profiles are written for horizontal grid cells containing
+ * observations, with model tracer VMR derived from gridded particle mass.
+ *
  * @param filename A string representing the filename where the profile data will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param met0 A pointer to a `met_t` structure representing the first set of meteorological data.
@@ -10545,6 +10580,14 @@ void write_prof(
  * atmospheric data structure (`atm`), and a time value (`t`) as
  * input.
  *
+ *
+ * Only geographic grids are supported. The horizontal selection uses
+ * Cartesian chord distance on the reference sphere, with nominal area
+ * pi * SAMPLE_DX squared. A positive SAMPLE_DZ restricts particle pressure
+ * to the observation-centered layer. For positive molar mass and layer
+ * depth, VMR is normalized by the atmospheric pressure thickness clipped
+ * to the surface and model top. Column density uses the optional kernel.
+ *
  * @param filename A string representing the filename where the sample data will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
  * @param met0 A pointer to a `met_t` structure representing the first set of meteorological data.
@@ -10582,6 +10625,14 @@ void write_sample(
  * specified by the `filename` parameter. It takes control parameters
  * (`ctl`), an atmospheric data structure (`atm`), and a time value
  * (`t`) as input.
+ *
+ *
+ * Only geographic grids are supported. Station proximity is evaluated
+ * using Cartesian chord distance on the reference sphere. In addition to
+ * the half-open snapshot window, STAT_T0 and STAT_T1 restrict particle time.
+ * If the stat quantity is configured, previously flagged particles are
+ * skipped and newly selected particles are flagged in place, including
+ * synchronization of the flag to the device in OpenACC builds.
  *
  * @param filename A string representing the filename where the station data will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
