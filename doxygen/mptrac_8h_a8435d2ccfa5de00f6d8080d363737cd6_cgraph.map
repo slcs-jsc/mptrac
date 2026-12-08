@@ -89,7 +89,7 @@
 <area shape="poly" id="edge37_Node000033_Node000004" title=" " alt="" coords="663,425,761,369,787,357,789,362,764,374,666,430"/>
 <area shape="rect" id="Node000034" href="$mptrac_8c.html#a0dd9b2e382c6f5e0b235208ec0fe3976" title="Read meteorological grid information and construct the domain&#45;decomposed grid with halo regions." alt="" coords="763,428,908,454"/>
 <area shape="poly" id="edge36_Node000033_Node000034" title=" " alt="" coords="704,438,747,438,747,444,704,444"/>
-<area shape="rect" id="Node000035" href="$mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 12:00:00 UTC." alt="" coords="994,428,1072,454"/>
+<area shape="rect" id="Node000035" href="$mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="994,428,1072,454"/>
 <area shape="poly" id="edge38_Node000033_Node000035" title=" " alt="" coords="694,425,762,413,835,408,908,413,980,425,979,430,908,418,835,413,763,418,695,430"/>
 <area shape="rect" id="Node000036" href="$mptrac_8c.html#aaffa77ce2887c652b401f992f4886276" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="768,477,902,503"/>
 <area shape="poly" id="edge39_Node000033_Node000036" title=" " alt="" coords="696,452,768,470,766,475,694,457"/>

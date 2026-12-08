@@ -8,7 +8,7 @@
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="139,114,211,114,211,120,139,120"/>
 <area shape="rect" id="Node000005" href="$mptrac_8c.html#a2a3c8ab98f21179741b274439786726d" title="Locate the index of the interval containing a given value in a regular grid." alt="" coords="223,153,304,179"/>
 <area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="126,128,209,149,207,155,124,133"/>
-<area shape="rect" id="Node000006" href="$mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indizes of a box for a given height value." alt="" coords="221,203,306,228"/>
+<area shape="rect" id="Node000006" href="$mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indices of a box for a given vertical coordinate value." alt="" coords="221,203,306,228"/>
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="92,128,134,158,188,189,208,197,206,202,185,194,132,163,89,133"/>
 <area shape="rect" id="Node000007" href="$mptrac_8c.html#a8b9ae6cda41f85d46c6333d039ee0861" title="Locate the index of the interval containing a given value in an irregularly spaced array." alt="" coords="389,203,494,228"/>
 <area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="307,213,374,213,374,218,307,218"/>

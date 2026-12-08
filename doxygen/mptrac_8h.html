@@ -821,7 +821,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:a2a3c8ab98f21179741b274439786726d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Locate the index of the interval containing a given value in a regular grid.  <br /></td></tr>
 <tr class="separator:a2a3c8ab98f21179741b274439786726d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2c56a2456275955981415456e631243f" id="r_a2c56a2456275955981415456e631243f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c56a2456275955981415456e631243f">locate_vert</a> (float profiles[<a class="el" href="#a6c2e35fdcd9091ccada629895fa1d034">EX</a>][<a class="el" href="#a423a96c51fa2ea8a6406113803acbbc1">EY</a>][<a class="el" href="#adb5bf6fbe6405b09bad71e89e1da5850">EP</a>], const int np, const int lon_ap_ind, const int lat_ap_ind, const double alt_ap, int *ind)</td></tr>
-<tr class="memdesc:a2c56a2456275955981415456e631243f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Locate the four vertical indizes of a box for a given height value.  <br /></td></tr>
+<tr class="memdesc:a2c56a2456275955981415456e631243f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Locate the four vertical indices of a box for a given vertical coordinate value.  <br /></td></tr>
 <tr class="separator:a2c56a2456275955981415456e631243f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a16101092a4f867b18cf1d4feb3189d1d" id="r_a16101092a4f867b18cf1d4feb3189d1d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16101092a4f867b18cf1d4feb3189d1d">module_advect</a> (const <a class="el" href="structctl__t.html">ctl_t</a> *ctl, const <a class="el" href="structcache__t.html">cache_t</a> *cache, <a class="el" href="structmet__t.html">met_t</a> *met0, <a class="el" href="structmet__t.html">met_t</a> *met1, <a class="el" href="structatm__t.html">atm_t</a> *atm)</td></tr>
 <tr class="memdesc:a16101092a4f867b18cf1d4feb3189d1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advances particle positions using different advection schemes.  <br /></td></tr>
@@ -1103,7 +1103,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:a87088b5ccf95f03d986f1bdd570b5b2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculates the standard deviation of a set of data.  <br /></td></tr>
 <tr class="separator:a87088b5ccf95f03d986f1bdd570b5b2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a578e7ebaa62304182de8fe7ddf144b8f" id="r_a578e7ebaa62304182de8fe7ddf144b8f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a578e7ebaa62304182de8fe7ddf144b8f">time2jsec</a> (const int year, const int mon, const int day, const int hour, const int min, const int sec, const double remain, double *jsec)</td></tr>
-<tr class="memdesc:a578e7ebaa62304182de8fe7ddf144b8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts time components to seconds since January 1, 2000, 12:00:00 UTC.  <br /></td></tr>
+<tr class="memdesc:a578e7ebaa62304182de8fe7ddf144b8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts time components to seconds since January 1, 2000, 00:00:00 UTC.  <br /></td></tr>
 <tr class="separator:a578e7ebaa62304182de8fe7ddf144b8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6d6fa50cf378c33b8ba9575d17cffe9c" id="r_a6d6fa50cf378c33b8ba9575d17cffe9c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d6fa50cf378c33b8ba9575d17cffe9c">timer</a> (const char *name, const char *group, const int output)</td></tr>
 <tr class="memdesc:a6d6fa50cf378c33b8ba9575d17cffe9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measures and reports elapsed time for named and grouped timers.  <br /></td></tr>
@@ -6662,7 +6662,7 @@ Jan Clemens </dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">x</td><td>Pointer to an array containing the Cartesian coordinates (x, y, z) in kilometers. </td></tr>
-    <tr><td class="paramname">z</td><td>Pointer to a double where the computed altitude (above the reference ellipsoid) will be stored, in kilometers. </td></tr>
+    <tr><td class="paramname">z</td><td>Pointer to a double where the computed altitude (above the reference sphere) will be stored, in kilometers. </td></tr>
     <tr><td class="paramname">lon</td><td>Pointer to a double where the computed longitude (in degrees) will be stored. </td></tr>
     <tr><td class="paramname">lat</td><td>Pointer to a double where the computed latitude (in degrees) will be stored.</td></tr>
   </table>
@@ -6724,15 +6724,15 @@ Jan Clemens </dd></dl>
 </div><div class="memdoc">
 
 <p>Calculates the hydroxyl radical (OH) concentration from climatology data, with an optional diurnal correction based on solar zenith angle. </p>
-<p>This function retrieves OH data from a given climatology and applies a diurnal correction if the correction factor (oh_chem_beta) is greater than zero. The diurnal correction accounts for the variation in OH concentration due to changes in the solar zenith angle.</p>
+<p>This function retrieves OH data from a given climatology and applies a diurnal correction if the correction factor (oh_chem_beta) is greater than zero. The diurnal correction accounts for the variation in OH concentration due to changes in the solar zenith angle. The cosine is bounded below by the cosine of 85 degrees. For UTM grids, the configured geographic reference coordinates are used.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing configuration parameters. </td></tr>
     <tr><td class="paramname">clim</td><td>Pointer to the climatology structure containing OH data. </td></tr>
-    <tr><td class="paramname">t</td><td>Time at which the OH concentration is to be calculated. </td></tr>
-    <tr><td class="paramname">lon</td><td>Longitude at which the OH concentration is to be calculated. </td></tr>
-    <tr><td class="paramname">lat</td><td>Latitude at which the OH concentration is to be calculated. </td></tr>
-    <tr><td class="paramname">p</td><td>Pressure level at which the OH concentration is to be calculated. </td></tr>
+    <tr><td class="paramname">t</td><td>Time [s since 2000-01-01 00:00 UTC]. </td></tr>
+    <tr><td class="paramname">lon</td><td>Longitude [deg] for geographic grids. </td></tr>
+    <tr><td class="paramname">lat</td><td>Latitude [deg] for geographic grids. </td></tr>
+    <tr><td class="paramname">p</td><td>Pressure [hPa]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -6814,7 +6814,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Applies a diurnal correction to the hydroxyl radical (OH) concentration in climatology data. </p>
-<p>This function iterates over the climatology data points for OH concentration and integrates the day/night correction factor over longitude. The correction factor is based on the solar zenith angle, and it adjusts the OH data to account for diurnal variations. The corrected OH data is scaled accordingly.</p>
+<p>This function iterates over the climatology data points for OH concentration and integrates the day/night correction factor over longitude. The correction factor is based on the solar zenith angle, and it adjusts the OH data to account for diurnal variations. Each climatological value is divided by the mean correction factor evaluated at 1-degree longitude intervals, preserving the zonal mean when <a class="el" href="#a9ba00889eeb600010467d8b62de94a36" title="Calculates the hydroxyl radical (OH) concentration from climatology data, with an optional diurnal co...">clim_oh()</a> applies the local correction. A nonpositive or nonfinite normalization factor causes a fatal error.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing configuration parameters, including the correction factor (oh_chem_beta). </td></tr>
@@ -6915,13 +6915,13 @@ Here is the call graph for this function:</div>
   <table class="params">
     <tr><td class="paramname">rate</td><td>3D array containing the photolysis rates for different combinations of pressure, SZA, and ozone column. </td></tr>
     <tr><td class="paramname">photo</td><td>Pointer to the climatology data structure containing arrays of valid pressure levels, SZAs, and ozone columns. </td></tr>
-    <tr><td class="paramname">p</td><td>Pressure at which the photolysis rate is to be calculated. </td></tr>
-    <tr><td class="paramname">sza</td><td>Solar zenith angle at which the photolysis rate is to be calculated. </td></tr>
-    <tr><td class="paramname">o3c</td><td>Ozone column at which the photolysis rate is to be calculated. </td></tr>
+    <tr><td class="paramname">p</td><td>Pressure [hPa]. </td></tr>
+    <tr><td class="paramname">sza</td><td>Solar zenith angle [rad]. </td></tr>
+    <tr><td class="paramname">o3c</td><td>Total ozone column [DU]. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The interpolated photolysis rate for the specified conditions. If the calculated rate is negative, it returns 0.0.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The interpolated photolysis rate [1/s]. If the calculated rate is negative, it returns 0.0.</dd></dl>
 <p>This function performs the following steps:</p><ol type="1">
 <li>Checks and adjusts the input parameters (pressure, SZA, and ozone column) to ensure they are within the valid range.</li>
 <li>Determines the appropriate indices in the climatology data for interpolation.</li>
@@ -7034,14 +7034,14 @@ Here is the call graph for this function:</div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">clim</td><td>Pointer to the climatology structure containing tropopause pressure data. </td></tr>
-    <tr><td class="paramname">t</td><td>Time for which the tropopause pressure is to be calculated, in seconds since the beginning of the year. </td></tr>
-    <tr><td class="paramname">lat</td><td>Latitude at which the tropopause pressure is to be calculated. </td></tr>
+    <tr><td class="paramname">t</td><td>Time for which the tropopause pressure is to be calculated, in seconds since 2000-01-01 00:00 UTC. </td></tr>
+    <tr><td class="paramname">lat</td><td>Latitude [deg]. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The interpolated tropopause pressure for the specified time and latitude.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The interpolated tropopause pressure [hPa] for the specified time and latitude.</dd></dl>
 <p>This function performs the following steps:</p><ol type="1">
-<li>Calculates the number of seconds since the beginning of the year.</li>
+<li>Reduces time modulo a 365.25-day climatological year.</li>
 <li>Determines the appropriate indices in the climatology data for interpolation based on time and latitude.</li>
 <li>Interpolates the tropopause pressure using linear interpolation based on latitude and time.</li>
 </ol>
@@ -7305,7 +7305,7 @@ Here is the call graph for this function:</div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ts</td><td>Pointer to the time series structure containing data points. </td></tr>
-    <tr><td class="paramname">t</td><td>Time at which to interpolate the climatological variable (in seconds). </td></tr>
+    <tr><td class="paramname">t</td><td>Time [s since 2000-01-01 00:00 UTC]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -7377,14 +7377,14 @@ Here is the call graph for this function:</div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">zm</td><td>Pointer to the climatological zonal mean structure containing data points. </td></tr>
-    <tr><td class="paramname">t</td><td>Time at which to interpolate the climatological variable (in seconds since the beginning of the year). </td></tr>
+    <tr><td class="paramname">t</td><td>Time at which to interpolate the climatological variable (in seconds since 2000-01-01 00:00 UTC). </td></tr>
     <tr><td class="paramname">lat</td><td>Latitude at which to interpolate the climatological variable (in degrees). </td></tr>
     <tr><td class="paramname">p</td><td>Pressure at which to interpolate the climatological variable (in hPa). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Interpolated value of the climatological variable at the given pressure, latitude, and time.</dd></dl>
-<p>This function performs trilinear interpolation between the nearest data points to the input time <code>t</code>, latitude <code>lat</code>, and pressure or altitude <code>p</code>. If the input values are outside the range of the provided data, the function extrapolates by using the nearest boundary values.</p>
+<p>This function performs trilinear interpolation between the nearest data points in time, latitude and pressure. Time is reduced modulo a 365.25-day climatological year. Pressure and latitude are clamped to the input grid bounds. Negative interpolated values are set to zero.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l00416">416</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -8872,14 +8872,14 @@ The default acceleration factor is 1 when <code>ctl-&gt;met_lz4_accel</code> is 
 <p>This function computes the cosine of the solar zenith angle (SZA), which describes the angle between the local zenith (straight up) and the line connecting the observer to the center of the Sun. The cosine of the SZA is often used directly in radiative transfer and photochemical calculations to avoid unnecessary use of trigonometric inverse functions.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">sec</td><td>Seconds elapsed since 2000-01-01T12:00Z. </td></tr>
+    <tr><td class="paramname">sec</td><td>Seconds elapsed since 2000-01-01T00:00Z. </td></tr>
     <tr><td class="paramname">lon</td><td>Observer's longitude in degrees. </td></tr>
     <tr><td class="paramname">lat</td><td>Observer's latitude in degrees. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The cosine of the solar zenith angle (dimensionless, range [-1, 1]).</dd></dl>
-<p>The cosine of the solar zenith angle is computed based on the observer's position (longitude and latitude) and the specified time in seconds elapsed since 2000-01-01T12:00Z.</p>
+<p>The cosine of the solar zenith angle is computed based on the observer's position (longitude and latitude) and the specified time in seconds elapsed since 2000-01-01T00:00Z.</p>
 <dl class="section note"><dt>Note</dt><dd>The input longitude and latitude must be specified in degrees.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd>acos() — can be used to convert the returned value to the solar zenith angle in radians if needed.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
@@ -11810,7 +11810,7 @@ Here is the call graph for this function:</div>
 <div class="line"><span class="lineno"> 3311</span>  *var = cw[2] * (aux1 - aux0) + aux0;</div>
 <div class="line"><span class="lineno"> 3312</span>}</div>
 <div class="ttc" id="amptrac_8c_html_a38e8eccda34d65d560604383c6e29672"><div class="ttname"><a href="mptrac_8c.html#a38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a></div><div class="ttdeci">void intpol_check_cartesian(const double *lons, const int nlon, const double *lats, const int nlat, const double lon, const double lat, double *lon2, double *lat2)</div><div class="ttdoc">Clamps UTM coordinates to the valid bounds.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03112">mptrac.c:3112</a></div></div>
-<div class="ttc" id="amptrac_8c_html_abd6bde703e5eec60bf68820afcdd5edc"><div class="ttname"><a href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc">locate_vert</a></div><div class="ttdeci">void locate_vert(float profiles[EX][EY][EP], const int np, const int lon_ap_ind, const int lat_ap_ind, const double height_ap, int *ind)</div><div class="ttdoc">Locate the four vertical indizes of a box for a given height value.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03922">mptrac.c:3922</a></div></div>
+<div class="ttc" id="amptrac_8c_html_abd6bde703e5eec60bf68820afcdd5edc"><div class="ttname"><a href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc">locate_vert</a></div><div class="ttdeci">void locate_vert(float profiles[EX][EY][EP], const int np, const int lon_ap_ind, const int lat_ap_ind, const double height_ap, int *ind)</div><div class="ttdoc">Locate the four vertical indices of a box for a given vertical coordinate value.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03922">mptrac.c:3922</a></div></div>
 <div class="ttc" id="amptrac_8c_html_af0880745f22b8f99b19eeecf984df11d"><div class="ttname"><a href="mptrac_8c.html#af0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a></div><div class="ttdeci">void intpol_check_lon_lat(const double *lons, const int nlon, const double *lats, const int nlat, const double lon, const double lat, double *lon2, double *lat2)</div><div class="ttdoc">Adjusts longitude and latitude to ensure they fall within valid bounds.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03085">mptrac.c:3085</a></div></div>
 <div class="ttc" id="astructmet__t_html_a209659368f29304e0bef0ca424046c88"><div class="ttname"><a href="structmet__t.html#a209659368f29304e0bef0ca424046c88">met_t::coord_type</a></div><div class="ttdeci">int coord_type</div><div class="ttdoc">Grid type: 0=lat/lon [deg], 1=UTM [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03981">mptrac.h:3981</a></div></div>
 <div class="ttc" id="astructmet__t_html_abe8b336b71924b14d2badd0d6c0f7c27"><div class="ttname"><a href="structmet__t.html#abe8b336b71924b14d2badd0d6c0f7c27">met_t::npl</a></div><div class="ttdeci">int npl</div><div class="ttdoc">Number of model levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03993">mptrac.h:3993</a></div></div>
@@ -11829,7 +11829,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="139,114,211,114,211,120,139,120"/>
 <area shape="rect" href="mptrac_8c.html#a2a3c8ab98f21179741b274439786726d" title="Locate the index of the interval containing a given value in a regular grid." alt="" coords="223,153,304,179"/>
 <area shape="poly" title=" " alt="" coords="126,128,209,149,207,155,124,133"/>
-<area shape="rect" href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indizes of a box for a given height value." alt="" coords="221,203,306,228"/>
+<area shape="rect" href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indices of a box for a given vertical coordinate value." alt="" coords="221,203,306,228"/>
 <area shape="poly" title=" " alt="" coords="92,128,134,158,188,189,208,197,206,202,185,194,132,163,89,133"/>
 <area shape="rect" href="mptrac_8c.html#a8b9ae6cda41f85d46c6333d039ee0861" title="Locate the index of the interval containing a given value in an irregularly spaced array." alt="" coords="389,203,494,228"/>
 <area shape="poly" title=" " alt="" coords="307,213,374,213,374,218,307,218"/>
@@ -12655,7 +12655,7 @@ Here is the call graph for this function:</div>
 <p>This function converts Julian seconds to calendar date and time components, including year, month, day, hour, minute, and second. It also calculates the fractional part of the seconds.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">jsec</td><td>Julian seconds to convert. </td></tr>
+    <tr><td class="paramname">jsec</td><td>Seconds since 2000-01-01 00:00 UTC. </td></tr>
     <tr><td class="paramname">year</td><td>Pointer to store the year. </td></tr>
     <tr><td class="paramname">mon</td><td>Pointer to store the month. </td></tr>
     <tr><td class="paramname">day</td><td>Pointer to store the day. </td></tr>
@@ -12725,19 +12725,19 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Calculates the kernel weight based on altitude and given kernel data. </p>
-<p>This function calculates the kernel weight based on altitude and given kernel data. It takes arrays of altitudes (<code>kz</code>) and corresponding weights (<code>kw</code>), the number of data points (<code>nk</code>), and the current altitude (<code>p</code>) as input.</p>
+<p>This function calculates the kernel weight based on altitude and given kernel data. It takes arrays of altitudes (<code>kz</code>) and corresponding weights (<code>kw</code>), the number of data points (<code>nk</code>), and the current pressure (<code>p</code>) as input.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">kz</td><td>Array of altitudes. </td></tr>
+    <tr><td class="paramname">kz</td><td>Array of strictly increasing pressure altitudes [km]. </td></tr>
     <tr><td class="paramname">kw</td><td>Array of corresponding weights. </td></tr>
     <tr><td class="paramname">nk</td><td>Number of data points. </td></tr>
-    <tr><td class="paramname">p</td><td>Current altitude. </td></tr>
+    <tr><td class="paramname">p</td><td>Pressure [hPa]. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The calculated kernel weight.</dd></dl>
 <p>If the number of data points is less than 2 (<code>nk &lt; 2</code>), the function returns a default weight of 1.0.</p>
-<p>The function first computes the altitude <code>z</code> based on the current altitude <code>p</code>. Then it checks whether <code>z</code> is outside the range of altitudes in the kernel data. If so, it returns the corresponding weight at the nearest altitude boundary. Otherwise, it interpolates linearly between the two closest altitudes in the kernel data to determine the weight at altitude <code>z</code>.</p>
+<p>The function first computes the altitude <code>z</code> based on the current pressure <code>p</code> using <a class="el" href="#a58b4f1573922a1f73dd4bf014fd441bf" title="Convert pressure to altitude.">Z(p)</a>. Then it checks whether <code>z</code> is outside the range of altitudes in the kernel data. If so, it returns the corresponding weight at the nearest altitude boundary. Otherwise, it interpolates linearly between the two closest altitudes in the kernel data to determine the weight at altitude <code>z</code>.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03642">3642</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -12814,7 +12814,7 @@ Here is the call graph for this function:</div>
 <li>\( T \) is the temperature in Kelvin.</li>
 <li>\( L_v \) is the latent heat of vaporization.</li>
 <li>\( r = \frac{{S_h(h_2o)}}{{1 - S_h(h_2o)}} \) is a term based on the water vapor mixing ratio.</li>
-<li>\( S_h(h_2o) \) is the saturation vapor pressure relative to the pressure at saturation.</li>
+<li>\( S_h(h_2o) \) is the specific humidity approximation computed by <a class="el" href="#a47b5bc0bd14e22c0329d967e3c6657bd" title="Compute specific humidity from water vapor volume mixing ratio.">SH(h2o)</a>.</li>
 <li>\( C_{pd} \) is the specific heat of dry air at constant pressure.</li>
 <li>\( \epsilon \) is the ratio of the gas constants for dry air and water vapor.</li>
 </ul>
@@ -13072,8 +13072,8 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Index of the interval containing the value <code>x</code>.</dd></dl>
-<p>The function assumes that the array <code>xx</code> is sorted in ascending order. It returns the index of the interval where the value <code>x</code> is located. If the value <code>x</code> is outside the range of the array, the function returns the index of the closest interval.</p>
+<dl class="section return"><dt>Returns</dt><dd>Lower array index of the bracketing interval, in [0, n-2].</dd></dl>
+<p>The function assumes that the array <code>xx</code> is strictly monotonic (ascending or descending), with at least two elements. It returns the index of the interval where the value <code>x</code> is located. If the value <code>x</code> is outside the range of the array, the function returns the index of the closest interval.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03839">3839</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -13134,17 +13134,17 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Locate the index of the interval containing a given value in an irregularly spaced array. </p>
-<p>This function performs a binary search to locate the interval in the array <code>xx</code> such that <code>xx[ig] &lt;= x &lt; xx[ig + 1]</code>. If the value <code>x</code> lies within the interval specified by the initial guess index <code>ig</code>, the function returns <code>ig</code>. Otherwise, it searches the array to find the correct interval.</p>
+<p>This function performs a binary search to locate the interval in the array <code>xx</code> such that <code>xx[ig] &lt;= x &lt; xx[ig + 1]</code> for ascending arrays, or <code>xx[ig] &gt;= x &gt; xx[ig + 1]</code> for descending arrays. If the value <code>x</code> lies within the interval specified by the initial guess index <code>ig</code>, the function returns <code>ig</code>. Otherwise, it searches the array to find the correct interval.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">xx</td><td>Pointer to the array of floats representing the irregularly spaced intervals. The array must be of size <code>n</code>. </td></tr>
     <tr><td class="paramname">n</td><td>The number of elements in the array <code>xx</code>. </td></tr>
     <tr><td class="paramname">x</td><td>The value to locate within the intervals of the array <code>xx</code>. </td></tr>
-    <tr><td class="paramname">ig</td><td>The initial guess index. If the interval <code>[xx[ig], xx[ig+1])</code> contains <code>x</code>, the function returns <code>ig</code> directly.</td></tr>
+    <tr><td class="paramname">ig</td><td>The initial guess index in [0, n-2]. If the guessed interval contains <code>x</code>, the function returns <code>ig</code> directly.</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>The index <code>i</code> such that <code>xx[i] &lt;= x &lt; xx[i + 1]</code>. If <code>x</code> is out of bounds, it returns the index of the closest interval.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The lower array index of the bracketing interval (ascending or descending). If <code>x</code> is out of bounds, it returns the index of the closest interval.</dd></dl>
 <dl class="section note"><dt>Note</dt><dd>The function assumes that the array <code>xx</code> contains at least two elements. </dd>
 <dd>
 The function can handle both increasing and decreasing sequences in the array <code>xx</code>.</dd></dl>
@@ -13217,7 +13217,7 @@ The function can handle both increasing and decreasing sequences in the array <c
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Index of the interval containing the value <code>x</code>.</dd></dl>
-<p>The function assumes that the array <code>xx</code> represents a regular grid with equally spaced points. It calculates the index of the interval where the value <code>x</code> is located based on the spacing between grid points. If the value <code>x</code> is outside the range of the grid, the function returns the index of the closest interval.</p>
+<p>The function assumes that the array <code>xx</code> represents a regular grid with at least two equally spaced, strictly monotonic points. It calculates the index of the interval where the value <code>x</code> is located based on the spacing between grid points. If the value <code>x</code> is outside the range of the grid, the function returns the index of the closest interval.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03903">3903</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -13276,7 +13276,7 @@ The function can handle both increasing and decreasing sequences in the array <c
       </table>
 </div><div class="memdoc">
 
-<p>Locate the four vertical indizes of a box for a given height value. </p>
+<p>Locate the four vertical indices of a box for a given vertical coordinate value. </p>
 <p>This function locates the vertical indices corresponding to a given height in a 3D irregular grid. It calculates the indices based on the specified longitude and latitude indices of the grid.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -13284,8 +13284,8 @@ The function can handle both increasing and decreasing sequences in the array <c
     <tr><td class="paramname">np</td><td>Size of the profile (number of data points). </td></tr>
     <tr><td class="paramname">lon_ap_ind</td><td>Index of the longitude. </td></tr>
     <tr><td class="paramname">lat_ap_ind</td><td>Index of the latitude. </td></tr>
-    <tr><td class="paramname">alt_ap</td><td>Height value. </td></tr>
-    <tr><td class="paramname">ind</td><td>Pointer to an array to store the resulting indices.</td></tr>
+    <tr><td class="paramname">alt_ap</td><td>Vertical coordinate value in the same units as profiles. </td></tr>
+    <tr><td class="paramname">ind</td><td>Output array of four bracketing indices in corner order (x,y), (x+1,y), (x,y+1), (x+1,y+1).</td></tr>
   </table>
   </dd>
 </dl>
@@ -13310,7 +13310,7 @@ Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="mptrac_8h_a2c56a2456275955981415456e631243f_cgraph.png" border="0" usemap="#amptrac_8h_a2c56a2456275955981415456e631243f_cgraph" alt=""/></div>
 <map name="amptrac_8h_a2c56a2456275955981415456e631243f_cgraph" id="amptrac_8h_a2c56a2456275955981415456e631243f_cgraph">
-<area shape="rect" title="Locate the four vertical indizes of a box for a given height value." alt="" coords="5,5,91,31"/>
+<area shape="rect" title="Locate the four vertical indices of a box for a given vertical coordinate value." alt="" coords="5,5,91,31"/>
 <area shape="rect" href="mptrac_8c.html#a8b9ae6cda41f85d46c6333d039ee0861" title="Locate the index of the interval containing a given value in an irregularly spaced array." alt="" coords="139,5,244,31"/>
 <area shape="poly" title=" " alt="" coords="91,16,123,16,123,21,91,21"/>
 </map>
@@ -13560,7 +13560,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="472,128,563,151,562,156,471,133"/>
 <area shape="rect" href="mptrac_8c.html#a2a3c8ab98f21179741b274439786726d" title="Locate the index of the interval containing a given value in a regular grid." alt="" coords="574,5,655,31"/>
 <area shape="poly" title=" " alt="" coords="467,101,488,91,502,78,511,66,520,53,536,40,558,29,560,34,539,44,524,56,515,69,506,82,491,95,470,106"/>
-<area shape="rect" href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indizes of a box for a given height value." alt="" coords="572,203,657,228"/>
+<area shape="rect" href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indices of a box for a given vertical coordinate value." alt="" coords="572,203,657,228"/>
 <area shape="poly" title=" " alt="" coords="438,128,483,158,538,189,558,197,556,202,536,194,480,163,435,132"/>
 <area shape="rect" href="mptrac_8c.html#a8b9ae6cda41f85d46c6333d039ee0861" title="Locate the index of the interval containing a given value in an irregularly spaced array." alt="" coords="740,203,845,228"/>
 <area shape="poly" title=" " alt="" coords="658,213,724,213,724,218,658,218"/>
@@ -13664,7 +13664,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="320,114,392,114,392,120,320,120"/>
 <area shape="rect" href="mptrac_8c.html#a2a3c8ab98f21179741b274439786726d" title="Locate the index of the interval containing a given value in a regular grid." alt="" coords="404,153,486,179"/>
 <area shape="poly" title=" " alt="" coords="307,128,390,149,389,155,306,133"/>
-<area shape="rect" href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indizes of a box for a given height value." alt="" coords="402,203,488,228"/>
+<area shape="rect" href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indices of a box for a given vertical coordinate value." alt="" coords="402,203,488,228"/>
 <area shape="poly" title=" " alt="" coords="273,128,316,158,369,189,389,197,387,202,367,194,313,163,270,133"/>
 <area shape="rect" href="mptrac_8c.html#a8b9ae6cda41f85d46c6333d039ee0861" title="Locate the index of the interval containing a given value in an irregularly spaced array." alt="" coords="570,203,676,228"/>
 <area shape="poly" title=" " alt="" coords="488,213,555,213,555,218,488,218"/>
@@ -16358,7 +16358,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="457,114,489,114,489,120,457,120"/>
 <area shape="rect" href="mptrac_8c.html#af0880745f22b8f99b19eeecf984df11d" title="Adjusts longitude and latitude to ensure they fall within valid bounds." alt="" coords="512,153,651,179"/>
 <area shape="poly" title=" " alt="" coords="443,128,515,146,514,152,442,133"/>
-<area shape="rect" href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indizes of a box for a given height value." alt="" coords="539,203,624,228"/>
+<area shape="rect" href="mptrac_8c.html#abd6bde703e5eec60bf68820afcdd5edc" title="Locate the four vertical indices of a box for a given vertical coordinate value." alt="" coords="539,203,624,228"/>
 <area shape="poly" title=" " alt="" coords="410,128,452,158,506,189,525,197,523,202,503,194,449,163,407,133"/>
 <area shape="rect" href="mptrac_8c.html#a8b9ae6cda41f85d46c6333d039ee0861" title="Locate the index of the interval containing a given value in an irregularly spaced array." alt="" coords="707,203,812,228"/>
 <area shape="poly" title=" " alt="" coords="625,213,691,213,691,218,625,218"/>
@@ -19194,7 +19194,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="663,425,761,369,787,357,789,362,764,374,666,430"/>
 <area shape="rect" href="mptrac_8c.html#a0dd9b2e382c6f5e0b235208ec0fe3976" title="Read meteorological grid information and construct the domain&#45;decomposed grid with halo regions." alt="" coords="763,428,908,454"/>
 <area shape="poly" title=" " alt="" coords="704,438,747,438,747,444,704,444"/>
-<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 12:00:00 UTC." alt="" coords="994,428,1072,454"/>
+<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="994,428,1072,454"/>
 <area shape="poly" title=" " alt="" coords="694,425,762,413,835,408,908,413,980,425,979,430,908,418,835,413,763,418,695,430"/>
 <area shape="rect" href="mptrac_8c.html#aaffa77ce2887c652b401f992f4886276" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="768,477,902,503"/>
 <area shape="poly" title=" " alt="" coords="696,452,768,470,766,475,694,457"/>
@@ -21517,7 +21517,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="510,734,587,719,588,724,511,740"/>
 <area shape="rect" href="mptrac_8c.html#a0dd9b2e382c6f5e0b235208ec0fe3976" title="Read meteorological grid information and construct the domain&#45;decomposed grid with halo regions." alt="" coords="569,748,715,774"/>
 <area shape="poly" title=" " alt="" coords="511,750,554,753,554,758,510,755"/>
-<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 12:00:00 UTC." alt="" coords="801,823,878,848"/>
+<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="801,823,878,848"/>
 <area shape="poly" title=" " alt="" coords="503,760,523,771,539,788,547,805,555,820,571,833,597,844,625,851,682,856,738,853,785,846,786,851,738,859,682,862,624,856,595,849,568,838,551,824,542,807,534,791,520,775,501,765"/>
 <area shape="rect" href="mptrac_8c.html#aaffa77ce2887c652b401f992f4886276" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="575,797,709,823"/>
 <area shape="poly" title=" " alt="" coords="492,760,585,790,584,795,491,765"/>
@@ -22834,15 +22834,15 @@ Here is the call graph for this function:</div>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing configuration parameters. </td></tr>
     <tr><td class="paramname">atm</td><td>Pointer to the atmospheric data structure containing pressure levels. </td></tr>
-    <tr><td class="paramname">ip</td><td>Index of the pressure level in the atmospheric data array. </td></tr>
-    <tr><td class="paramname">pbl</td><td>Pressure at the planetary boundary layer. </td></tr>
-    <tr><td class="paramname">ps</td><td>Surface pressure. </td></tr>
+    <tr><td class="paramname">ip</td><td>Particle index in the atmospheric data array. </td></tr>
+    <tr><td class="paramname">pbl</td><td>Pressure at the PBL top [hPa]. </td></tr>
+    <tr><td class="paramname">ps</td><td>Surface pressure [hPa]. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Weighting factor for the specified pressure level:<ul>
-<li>Returns 1.0 if the pressure is above the upper boundary (<code>p0</code>).</li>
-<li>Returns 0.0 if the pressure is below the lower boundary (<code>p1</code>).</li>
+<li>Returns 1.0 if the particle pressure exceeds pbl (below the PBL top).</li>
+<li>Returns 0.0 if the particle pressure is smaller than pbl - TURB_PBL_TRANS * (ps - pbl) (above the transition layer).</li>
 <li>Returns a linearly interpolated value between 1.0 and 0.0 for pressures within the transition range.</li>
 </ul>
 </dd></dl>
@@ -25590,7 +25590,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="241,103,286,72,343,40,354,35,357,40,345,45,289,76,244,107"/>
 <area shape="rect" href="mptrac_8c.html#acc0c1829ca7770d2dd6342f2cdf10bb9" title="Converts Julian seconds to calendar date and time components." alt="" coords="378,55,455,80"/>
 <area shape="poly" title=" " alt="" coords="274,102,362,79,364,84,276,107"/>
-<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 12:00:00 UTC." alt="" coords="537,131,615,156"/>
+<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="537,131,615,156"/>
 <area shape="poly" title=" " alt="" coords="286,120,522,137,522,142,285,125"/>
 <area shape="rect" href="mptrac_8c.html#aaffa77ce2887c652b401f992f4886276" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="350,156,484,182"/>
 <area shape="poly" title=" " alt="" coords="276,129,351,149,350,154,274,134"/>
@@ -25853,7 +25853,7 @@ Jan Clemens </dd></dl>
 <div class="line"><span class="lineno">10838</span>    }</div>
 <div class="line"><span class="lineno">10839</span>}</div>
 <div class="ttc" id="amptrac_8c_html_a0dd9b2e382c6f5e0b235208ec0fe3976"><div class="ttname"><a href="mptrac_8c.html#a0dd9b2e382c6f5e0b235208ec0fe3976">dd_read_met_nc_grid</a></div><div class="ttdeci">void dd_read_met_nc_grid(dd_t *dd, const ctl_t *ctl, met_t *met, const int ncid)</div><div class="ttdoc">Read meteorological grid information and construct the domain-decomposed grid with halo regions.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l12761">mptrac.c:12761</a></div></div>
-<div class="ttc" id="amptrac_8c_html_a578e7ebaa62304182de8fe7ddf144b8f"><div class="ttname"><a href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f">time2jsec</a></div><div class="ttdeci">void time2jsec(const int year, const int mon, const int day, const int hour, const int min, const int sec, const double remain, double *jsec)</div><div class="ttdoc">Converts time components to seconds since January 1, 2000, 12:00:00 UTC.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l14015">mptrac.c:14015</a></div></div>
+<div class="ttc" id="amptrac_8c_html_a578e7ebaa62304182de8fe7ddf144b8f"><div class="ttname"><a href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f">time2jsec</a></div><div class="ttdeci">void time2jsec(const int year, const int mon, const int day, const int hour, const int min, const int sec, const double remain, double *jsec)</div><div class="ttdoc">Converts time components to seconds since January 1, 2000, 00:00:00 UTC.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l14015">mptrac.c:14015</a></div></div>
 <div class="ttc" id="amptrac_8c_html_aaffa77ce2887c652b401f992f4886276"><div class="ttname"><a href="mptrac_8c.html#aaffa77ce2887c652b401f992f4886276">time_from_filename</a></div><div class="ttdeci">double time_from_filename(const char *filename, const int offset, const int with_seconds)</div><div class="ttdoc">Extracts and converts a timestamp from a filename to Julian seconds.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l14114">mptrac.c:14114</a></div></div>
 <div class="ttc" id="astructmet__t_html_acc1a4cd2cd438402d9672ba8213ccff2"><div class="ttname"><a href="structmet__t.html#acc1a4cd2cd438402d9672ba8213ccff2">met_t::eta</a></div><div class="ttdeci">double eta[EP]</div><div class="ttdoc">Model level eta values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04014">mptrac.h:4014</a></div></div>
 <div class="ttc" id="astructmet__t_html_af5a4387f69e54842c9bfa297ececb84a"><div class="ttname"><a href="structmet__t.html#af5a4387f69e54842c9bfa297ececb84a">met_t::hyam</a></div><div class="ttdeci">double hyam[EP]</div><div class="ttdoc">Model level a coefficients [Pa].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04008">mptrac.h:4008</a></div></div>
@@ -25868,7 +25868,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="94,77,177,40,191,34,193,39,179,45,96,82"/>
 <area shape="rect" href="mptrac_8c.html#acc0c1829ca7770d2dd6342f2cdf10bb9" title="Converts Julian seconds to calendar date and time components." alt="" coords="212,55,289,80"/>
 <area shape="poly" title=" " alt="" coords="130,82,196,72,197,78,131,87"/>
-<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 12:00:00 UTC." alt="" coords="371,131,448,156"/>
+<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="371,131,448,156"/>
 <area shape="poly" title=" " alt="" coords="131,99,356,133,355,138,130,105"/>
 <area shape="rect" href="mptrac_8c.html#aaffa77ce2887c652b401f992f4886276" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="183,156,318,182"/>
 <area shape="poly" title=" " alt="" coords="102,104,205,147,203,152,100,109"/>
@@ -28922,7 +28922,7 @@ Nonpositive or nonfinite particle radius or density gives zero velocity.</dd></d
     <tr><td class="paramname">x2</td><td>The array of x-coordinates where interpolation is required. </td></tr>
     <tr><td class="paramname">y2</td><td>The array to store the interpolated y-values. </td></tr>
     <tr><td class="paramname">n2</td><td>The number of points to interpolate. </td></tr>
-    <tr><td class="paramname">method</td><td>The interpolation method: 1 for cubic spline, 0 for linear interpolation.</td></tr>
+    <tr><td class="paramname">method</td><td>The interpolation method: 1 for cubic spline, any other value for linear interpolation.</td></tr>
   </table>
   </dd>
 </dl>
@@ -28936,7 +28936,7 @@ Nonpositive or nonfinite particle radius or density gives zero velocity.</dd></d
 <li>It locates the interval where each interpolation point falls and calculates the interpolated y-value using linear interpolation.</li>
 <li>The interpolated y-values are stored in the provided y2 array.</li>
 </ul>
-<dl class="section note"><dt>Note</dt><dd>The x-coordinates in both arrays (x and x2) must be sorted in ascending order.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Input x must be strictly increasing (at least three points for cubic spline or two for linear interpolation). Evaluation points x2 need not be sorted. Both methods return the nearest endpoint value outside the grid.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l13922">13922</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -29169,8 +29169,8 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Converts time components to seconds since January 1, 2000, 12:00:00 UTC. </p>
-<p>This function calculates the number of seconds elapsed since January 1, 2000, 12:00:00 UTC, based on the provided year, month, day, hour, minute, and second. It also includes a fractional part to represent the remaining seconds.</p>
+<p>Converts time components to seconds since January 1, 2000, 00:00:00 UTC. </p>
+<p>This function calculates the number of seconds elapsed since January 1, 2000, 00:00:00 UTC, based on the provided year, month, day, hour, minute, and second. It also includes a fractional part to represent the remaining seconds.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">year</td><td>The year. </td></tr>
@@ -29180,11 +29180,11 @@ Here is the call graph for this function:</div>
     <tr><td class="paramname">min</td><td>The minute (0-59). </td></tr>
     <tr><td class="paramname">sec</td><td>The second (0-59). </td></tr>
     <tr><td class="paramname">remain</td><td>The fractional part of seconds. </td></tr>
-    <tr><td class="paramname">jsec</td><td>Pointer to store the calculated number of seconds since January 1, 2000, 12:00:00 UTC.</td></tr>
+    <tr><td class="paramname">jsec</td><td>Pointer to store the calculated number of seconds since January 1, 2000, 00:00:00 UTC.</td></tr>
   </table>
   </dd>
 </dl>
-<p>The function calculates the time elapsed since January 1, 2000, 12:00:00 UTC, up to the specified time and includes any fractional seconds indicated by the "remain" parameter.</p>
+<p>The function calculates the time elapsed since January 1, 2000, 00:00:00 UTC, up to the specified time and includes any fractional seconds indicated by the "remain" parameter.</p>
 <dl class="section note"><dt>Note</dt><dd>The function uses the timegm function, which is similar to mktime but operates in UTC.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
@@ -29421,7 +29421,7 @@ Here is the call graph for this function:</div>
 <div class="center"><img src="mptrac_8h_aaffa77ce2887c652b401f992f4886276_cgraph.png" border="0" usemap="#amptrac_8h_aaffa77ce2887c652b401f992f4886276_cgraph" alt=""/></div>
 <map name="amptrac_8h_aaffa77ce2887c652b401f992f4886276_cgraph" id="amptrac_8h_aaffa77ce2887c652b401f992f4886276_cgraph">
 <area shape="rect" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="5,5,140,31"/>
-<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 12:00:00 UTC." alt="" coords="188,5,265,31"/>
+<area shape="rect" href="mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="188,5,265,31"/>
 <area shape="poly" title=" " alt="" coords="140,16,172,16,172,21,140,21"/>
 </map>
 </div>
@@ -29458,9 +29458,9 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Computes a weighting factor based on tropopause pressure. </p>
-<p>This function calculates a weighting factor for a given pressure value in relation to the tropopause pressure. The weighting factor is determined as follows:</p><ul>
-<li>Returns 1 if the pressure is greater than a calculated upper limit.</li>
-<li>Returns 0 if the pressure is less than a calculated lower limit.</li>
+<p>This function calculates a weighting factor for a given pressure value in relation to the tropopause pressure. The climatological tropopause pressure pt is evaluated at the particle time and latitude (UTM reference latitude for projected grids). The weighting factor is determined as follows:</p><ul>
+<li>Returns 1 if the pressure is greater than pt / 0.866877899.</li>
+<li>Returns 0 if the pressure is less than pt * 0.866877899.</li>
 <li>Linearly interpolates between 1 and 0 within the range defined by the upper and lower limits.</li>
 </ul>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -29468,7 +29468,7 @@ Here is the call graph for this function:</div>
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Pointer to the control data structure. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">clim</td><td>Pointer to the climatology data structure. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">atm</td><td>Pointer to the atmospheric data structure. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">ip</td><td>Index of the pressure value to evaluate within the atmospheric data.</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">ip</td><td>Particle index in the atmospheric data.</td></tr>
   </table>
   </dd>
 </dl>
@@ -33695,7 +33695,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:40:05 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 20:43:03 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
