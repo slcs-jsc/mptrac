@@ -1012,7 +1012,8 @@ EXCLUDE_PATTERNS       = *.f90
 # wildcard * is used, a substring. Examples: ANamespace, AClass,
 # ANamespace::AClass, ANamespace::*Test
 
-EXCLUDE_SYMBOLS        =
+# Application entry points are covered by file documentation and the user manual.
+EXCLUDE_SYMBOLS        = main
 
 # The EXAMPLE_PATH tag can be used to specify one or more files or directories
 # that contain example code fragments that are included (see the \include
