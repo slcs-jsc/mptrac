@@ -44,9 +44,6 @@ static curandGenerator_t rng_curand;
 /*****************************************************************************/
 
 #ifdef MPI
-/*! Maximum byte count for one MPI_Bcast call. */
-#define CHUNK_SIZE 2147483647
-
 void broadcast_large_data(
   void *data,
   size_t N) {
@@ -55,14 +52,14 @@ void broadcast_large_data(
   MPI_Bcast(&N, 1, MPI_UINT64_T, 0, MPI_COMM_WORLD);
 
   /* Calculate the number of chunks... */
-  const size_t num_chunks = (N + CHUNK_SIZE - 1) / CHUNK_SIZE;
+  const size_t num_chunks = (N + ((size_t) INT_MAX) - 1) / ((size_t) INT_MAX);
 
   /* Loop over chunks... */
   for (size_t i = 0; i < num_chunks; i++) {
 
     /* Determine the start and end indices for the current chunk... */
-    const size_t start = i * CHUNK_SIZE;
-    const size_t end = (start + CHUNK_SIZE > N) ? N : start + CHUNK_SIZE;
+    const size_t start = i * ((size_t) INT_MAX);
+    const size_t end = (start + ((size_t) INT_MAX) > N) ? N : start + ((size_t) INT_MAX);
     const size_t chunk_size = end - start;
 
     /* Broadcast the current chunk... */
