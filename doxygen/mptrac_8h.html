@@ -18664,29 +18664,23 @@ Mingzhao Liu </dd></dl>
 </div><div class="memdoc">
 
 <p>Allocates and initializes memory resources for MPTRAC. </p>
-<p>This function handles memory allocation for various data structures and sets up GPU resources if available. It also creates the necessary data regions on GPUs for OpenACC-enabled execution. Each output parameter is optional; pass NULL for structures that are not needed.</p>
+<p>Allocates zero-initialized host structures using calloc. Each argument is an optional pointer to a pointer; pass NULL to omit a structure. In OpenACC builds, the routine initializes the GPU and creates device storage for each requested structure (dd only in DD builds). Device storage is not initialized from the host at allocation time.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">ctl</td><td>Pointer to the control structure (<a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a>). </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">cache</td><td>Pointer to the cache structure (<a class="el" href="structcache__t.html" title="Cache data structure.">cache_t</a>). </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">clim</td><td>Pointer to the climatology structure (<a class="el" href="structclim__t.html" title="Climatological data.">clim_t</a>). </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">met0</td><td>Pointer to the first meteorology structure (<a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a>). </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">met1</td><td>Pointer to the second meteorology structure (<a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a>). </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">atm</td><td>Pointer to the atmospheric structure (<a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a>). </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">depo</td><td>Pointer to the radionuclide ground-inventory structure (<a class="el" href="structdepo__t.html" title="Ground inventories of deposited radionuclides.">depo_t</a>). </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">dd</td><td>pointer to an <code><a class="el" href="structdd__t.html" title="Domain decomposition data structure.">dd_t</a></code> structure containing MPI information, including rank and neighbours.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">ctl</td><td>Address of the pointer receiving the control structure (<a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a>). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">cache</td><td>Address of the pointer receiving the cache structure (<a class="el" href="structcache__t.html" title="Cache data structure.">cache_t</a>). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">clim</td><td>Address of the pointer receiving the climatology structure (<a class="el" href="structclim__t.html" title="Climatological data.">clim_t</a>). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">met0</td><td>Address of the pointer receiving the first meteorology structure (<a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a>). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">met1</td><td>Address of the pointer receiving the second meteorology structure (<a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a>). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">atm</td><td>Address of the pointer receiving the atmospheric structure (<a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a>). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">depo</td><td>Address of the pointer receiving the radionuclide ground-inventory structure (<a class="el" href="structdepo__t.html" title="Ground inventories of deposited radionuclides.">depo_t</a>). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">dd</td><td>Address of the pointer receiving the domain decomposition structure (<a class="el" href="structdd__t.html" title="Domain decomposition data structure.">dd_t</a>).</td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>This function uses OpenACC for GPU initialization and memory management. If OpenACC is not enabled, the GPU-specific code is ignored.</dd></dl>
-<dl class="section pre"><dt>Precondition</dt><dd>The function requires an environment supporting OpenACC for GPU operations. MPI support is optional but assumed if compiled with MPI.</dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>Allocated structures are ready for use, and data regions on GPUs are initialized if OpenACC is enabled.</dd></dl>
-<dl class="exception"><dt>Exceptions</dt><dd>
-  <table class="exception">
-    <tr><td class="paramname">Runtime</td><td>error if no GPU devices are available when OpenACC is enabled.</td></tr>
-  </table>
-  </dd>
-</dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Host storage is allocated and zero-initialized; in DD builds the MPI particle datatype is initially MPI_DATATYPE_NULL. Device data must be synchronized after host initialization and before use. </dd></dl>
+<dl class="section warning"><dt>Warning</dt><dd>Allocation failure or absence of an NVIDIA GPU in an OpenACC build causes a fatal error.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l06866">6866</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -18829,7 +18823,7 @@ Mingzhao Liu </dd></dl>
 </div><div class="memdoc">
 
 <p>Frees memory resources allocated for MPTRAC. </p>
-<p>This function releases the memory allocated for various data structures and deletes any associated data regions on GPUs if OpenACC is enabled. Every argument may be NULL.</p>
+<p>This function releases the memory allocated for various data structures and deletes any associated data regions on GPUs if OpenACC is enabled. Every argument may be NULL. Device data are deleted without copying results back; explicitly synchronize required results first. DD cleanup frees the committed particle datatype, if present, and releases process-wide node-mapping statistics. Call before MPI_Finalize() when DD resources have been initialized.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Pointer to the control structure (<a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a>) to be freed. </td></tr>
@@ -18845,7 +18839,7 @@ Mingzhao Liu </dd></dl>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>This function uses OpenACC for GPU memory management. If OpenACC is not enabled, the GPU-specific code is ignored.</dd></dl>
 <dl class="section pre"><dt>Precondition</dt><dd>Non-NULL input pointers must have been returned through the corresponding argument of <a class="el" href="#aa2d277d4dd8ef1eb8226aa9ab93ebb04" title="Allocates and initializes memory resources for MPTRAC.">mptrac_alloc()</a>.</dd></dl>
-<dl class="section post"><dt>Postcondition</dt><dd>All input pointers are freed, and the associated data regions on GPUs are deleted if OpenACC is enabled.</dd></dl>
+<dl class="section post"><dt>Postcondition</dt><dd>Non-NULL structures are freed and their device allocations deleted. The caller's pointer variables are not set to NULL.</dd></dl>
 <dl class="section warning"><dt>Warning</dt><dd>Ensure that the input pointers are not used after calling this function as they will be invalidated.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
@@ -18960,7 +18954,7 @@ Mingzhao Liu </dd></dl>
 </div><div class="memdoc">
 
 <p>Retrieves meteorological data for the specified time. </p>
-<p>This function retrieves meteorological data for the given time <code>t</code> and updates the provided pointers to the met0 and met1 structures accordingly. It handles both the initialization and subsequent updates of the meteorological data based on the direction of time integration.</p>
+<p>This function retrieves meteorological data for the given time <code>t</code> and updates the provided pointers to the met0 and met1 structures accordingly. It handles both the initialization and subsequent updates of the meteorological data based on the direction of time integration. Both buffers must already be allocated. The routine may exchange their pointers; met0 is always earlier than met1. Calls at T_START reload both snapshots, while subsequent calls outside the loaded time interval replace one snapshot. Updated snapshots are transferred to the device in OpenACC builds.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing configuration settings. </td></tr>
@@ -18976,15 +18970,15 @@ Mingzhao Liu </dd></dl>
 <li>Initializes meteorological data on the first call or when the simulation restarts.</li>
 <li>Reads new meteorological data when advancing forward or backward in time.</li>
 <li>Swaps pointers to manage double buffering of the meteorological data.</li>
-<li>Performs caching to optimize subsequent data retrieval.</li>
-<li>Ensures consistency of the meteorological grids.</li>
+<li>Optionally prefetches the next file into the operating system file cache using MET_CACHE.</li>
+<li>Checks strictly ordered timestamps, matching coordinate types and grid dimensions, coordinate differences within 0.001, and matching native level counts when required.</li>
 </ul>
-<dl class="section note"><dt>Note</dt><dd>This function utilizes GPU acceleration with OpenACC directives if enabled. </dd>
+<dl class="section note"><dt>Note</dt><dd>Initialization state is process-wide (static); independent concurrent model instances are not supported by this routine. </dd>
 <dd>
 Ensure that <code>ctl</code>, <code>clim</code>, <code>met0</code>, and <code>met1</code> are properly initialized before calling this function.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a5caa73fb12fc17fed6b61b9176f8d87d" title="Generates a formatted filename for meteorological data files based on the input parameters.">get_met_filename</a> </dd>
 <dd>
-read_met </dd>
+<a class="el" href="#ad761ca965e59ad9246ab5825a3730058" title="Reads meteorological data from a file, supporting multiple formats and MPI broadcasting.">mptrac_read_met()</a> </dd>
 <dd>
 <a class="el" href="#a2b61365bd73a3cf3c059940b7e008749" title="Select and start a timer with specific attributes.">SELECT_TIMER</a> </dd>
 <dd>
@@ -19285,22 +19279,22 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Initializes the MPTRAC model and its associated components. </p>
-<p>This function sets up the necessary components and subsystems for the MPTRAC module, including timesteps, random number generation, and GPU memory updates.</p>
+<p>This function sets up the necessary components and subsystems for the MPTRAC module, including timesteps, random number generation, and GPU memory updates. Call after reading control, climatology and initial particle data on the host. Zeta advection requires identical initial particle times. For isosurface modes 2 and 3, per-particle initialization flags are reset. The routine does not load meteorological snapshots or initialize DD.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing configuration and state information. </td></tr>
     <tr><td class="paramname">cache</td><td>Pointer to the cache structure used for data storage and retrieval. </td></tr>
     <tr><td class="paramname">clim</td><td>Pointer to the climatology structure containing climate-related data. </td></tr>
     <tr><td class="paramname">atm</td><td>Pointer to the atmospheric structure containing atmospheric state data. </td></tr>
-    <tr><td class="paramname">depo</td><td>Pointer to inventories allocated and zero-initialized by <a class="el" href="#aa2d277d4dd8ef1eb8226aa9ab93ebb04" title="Allocates and initializes memory resources for MPTRAC.">mptrac_alloc()</a>. </td></tr>
-    <tr><td class="paramname">ntask</td><td>Number of tasks or threads to initialize for the random number generator.</td></tr>
+    <tr><td class="paramname">depo</td><td>Pointer to ground inventories initialized by the caller (normally zero-initialized by <a class="el" href="#aa2d277d4dd8ef1eb8226aa9ab93ebb04" title="Allocates and initializes memory resources for MPTRAC.">mptrac_alloc()</a>). Existing inventories are not reset. </td></tr>
+    <tr><td class="paramname">ntask</td><td>Task identifier used to seed random number streams (not a task count).</td></tr>
   </table>
   </dd>
 </dl>
 <p>The function performs the following operations:</p><ul>
 <li>Initializes the timesteps using the <code>module_timesteps_init</code> function.</li>
 <li>Initializes the random number generator using the <code>module_rng_init</code> function.</li>
-<li>Updates GPU memory using the <code>mptrac_update_device</code> function.</li>
+<li>Transfers control, cache, climatology, particles and ground inventories to the device.</li>
 </ul>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
@@ -19383,10 +19377,10 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, and 0 on failure.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success or 0 if the reader cannot open the input file. Unsupported formats, empty particle sets and required-data errors are fatal.</dd></dl>
 <p>This function performs the following steps:</p><ul>
 <li>Sets a timer for performance measurement.</li>
-<li>Initializes the atmospheric structure.</li>
+<li>Resets atm-&gt;np to zero before reading into host storage; other fields are not globally cleared. Device synchronization is the caller's responsibility.</li>
 <li>Logs the file being read.</li>
 <li>Reads data from the file based on the specified type (<code>ctl-&gt;atm_type</code>):<ul>
 <li><code>0</code> for ASCII data</li>
@@ -19525,7 +19519,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads various climatological data and populates the given climatology structure. </p>
-<p>This function reads a range of climatological datasets based on the specified control settings and stores the data in the provided <code><a class="el" href="structclim__t.html" title="Climatological data.">clim_t</a></code> structure. It handles initialization of tropopause climatology, photolysis rates, and multiple gas species' climatologies and time series.</p>
+<p>This function reads a range of climatological datasets based on the specified control settings and stores the data in the provided <code><a class="el" href="structclim__t.html" title="Climatological data.">clim_t</a></code> structure. It handles initialization of tropopause climatology, photolysis rates, and multiple gas species' climatologies and time series. Configured filenames beginning with a hyphen disable the corresponding read. Activated OH and H2O2 chemistry require valid zonal-mean climatologies; enabled long-lived tracer chemistry for a configured reactive tracer requires photolysis and O(1D) data. Reads and validation operate on host storage.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>A pointer to the control structure (<code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code>) that specifies file names and parameters for climatology data. </td></tr>
@@ -21264,7 +21258,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads meteorological data from a file, supporting multiple formats and MPI broadcasting. </p>
-<p>This function reads meteorological data from a file specified by the <code>filename</code> parameter. It supports both NetCDF and binary formats based on the <code>met_type</code> field in the <code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code> structure. The function can also handle parallel processing with MPI, broadcasting the data across ranks if required by the configuration.</p>
+<p>This function reads meteorological data from a file specified by the <code>filename</code> parameter. It supports NetCDF, binary and optionally GRIB formats based on the <code>met_type</code> field in the <code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code> structure. The function can also handle parallel processing with MPI, broadcasting the data across ranks if required by the configuration.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>A constant character pointer representing the name of the file to read the meteorological data from. </td></tr>
@@ -21275,8 +21269,10 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns an integer, where 1 indicates success.</dd></dl>
-<dl class="section note"><dt>Note</dt><dd><ul>
+<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success or 0 on file-open failure on the reading rank. Unsupported formats and invalid grid coordinates cause fatal errors.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>NetCDF and GRIB inputs undergo meteorological preprocessing; binary inputs are treated as already processed. Geographic longitude must be strictly increasing, latitude finite and within geographic bounds where applicable, and pressure finite and strictly descending. Input PV is retained if supplied by the NetCDF reader. With MPI sharing enabled, rank zero reads and broadcasts the complete <a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a> structure; all ranks must participate. This routine writes host storage, not device storage.</dd>
+<dd>
+<ul>
 <li>The function logs the action of reading meteorological data, including the file name.</li>
 <li>It supports MPI parallelization and will share the data across multiple processes if the <code>met_mpi_share</code> flag is set in the control structure.</li>
 <li>If <code>ctl-&gt;met_type</code> is 0, the data is read from a NetCDF file using the <code>read_met_nc</code> function.</li>
@@ -21623,21 +21619,22 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Executes a single timestep of the MPTRAC model simulation. </p>
-<p>This function performs all operations required to advance the model simulation by one timestep. It includes updating air parcel positions, applying advection, diffusion, convection, and other processes such as sedimentation, chemistry, and deposition. Each process is conditionally executed based on the control settings provided in the <code>ctl</code> structure.</p>
+<p>This function performs all operations required to advance the model simulation by one timestep. It includes updating air parcel positions, applying advection, diffusion, convection, and other processes such as sedimentation, chemistry, and deposition. Each process is conditionally executed based on the control settings provided in the <code>ctl</code> structure. The caller must initialize the model and provide meteorological snapshots bracketing the step; in OpenACC builds the device copies must be current. The first call at T_START initializes isosurface, advection and chemistry state. Subsequent calls advance eligible particles to the supplied target time. Transport and final position checks precede DD exchange; meteorological diagnostics and the first boundary-condition application precede loss, mixing, chemistry and deposition modules. Boundary conditions are applied again at the end. Output is a separate call to <a class="el" href="#a5769fad7f901bbf350b2605919eb0685" title="Writes various types of output data to files in a specified directory.">mptrac_write_output()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing model parameters and settings. </td></tr>
     <tr><td class="paramname">cache</td><td>Pointer to the cache structure used for intermediate calculations. </td></tr>
     <tr><td class="paramname">clim</td><td>Pointer to the climatology structure containing climatological data. </td></tr>
-    <tr><td class="paramname">met0</td><td>Pointer to the current meteorological data structure. </td></tr>
-    <tr><td class="paramname">met1</td><td>Pointer to the next meteorological data structure. </td></tr>
+    <tr><td class="paramname">met0</td><td>Address of the pointer to the earlier meteorological snapshot. </td></tr>
+    <tr><td class="paramname">met1</td><td>Address of the pointer to the later meteorological snapshot. </td></tr>
     <tr><td class="paramname">atm</td><td>Pointer to the atmosphere structure containing air parcel data. </td></tr>
     <tr><td class="paramname">depo</td><td>Pointer to cumulative radionuclide ground inventories. </td></tr>
-    <tr><td class="paramname">t</td><td>Current simulation time in seconds. </td></tr>
-    <tr><td class="paramname">dd</td><td>MPI information required for the domain decomposition.</td></tr>
+    <tr><td class="paramname">t</td><td>Target model time [s since 2000-01-01 00:00 UTC]. </td></tr>
+    <tr><td class="paramname">dd</td><td>Domain decomposition state, required when DD is enabled. </td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section note"><dt>Note</dt><dd>Particle state and persistent cache remain on the device in OpenACC builds; synchronize explicitly before direct host access.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l08832">8832</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -21982,7 +21979,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Writes air parcel data to a file in various formats. </p>
-<p>The <code>mptrac_write_atm</code> function writes the air parcel data stored in the <code>atm</code> structure to a file specified by <code>filename</code>. The format of the output file is determined by the <code>atm_type_out</code> field in the <code>ctl</code> control structure.</p>
+<p>The <code>mptrac_write_atm</code> function writes the air parcel data stored in the <code>atm</code> structure to a file specified by <code>filename</code>. The format of the output file is determined by the <code>atm_type_out</code> field in the <code>ctl</code> control structure. This function reads host data; synchronize the atmospheric state first if it was modified on the device. For format 3, filename denotes an output directory rather than an individual file.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>A string representing the name of the file to write the data to. </td></tr>
@@ -22121,7 +22118,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Writes meteorological data to a file, supporting multiple formats and compression options. </p>
-<p>This function handles writing meteorological data based on the specified control (<code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code>) and meteorological data (<code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code>) structures. The file format and compression type are determined by the <code>met_type</code> in the control structure. The function supports netCDF, binary output, and various compression methods (ZFP, ZSTD, CMS), while providing error handling for unsupported configurations.</p>
+<p>This function handles writing meteorological data based on the specified control (<code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code>) and meteorological data (<code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code>) structures. The file format and compression type are determined by the <code>met_type</code> in the control structure. The function supports netCDF, binary output, and various compression methods (ZFP, ZSTD, CMS, SZ3, LZ4), while providing error handling for unsupported configurations. MET_TYPE=6 (GRIB) is input-only. Native model-level fields are not written; the supplied host structure must be current.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>A constant character pointer representing the name of the file to write the meteorological data to. </td></tr>
@@ -22279,7 +22276,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Writes various types of output data to files in a specified directory. </p>
-<p>The <code>mptrac_write_output</code> function writes various types of output data to files in the directory specified by the <code>dirname</code> parameter. The function takes control parameters (<code>ctl</code>), two meteorological data structures (<code>met0</code> and <code>met1</code>), an atmospheric data structure (<code>atm</code>), and a time value (<code>t</code>) as input.</p>
+<p>The <code>mptrac_write_output</code> function writes various types of output data to files in the directory specified by the <code>dirname</code> parameter. The function takes control parameters (<code>ctl</code>), two meteorological data structures (<code>met0</code> and <code>met1</code>), an atmospheric data structure (<code>atm</code>), ground inventories (<code>depo</code>), and a time value (<code>t</code>) as input. Call at every model timestep, including T_START and T_STOP. Enabled ATM, GRID, BUDGET, DEPO, ENS and VTK outputs are scheduled at absolute model-time multiples of their output intervals or at T_STOP. CSI, PROF, SAMPLE and STAT writers are invoked at each step when enabled and manage their own timing. In OpenACC builds, atmospheric and deposition data are copied to the host only when their outputs require them.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">dirname</td><td>A string representing the directory path where output files will be written. </td></tr>
@@ -22288,7 +22285,7 @@ Here is the call graph for this function:</div>
     <tr><td class="paramname">met1</td><td>A pointer to a <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure representing the second set of meteorological data. </td></tr>
     <tr><td class="paramname">atm</td><td>A pointer to an <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure representing atmospheric data. </td></tr>
     <tr><td class="paramname">depo</td><td>A pointer to the cumulative radionuclide ground inventories. </td></tr>
-    <tr><td class="paramname">t</td><td>A double value representing the time at which the output is being written.</td></tr>
+    <tr><td class="paramname">t</td><td>Output model time [s since 2000-01-01 00:00 UTC].</td></tr>
   </table>
   </dd>
 </dl>
@@ -22297,6 +22294,7 @@ Here is the call graph for this function:</div>
 <li>Updates host memory if necessary based on control parameters.</li>
 <li>Writes atmospheric data to files if specified by control parameters.</li>
 <li>Writes gridded data to files if specified by control parameters.</li>
+<li>Writes mass-budget data if configured.</li>
 <li>Writes cumulative radionuclide deposition if specified by control parameters.</li>
 <li>Writes CSI (Critical Success Index) data to files if specified by control parameters.</li>
 <li>Writes ensemble data to files if specified by control parameters.</li>
@@ -22579,19 +22577,19 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Updates device memory for specified data structures. </p>
-<p>This function updates the GPU memory with the data from the provided host data structures (<code>ctl</code>, <code>cache</code>, <code>clim</code>, <code>atm</code>) using OpenACC directives. It ensures that the host data is transferred to the device for further computation.</p>
+<p>This function updates the GPU memory with the data from the provided host data structures (<code>ctl</code>, <code>cache</code>, <code>clim</code>, <code>met0</code>, <code>met1</code>, <code>atm</code>) using OpenACC directives. It ensures that the host data is transferred to the device for further computation.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Pointer to the <code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code> structure. If not <code>NULL</code>, the corresponding device memory for <code>ctl</code> is updated. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">cache</td><td>Pointer to the <code><a class="el" href="structcache__t.html" title="Cache data structure.">cache_t</a></code> structure. If not <code>NULL</code>, the corresponding device memory for <code>cache</code> is updated. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">clim</td><td>Pointer to the <code><a class="el" href="structclim__t.html" title="Climatological data.">clim_t</a></code> structure. If not <code>NULL</code>, the corresponding device memory for <code>clim</code> is updated. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">met0</td><td>Pointer to the first <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure. If not <code>NULL</code>, the corresponding device memory for <code>met0</code> is updated. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">met1</td><td>Pointer to the second <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure. If not <code>NULL</code>, the corresponding device memory for <code>met1</code> is updated. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">met0</td><td>Address of the pointer to the first <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure. If not <code>NULL</code>, the corresponding device memory for <code>met0</code> is updated. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">met1</td><td>Address of the pointer to the second <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure. If not <code>NULL</code>, the corresponding device memory for <code>met1</code> is updated. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">atm</td><td>Pointer to the <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. If not <code>NULL</code>, the corresponding device memory for <code>atm</code> is updated.</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>The function assumes that OpenACC is enabled and uses the <code>#pragma acc update</code> directive for device memory synchronization. Each update operation is wrapped with a timer labeled as "UPDATE_DEVICE" for performance tracking.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Without OpenACC, this routine is a no-op. With OpenACC, every non-NULL argument must refer to an existing device allocation. The whole structure is transferred, not just its active array elements. Ground inventories and DD state are not handled by this API. It uses the <code>#pragma acc update</code> directive for device memory synchronization. Each update operation is wrapped with a timer labeled as "UPDATE_DEVICE" for performance tracking.</dd></dl>
 <dl class="section warning"><dt>Warning</dt><dd>Ensure that the pointers passed to this function are valid and properly initialized before calling this function. Passing invalid or uninitialized pointers may lead to undefined behavior.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
@@ -22686,19 +22684,19 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Updates host memory for specified data structures. </p>
-<p>This function transfers data from the device (GPU) memory back to the host memory for the provided data structures (<code>ctl</code>, <code>cache</code>, <code>clim</code>, <code>atm</code>) using OpenACC directives. It ensures that the latest data from the device is synchronized with the host.</p>
+<p>This function transfers data from the device (GPU) memory back to the host memory for the provided data structures (<code>ctl</code>, <code>cache</code>, <code>clim</code>, <code>met0</code>, <code>met1</code>, <code>atm</code>) using OpenACC directives. It ensures that the latest data from the device is synchronized with the host.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Pointer to the <code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code> structure. If not <code>NULL</code>, the corresponding host memory for <code>ctl</code> is updated from the device. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">cache</td><td>Pointer to the <code><a class="el" href="structcache__t.html" title="Cache data structure.">cache_t</a></code> structure. If not <code>NULL</code>, the corresponding host memory for <code>cache</code> is updated from the device. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">clim</td><td>Pointer to the <code><a class="el" href="structclim__t.html" title="Climatological data.">clim_t</a></code> structure. If not <code>NULL</code>, the corresponding host memory for <code>clim</code> is updated from the device. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">met0</td><td>Pointer to the first <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure. If not <code>NULL</code>, the corresponding host memory for <code>met0</code> is updated. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">met1</td><td>Pointer to the second <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure. If not <code>NULL</code>, the corresponding host memory for <code>met1</code> is updated. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">met0</td><td>Address of the pointer to the first <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure. If not <code>NULL</code>, the corresponding host memory for <code>met0</code> is updated. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">met1</td><td>Address of the pointer to the second <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure. If not <code>NULL</code>, the corresponding host memory for <code>met1</code> is updated. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">atm</td><td>Pointer to the <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. If not <code>NULL</code>, the corresponding host memory for <code>atm</code> is updated from the device.</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>The function assumes that OpenACC is enabled and uses the <code>#pragma acc update</code> directive for host memory synchronization. Each update operation is wrapped with a timer labeled as "UPDATE_HOST" for performance tracking.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Without OpenACC, this routine is a no-op. With OpenACC, every non-NULL argument must refer to an existing device allocation. The whole structure is transferred, not just its active array elements. Ground inventories and DD state are not handled by this API. It uses the <code>#pragma acc update</code> directive for host memory synchronization. Each update operation is wrapped with a timer labeled as "UPDATE_HOST" for performance tracking.</dd></dl>
 <dl class="section warning"><dt>Warning</dt><dd>Ensure that the pointers passed to this function are valid and properly initialized before calling this function</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
@@ -33726,7 +33724,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:54:59 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 20:58:06 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
