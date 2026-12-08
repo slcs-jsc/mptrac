@@ -22911,7 +22911,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads air parcel data from an ASCII file and populates the given atmospheric structure. </p>
-<p>This function reads air parcel data from an ASCII file and stores the data in the provided <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. It reads each line of the file, extracts the necessary data fields, and converts the altitude to pressure.</p>
+<p>This function reads air parcel data from an ASCII file and stores the data in the provided <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. It reads each line of the file, extracts the necessary data fields, and converts the pressure altitude [km] to pressure [hPa]. Records are appended starting at atm-&gt;np, which the caller must initialize. Time is in seconds since 2000-01-01 00:00 UTC; horizontal coordinates are degrees or metres according to the configured grid. Quantities follow control-file order.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>The name of the ASCII file containing the atmospheric data. </td></tr>
@@ -22920,7 +22920,7 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, and 0 on failure.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Returns 1 after reading, or 0 if the file cannot be opened. Exceeding NP is fatal.</dd></dl>
 <p>This function performs the following steps:</p><ul>
 <li>Attempts to open the specified file for reading.</li>
 <li>Logs a warning and returns 0 if the file cannot be opened.</li>
@@ -23007,7 +23007,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads air parcel data from a binary file and populates the given atmospheric structure. </p>
-<p>This function reads air parcel data from a binary file and stores the data in the provided <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. It checks the version of the binary data, reads the data values, and verifies the integrity of the data read.</p>
+<p>This function reads air parcel data from a binary file and stores the data in the provided <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. It checks the version of the binary data, reads the data values, and verifies the integrity of the data read. Only version 100 is supported. The file stores native C binary representations; quantity count and order must match the control file. The particle count must be in [1, NP].</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>The name of the binary file containing the atmospheric data. </td></tr>
@@ -23016,7 +23016,7 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, and 0 on failure.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, or 0 if the file cannot be opened. Invalid contents are fatal.</dd></dl>
 <p>This function performs the following steps:</p><ul>
 <li>Attempts to open the specified file for reading.</li>
 <li>Returns 0 if the file cannot be opened.</li>
@@ -23115,7 +23115,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads atmospheric data from a CLAMS NetCDF file. </p>
-<p>This function opens a NetCDF file, reads various atmospheric parameters, and stores them in the provided <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. It handles both zeta and pressure coordinate systems depending on the control settings.</p>
+<p>This function opens a NetCDF file, reads various atmospheric parameters, and stores them in the provided <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. It handles both zeta and pressure coordinate systems depending on the control settings. Only geographic coordinates are supported. Scalar fallback time is assigned to all particles; additional requested quantities are optional.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">filename</td><td>Path to the NetCDF file containing atmospheric data. </td></tr>
@@ -23124,7 +23124,7 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, 0 on failure.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, 0 if the file cannot be opened. Required-variable and dimension errors are fatal.</dd></dl>
 <ul>
 <li>Opens the NetCDF file in read-only mode.</li>
 <li>Retrieves the number of particles (<code>NPARTS</code>).</li>
@@ -23222,7 +23222,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads air parcel data from a generic netCDF file and populates the given atmospheric structure. </p>
-<p>This function reads air parcel data from a netCDF file and stores the data in the provided <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. It retrieves the dimensions, geolocations (time, pressure, longitude, latitude), and specified variables from the file.</p>
+<p>This function reads air parcel data from a netCDF file and stores the data in the provided <code><a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a></code> structure. It retrieves the dimensions, geolocations (time, pressure, longitude, latitude), and specified variables from the file. The required coordinate variables are time, press, lon and lat, with particle dimension obs. Pressure is in hPa; additional quantities are optional and identified by their configured names.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>The name of the netCDF file containing the atmospheric data. </td></tr>
@@ -23231,7 +23231,7 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, and 0 on failure.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, or 0 if the file cannot be opened. Required-variable and dimension errors are fatal.</dd></dl>
 <p>This function performs the following steps:</p><ul>
 <li>Attempts to open the specified netCDF file for reading.</li>
 <li>Returns 0 if the file cannot be opened.</li>
@@ -23526,7 +23526,7 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, and 0 on failure (e.g., if the file cannot be opened or data is invalid).</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, or 0 if the file cannot be opened. Nonascending times or invalid point counts are fatal.</dd></dl>
 <p>The function performs the following steps:</p><ul>
 <li>Logs the initiation of reading the climatological time series.</li>
 <li>Opens the file for reading.</li>
@@ -23767,11 +23767,11 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads kernel function data from a file and populates the provided arrays. </p>
-<p>This function reads kernel function data from a specified file, populating the provided arrays <code>kz</code> and <code>kw</code> with the parsed data. It also updates the variable pointed to by <code>nk</code> with the number of data points read. Heights must be finite and strictly increasing. Weights must be finite and nonnegative, with at least one positive weight.</p>
+<p>This function reads kernel function data from a specified file, populating the provided arrays <code>kz</code> and <code>kw</code> with the parsed data. It also updates the variable pointed to by <code>nk</code> with the number of data points read. Heights must be finite and strictly increasing. Weights must be finite and nonnegative, with at least one positive weight. At least two and fewer than EP data pairs are required. Missing files or invalid kernel data cause a fatal error.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>A string containing the path to the file containing kernel function data. </td></tr>
-    <tr><td class="paramname">kz</td><td>A double array to store the height levels of the kernel function. </td></tr>
+    <tr><td class="paramname">kz</td><td>A double array to store the pressure altitude levels [km] of the kernel function. </td></tr>
     <tr><td class="paramname">kw</td><td>A double array to store the weights corresponding to the height levels. </td></tr>
     <tr><td class="paramname">nk</td><td>A pointer to an integer variable representing the number of data points read.</td></tr>
   </table>
@@ -23857,7 +23857,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads meteorological data from a binary file. </p>
-<p>This function reads meteorological data from a binary file and populates the provided <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure with the data. It checks the binary file's format version and <code>met_type</code>, ensuring compatibility with the control structure (<code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code>). The function reads time, grid, surface data, and multi-level data, and supports different binary file versions.</p>
+<p>This function reads meteorological data from a binary file and populates the provided <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure with the data. It checks the binary file's format version and <code>met_type</code>, ensuring compatibility with the control structure (<code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code>). The function reads time, grid, surface data, and multi-level data, using binary format version 104.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>A constant character pointer representing the name of the binary file to read the meteorological data from. </td></tr>
@@ -25082,12 +25082,12 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads meteorological data from a grib file and processes it. </p>
-<p>This function reads meteorological data from a grib file specified by the <code>filename</code> parameter, using the ECCODES library. It reads grid, surface, and vertical level data, processes the data and calculates various derived meteorological fields such as geopotential heights, potential vorticity, cloud properties, and convective available potential energy (CAPE).</p>
+<p>This function reads meteorological data from a grib file specified by the <code>filename</code> parameter, using the ECCODES library. It reads grid, surface, and vertical level data, constructs native-level pressures from hybrid coefficients and surface pressure. Subsequent meteorological preprocessing and derived diagnostics are performed by <a class="el" href="#ad761ca965e59ad9246ab5825a3730058" title="Reads meteorological data from a file, supporting multiple formats and MPI broadcasting.">mptrac_read_met()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>A constant character pointer representing the name of the grib files to read the meteorological data from. The sf or ml suffixes indicating surface or multi-level data should be replaced with XX. </td></tr>
     <tr><td class="paramname">ctl</td><td>A pointer to a <code><a class="el" href="structctl__t.html" title="Control parameters.">ctl_t</a></code> structure, which contains control parameters for reading and processing the meteorological data. </td></tr>
-    <tr><td class="paramname">met</td><td>A pointer to a <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure that will store the meteorological data read and processed from the NetCDF file.</td></tr>
+    <tr><td class="paramname">met</td><td>A pointer to a <code><a class="el" href="structmet__t.html" title="Meteo data structure.">met_t</a></code> structure that will store the meteorological data read and read from the GRIB files.</td></tr>
   </table>
   </dd>
 </dl>
@@ -25507,7 +25507,7 @@ Here is the call graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reads meteorological data from a NetCDF file and processes it. </p>
-<p>This function reads meteorological data from a NetCDF file specified by the <code>filename</code> parameter, using the NetCDF library. It reads grid, surface, and vertical level data, processes the data (including extrapolation, boundary conditions, and downsampling), and calculates various derived meteorological fields such as geopotential heights, potential vorticity, cloud properties, and convective available potential energy (CAPE).</p>
+<p>This function reads meteorological data from a NetCDF file specified by the <code>filename</code> parameter, using the NetCDF library. It reads grid, surface, and vertical level data, including native-level conversion as configured. Further meteorological preprocessing and derived diagnostics are performed by <a class="el" href="#ad761ca965e59ad9246ab5825a3730058" title="Reads meteorological data from a file, supporting multiple formats and MPI broadcasting.">mptrac_read_met()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>A constant character pointer representing the name of the NetCDF file to read the meteorological data from. </td></tr>
@@ -26482,13 +26482,14 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, 0 on failure.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Returns 1 if a named variable is read, or 0 if no candidate exists. NetCDF read errors are fatal.</dd></dl>
 <p>The function performs the following steps:</p><ul>
 <li>Checks if the specified variable exists in the NetCDF file.</li>
 <li>Reads packed data if scaling factors are available, otherwise reads unpacked data.</li>
 <li>Handles missing values and scaling factors appropriately.</li>
 <li>Copies the data to the destination array, applying the scaling factor if provided.</li>
 </ul>
+<dl class="section note"><dt>Note</dt><dd>Packed short decoding requires MET_NC_SCALE, both scale_factor and add_offset attributes, no DD, and MET_CONVENTION=0. Otherwise the float read path is used. Missing markers (except zero) and values with magnitude at least 1e14 before the caller's scaling are mapped to NaN. With init=0, scaled values are added to the existing destination; with init nonzero, the destination is reset before accumulation.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l11459">11459</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -26885,13 +26886,14 @@ Here is the call graph for this function:</div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Returns 1 on success, 0 on failure.</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Returns 1 if a named variable is read, or 0 if no candidate exists. NetCDF read errors are fatal.</dd></dl>
 <p>The function performs the following steps:</p><ul>
 <li>Checks if the specified variable exists in the NetCDF file.</li>
 <li>Reads packed data if scaling factors are available, otherwise reads unpacked data.</li>
 <li>Handles missing values and scaling factors appropriately.</li>
 <li>Copies the data to the destination array, applying the scaling factor if provided.</li>
 </ul>
+<dl class="section note"><dt>Note</dt><dd>Packed short decoding requires MET_NC_SCALE, both scale_factor and add_offset attributes, no DD, and MET_CONVENTION=0. Otherwise the float read path is used. Missing markers (except zero) and values with magnitude at least 1e14 before the caller's scaling are mapped to NaN.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l11797">11797</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -33710,7 +33712,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:49:47 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 20:51:54 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
