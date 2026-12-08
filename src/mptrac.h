@@ -6427,8 +6427,10 @@ void module_bound_cond(
  * temperature fields and computes volume mixing ratios, storing them in the
  * specified tracer quantity (e.g., `ctl->qnt_Cx`).
  *
- * If the molar mass is undefined or required quantity indices are missing,
- * the function exits early.
+ * Missing mass or Cx quantity indices cause an early return. A nonpositive
+ * molar mass or a projected meteorological grid causes a fatal error.
+ * Aggregation is rank-local; particles excluded by the time window, grid,
+ * timestep or ensemble selection retain their previous Cx value.
  *
  * Parallelization is supported via OpenMP or OpenACC.
  *
@@ -6485,9 +6487,9 @@ void module_chem_grid(
  * @param atm   Pointer to the air parcel data structure.
  * 
  * @details
- * The function uses OpenMP for parallel processing, iterating over
- * each point in the atmosphere (atm->np) to initialize chemical
- * species concentrations.  It performs the following steps:
+ * The function uses OpenMP or OpenACC and initializes all particles,
+ * including those with zero individual timestep. Climatologies use the
+ * configured geographic reference latitude for UTM grids.  It performs the following steps:
  * - Interpolates H2O and O3 data from meteorological input if the
  *   respective quantity flags (ctl->qnt_Ch2o and ctl->qnt_Co3) are set.
  * - Sets the concentrations of OH, HO2, H2O2, and O1D using
@@ -6507,6 +6509,9 @@ void module_chem_init(
  * @brief Performs convective mixing of atmospheric particles.
  *
  * Randomly redistributes particle pressure within a PBL or CAPE/EL column.
+ * Draws uniformly between the endpoint p/T values and maps the draw linearly
+ * back to pressure, which is equivalent to uniform pressure sampling for
+ * distinct endpoint p/T values. Persistent turbulent velocities are not reset.
  * A positive CIN threshold additionally limits ECP to columns with CIN at
  * or below that threshold. ECP requires a finite EL pressure above the
  * surface; PBL-only redistribution does not require EL. Particles with
@@ -6728,12 +6733,16 @@ void module_diff_pbl(
  *
  * @details
  * The function performs the following operations:
- * - Allocates temporary arrays for random number generation.
- * - Generates random numbers for simulating diffusion effects.
+ * * - Generates random numbers for simulating diffusion effects.
  * - Loops over atmospheric particles to compute and apply:
  *   - Horizontal turbulent diffusion, based on prescribed diffusivity values.
  *   - Vertical turbulent diffusion, using vertical diffusivity values.
- * - Cleans up allocated resources after processing.
+ *
+ * Random draws use the existing cache. The displacement uses the absolute
+ * particle timestep; vertical diffusion includes a well-mixed drift from
+ * a centered finite difference of vertical diffusivity. With Hanna PBL
+ * diffusion enabled, particles starting above the PBL are reflected at its
+ * top and the model top when a trial vertical displacement crosses a boundary.
  *
  * Turbulent diffusivity parameters are derived from control inputs and weighted 
  * based on atmospheric layer influences (PBL, troposphere, stratosphere).
@@ -6905,7 +6914,8 @@ void module_isosurf(
  * PreProcessor (KPP) integration scheme for atmospheric particles. It
  * loops over each particle in the atmospheric data structure and
  * integrates chemical reactions over a specified time step using the
- * KPP algorithm.
+ * Rodas3 Rosenbrock solver, with scalar relative tolerance 1e-3 and
+ * absolute tolerance 1.0 in the solver's concentration units.
  *
  * @param ctl Pointer to the control structure containing simulation parameters.
  * @param cache Pointer to the cache structure for temporary data and random numbers.
@@ -6920,7 +6930,8 @@ void module_isosurf(
  *       release within the KPP interval.
  * @note KPP initialization converts mixing ratios to molecular number densities.
  *       Results are written back only after a successful solver step with a
- *       finite, nonnegative SO2 concentration.
+ *       finite, nonnegative SO2 concentration and finite values for all
+ *       integrated species.
  *
  * @author Mingzhao Liu
  */
@@ -7093,8 +7104,12 @@ void module_oh_chem(
  * @param reflect Select reflection (1) or clamping (0) at vertical boundaries.
  *
  * @note The function initializes a timer to measure the execution time of the position update process.
- * @note Position and pressure updates are performed for each particle using linear interpolation.
- * @note Longitude and latitude are adjusted to ensure they remain within valid ranges.
+ * @note Only particles with nonzero individual timesteps are processed.
+ * Geographic coordinates are normalized across the poles and into [-180,180)
+ * longitude; UTM coordinates are clamped to the meteorological grid.
+ * Vertical reflection is in log-pressure height: p becomes p_boundary squared
+ * divided by p. The surface check is performed only for p > 300 hPa and
+ * when the model-top correction was not applied.
  *
  * @author Lars Hoffmann
  */
@@ -7254,7 +7269,8 @@ void module_radio_depo(
  * @note The sedimentation velocity is calculated using the `sedi` function, which takes atmospheric pressure, 
  * temperature, particle radius, and particle density as inputs.
  * @note The pressure change for each particle is calculated based on the sedimentation velocity and the 
- * specified time step using the `DZ2DP` function.
+ * signed individual timestep using the DZ2DP() macro. Particles with
+ * zero individual timestep are skipped.
  *
  * @author Lars Hoffmann
  */
