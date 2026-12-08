@@ -4,18 +4,37 @@ on:
   push:
     branches:
       - master
+  pull_request:
+    branches:
+      - master
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 # Avoid concurrent deployments racing to update the gh-pages branch.
 concurrency:
-  group: docs-gh-pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'docs-gh-pages' }}
   cancel-in-progress: true
 
 jobs:
+  audit-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - name: Install Doxygen and Graphviz
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen graphviz
+
+      - name: Strict Doxygen HTML audit
+        run: make -C src doxygen-audit
+
   build-and-deploy:
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
 
     steps:
@@ -33,11 +52,11 @@ jobs:
       - name: building_mkdocs
         run: cd docs && mkdocs build --clean --verbose
 
-      - name: preparing_doxygen
-        uses: mattnotmitt/doxygen-action@v1.12.0
-        with:
-          doxyfile-path: Doxyfile
-          working-directory: docs
+      - name: Install Doxygen and Graphviz
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen graphviz
+
+      - name: Strict Doxygen HTML audit
+        run: make -C src doxygen-audit
 
       - name: Merge Doxygen output into site
         run: |

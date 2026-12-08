@@ -41,6 +41,24 @@ MkDocs requires `mkdocs` and `mkdocs-material`. Inspect the generated
 pages in `docs/site/`, including equations, tables and internal links.
 Doxygen output is generated under `docs/docs/html/`.
 
+For changes to the API documentation, run the strict HTML audit from `src/`:
+
+```bash
+make doxygen-audit
+```
+
+This target uses the repository Doxyfile with `EXTRACT_ALL=NO` and
+`WARN_NO_PARAMDOC=YES`, preserves the configured preprocessing and
+exclusions, and fails on any Doxygen warning or build error. It writes
+warning diagnostics to `docs/docs/doxygen-audit.log` and prints the
+Doxygen version. Install Doxygen and Graphviz; the audit does not build
+MPTRAC or its libraries. Doxygen 1.9.8 is the reference version for the
+initial zero-warning audit; newer versions may report additional issues.
+The GitHub Actions documentation workflow runs the same target on pull
+requests and before publishing the site. Inspect the generated HTML for
+scientific accuracy, readability, and links: a warning-free build alone
+does not establish documentation correctness.
+
 ## Related developer pages
 
 - [Code structure](code-structure.md): architecture and major data structures.

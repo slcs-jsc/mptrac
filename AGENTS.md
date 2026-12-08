@@ -74,7 +74,7 @@ make coverage ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
 
 ## Change Expectations
 
-- Keep the MkDocs user manual in `docs/manual/` and the Doxygen API documentation in sync with relevant code, build, and workflow changes. Build the affected documentation from `src/` with `make mkdocs` and/or `make doxygen` when the required tools are available.
+- Keep the MkDocs user manual in `docs/manual/` and the Doxygen API documentation in sync with relevant code, build, and workflow changes. Build the affected documentation from `src/` with `make mkdocs` and/or `make doxygen` when the required tools are available. For Doxygen API changes, run `make doxygen-audit` and require zero warnings; report the Doxygen version and any unverified checks.
 - For new or revised Doxygen API comments, follow the established `/** ... */` blocks in `src/mptrac.h`: use `@brief` plus a substantive description, document parameters, return values, and behavior where relevant, and always include `@author` with the responsible author's name. Do not invent attribution. Preserve the surrounding style for other comments.
 - If a change affects command-line behavior or file formats, inspect related scripts in `tests/` and `projects/` for necessary updates.
 - Keep paths and commands portable; CI uses non-interactive shell execution on Linux.

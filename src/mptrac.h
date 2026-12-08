@@ -665,20 +665,14 @@
 #endif
 
 /**
- * @brief Macro for computing the linear index of a 2D array element.
+ * @brief Compute a row-major linear index for a 2-D array.
  *
- * The `ARRAY_2D` macro computes the linear index of a 2D array
- * element based on the specified row index (`ix`), column index
- * (`iy`), and number of columns (`ny`).
+ * The last index varies fastest; no bounds checking is performed.
  *
- * @param ix Integer representing the row index of the 2D array element.
- * @param iy Integer representing the column index of the 2D array element.
- * @param ny Integer representing the number of columns in the 2D array.
- * @return The computed linear index of the 2D array element.
- *
- * The macro computes the linear index using the formula: `(ix) * (ny) + (iy)`.
- * This formula assumes row-major storage, where elements of
- * each row are stored sequentially in memory.
+ * @param ix Row index.
+ * @param iy Column index.
+ * @param ny Row stride (number of columns).
+ * @return Linear index.
  *
  * @author Lars Hoffmann
  */
@@ -686,18 +680,16 @@
   ((ix) * (ny) + (iy))
 
 /**
- * @brief Compute the linear index of a 3D array element.
+ * @brief Compute a row-major linear index for a 3-D array.
  *
- * This macro computes the linear index of a 3D array element based on
- * the specified row index (`ix`), column index (`iy`), depth index
- * (`iz`), number of columns (`ny`), and number of depths (`nz`).
+ * The last index varies fastest; no bounds checking is performed.
  *
- * @param ix Row index of the 3D array element.
- * @param iy Column index of the 3D array element.
- * @param ny Number of columns in the 3D array.
- * @param iz Depth index of the 3D array element.
- * @param nz Number of depths in the 3D array.
- * @return Linear index of the 3D array element.
+ * @param ix First index.
+ * @param iy Second index.
+ * @param ny Extent of the second dimension.
+ * @param iz Third index.
+ * @param nz Extent of the third dimension.
+ * @return Linear index.
  *
  * @author Lars Hoffmann
  */
@@ -791,23 +783,13 @@
   ((8.0 * (double) (stored_size)) / (double) (n))
 
 /**
- * @brief Convert a longitude difference to a distance in the x-direction (east-west) at a specific latitude.
+ * @brief Convert a longitude difference to a signed eastward distance.
  *
- * This macro calculates the distance in the x-direction (east-west)
- * corresponding to a given longitude difference at a specific
- * latitude using the formula:
+ * \f[ dx = RE \times dlon \times \pi / 180 \times \cos(lat) \f]
  *
- * \f[ dx = dlon \times \pi \times RE / 180 \times \cos(lat), \f]
- *
- * where:
- *   - dx is the distance in the x-direction (east-west).
- *   - dlon is the difference in longitudes in degrees.
- *   - RE is the Earth's radius.
- *   - lat is the latitude in degrees.
- *
- * @param dlon Difference in longitudes in degrees.
- * @param lat Latitude in degrees.
- * @return Distance in the x-direction (east-west) corresponding to the given longitude difference at the specified latitude.
+ * @param dlon Longitude difference [deg].
+ * @param lat Latitude [deg].
+ * @return Eastward distance [km].
  *
  * @author Lars Hoffmann
  */
@@ -815,20 +797,12 @@
   (RE * DEG2RAD(dlon) * cos(DEG2RAD(lat)))
 
 /**
- * @brief Convert a latitude difference to a distance in the y-direction (north-south).
+ * @brief Convert a latitude difference to a signed northward distance.
  *
- * This macro calculates the distance in the y-direction (north-south)
- * corresponding to a given latitude difference using the formula:
+ * \f[ dy = RE \times dlat \times \pi / 180 \f]
  *
- * \f[ dy = dlat \times \pi \times RE / 180, \f]
- *
- * where:
- *   - dy is the distance in the y-direction (north-south).
- *   - dlat is the difference in latitudes in degrees.
- *   - RE is the Earth's radius.
- *
- * @param dlat Difference in latitudes in degrees.
- * @return Distance in the y-direction (north-south) corresponding to the given latitude difference.
+ * @param dlat Latitude difference [deg].
+ * @return Northward distance [km].
  *
  * @author Lars Hoffmann
  */
@@ -836,16 +810,12 @@
   (RE * DEG2RAD(dlat))
 
 /**
- * @brief Converts degrees to radians.
+ * @brief Convert degrees to radians.
  *
- * This macro converts an angle from degrees to radians using the formula:
- * radians = degrees * (π / 180)
+ * Uses M_PI from <math.h>.
  *
- * @param deg The angle in degrees to be converted.
- *
- * @return The angle in radians.
- *
- * @note This macro uses the M_PI constant from <math.h> for the value of π.
+ * @param deg Angle [deg].
+ * @return Angle [rad].
  *
  * @author Lars Hoffmann
  */
@@ -853,24 +823,14 @@
   ((deg) * (M_PI / 180.0))
 
 /**
- * @brief Convert a pressure difference to a height difference in the vertical direction.
+ * @brief Convert a small pressure difference to a reference pressure-altitude difference.
  *
- * This macro calculates the change in height (altitude) corresponding
- * to a given pressure difference using the formula:
+ * \f[ dz = -dp \times H_0 / p \f]
  *
- * \f[ dz = - (dp) \times H_0 / p \f]
- *
- * where:
- *   - dz is the change in reference pressure altitude in kilometers.
- *   - dp is the pressure difference in hPa.
- *   - H0 is a reference scale height in km.
- *   - p is the reference pressure in hPa.
- *
- * @param dp Pressure difference in hPa.
- * @param p Reference pressure in hPa.
- * @return Change in height (altitude) in kilometers corresponding to the given pressure difference.
- *
- * @warning Don't use this for large values of dp!
+ * @param dp Pressure difference [hPa].
+ * @param p Reference pressure [hPa].
+ * @return Reference pressure-altitude difference [km].
+ * @warning The linear approximation is unsuitable for large pressure differences.
  *
  * @author Lars Hoffmann
  */
@@ -878,21 +838,13 @@
   (- (dp) * H0 / (p))
 
 /**
- * @brief Convert a distance in kilometers to degrees longitude at a given latitude.
- *
- * This macro calculates the change in longitude in degrees
- * corresponding to a given distance in kilometers at a specified
- * latitude on the Earth's surface. It uses the formula:
+ * @brief Convert an eastward distance to a longitude difference.
  *
  * \f[ dlon = \frac{dx \times 180}{\pi \times RE \times \cos(lat)} \f]
  *
- * @param dx Distance in kilometers.
- * @param lat Latitude in degrees.
- * @return Change in longitude in degrees.
- *
- * @note The latitude must be in the range [-89.999, 89.999] degrees.
- * Otherwise, the macro return value will be zero. This avoids issues
- * with the singularities at the poles.
+ * @param dx Eastward distance [km].
+ * @param lat Latitude [deg].
+ * @return Longitude difference [deg], or zero outside [-89.999, 89.999] degrees.
  *
  * @author Lars Hoffmann
  */
@@ -901,16 +853,12 @@
    : (dx) * 180. / (M_PI * RE * cos(DEG2RAD(lat))))
 
 /**
- * @brief Convert a distance in kilometers to degrees latitude.
- *
- * This macro calculates the change in latitude in degrees
- * corresponding to a given distance in kilometers on the Earth's
- * surface. It uses the formula:
+ * @brief Convert a northward distance to a latitude difference.
  *
  * \f[ dlat = \frac{dy \times 180}{\pi \times RE} \f]
  *
- * @param dy Distance in kilometers.
- * @return Change in latitude in degrees.
+ * @param dy Northward distance [km].
+ * @return Latitude difference [deg].
  *
  * @author Lars Hoffmann
  */
@@ -918,18 +866,15 @@
   ((dy) * 180. / (M_PI * RE))
 
 /**
- * @brief Convert a change in altitude to a change in pressure.
+ * @brief Convert a small reference pressure-altitude difference to a pressure difference.
  *
- * This macro calculates the change in pressure corresponding to a
- * given change in altitude.  It uses the linearized exponential pressure-altitude relation:
+ * Uses the linearized exponential pressure-altitude relation:
+ * \f[ dp = -dz \times p / H_0 \f]
  *
- * \f[ dp = -\left(dz \times \frac{p}{H_0}\right) \f]
- *
- * @param dz Change in altitude in kilometers.
- * @param p Current pressure in hPa.
- * @return Change in pressure in hPa.
- *
- * @warning Don't use this for large values of dz!
+ * @param dz Reference pressure-altitude difference [km].
+ * @param p Reference pressure [hPa].
+ * @return Pressure difference [hPa].
+ * @warning The linear approximation is unsuitable for large altitude differences.
  *
  * @author Lars Hoffmann
  */
@@ -937,47 +882,29 @@
   (-(dz) * (p) / H0)
 
 /**
- * @brief Convert a distance in meters to a coordinate value based on grid type.
+ * @brief Convert an eastward displacement to a horizontal grid-coordinate increment.
  *
- * This macro converts a distance in meters to either degrees longitude
- * (for latitude/longitude grids) or keeps it as metres (for UTM grids),
- * depending on the coordinate system type specified in the met_t structure.
+ * For geographic grids (coord_type=0), convert to degrees using DX2DEG().
+ * For UTM grids (coord_type=1), retain the displacement in meters.
  *
- * For coord_type = 0 (latitude/longitude grid):
- *   - Converts meters to kilometers
- *   - Call DX2DEG() to convert to degrees
- *
- * For coord_type = 1 (UTM grid):
- *   - Keeps input distance unchanged (in meters)
- *
- * @param met Pointer to met_t structure containing coordinate system information.
- * @param dx Distance in meters to be converted.
- * @param lat Latitude in degrees (used for degree conversion in lat/lon grids).
- * @return Coordinate value in either degrees longitude (for coord_type=0)
- *         or meters (for coord_type=1).
+ * @param met Meteorological grid metadata.
+ * @param dx Eastward displacement [m].
+ * @param lat Latitude [deg], used for geographic grids.
+ * @return Longitude increment [deg] or UTM easting increment [m].
  *
  * @author Robin Brase
  */
 #define DX2COORD(met, dx, lat) (((met)->coord_type == 0)? DX2DEG((dx) / 1000.0, (lat)) : ((dx) ))
 
 /**
- * @brief Convert a distance to coordinate value based on grid type.
+ * @brief Convert a northward displacement to a horizontal grid-coordinate increment.
  *
- * This macro converts a distance in meters to either degrees latitude
- * (for latitude/longitude grids) or keeps it as metres (for UTM grids),
- * depending on the coordinate system type specified in the met_t structure.
+ * For geographic grids (coord_type=0), convert to degrees using DY2DEG().
+ * For UTM grids (coord_type=1), retain the displacement in meters.
  *
- * For coord_type = 0 (latitude/longitude grid):
- *   - Converts meters to kilometers
- *   - Call DY2DEG() to convert to degrees
- *
- * For coord_type = 1 (UTM grid):
- *   - Keeps input distance unchanged (in meters)
- *
- * @param met Pointer to met_t structure containing coordinate system information.
- * @param dy Distance in meters to be converted.
- * @return Coordinate value in either degrees latitude (for coord_type=0)
- *         or meters (for coord_type=1).
+ * @param met Meteorological grid metadata.
+ * @param dy Northward displacement [m].
+ * @return Latitude increment [deg] or UTM northing increment [m].
  *
  * @author Robin Brase
  */
@@ -1171,17 +1098,14 @@
   } while (0)
 
 /**
- * @brief Read data from a file stream and store it in memory.
+ * @brief Read exactly the requested number of elements from a file stream.
  *
- * This macro reads data of a specified type from the given input file
- * stream and stores it in the specified memory location.  It ensures
- * that the correct amount of data is read from the file stream, and
- * if not, it raises an error.
+ * A short read is fatal via ERRMSG().
  *
- * @param ptr Pointer to the memory location where the data will be stored.
- * @param type Type of the data elements to be read.
- * @param size Number of elements to read.
- * @param in File stream from which to read the data.
+ * @param ptr Destination buffer.
+ * @param type Element type.
+ * @param size Number of elements.
+ * @param in Input file stream.
  *
  * @author Lars Hoffmann
  */
@@ -1191,17 +1115,14 @@
   } while (0)
 
 /**
- * @brief Write data from memory to a file stream.
+ * @brief Write exactly the requested number of elements to a file stream.
  *
- * This macro writes data of a specified type from the specified
- * memory location to the given output file stream.  It ensures that
- * the correct amount of data is written to the file stream, and if
- * not, it raises an error.
+ * A short write is fatal via ERRMSG().
  *
- * @param ptr Pointer to the memory location containing the data to be written.
- * @param type Type of the data elements to be written.
- * @param size Number of elements to write.
- * @param out File stream to which the data will be written.
+ * @param ptr Source buffer.
+ * @param type Element type.
+ * @param size Number of elements.
+ * @param out Output file stream.
  *
  * @author Lars Hoffmann
  */
@@ -1211,12 +1132,7 @@
   } while (0)
 
 /**
- * @brief Initialize arrays for interpolation.
- *
- * This macro initializes arrays used for interpolation. It sets the
- * weights `cw` and indices `ci` to zero.  These arrays are used
- * during interpolation to store the interpolation weights and
- * indices.
+ * @brief Declare and zero-initialize interpolation weights cw[4] and indices ci[3].
  *
  * @author Lars Hoffmann
  */
@@ -1313,7 +1229,7 @@
   } while (0)
 
 /**
- * @brief Interpolate multiple meteorological variables in time.
+ * @brief Interpolate multiple meteorological variables in space and time.
  *
  * This macro performs spatial and temporal interpolation using enclosing
  * met0, met1, ci and cw variables and writes to local scalars named
@@ -1404,24 +1320,15 @@
   ((y0)+((y1)-(y0))/((x1)-(x0))*((x)-(x0)))
 
 /**
- * @brief Macro to determine the maximum of two values.
+ * @brief Return the larger of two values.
  *
- * This macro evaluates to the larger of its two arguments, `a` and
- * `b`.  It uses a ternary conditional operator to compare the values
- * of `a` and `b` and returns `a` if `a` is greater than `b`;
- * otherwise, it returns `b`.
+ * Both arguments are evaluated for the comparison; the selected
+ * argument is evaluated again. Use side-effect-free arguments of
+ * compatible types.
  *
- * @param a The first value to compare. Can be of any type that supports comparison.
- * @param b The second value to compare. Can be of any type that supports comparison.
- *
- * @return The larger of the two values, `a` or `b`.
- *
- * @note Both arguments are evaluated for the comparison; the selected
- * argument is evaluated again. Use side-effect-free arguments.
- *
- * @warning The macro does not perform type checking, so `a` and `b`
- * should be of compatible types to avoid potential issues with
- * comparison and return value.
+ * @param a First value.
+ * @param b Second value.
+ * @return The larger value.
  *
  * @author Lars Hoffmann
  */
@@ -1429,11 +1336,7 @@
   (((a)>(b))?(a):(b))
 
 /**
- * @brief Write header for meteorological data file.
- *
- * This macro writes a header to a meteorological data file, providing
- * information about the variables stored in the file and their
- * corresponding columns.
+ * @brief Write the meteorological ASCII column header.
  *
  * Requires a writable FILE stream named out in the enclosing scope.
  *
@@ -1504,24 +1407,15 @@
   } while (0)
 
 /**
- * @brief Macro to determine the minimum of two values.
+ * @brief Return the smaller of two values.
  *
- * This macro evaluates to the smaller of its two arguments, `a` and
- * `b`.  It uses a ternary conditional operator to compare the values
- * of `a` and `b` and returns `a` if `a` is less than `b`; otherwise,
- * it returns `b`.
+ * Both arguments are evaluated for the comparison; the selected
+ * argument is evaluated again. Use side-effect-free arguments of
+ * compatible types.
  *
- * @param a The first value to compare. Can be of any type that supports comparison.
- * @param b The second value to compare. Can be of any type that supports comparison.
- *
- * @return The smaller of the two values, `a` or `b`.
- *
- * @note Both arguments are evaluated for the comparison; the selected
- * argument is evaluated again. Use side-effect-free arguments.
- *
- * @warning The macro does not perform type checking, so `a` and `b`
- * should be of compatible types to avoid potential issues with
- * comparison and return value.
+ * @param a First value.
+ * @param b Second value.
+ * @return The smaller value.
  *
  * @author Lars Hoffmann
  */
@@ -1675,16 +1569,11 @@
   } while (0)
 
 /**
- * @brief Write double precision data to a NetCDF variable.
+ * @brief Write double-precision data to a netCDF variable.
  *
- * This macro writes data to a specified NetCDF variable. It can
- * handle both full variable writes and hyperslab writes depending on
- * the `hyperslab` parameter. If `hyperslab` is true, the data is
- * written as a hyperslab; otherwise, the entire variable is written.
- *
- * @param varname Name of the NetCDF variable to write to.
- * @param ptr Pointer to the data to be written.
- * @param hyperslab Boolean indicating whether to write the data as a hyperslab.
+ * @param varname Variable name.
+ * @param ptr Source buffer.
+ * @param hyperslab Nonzero for a hyperslab using start and count; zero for the entire variable.
  *
  * @author Lars Hoffmann
  */
@@ -1698,17 +1587,11 @@
   } while (0)
 
 /**
- * @brief Write a float array to a NetCDF file.
+ * @brief Write single-precision data to a netCDF variable.
  *
- * This macro writes a float array to a specified variable in a NetCDF
- * file.  Depending on the value of the hyperslab parameter, the data
- * can be written as a hyperslab or as a whole variable.
- *
- * @param varname Name of the variable to which the float array will be written.
- * @param ptr Pointer to the float array to be written.
- * @param hyperslab Boolean flag indicating if the data should be written as a hyperslab. 
- *        - If true, the data will be written as a hyperslab using the start and count arrays.
- *        - If false, the data will be written to the entire variable.
+ * @param varname Variable name.
+ * @param ptr Source buffer.
+ * @param hyperslab Nonzero for a hyperslab using start and count; zero for the entire variable.
  *
  * @author Lars Hoffmann
  */
@@ -1722,16 +1605,11 @@
   } while (0)
 
 /**
- * @brief Write integer data to a NetCDF variable.
+ * @brief Write integer data to a netCDF variable.
  *
- * This macro writes data to a specified NetCDF variable. It can
- * handle both full variable writes and hyperslab writes depending on
- * the `hyperslab` parameter. If `hyperslab` is true, the data is
- * written as a hyperslab; otherwise, the entire variable is written.
- *
- * @param varname Name of the NetCDF variable to write to.
- * @param ptr Pointer to the data to be written.
- * @param hyperslab Boolean indicating whether to write the data as a hyperslab.
+ * @param varname Variable name.
+ * @param ptr Source buffer.
+ * @param hyperslab Nonzero for a hyperslab using start and count; zero for the entire variable.
  *
  * @author Lars Hoffmann
  */
@@ -1745,15 +1623,11 @@
   } while (0)
 
 /**
- * @brief Add a text attribute to a NetCDF variable.
+ * @brief Add a text attribute to a netCDF variable.
  *
- * This macro adds a text attribute to a specified NetCDF variable. It
- * first retrieves the variable ID using its name, then it attaches
- * the text attribute to the variable.
- *
- * @param varname Name of the NetCDF variable to which the attribute will be added.
- * @param attname Name of the attribute to be added.
- * @param text Text of the attribute to be added.
+ * @param varname Variable name.
+ * @param attname Attribute name.
+ * @param text Attribute value.
  *
  * @author Lars Hoffmann
  */
@@ -1763,14 +1637,10 @@
   } while (0)
 
 /**
- * @brief Add a global text attribute to a NetCDF file.
+ * @brief Add a global text attribute to a netCDF file.
  *
- * This macro adds a text attribute to the global attributes of a
- * NetCDF file.  It directly attaches the attribute to the file,
- * rather than to a specific variable.
- *
- * @param attname Name of the global attribute to be added.
- * @param text Text of the attribute to be added.
+ * @param attname Attribute name.
+ * @param text Attribute value.
  *
  * @author Lars Hoffmann
  */
@@ -1934,17 +1804,13 @@
   ((p) * MAX((h2o), 0.1e-6) / (1. + (1. - EPS) * MAX((h2o), 0.1e-6)))
 
 /**
- * @brief Converts radians to degrees.
+ * @brief Convert radians to degrees.
  *
- * This macro converts an angle from radians to degrees using the formula:
- * degrees = radians * (180 / π)
+ * Uses M_PI from <math.h>.
  *
- * @param rad The angle in radians to be converted.
+ * @param rad Angle [rad].
+ * @return Angle [deg].
  *
- * @return The angle in degrees.
- *
- * @note This macro uses the M_PI constant from <math.h> for the value of π.
- * 
  * @author Lars Hoffmann
  */
 #define RAD2DEG(rad)				\
@@ -2102,8 +1968,6 @@
 /**
  * @brief Compute the square of a value.
  *
- * This macro computes the square of the input value.
- * 
  * @param x The input value.
  * @return The square of the input value.
  * @warning The argument is evaluated twice; use a side-effect-free expression.
@@ -2116,8 +1980,6 @@
 /**
  * @brief Swap two values.
  *
- * This macro swaps the values of two variables of the specified type.
- * 
  * @param x The first variable to be swapped.
  * @param y The second variable to be swapped.
  * @param type The type of the variables.
@@ -4882,11 +4744,6 @@ double cos_sza(
  * @param day The day of the month (1-31).
  * @param doy Pointer to an integer where the computed day of the year will be stored.
  *
- * The function uses two arrays, `d0` and `d0l`, which contain the
- * cumulative number of days at the start of each month for non-leap
- * years and leap years respectively. It checks if the year is a leap
- * year and calculates the day of the year accordingly.
- *
  * @note The function assumes that the input date is valid.
  * 
  * @author Lars Hoffmann
@@ -5532,11 +5389,6 @@ void dd_sort(
  * @param doy The day of the year (1-365 or 1-366).
  * @param mon Pointer to an integer where the computed month will be stored.
  * @param day Pointer to an integer where the computed day of the month will be stored.
- *
- * The function uses two arrays, `d0` and `d0l`, which contain the
- * cumulative number of days at the start of each month for non-leap
- * years and leap years respectively. It checks if the year is a leap
- * year and calculates the month and day of the month accordingly.
  *
  * @note The function assumes that the input DOY is valid for the given year.
  * 
@@ -7609,7 +7461,7 @@ void module_wet_depo(
   atm_t * atm);
 
 /**
- * @brief Allocates and initializes memory resources for MPTRAC.
+ * @brief Allocate MPTRAC host and device storage.
  *
  * Allocates zero-initialized host structures using calloc. Each argument
  * is an optional pointer to a pointer; pass NULL to omit a structure.
@@ -7625,10 +7477,6 @@ void module_wet_depo(
  * @param[out] atm Address of the pointer receiving the atmospheric structure (atm_t).
  * @param[out] depo Address of the pointer receiving the radionuclide ground-inventory structure (depo_t).
  * @param[out] dd Address of the pointer receiving the domain decomposition structure (dd_t).
- *
- * @note This function uses OpenACC for GPU initialization and memory
- *       management. If OpenACC is not enabled, the GPU-specific code
- *       is ignored.
  *
  * @post Host storage is allocated and zero-initialized; in DD builds the
  *       MPI particle datatype is initially MPI_DATATYPE_NULL. Device data
@@ -9145,12 +8993,6 @@ void read_met_nc_surface(
  * @return Returns 1 if a named variable is read, or 0 if no candidate exists.
  * NetCDF read errors are fatal.
  *
- * The function performs the following steps:
- * - Checks if the specified variable exists in the NetCDF file.
- * - Reads packed data if scaling factors are available, otherwise reads unpacked data.
- * - Handles missing values and scaling factors appropriately.
- * - Copies the data to the destination array, applying the scaling factor if provided.
- *
  * @note Packed short decoding requires MET_NC_SCALE, both scale_factor and
  * add_offset attributes, no DD, and MET_CONVENTION=0. Otherwise the float
  * read path is used. Missing markers (except zero) and values with magnitude
@@ -9190,12 +9032,6 @@ int read_met_nc_2d(
  * @param scl A scaling factor to apply to the read data.
  * @return Returns 1 if a named variable is read, or 0 if no candidate exists.
  * NetCDF read errors are fatal.
- *
- * The function performs the following steps:
- * - Checks if the specified variable exists in the NetCDF file.
- * - Reads packed data if scaling factors are available, otherwise reads unpacked data.
- * - Handles missing values and scaling factors appropriately.
- * - Copies the data to the destination array, applying the scaling factor if provided.
  *
  * @note Packed short decoding requires MET_NC_SCALE, both scale_factor and
  * add_offset attributes, no DD, and MET_CONVENTION=0. Otherwise the float
@@ -9753,9 +9589,6 @@ float stddev(
  * @param sec The second (0-59).
  * @param remain The fractional part of seconds.
  * @param jsec Pointer to store the calculated number of seconds since January 1, 2000, 00:00:00 UTC.
- *
- * The function calculates the time elapsed since January 1, 2000, 00:00:00 UTC, up to the specified time and includes
- * any fractional seconds indicated by the "remain" parameter.
  *
  * @note The function uses the timegm function, which is similar to mktime but operates in UTC.
  *
