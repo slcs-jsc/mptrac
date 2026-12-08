@@ -5794,10 +5794,10 @@ void intpol_check_cartesian(
  * time, horizontal coordinates, and a column-dependent vertical coordinate.
  *
  * @param met0 Pointer to the meteorological data at the first time step.
- * @param heights0 Array of native-level vertical coordinates at the first time step.
+ * @param height0 Array of native-level vertical coordinates at the first time step.
  * @param array0 Array containing meteorological variable values at the first time step.
  * @param met1 Pointer to the meteorological data at the second time step.
- * @param heights1 Array of native-level vertical coordinates at the second time step.
+ * @param height1 Array of native-level vertical coordinates at the second time step.
  * @param array1 Array containing meteorological variable values at the second time step.
  * @param ts Absolute interpolation time [s] on the same time axis as met0 and met1.
  * @param height Vertical coordinate at which to interpolate (e.g., pressure or zeta).
@@ -5825,7 +5825,7 @@ void intpol_check_cartesian(
  * selected intervals. This is intended primarily to tolerate small boundary
  * excursions from integration, diffusion, or floating-point rounding.
  *
- * @note Ensure that all arrays (`heights0`, `array0`, `heights1`, `array1`, `ci`, `cw`)
+ * @note Ensure that all arrays (`height0`, `array0`, `height1`, `array1`, `ci`, `cw`)
  *       have sufficient memory allocated before calling this function. At least
  *       three indices and four weights are required. Reuse requires the
  *       same vertical-coordinate fields and interpolation time.
