@@ -113,12 +113,13 @@ $(function(){ initResizable(false); });
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:aea3cfda4f3a9f978ec759f206cf186fe" id="r_aea3cfda4f3a9f978ec759f206cf186fe"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea3cfda4f3a9f978ec759f206cf186fe">CHUNK_SIZE</a>&#160;&#160;&#160;2147483647</td></tr>
+<tr class="memdesc:aea3cfda4f3a9f978ec759f206cf186fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">State variables of cuRAND random number generator.  <br /></td></tr>
 <tr class="separator:aea3cfda4f3a9f978ec759f206cf186fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:aa4b5f89a098befae2a864decab80f133" id="r_aa4b5f89a098befae2a864decab80f133"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4b5f89a098befae2a864decab80f133">broadcast_large_data</a> (void *data, size_t N)</td></tr>
-<tr class="memdesc:aa4b5f89a098befae2a864decab80f133"><td class="mdescLeft">&#160;</td><td class="mdescRight">State variables of cuRAND random number generator.  <br /></td></tr>
+<tr class="memdesc:aa4b5f89a098befae2a864decab80f133"><td class="mdescLeft">&#160;</td><td class="mdescRight">Broadcast a large byte buffer from rank zero in MPI_COMM_WORLD.  <br /></td></tr>
 <tr class="separator:aa4b5f89a098befae2a864decab80f133"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaf98f7230de0893b8dc4833d3c83c7a4" id="r_aaf98f7230de0893b8dc4833d3c83c7a4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf98f7230de0893b8dc4833d3c83c7a4">cart2geo</a> (const double *x, double *z, double *lon, double *lat)</td></tr>
 <tr class="memdesc:aaf98f7230de0893b8dc4833d3c83c7a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts Cartesian coordinates to geographic coordinates.  <br /></td></tr>
@@ -642,6 +643,11 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>State variables of cuRAND random number generator. </p>
+<p>Maximum byte count for one MPI_Bcast call. </p>
+
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l00048">48</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
@@ -664,14 +670,19 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>State variables of cuRAND random number generator. </p>
 <p>Broadcast a large byte buffer from rank zero in MPI_COMM_WORLD. </p>
-<p>Maximum byte count for one MPI_Bcast call.</p>
+<p>Broadcasts the byte count first, then transfers the buffer in chunks of at most 2147483647 bytes to stay within the MPI integer count limit. All ranks must call the routine and provide buffers large enough for the byte count supplied by rank zero. Requires an initialized MPI environment.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">data</td><td>Source buffer on rank zero, destination buffer on other ranks. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">N</td><td>Number of bytes on rank zero; overwritten locally on other ranks.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l00047">47</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   49</span>            {</div>
-<div class="line"><span class="lineno">   50</span> </div>
-<div class="line"><span class="lineno">   52</span><span class="preprocessor">#define CHUNK_SIZE 2147483647</span></div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l00050">50</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   52</span>            {</div>
 <div class="line"><span class="lineno">   53</span> </div>
 <div class="line"><span class="lineno">   54</span>  <span class="comment">/* Broadcast the size of the data first... */</span></div>
 <div class="line"><span class="lineno">   55</span>  MPI_Bcast(&amp;N, 1, MPI_UINT64_T, 0, MPI_COMM_WORLD);</div>
@@ -692,7 +703,7 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno">   70</span>              MPI_COMM_WORLD);</div>
 <div class="line"><span class="lineno">   71</span>  }</div>
 <div class="line"><span class="lineno">   72</span>}</div>
-<div class="ttc" id="amptrac_8c_html_aea3cfda4f3a9f978ec759f206cf186fe"><div class="ttname"><a href="#aea3cfda4f3a9f978ec759f206cf186fe">CHUNK_SIZE</a></div><div class="ttdeci">#define CHUNK_SIZE</div></div>
+<div class="ttc" id="amptrac_8c_html_aea3cfda4f3a9f978ec759f206cf186fe"><div class="ttname"><a href="#aea3cfda4f3a9f978ec759f206cf186fe">CHUNK_SIZE</a></div><div class="ttdeci">#define CHUNK_SIZE</div><div class="ttdoc">State variables of cuRAND random number generator.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00048">mptrac.c:48</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -12542,7 +12553,7 @@ Here is the call graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="298,177,376,157,377,162,299,182"/>
 <area shape="rect" href="mptrac_8c.html#acc0c1829ca7770d2dd6342f2cdf10bb9" title="Converts Julian seconds to calendar date and time components." alt="" coords="797,327,874,352"/>
 <area shape="poly" title=" " alt="" coords="307,187,408,184,527,185,638,194,683,203,716,216,735,232,744,250,751,269,765,288,799,316,796,320,761,292,746,271,739,252,730,235,713,220,681,208,638,199,527,190,408,189,307,192"/>
-<area shape="rect" href="mptrac_8c.html#aa4b5f89a098befae2a864decab80f133" title="State variables of cuRAND random number generator." alt="" coords="372,625,517,651"/>
+<area shape="rect" href="mptrac_8c.html#aa4b5f89a098befae2a864decab80f133" title="Broadcast a large byte buffer from rank zero in MPI_COMM_WORLD." alt="" coords="372,625,517,651"/>
 <area shape="poly" title=" " alt="" coords="307,619,356,625,356,630,306,624"/>
 <area shape="rect" href="mptrac_8c.html#acc520c5d948ea75f0acb9b351a6b8b75" title="Reads meteorological data from a binary file." alt="" coords="395,329,494,355"/>
 <area shape="poly" title=" " alt="" coords="246,601,258,556,281,492,317,424,340,392,367,364,379,356,382,360,371,368,344,396,321,427,286,494,263,557,251,602"/>
@@ -14852,7 +14863,7 @@ Here is the call graph for this function:</div>
 <div class="ttc" id="amptrac_8c_html_a38f91765df8eb0a66fb3a6408dca0600"><div class="ttname"><a href="#a38f91765df8eb0a66fb3a6408dca0600">read_met_periodic</a></div><div class="ttdeci">void read_met_periodic(met_t *met)</div><div class="ttdoc">Applies periodic boundary conditions to meteorological data along longitudinal axis.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l13091">mptrac.c:13091</a></div></div>
 <div class="ttc" id="amptrac_8c_html_a8cc4b0adb36c13c1882f5aa4afcfe8ac"><div class="ttname"><a href="#a8cc4b0adb36c13c1882f5aa4afcfe8ac">read_met_nc</a></div><div class="ttdeci">int read_met_nc(const char *filename, const ctl_t *ctl, met_t *met, dd_t *dd, int *pv_supplied)</div><div class="ttdoc">Reads meteorological data from a NetCDF file and processes it.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l12701">mptrac.c:12701</a></div></div>
 <div class="ttc" id="amptrac_8c_html_a9ee63e8a6c82ac0dc569255455a50da2"><div class="ttname"><a href="#a9ee63e8a6c82ac0dc569255455a50da2">read_met_ozone</a></div><div class="ttdeci">void read_met_ozone(met_t *met)</div><div class="ttdoc">Calculates the total column ozone from meteorological ozone data.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l13334">mptrac.c:13334</a></div></div>
-<div class="ttc" id="amptrac_8c_html_aa4b5f89a098befae2a864decab80f133"><div class="ttname"><a href="#aa4b5f89a098befae2a864decab80f133">broadcast_large_data</a></div><div class="ttdeci">void broadcast_large_data(void *data, size_t N)</div><div class="ttdoc">State variables of cuRAND random number generator.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00047">mptrac.c:47</a></div></div>
+<div class="ttc" id="amptrac_8c_html_aa4b5f89a098befae2a864decab80f133"><div class="ttname"><a href="#aa4b5f89a098befae2a864decab80f133">broadcast_large_data</a></div><div class="ttdeci">void broadcast_large_data(void *data, size_t N)</div><div class="ttdoc">Broadcast a large byte buffer from rank zero in MPI_COMM_WORLD.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00050">mptrac.c:50</a></div></div>
 <div class="ttc" id="amptrac_8c_html_ac2c90884cb02bf90f095ff36f41e020a"><div class="ttname"><a href="#ac2c90884cb02bf90f095ff36f41e020a">read_met_pv</a></div><div class="ttdeci">void read_met_pv(met_t *met)</div><div class="ttdoc">Calculates potential vorticity (PV) from meteorological data.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l13215">mptrac.c:13215</a></div></div>
 <div class="ttc" id="amptrac_8c_html_acc520c5d948ea75f0acb9b351a6b8b75"><div class="ttname"><a href="#acc520c5d948ea75f0acb9b351a6b8b75">read_met_bin</a></div><div class="ttdeci">int read_met_bin(const char *filename, const ctl_t *ctl, met_t *met)</div><div class="ttdoc">Reads meteorological data from a binary file.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l09907">mptrac.c:9907</a></div></div>
 <div class="ttc" id="amptrac_8c_html_adea1a286e6ec2a763b560997203fd5b7"><div class="ttname"><a href="#adea1a286e6ec2a763b560997203fd5b7">read_met_polar_winds</a></div><div class="ttdeci">void read_met_polar_winds(met_t *met)</div><div class="ttdoc">Applies a fix for polar winds in meteorological data.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l13153">mptrac.c:13153</a></div></div>
@@ -14864,7 +14875,7 @@ Here is the call graph for this function:</div>
 <div class="center"><img src="mptrac_8c_ad761ca965e59ad9246ab5825a3730058_cgraph.png" border="0" usemap="#amptrac_8c_ad761ca965e59ad9246ab5825a3730058_cgraph" alt=""/></div>
 <map name="amptrac_8c_ad761ca965e59ad9246ab5825a3730058_cgraph" id="amptrac_8c_ad761ca965e59ad9246ab5825a3730058_cgraph">
 <area shape="rect" title="Reads meteorological data from a file, supporting multiple formats and MPI broadcasting." alt="" coords="5,699,128,724"/>
-<area shape="rect" href="mptrac_8c.html#aa4b5f89a098befae2a864decab80f133" title="State variables of cuRAND random number generator." alt="" coords="179,299,324,324"/>
+<area shape="rect" href="mptrac_8c.html#aa4b5f89a098befae2a864decab80f133" title="Broadcast a large byte buffer from rank zero in MPI_COMM_WORLD." alt="" coords="179,299,324,324"/>
 <area shape="poly" title=" " alt="" coords="65,698,69,636,83,542,97,489,116,437,141,387,174,342,187,330,190,334,178,345,145,389,120,439,102,491,88,543,74,637,71,698"/>
 <area shape="rect" href="mptrac_8c.html#acc520c5d948ea75f0acb9b351a6b8b75" title="Reads meteorological data from a binary file." alt="" coords="202,501,301,527"/>
 <area shape="poly" title=" " alt="" coords="70,697,83,665,105,622,135,576,174,536,186,528,189,533,177,540,139,579,109,624,88,667,75,699"/>
@@ -27266,7 +27277,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:22:17 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 20:24:59 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
