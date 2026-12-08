@@ -15499,6 +15499,7 @@ Here is the call graph for this function:</div>
 
 <p>Simulate dry deposition of atmospheric particles. </p>
 <p>Mode 1 uses a prescribed deposition velocity; mode 2 calculates aerosol velocity with <a class="el" href="#a1b580107362b559d90f6766d340cc370" title="Calculates the sedimentation velocity of a particle in air.">sedi()</a> from particle pressure, temperature, radius, and density. Within the geometric surface layer, mass and volume mixing ratio follow exponential loss using each particle's signed timestep. Negative timesteps mathematically reverse the loss. Invalid local surface pressure leaves the particle unchanged.</p>
+<p>The surface-layer pressure threshold is ps * exp(-DRY_DEPO_DZ / (1000 * H0)), using the model's pressure-altitude relation. Mass-loss and loss-rate diagnostics are updated only if the mass quantity is configured.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
@@ -15631,6 +15632,7 @@ Here is the call graph for this function:</div>
 
 <p>Apply aqueous H2O2 oxidation of SO2 in liquid cloud water. </p>
 <p>This function reduces the transported SO2 mass or VMR using a pseudo-first-order aqueous oxidation rate. It uses prescribed H2O2 climatology, SO2 solubility and dissociation, and liquid cloud and rain water. H2O2 itself is not updated.</p>
+<p>Only geographic grids are supported. The Cx correction is applied only for SO2 or unspecified SPECIES. Invalid meteorological or chemical inputs and nonfinite exponential factors leave the particle unchanged. The loss uses the signed particle timestep.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
@@ -15650,7 +15652,7 @@ The aqueous reaction coefficient uses k(T) = k(298.15 K) exp[-E/R (1/T - 1/298.1
 <dd>
 If the particle has a quantity flag for either mass (ctl-&gt;qnt_m) or volume mixing ratio (ctl-&gt;qnt_vmr), the function updates the quantity based on the exponential decay. </dd>
 <dd>
-If the particle has a loss rate quantity flag (ctl-&gt;qnt_loss_rate), the function accumulates the reaction rate coefficient to quantify the loss rate.</dd></dl>
+If both mass and loss-rate quantities are configured, the function accumulates the reaction rate coefficient in the loss-rate diagnostic.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Mingzhao Liu </dd></dl>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l05228">5228</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
@@ -16767,6 +16769,7 @@ Lars Hoffmann </dd></dl>
 
 <p>Perform hydroxyl chemistry calculations for atmospheric particles. </p>
 <p>This function calculates generic OH chemistry for each atmospheric particle based on the specified reaction mechanism and updates the particle quantities accordingly. The OH chemistry includes bimolecular and termolecular reactions, and the reaction rates are calculated based on the provided climatological data and atmospheric conditions. The function supports both mass and volume mixing ratio quantities for the particles. The empirical high-concentration SO2 correction applies when <code>Cx</code> is configured and <code>SPECIES</code> is SO2 or unspecified; it is not used for an explicitly selected different species.</p>
+<p>OH_CHEM_REACTION selects a constant rate coefficient (1), an Arrhenius bimolecular coefficient (2), or a pressure-dependent termolecular falloff coefficient (3). The pseudo-first-order rate is the coefficient times OH mole fraction, molecular number density and the optional plume correction. Loss uses the signed particle timestep; mass-loss and loss-rate diagnostics require the mass quantity. Invalid rates or nonfinite exponential factors leave the particle unchanged.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
@@ -17288,6 +17291,7 @@ Requesting cuRAND without CURAND support causes a fatal error.</dd></dl>
 <p>For each particle, activity follows \( A(t+\Delta t) = A(t) \exp(-\lambda \Delta t) \), where \(\lambda\) is the decay constant and \(\Delta t\) is the particle timestep.</p>
 <p>Additionally, the decay of Rn-222 contributes to the production of Pb-210 via a simplified parent–daughter relationship. Negative particle timesteps mathematically reverse the exponential decay.</p>
 <p>The update is performed only if the corresponding tracer index in the control structure is non-negative.</p>
+<p>Existing Pb-210 is decayed first. The simplified daughter source adds the lost Rn-222 activity multiplied by the ratio of Pb-210 to Rn-222 decay constants, neglecting decay of the newly produced daughter during the step.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Control structure containing tracer indices. </td></tr>
@@ -17402,6 +17406,7 @@ Requesting cuRAND without CURAND support causes a fatal error.</dd></dl>
 <p>Deposit supported radionuclides from air parcels onto the ground grid. </p>
 <p>Applies fixed dry-deposition velocities within DRY_DEPO_DZ metres above the local surface and precipitation-dependent wet scavenging to Apb210, Abe7, Acs137, and Ai131. Air-parcel activities are reduced exponentially and the removed activity is accumulated in <code>depo</code>. When RADIO_DECAY is enabled, ground inventories are referenced to the simulation start for decay-correct output. Backward or zero-length particle timesteps are ignored.</p>
 <dl class="section note"><dt>Note</dt><dd>This module requires a latitude/longitude meteorological grid and is not currently supported with domain decomposition (DD).</dd></dl>
+<p>Airborne activity is reduced even outside the deposition output grid; removed activity is accumulated only within that grid. Invalid wet rates are treated as zero independently of dry deposition.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">ctl</td><td>Control parameters, quantity indices, and deposition grid. </td></tr>
@@ -18227,6 +18232,7 @@ It checks the time interval to ensure that there is a valid time range for simul
 
 <p>Simulate chemical reactions involving long-lived atmospheric tracers. </p>
 <p>This function simulates chemical reactions involving atmospheric tracers, such as CFC-10, CFC-11, CFC-12, and N2O. It calculates the change in tracer concentrations over time based on reaction rates and environmental factors such as temperature, ozone concentration, solar zenith angle, and O(1D) volume mixing ratio.</p>
+<p>Only geographic grids are supported. Each configured tracer mole fraction is multiplied by the exponential of minus the signed timestep times the sum of its photolysis and O(1D) reaction rates. Invalid rates leave the corresponding tracer unchanged. No reaction products are accumulated.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
@@ -18409,6 +18415,7 @@ Here is the call graph for this function:</div>
 
 <p>Perform wet deposition calculations for air parcels. </p>
 <p>This function calculates the wet deposition process for each air parcel based on provided atmospheric and meteorological data. It estimates the precipitation rate and scavenging coefficients for particles and gases inside and below cloud layers. The scavenging coefficients are used to calculate the exponential decay of mass or volume mixing ratio over time due to wet deposition.</p>
+<p>Particles at or above cloud top and precipitation rates below 0.01 mm/h are excluded. Invalid temperatures and scavenging coefficients are skipped. Mass-loss and loss-rate diagnostics require the mass quantity.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ctl</td><td>Pointer to the control structure containing simulation parameters. </td></tr>
@@ -33692,7 +33699,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:47:27 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 20:48:31 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
