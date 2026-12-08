@@ -4905,7 +4905,9 @@ void day2doy(
  * The particle position is then mapped to global grid indices using
  * ::locate_reg() for longitude and ::locate_irr() for latitude. These
  * indices are compared with the index range of the local subdomain
- * owned by the current MPI rank.
+ * owned by the current MPI rank, excluding halos. Remainder grid points
+ * are assigned to the final block in each direction. Coordinate normalization
+ * operates on temporary copies and does not change the stored particle positions.
  *
  * If @p init is nonzero, the routine performs the initial ownership
  * assignment. Particles inside the local subdomain are assigned to the
@@ -4963,7 +4965,7 @@ void dd_assign_subdomains(
  * - `atm->q[ctl->qnt_current_subdomain][ip] >= 0`.
  *
  * For each selected entry, the particle coordinates (`time`, `lon`,
- * `lat`, `p`), all quantities `q[iq]`, `cache->dt[ip]`, and `cache->uvwp[ip]`
+ * `lat`, `p`), all quantities `q[iq]`, `cache->dt[ip]`, `cache->uvwp[ip]`, and `cache->iso_init[ip]`
  * are copied into `particles[ip - atm->np]`.
  *
  * After copying, the atmospheric entry is marked as inactive for local
@@ -4990,6 +4992,8 @@ void dd_assign_subdomains(
  *
  * @note
  * - The current MPI rank is obtained internally from `MPI_COMM_WORLD`.
+ * - This routine serves the legacy DD_EXCHANGE_MODE=0 path. With OpenACC,
+ *   the outgoing buffer is copied to the host before returning.
  * - This routine does not compact the particle buffer; entries
  *   corresponding to non-selected atmospheric particles remain
  *   untouched.
@@ -5011,10 +5015,10 @@ void dd_atm2particles(
  *
  * This routine writes particles assigned to another MPI rank into
  * @p particles, removes those particles and invalid entries from the
- * active atmosphere, and compacts the particles retained on the current
+ * active atmosphere (warning if invalid entries are discarded), and compacts the particles retained on the current
  * rank into the first @p nkeep slots. It moves `time`, `p`, `lon`, `lat`,
- * all quantities `q[iq]`, and the particle-specific cache values `dt` and
- * `uvwp` together. Random values in `rs` are regenerated
+ * all quantities `q[iq]`, and the particle-specific cache values `dt`, `uvwp`, and
+ * `iso_init` together. Random values in `rs` are regenerated
  * before their next use. The shared `iso_ps` and `iso_ts` cache series are
  * not changed.
  *
@@ -5023,7 +5027,9 @@ void dd_atm2particles(
  * indices in `dd->perm`. This routine uses those indices to pack particles
  * on the device before compacting the local arrays, then copies only the
  * outgoing particle buffer to the host for MPI communication. On the CPU,
- * packing and compaction proceed in one sequential pass.
+ * packing and compaction proceed in one sequential pass, preserving the
+ * relative order of retained particles. Classification and packing must use
+ * the same particle state.
  *
  * @param[in]     ctl       Control structure containing the subdomain
  *                        quantity indices and the number of quantities.
@@ -5038,7 +5044,7 @@ void dd_atm2particles(
  * @param[in]     nkeep     Number of particles retained on this rank.
  * @param[in]     npart     Number of particles sent to other ranks.
  *
- * @note `dt` and `uvwp` are packed for outgoing particles and preserved for
+ * @note `dt`, `uvwp`, and `iso_init` are packed for outgoing particles and preserved for
  *       retained particles. Atomic index assignment in OpenACC builds may change
  *       particle order relative to the CPU implementation.
  *
@@ -5069,7 +5075,10 @@ void dd_pack_compact(
  *
  *   rank = zonal_rank * dd_subdomains_meridional + merid_rank
  *
- * This implementation works for both regular and irregular latitude grids.
+ * Longitude must be regularly spaced; latitude may be irregular. Integer
+ * division defines the block sizes, with remainder indices assigned to
+ * the final block in each direction. The lookup returns a rank, not an
+ * outside-domain sentinel.
  *
  * @param ctl Pointer to control structure.
  * @param dd  Pointer to domain decomposition structure.
@@ -5091,7 +5100,8 @@ int dd_calc_subdomain_from_coords(
  * @brief Exchange particles between MPI ranks according to their destination rank.
  *
  * This routine migrates particles to their assigned destination MPI
- * ranks using collective communication. The destination rank of each
+ * ranks using host buffers and collective communication on MPI_COMM_WORLD.
+ * All ranks must participate, even when they have no outgoing particles. The destination rank of each
  * particle is read from `(*particles)[ip].q[ctl->qnt_target_subdomain]`.
  *
  * First, the routine counts how many local particles must be sent to
@@ -5109,7 +5119,7 @@ int dd_calc_subdomain_from_coords(
  *
  * If the receive buffer exceeds the currently allocated particle
  * capacity, the particle array is automatically resized using
- * `realloc()`.
+ * `realloc()`, with new capacity nrecv + nrecv/2 + 1.
  *
  * @param[in]     ctl        Pointer to the control structure containing
  *                           the quantity indices `qnt_target_subdomain` and
@@ -5136,6 +5146,8 @@ int dd_calc_subdomain_from_coords(
  *   not packed into the send buffer.
  * - Destination ranks are validated against the number of MPI tasks and
  *   must refer to a valid MPI rank.
+ * - At LOGLEV >= 2, node placement is used to accumulate intra-node and
+ *   inter-node send counts when the mapping is available.
  * - Temporary communication buffers are allocated internally and freed
  *   before returning.
  *
@@ -5162,6 +5174,10 @@ void dd_communicate_particles(
  * It then constructs and commits the MPI datatype `dd->MPI_Particle`
  * corresponding to the `particle_t` structure. Its extent is set to
  * `sizeof(particle_t)` so arrays use the correct stride in MPI exchanges.
+ * The datatype includes the full NQ quantity array, individual timestep,
+ * three persistent wind perturbations and the isosurface initialization flag.
+ * At LOGLEV >= 2, node placement is discovered with a shared-memory
+ * communicator and communication statistics are initialized.
  *
  * Finally, the routine performs the initial particle-to-subdomain
  * assignment by calling ::dd_assign_subdomains() with `init = 1`.
@@ -5178,6 +5194,8 @@ void dd_communicate_particles(
  *                      ::dd_assign_subdomains().
  *
  * @note
+ * - DD must be enabled and more than one subdomain configured.
+ * - The global grid must already be initialized for ownership assignment.
  * - The routine aborts if the number of MPI ranks does not equal the
  *   total number of configured subdomains.
  * - The committed MPI datatype stored in `dd->MPI_Particle` must be
@@ -5202,12 +5220,12 @@ void dd_init(
  * The function performs the following steps:
  * - Normalizes longitude to the grid convention used by `dd->lon_glob`
  *   (either [-180,180) or [0,360)).
- * - Wraps latitude values outside the physical range [-90,90] across the
- *   poles and shifts longitude by 180° accordingly.
+ * - Reflects latitude once across a pole if outside [-90,90], shifting
+ *   longitude by 180° accordingly. This assumes at most one pole crossing.
  * - Renormalizes longitude again after pole crossing.
  *
  * This ensures that coordinates used for domain-decomposition checks and
- * subdomain index calculations are always mapped consistently to the
+ * subdomain index calculations are mapped consistently for finite coordinates within the supported range to the
  * global grid representation.
  *
  * @param[in]     dd   Pointer to the domain decomposition structure
@@ -5244,7 +5262,7 @@ void dd_normalize_lon_lat(
  * For each transferred particle, the routine copies the particle
  * coordinates (`time`, `lon`, `lat`, `p`) and all particle quantities
  * `q[iq]` into the atmospheric arrays and restores the individual time step
- * and all three `uvwp` components into the cache.
+ * all three `uvwp` components, and `iso_init` into the cache.
  *
  * After all particles have been copied, the total number of
  * atmospheric particles `atm->np` is increased by `npart`.
@@ -5252,7 +5270,7 @@ void dd_normalize_lon_lat(
  * @param[in]     ctl         Pointer to the control structure
  *                            containing the number of quantities `nq`.
  * @param[in,out] cache       Pointer to the cache structure. The
- *                            cached time-step values and `uvwp` are
+ *                            cached time-step values, `uvwp` and `iso_init` are
  *                            restored from @p particles.
  * @param[in]     particles   Buffer containing the particles to be
  *                            appended to the atmospheric state.
@@ -5283,7 +5301,7 @@ void dd_particles2atm(
 
 
 /**
- * @brief Compact and stage non-local particles for domain decomposition transfer.
+ * @brief Stage non-local particles for domain decomposition transfer.
  *
  * This routine scans all local atmospheric particles and moves those
  * that need to be transferred to other MPI ranks to a contiguous region
@@ -5301,7 +5319,8 @@ void dd_particles2atm(
  *   @c q[ctl->qnt_current_subdomain][ip] = -1
  * - The cached time step @c cache->dt[ip] is copied to the new location and
  *   reset to zero at the original position
- * - All three @c cache->uvwp[ip] components are copied to the staged entry
+ * - All three @c cache->uvwp[ip] components and the isosurface initialization
+ *   flag are copied to the staged entry
  *
  * @param[in]     ctl    Pointer to the control structure containing the
  *                       quantity indices @c qnt_target_subdomain and
@@ -5318,8 +5337,9 @@ void dd_particles2atm(
  *
  * @note
  * - The current MPI rank is obtained internally from @c MPI_COMM_WORLD.
- * - This routine performs a compaction operation: valid local particles
- *   remain in [0, atm->np), non-local particles are moved to
+ * - This legacy DD_EXCHANGE_MODE=0 routine does not compact the active
+ *   arrays or change atm->np. Invalidated source slots remain in place
+ *   until a later sorting/compaction operation. Outgoing copies occupy
  *   [atm->np, atm->np + npart).
  * - When compiled with @c _OPENACC, the selection and copy operations
  *   execute on the accelerator using atomic operations for the counter.
@@ -5406,9 +5426,12 @@ void dd_count_outgoing(
  * @param[in]  ncid NetCDF file identifier returned by `nc_open()`.
  *
  * @note
- * - Requires MPI when compiled with `-DMPI`.
+ * - Requires a DD build with MPI. Longitude must be regular; latitude may
+ *   be irregular. Remainder points belong to the last block of each axis.
+ * - Zonal halos are added only when there is more than one zonal subdomain.
+ *   Meridional halos do not wrap at the global latitude boundaries.
  * - The domain decomposition is performed in index space; the global
- *   grid may therefore have irregular spacing (e.g. Gaussian latitudes).
+ *   latitude grid may therefore have irregular spacing (e.g. Gaussian latitudes).
  * - Zonal periodicity is handled by constructing additional boundary
  *   halo hyperslabs with appropriate longitude shifts.
  *
@@ -5441,7 +5464,7 @@ void dd_read_met_nc_grid(
  *
  * The resulting permutation is applied to all particle arrays
  * (`time`, `p`, `lon`, `lat`, and all quantities `q[iq]`) and their
- * persistent particle-specific cache values (`dt` and `uvwp`).
+ * persistent particle-specific cache values (`dt`, `uvwp`, and `iso_init`).
  * Random values in `rs` are regenerated before use; shared cache data
  * remain unchanged.
  *
@@ -5473,6 +5496,7 @@ void dd_read_met_nc_grid(
  *                       other MPI ranks.
  *
  * @note
+ * - Used by the legacy sorted DD exchange path (DD_EXCHANGE_MODE=0).
  * - The current MPI rank is obtained internally from `MPI_COMM_WORLD`.
  * - When compiled with `_OPENACC`, key generation, counting, and
  *   selected data movement may execute on the accelerator.
@@ -7367,7 +7391,7 @@ void sort_array(
  * isosurface initialization state is reordered as well; shared balloon data
  * are not modified.
  *
- * @param[in,out] cache  Cache containing the wind perturbations to reorder.
+ * @param[in,out] cache  Cache containing wind perturbations and isosurface initialization flags to reorder.
  * @param[in]     perm   Source index for each of the @p np destination particles.
  * @param[out]    tmp    Temporary buffer with room for at least @p np doubles.
  * @param[in]     np     Number of destination particles to reorder.
