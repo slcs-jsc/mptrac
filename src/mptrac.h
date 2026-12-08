@@ -1123,7 +1123,17 @@
 #define FMOD(x, y)				\
   ((x) - (int) ((x) / (y)) * (y))
 
-/* Arguments must be side-effect-free; each may be evaluated more than once. */
+/**
+ * @brief Test whether a positive interval is an integer multiple of the model timestep.
+ *
+ * The ratio must be at least one and no greater than 2^52. A small
+ * floating-point tolerance is applied to the difference from the nearest integer.
+ * Arguments must be side-effect-free; each may be evaluated more than once.
+ *
+ * @param dt Interval [s].
+ * @param dt_mod Model timestep [s].
+ * @return Nonzero if the interval is finite and aligned, zero otherwise.
+ */
 #define DT_ALIGNED(dt, dt_mod) \
   (isfinite(dt) && isfinite(dt_mod) && (dt_mod) > 0 && \
    (dt) >= (dt_mod) && (dt) / (dt_mod) <= 0x1p52 && \
@@ -1594,11 +1604,24 @@
   } while (0)
 
 #ifdef NC_QUANTIZE_GRANULARBR
+/**
+ * @brief Enable netCDF Granular BitRound quantization for the current variable.
+ *
+ * Uses the enclosing ncid and varid. Nonpositive values leave quantization disabled.
+ *
+ * @param quant Number of significant digits.
+ */
 #define NC_DEF_VAR_QUANTIZE(quant) do { \
     if((quant) > 0) \
       NC(nc_def_var_quantize(ncid, varid, NC_QUANTIZE_GRANULARBR, quant)); \
   } while(0)
 #else
+/**
+ * @brief Reject requested quantization when the netCDF library lacks support.
+ *
+ * @param quant Number of significant digits; nonpositive values are accepted
+ * without enabling quantization.
+ */
 #define NC_DEF_VAR_QUANTIZE(quant) do { \
     if((quant) > 0) \
       ERRMSG("NetCDF quantization is not supported by this NetCDF version"); \
@@ -3954,7 +3977,7 @@ typedef struct {
   /*! Time [s]. */
   double time;
 
-  /* Grid type: 0=lat/lon [deg], 1=UTM [m]. */
+  /*! Grid type: 0=lat/lon [deg], 1=UTM [m]. */
   int coord_type;
 
   /*! Number of longitudes. */
@@ -4193,23 +4216,15 @@ typedef struct {
    ------------------------------------------------------------ */
 
 /**
- * @brief Broadcasts large data across all processes in an MPI communicator.
+ * @brief Broadcast a large byte buffer from rank zero in MPI_COMM_WORLD.
  *
- * This function divides the data into manageable chunks and broadcasts each
- * chunk sequentially. This approach is necessary because the data size may
- * exceed the maximum allowable message size for a single MPI_Bcast operation.
+ * Broadcasts the byte count first, then transfers the buffer in chunks of
+ * at most 2147483647 bytes to stay within the MPI integer count limit.
+ * All ranks must call the routine and provide buffers large enough for
+ * the byte count supplied by rank zero. Requires an initialized MPI environment.
  *
- * @param data Pointer to the data to be broadcasted.
- * @param N    Size of the data in bytes.
- *
- * The function first broadcasts the total size of the data to all processes.
- * Then, it calculates the number of chunks needed to broadcast the entire data.
- * Each chunk is broadcasted in sequence until the entire data has been sent.
- * 
- * The maximum chunk size is defined as CHUNK_SIZE (2147483647 bytes).
- *
- * @note The function assumes that the MPI environment has been initialized 
- * before calling this function and will be finalized afterward.
+ * @param[in,out] data Source buffer on rank zero, destination buffer on other ranks.
+ * @param[in] N Number of bytes on rank zero; overwritten locally on other ranks.
  *
  * @author Lars Hoffmann
  */
@@ -8324,6 +8339,7 @@ void read_kernel(
  * @param ctl A pointer to a `ctl_t` structure that holds control parameters such as the expected 
  * `met_type` and other configuration options.
  * @param met A pointer to a `met_t` structure that will store the meteorological data read from the binary file.
+ * @return 1 on success, 0 if the file cannot be opened. Invalid file contents cause a fatal error.
  *
  * @note
  * - The function logs the progress and details of the read operation, such as time, number of longitudes, 
@@ -8331,8 +8347,7 @@ void read_kernel(
  * - It uses the `FREAD` macro for safe binary reading operations, which checks the integrity of the read 
  * operation.
  * - The function reads and verifies the `met_type` and binary file version to ensure compatibility.
- * - Supported binary file versions include 100, 101, and 102, each of which may include additional 
- * variables (e.g., `LSM`, `SST`, `RWC`, `SWC`, and `CC`).
+ * - The supported binary file version is 104.
  * 
  * @warning
  * - The function will raise an error if the `met_type` in the file does not match the `ctl->met_type`.
