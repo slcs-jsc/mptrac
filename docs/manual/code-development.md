@@ -47,8 +47,8 @@ For changes to the API documentation, run the strict HTML audit from `src/`:
 make doxygen-audit
 ```
 
-This target uses the repository Doxyfile with `EXTRACT_ALL=NO` and
-`WARN_NO_PARAMDOC=YES`, preserves the configured preprocessing and
+This target uses the repository Doxyfile with `EXTRACT_ALL=NO`,
+`EXTRACT_STATIC=YES`, and `WARN_NO_PARAMDOC=YES`, preserves the configured preprocessing and
 exclusions, and fails on any Doxygen warning or build error. It writes
 warning diagnostics to `docs/docs/doxygen-audit.log` and prints the
 Doxygen version. Install Doxygen and Graphviz; the audit does not build
