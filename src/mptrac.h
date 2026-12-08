@@ -8176,12 +8176,15 @@ double pbl_weight(
  * This function reads air parcel data from an ASCII file and stores
  * the data in the provided `atm_t` structure. It reads each line of
  * the file, extracts the necessary data fields, and converts the
- * altitude to pressure.
+ * pressure altitude [km] to pressure [hPa]. Records are appended starting at
+ * atm->np, which the caller must initialize. Time is in seconds since
+ * 2000-01-01 00:00 UTC; horizontal coordinates are degrees or metres
+ * according to the configured grid. Quantities follow control-file order.
  *
  * @param filename The name of the ASCII file containing the atmospheric data.
  * @param ctl      A pointer to the control structure (`ctl_t`) that specifies the number of quantities.
  * @param atm      A pointer to the atmospheric structure (`atm_t`) that will be populated with the data.
- * @return         Returns 1 on success, and 0 on failure.
+ * @return         Returns 1 after reading, or 0 if the file cannot be opened. Exceeding NP is fatal.
  *
  * This function performs the following steps:
  * - Attempts to open the specified file for reading.
@@ -8213,12 +8216,14 @@ int read_atm_asc(
  * This function reads air parcel data from a binary file and stores
  * the data in the provided `atm_t` structure. It checks the version
  * of the binary data, reads the data values, and verifies the
- * integrity of the data read.
+ * integrity of the data read. Only version 100 is supported. The file
+ * stores native C binary representations; quantity count and order must
+ * match the control file. The particle count must be in [1, NP].
  *
  * @param filename The name of the binary file containing the atmospheric data.
  * @param ctl      A pointer to the control structure (`ctl_t`) that specifies the number of quantities.
  * @param atm      A pointer to the atmospheric structure (`atm_t`) that will be populated with the data.
- * @return         Returns 1 on success, and 0 on failure.
+ * @return         Returns 1 on success, or 0 if the file cannot be opened. Invalid contents are fatal.
  *
  * This function performs the following steps:
  * - Attempts to open the specified file for reading.
@@ -8248,12 +8253,14 @@ int read_atm_bin(
  * This function opens a NetCDF file, reads various atmospheric parameters, 
  * and stores them in the provided `atm_t` structure. It handles both zeta
  * and pressure coordinate systems depending on the control settings.
+ * Only geographic coordinates are supported. Scalar fallback time is
+ * assigned to all particles; additional requested quantities are optional.
  *
  * @param[in] filename Path to the NetCDF file containing atmospheric data.
  * @param[in] ctl Pointer to the control structure containing configuration settings.
  * @param[out] atm Pointer to the atmospheric data structure where the data will be stored.
  *
- * @return Returns 1 on success, 0 on failure.
+ * @return Returns 1 on success, 0 if the file cannot be opened. Required-variable and dimension errors are fatal.
  *
  * @details
  * - Opens the NetCDF file in read-only mode.
@@ -8277,12 +8284,14 @@ int read_atm_clams(
  * This function reads air parcel data from a netCDF file and stores
  * the data in the provided `atm_t` structure.  It retrieves the
  * dimensions, geolocations (time, pressure, longitude, latitude), and
- * specified variables from the file.
+ * specified variables from the file. The required coordinate variables are
+ * time, press, lon and lat, with particle dimension obs. Pressure is in hPa;
+ * additional quantities are optional and identified by their configured names.
  *
  * @param filename The name of the netCDF file containing the atmospheric data.
  * @param ctl      A pointer to the control structure (`ctl_t`) that specifies the number of quantities and their names.
  * @param atm      A pointer to the atmospheric structure (`atm_t`) that will be populated with the data.
- * @return         Returns 1 on success, and 0 on failure.
+ * @return         Returns 1 on success, or 0 if the file cannot be opened. Required-variable and dimension errors are fatal.
  *
  * This function performs the following steps:
  * - Attempts to open the specified netCDF file for reading.
@@ -8369,7 +8378,7 @@ void read_clim_photo_help(
  *
  * @param filename  A string containing the path to the file containing the climatological time series data.
  * @param ts        A pointer to the time series structure (`clim_ts_t`) that will be populated with the data.
- * @return          Returns 1 on success, and 0 on failure (e.g., if the file cannot be opened or data is invalid).
+ * @return          Returns 1 on success, or 0 if the file cannot be opened. Nonascending times or invalid point counts are fatal.
  *
  * The function performs the following steps:
  * - Logs the initiation of reading the climatological time series.
@@ -8425,10 +8434,11 @@ void read_clim_zm(
  * data. It also updates the variable pointed to by `nk` with the
  * number of data points read. Heights must be finite and strictly
  * increasing. Weights must be finite and nonnegative, with at least one
- * positive weight.
+ * positive weight. At least two and fewer than EP data pairs are required.
+ * Missing files or invalid kernel data cause a fatal error.
  *
  * @param filename  A string containing the path to the file containing kernel function data.
- * @param kz        A double array to store the height levels of the kernel function.
+ * @param kz        A double array to store the pressure altitude levels [km] of the kernel function.
  * @param kw        A double array to store the weights corresponding to the height levels.
  * @param nk        A pointer to an integer variable representing the number of data points read.
  *
@@ -8455,8 +8465,7 @@ void read_kernel(
  *
  * This function reads meteorological data from a binary file and populates the provided `met_t` structure 
  * with the data. It checks the binary file's format version and `met_type`, ensuring compatibility with the 
- * control structure (`ctl_t`). The function reads time, grid, surface data, and multi-level data, and supports 
- * different binary file versions.
+ * control structure (`ctl_t`). The function reads time, grid, surface data, and multi-level data, using binary format version 104.
  *
  * @param filename A constant character pointer representing the name of the binary file to read the 
  * meteorological data from.
@@ -8701,17 +8710,16 @@ void read_met_geopot(
  *
  * This function reads meteorological data from a grib file specified
  * by the `filename` parameter, using the ECCODES library. It reads
- * grid, surface, and vertical level data, processes the data and
- * calculates various derived meteorological fields such as
- * geopotential heights, potential vorticity, cloud properties, and
- * convective available potential energy (CAPE).
+ * grid, surface, and vertical level data, constructs native-level pressures from hybrid coefficients and surface
+ * pressure. Subsequent meteorological preprocessing and derived diagnostics
+ * are performed by mptrac_read_met().
  *
  * @param filename A constant character pointer representing the name of the grib files to read the 
  * meteorological data from. The sf or ml suffixes indicating surface or multi-level data should be replaced with XX.
  * @param ctl A pointer to a `ctl_t` structure, which contains control parameters for reading and 
  * processing the meteorological data.
  * @param met A pointer to a `met_t` structure that will store the meteorological data read and 
- * processed from the NetCDF file.
+ * read from the GRIB files.
  *
  * @return Returns 1 on success, or 0 if the file cannot be opened.
  *
@@ -8880,10 +8888,9 @@ void read_met_monotonize(
  * @brief Reads meteorological data from a NetCDF file and processes it.
  *
  * This function reads meteorological data from a NetCDF file specified by the `filename` parameter, 
- * using the NetCDF library. It reads grid, surface, and vertical level data, processes the data 
- * (including extrapolation, boundary conditions, and downsampling), and calculates various derived 
- * meteorological fields such as geopotential heights, potential vorticity, cloud properties, and 
- * convective available potential energy (CAPE).
+ * using the NetCDF library. It reads grid, surface, and vertical level data, including native-level
+ * conversion as configured. Further meteorological preprocessing and derived
+ * diagnostics are performed by mptrac_read_met().
  *
  * @param filename A constant character pointer representing the name of the NetCDF file to read the 
  * meteorological data from.
@@ -9048,13 +9055,21 @@ void read_met_nc_surface(
  * @param dest The destination array to store the read data.
  * @param scl A scaling factor to apply to the read data.
  * @param init Flag indicating whether to initialize the destination array before reading.
- * @return Returns 1 on success, 0 on failure.
+ * @return Returns 1 if a named variable is read, or 0 if no candidate exists.
+ * NetCDF read errors are fatal.
  *
  * The function performs the following steps:
  * - Checks if the specified variable exists in the NetCDF file.
  * - Reads packed data if scaling factors are available, otherwise reads unpacked data.
  * - Handles missing values and scaling factors appropriately.
  * - Copies the data to the destination array, applying the scaling factor if provided.
+ *
+ * @note Packed short decoding requires MET_NC_SCALE, both scale_factor and
+ * add_offset attributes, no DD, and MET_CONVENTION=0. Otherwise the float
+ * read path is used. Missing markers (except zero) and values with magnitude
+ * at least 1e14 before the caller's scaling are mapped to NaN.
+ * With init=0, scaled values are added to the existing destination;
+ * with init nonzero, the destination is reset before accumulation.
  *
  * @author Lars Hoffmann
  */
@@ -9086,13 +9101,19 @@ int read_met_nc_2d(
  * @param dd A pointer to an `dd_t` structure containing MPI information, including rank and neighbours.
  * @param dest The destination array to store the read data.
  * @param scl A scaling factor to apply to the read data.
- * @return Returns 1 on success, 0 on failure.
+ * @return Returns 1 if a named variable is read, or 0 if no candidate exists.
+ * NetCDF read errors are fatal.
  *
  * The function performs the following steps:
  * - Checks if the specified variable exists in the NetCDF file.
  * - Reads packed data if scaling factors are available, otherwise reads unpacked data.
  * - Handles missing values and scaling factors appropriately.
  * - Copies the data to the destination array, applying the scaling factor if provided.
+ *
+ * @note Packed short decoding requires MET_NC_SCALE, both scale_factor and
+ * add_offset attributes, no DD, and MET_CONVENTION=0. Otherwise the float
+ * read path is used. Missing markers (except zero) and values with magnitude
+ * at least 1e14 before the caller's scaling are mapped to NaN.
  *
  * @author Lars Hoffmann
  */
