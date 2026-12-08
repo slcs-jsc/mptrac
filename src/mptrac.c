@@ -11230,6 +11230,7 @@ int read_met_nc_levels(
 #ifdef DD
 void dd_met_nc_init(dd_t *dd, const met_t *met) {
 
+  /* Gather each rank's inner window, periodic halo, and local offsets... */
   MPI_Comm_rank(MPI_COMM_WORLD, &dd->met_nc_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &dd->met_nc_size);
   const unsigned long long own[8] = {
@@ -11244,6 +11245,7 @@ void dd_met_nc_init(dd_t *dd, const met_t *met) {
   MPI_Allgather(own, 8, MPI_UNSIGNED_LONG_LONG, dd->met_nc_geometry,
 		8, MPI_UNSIGNED_LONG_LONG, MPI_COMM_WORLD);
 
+  /* Check global size and allocate the DD-owned local host buffer... */
   const size_t nx = (size_t) dd->nx_glob, ny = (size_t) dd->ny_glob;
   if (nx > SIZE_MAX / ny || nx * ny > SIZE_MAX / sizeof(float))
     ERRMSG("Global 2-D meteorological field exceeds addressable memory!");
@@ -11252,6 +11254,7 @@ void dd_met_nc_init(dd_t *dd, const met_t *met) {
     ERRMSG("Local 2-D meteorological field exceeds addressable memory!");
   ALLOC(dd->met_nc_local, float, local_elements);
 
+  /* Validate all gathered windows and reuse one buffer for the largest... */
   size_t packed_elements = 0;
   for (int rank = 0; rank < dd->met_nc_size; rank++) {
     const unsigned long long *g = dd->met_nc_geometry + 8 * rank;
@@ -11275,6 +11278,7 @@ void dd_met_nc_init(dd_t *dd, const met_t *met) {
 
 void dd_met_nc_free(dd_t *dd) {
 
+  /* Release the per-file host buffers, including any lazy global field... */
   free(dd->met_nc_geometry);
   free(dd->met_nc_global);
   free(dd->met_nc_packed);
@@ -11293,6 +11297,7 @@ void dd_met_nc_pack(
   const unsigned long long *g,
   const size_t nx) {
 
+  /* Pack inner rows and the wrapped longitude halo at local offsets... */
   const size_t width = (size_t) g[3] + (size_t) g[5];
   for (size_t y = 0; y < (size_t) g[2]; y++) {
     float *row = packed + y * width;
@@ -11312,9 +11317,11 @@ const float *dd_met_nc_read(
   const int level,
   dd_t *dd) {
 
+  /* Rotate the rank that reads each level's global field... */
   const int reader = level % dd->met_nc_size;
   if (dd->met_nc_rank == reader) {
     SELECT_TIMER("MET_READ", "INPUT");
+    /* Allocate once on first use and reuse the field for later reads... */
     if (dd->met_nc_global == NULL)
       ALLOC(dd->met_nc_global, float,
 	    (size_t) dd->nx_glob * (size_t) dd->ny_glob);
@@ -11333,6 +11340,8 @@ const float *dd_met_nc_read(
     }
   }
 
+  /* Visit destinations in rank order so blocking sends meet their receives.
+   * Pack the reader's own window directly into its local buffer... */
   for (int rank = 0; rank < dd->met_nc_size; rank++) {
     const unsigned long long *g = dd->met_nc_geometry + 8 * rank;
     const size_t elements = (size_t) g[2] * ((size_t) g[3] + (size_t) g[5]);
@@ -11344,6 +11353,7 @@ const float *dd_met_nc_read(
 		     (size_t) dd->nx_glob);
       if (rank != reader) {
 	SELECT_TIMER("MET_MPI", "INPUT");
+	/* Keep each message within the MPI int count limit... */
 	for (size_t offset = 0; offset < elements;) {
 	  const int count = (int) MIN(elements - offset, (size_t) INT_MAX);
 	  if (MPI_Send(target + offset, count, MPI_FLOAT, rank, 0,
@@ -11354,6 +11364,7 @@ const float *dd_met_nc_read(
       }
     } else if (dd->met_nc_rank == rank) {
       SELECT_TIMER("MET_MPI", "INPUT");
+      /* Receive the same chunks into this rank's reusable local buffer... */
       for (size_t offset = 0; offset < elements;) {
 	const int count = (int) MIN(elements - offset, (size_t) INT_MAX);
 	if (MPI_Recv(dd->met_nc_local + offset, count, MPI_FLOAT, reader,
@@ -11376,6 +11387,7 @@ void dd_met_nc_check_var(
   int actual, ids[NC_MAX_VAR_DIMS];
   char name[NC_MAX_NAME + 1];
   size_t length;
+  /* Require a nonempty time-first variable with the expected rank... */
   NC(nc_inq_varndims(ncid, varid, &actual));
   if (actual != ndims)
     ERRMSG("MET_NC_READ_MODE=1 requires time-first NetCDF variables!");
@@ -11386,6 +11398,7 @@ void dd_met_nc_check_var(
   NC(nc_inq_dimlen(ncid, ids[0], &length));
   if (length < 1)
     ERRMSG("MET_NC_READ_MODE=1 requires a nonempty time dimension!");
+  /* Match the contiguous lon/lat layout to the global DD grid... */
   NC(nc_inq_dimname(ncid, ids[ndims - 1], name));
   if (strcmp(name, "lon") != 0)
     ERRMSG("MET_NC_READ_MODE=1 requires longitude as last dimension!");
@@ -11398,6 +11411,7 @@ void dd_met_nc_check_var(
   NC(nc_inq_dimlen(ncid, ids[ndims - 2], &length));
   if (length != (size_t) dd->ny_glob)
     ERRMSG("MET_NC_READ_MODE=1 requires latitude before longitude!");
+  /* Four-dimensional fields must contain the complete level axis... */
   if (ndims == 4) {
     NC(nc_inq_dimlen(ncid, ids[1], &length));
     if (length != (size_t) levels)
