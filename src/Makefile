@@ -357,17 +357,18 @@ doxygen-audit:
 	set -e; cd ../docs; \
 	  mkdir -p docs; \
 	  rm -rf docs/html; \
-	  log="$PWD/docs/doxygen-audit.log"; \
-	  : > "$log"; \
+	  log="$$PWD/docs/doxygen-audit.log"; \
+	  : > "$$log"; \
 	  doxygen --version; \
 	  status=0; \
 	  { cat Doxyfile; printf '\n%s\n' \
 	    'EXTRACT_ALL = NO' \
+	    'EXTRACT_STATIC = YES' \
 	    'WARN_NO_PARAMDOC = YES' \
 	    'WARN_AS_ERROR = NO' \
-	    "WARN_LOGFILE = \"$log\""; } | doxygen - || status=$?; \
-	  if test -s "$log"; then cat "$log" >&2; exit 1; fi; \
-	  if test "$status" -ne 0; then exit "$status"; fi; \
+	    "WARN_LOGFILE = \"$$log\""; } | doxygen - || status=$$?; \
+	  if test -s "$$log"; then cat "$$log" >&2; exit 1; fi; \
+	  if test "$$status" -ne 0; then exit "$$status"; fi; \
 	  echo 'Doxygen audit: zero warnings.'
 
 indent:
