@@ -7604,34 +7604,30 @@ void module_wet_depo(
 /**
  * @brief Allocates and initializes memory resources for MPTRAC.
  *
- * This function handles memory allocation for various data structures
- * and sets up GPU resources if available. It also creates the
- * necessary data regions on GPUs for OpenACC-enabled execution. Each
- * output parameter is optional; pass NULL for structures that are not
- * needed.
+ * Allocates zero-initialized host structures using calloc. Each argument
+ * is an optional pointer to a pointer; pass NULL to omit a structure.
+ * In OpenACC builds, the routine initializes the GPU and creates device
+ * storage for each requested structure (dd only in DD builds). Device
+ * storage is not initialized from the host at allocation time.
  *
- * @param[out] ctl Pointer to the control structure (ctl_t).
- * @param[out] cache Pointer to the cache structure (cache_t).
- * @param[out] clim Pointer to the climatology structure (clim_t).
- * @param[out] met0 Pointer to the first meteorology structure (met_t).
- * @param[out] met1 Pointer to the second meteorology structure (met_t).
- * @param[out] atm Pointer to the atmospheric structure (atm_t).
- * @param[out] depo Pointer to the radionuclide ground-inventory structure (depo_t).
- * @param[out] dd  pointer to an `dd_t` structure containing MPI information, including rank and neighbours.
+ * @param[out] ctl Address of the pointer receiving the control structure (ctl_t).
+ * @param[out] cache Address of the pointer receiving the cache structure (cache_t).
+ * @param[out] clim Address of the pointer receiving the climatology structure (clim_t).
+ * @param[out] met0 Address of the pointer receiving the first meteorology structure (met_t).
+ * @param[out] met1 Address of the pointer receiving the second meteorology structure (met_t).
+ * @param[out] atm Address of the pointer receiving the atmospheric structure (atm_t).
+ * @param[out] depo Address of the pointer receiving the radionuclide ground-inventory structure (depo_t).
+ * @param[out] dd Address of the pointer receiving the domain decomposition structure (dd_t).
  *
  * @note This function uses OpenACC for GPU initialization and memory
  *       management. If OpenACC is not enabled, the GPU-specific code
  *       is ignored.
  *
- * @pre The function requires an environment supporting OpenACC for
- *      GPU operations. MPI support is optional but assumed if
- *      compiled with MPI.
- *
- * @post Allocated structures are ready for use, and data regions on
- *       GPUs are initialized if OpenACC is enabled.
- *
- * @throws Runtime error if no GPU devices are available when OpenACC
- *         is enabled.
+ * @post Host storage is allocated and zero-initialized; in DD builds the
+ *       MPI particle datatype is initially MPI_DATATYPE_NULL. Device data
+ *       must be synchronized after host initialization and before use.
+ * @warning Allocation failure or absence of an NVIDIA GPU in an OpenACC
+ *          build causes a fatal error.
  *
  * @author Lars Hoffmann
  */
@@ -7650,7 +7646,11 @@ void mptrac_alloc(
  *
  * This function releases the memory allocated for various data
  * structures and deletes any associated data regions on GPUs if
- * OpenACC is enabled. Every argument may be NULL.
+ * OpenACC is enabled. Every argument may be NULL. Device data are deleted
+ * without copying results back; explicitly synchronize required results first.
+ * DD cleanup frees the committed particle datatype, if present, and releases
+ * process-wide node-mapping statistics. Call before MPI_Finalize() when DD
+ * resources have been initialized.
  *
  * @param[in] ctl Pointer to the control structure (ctl_t) to be freed.
  * @param[in] cache Pointer to the cache structure (cache_t) to be freed.
@@ -7667,8 +7667,8 @@ void mptrac_alloc(
  * @pre Non-NULL input pointers must have been returned through the
  *      corresponding argument of mptrac_alloc().
  *
- * @post All input pointers are freed, and the associated data regions
- *       on GPUs are deleted if OpenACC is enabled.
+ * @post Non-NULL structures are freed and their device allocations deleted.
+ *       The caller's pointer variables are not set to NULL.
  *
  * @warning Ensure that the input pointers are not used after calling
  *          this function as they will be invalidated.
@@ -7692,7 +7692,11 @@ void mptrac_free(
  * and updates the provided pointers to the met0 and met1 structures
  * accordingly. It handles both the initialization and subsequent
  * updates of the meteorological data based on the direction of time
- * integration.
+ * integration. Both buffers must already be allocated. The routine may
+ * exchange their pointers; met0 is always earlier than met1. Calls at
+ * T_START reload both snapshots, while subsequent calls outside the loaded
+ * time interval replace one snapshot. Updated snapshots are transferred
+ * to the device in OpenACC builds.
  *
  * @param ctl Pointer to the control structure containing configuration settings.
  * @param clim Pointer to the climate structure.
@@ -7705,14 +7709,18 @@ void mptrac_free(
  * - Initializes meteorological data on the first call or when the simulation restarts.
  * - Reads new meteorological data when advancing forward or backward in time.
  * - Swaps pointers to manage double buffering of the meteorological data.
- * - Performs caching to optimize subsequent data retrieval.
- * - Ensures consistency of the meteorological grids.
+ * - Optionally prefetches the next file into the operating system file cache
+ *   using MET_CACHE.
+ * - Checks strictly ordered timestamps, matching coordinate types and grid
+ *   dimensions, coordinate differences within 0.001, and matching native
+ *   level counts when required.
  *
- * @note This function utilizes GPU acceleration with OpenACC directives if enabled.
+ * @note Initialization state is process-wide (static); independent concurrent
+ *       model instances are not supported by this routine.
  * @note Ensure that `ctl`, `clim`, `met0`, and `met1` are properly initialized before calling this function.
  *
  * @see get_met_filename
- * @see read_met
+ * @see mptrac_read_met()
  * @see SELECT_TIMER
  * @see LOG
  * @see ERRMSG
@@ -7733,18 +7741,23 @@ void mptrac_get_met(
  *
  * This function sets up the necessary components and subsystems for the MPTRAC 
  * module, including timesteps, random number generation, and GPU memory updates.
+ * Call after reading control, climatology and initial particle data on the
+ * host. Zeta advection requires identical initial particle times. For
+ * isosurface modes 2 and 3, per-particle initialization flags are reset.
+ * The routine does not load meteorological snapshots or initialize DD.
  *
  * @param ctl   Pointer to the control structure containing configuration and state information.
  * @param cache Pointer to the cache structure used for data storage and retrieval.
  * @param clim  Pointer to the climatology structure containing climate-related data.
  * @param atm   Pointer to the atmospheric structure containing atmospheric state data.
- * @param depo  Pointer to inventories allocated and zero-initialized by mptrac_alloc().
- * @param ntask Number of tasks or threads to initialize for the random number generator.
+ * @param depo Pointer to ground inventories initialized by the caller (normally
+ *             zero-initialized by mptrac_alloc()). Existing inventories are not reset.
+ * @param ntask Task identifier used to seed random number streams (not a task count).
  *
  * The function performs the following operations:
  * - Initializes the timesteps using the `module_timesteps_init` function.
  * - Initializes the random number generator using the `module_rng_init` function.
- * - Updates GPU memory using the `mptrac_update_device` function.
+ * - Transfers control, cache, climatology, particles and ground inventories to the device.
  *
  * @author Lars Hoffmann
  */
@@ -7767,11 +7780,13 @@ void mptrac_init(
  * @param filename The name of the file containing the atmospheric data.
  * @param ctl      A pointer to the control structure (`ctl_t`) that specifies the type of data.
  * @param atm      A pointer to the atmospheric structure (`atm_t`) that will be populated with the data.
- * @return         Returns 1 on success, and 0 on failure.
+ * @return         Returns 1 on success or 0 if the reader cannot open the input file.
+ * Unsupported formats, empty particle sets and required-data errors are fatal.
  *
  * This function performs the following steps:
  * - Sets a timer for performance measurement.
- * - Initializes the atmospheric structure.
+ * - Resets atm->np to zero before reading into host storage; other fields
+ * are not globally cleared. Device synchronization is the caller's responsibility.
  * - Logs the file being read.
  * - Reads data from the file based on the specified type (`ctl->atm_type`):
  *   - `0` for ASCII data
@@ -7803,7 +7818,11 @@ int mptrac_read_atm(
  * specified control settings and stores the data in the provided
  * `clim_t` structure. It handles initialization of tropopause
  * climatology, photolysis rates, and multiple gas species'
- * climatologies and time series.
+ * climatologies and time series. Configured filenames beginning with a
+ * hyphen disable the corresponding read. Activated OH and H2O2 chemistry
+ * require valid zonal-mean climatologies; enabled long-lived tracer chemistry
+ * for a configured reactive tracer requires photolysis and O(1D) data.
+ * Reads and validation operate on host storage.
  *
  * @param ctl   A pointer to the control structure (`ctl_t`) that specifies file names and parameters for climatology data.
  * @param clim  A pointer to the climatology structure (`clim_t`) that will be populated with the data.
@@ -7870,7 +7889,7 @@ void mptrac_read_ctl(
  * @brief Reads meteorological data from a file, supporting multiple formats and MPI broadcasting.
  *
  * This function reads meteorological data from a file specified by the `filename` parameter. It supports 
- * both NetCDF and binary formats based on the `met_type` field in the `ctl_t` structure. The function can 
+ * NetCDF, binary and optionally GRIB formats based on the `met_type` field in the `ctl_t` structure. The function can 
  * also handle parallel processing with MPI, broadcasting the data across ranks if required by the 
  * configuration.
  *
@@ -7883,7 +7902,16 @@ void mptrac_read_ctl(
  * @param met A pointer to a `met_t` structure that will store the meteorological data read from the file.
  * @param dd A pointer to an `dd_t` structure containing MPI information, including rank and neighbours.
  *
- * @return Returns an integer, where 1 indicates success.
+ * @return Returns 1 on success or 0 on file-open failure on the reading rank.
+ * Unsupported formats and invalid grid coordinates cause fatal errors.
+ *
+ * @note NetCDF and GRIB inputs undergo meteorological preprocessing;
+ * binary inputs are treated as already processed. Geographic longitude
+ * must be strictly increasing, latitude finite and within geographic bounds
+ * where applicable, and pressure finite and strictly descending. Input PV
+ * is retained if supplied by the NetCDF reader. With MPI sharing enabled,
+ * rank zero reads and broadcasts the complete met_t structure; all ranks
+ * must participate. This routine writes host storage, not device storage.
  *
  * @note
  * - The function logs the action of reading meteorological data, including the file name.
@@ -7911,16 +7939,26 @@ int mptrac_read_met(
  * applying advection, diffusion, convection, and other processes such as 
  * sedimentation, chemistry, and deposition. Each process is conditionally 
  * executed based on the control settings provided in the `ctl` structure.
+ * The caller must initialize the model and provide meteorological snapshots
+ * bracketing the step; in OpenACC builds the device copies must be current.
+ * The first call at T_START initializes isosurface, advection and chemistry
+ * state. Subsequent calls advance eligible particles to the supplied target
+ * time. Transport and final position checks precede DD exchange; meteorological
+ * diagnostics and the first boundary-condition application precede loss,
+ * mixing, chemistry and deposition modules. Boundary conditions are applied
+ * again at the end. Output is a separate call to mptrac_write_output().
  *
  * @param ctl   Pointer to the control structure containing model parameters and settings.
  * @param cache Pointer to the cache structure used for intermediate calculations.
  * @param clim  Pointer to the climatology structure containing climatological data.
- * @param met0  Pointer to the current meteorological data structure.
- * @param met1  Pointer to the next meteorological data structure.
+ * @param met0  Address of the pointer to the earlier meteorological snapshot.
+ * @param met1  Address of the pointer to the later meteorological snapshot.
  * @param atm   Pointer to the atmosphere structure containing air parcel data.
  * @param depo  Pointer to cumulative radionuclide ground inventories.
- * @param t     Current simulation time in seconds.
- * @param dd MPI information required for the domain decomposition.
+ * @param t     Target model time [s since 2000-01-01 00:00 UTC].
+ * @param dd Domain decomposition state, required when DD is enabled.
+ * @note Particle state and persistent cache remain on the device in OpenACC
+ *       builds; synchronize explicitly before direct host access.
  *
  * @author Lars Hoffmann
  */
@@ -7941,7 +7979,9 @@ void mptrac_run_timestep(
  * The `mptrac_write_atm` function writes the air parcel data stored in the
  * `atm` structure to a file specified by `filename`. The format of
  * the output file is determined by the `atm_type_out` field in the
- * `ctl` control structure.
+ * `ctl` control structure. This function reads host data; synchronize the
+ * atmospheric state first if it was modified on the device. For format 3,
+ * filename denotes an output directory rather than an individual file.
  *
  * @param filename A string representing the name of the file to write the data to.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -7976,8 +8016,9 @@ void mptrac_write_atm(
  * This function handles writing meteorological data based on the specified control (`ctl_t`) and 
  * meteorological data (`met_t`) structures. The file format and compression type are determined 
  * by the `met_type` in the control structure. The function supports netCDF, binary output, and 
- * various compression methods (ZFP, ZSTD, CMS), while providing error handling for unsupported 
- * configurations.
+ * various compression methods (ZFP, ZSTD, CMS, SZ3, LZ4), while providing error handling for unsupported 
+ * configurations. MET_TYPE=6 (GRIB) is input-only. Native model-level
+ * fields are not written; the supplied host structure must be current.
  *
  * @param filename A constant character pointer representing the name of the file to write the 
  * meteorological data to.
@@ -8021,7 +8062,13 @@ void mptrac_write_met(
  * files in the directory specified by the `dirname` parameter. The
  * function takes control parameters (`ctl`), two meteorological data
  * structures (`met0` and `met1`), an atmospheric data structure
- * (`atm`), and a time value (`t`) as input.
+ * (`atm`), ground inventories (`depo`), and a time value (`t`) as input.
+ * Call at every model timestep, including T_START and T_STOP. Enabled
+ * ATM, GRID, BUDGET, DEPO, ENS and VTK outputs are scheduled at absolute
+ * model-time multiples of their output intervals or at T_STOP. CSI, PROF,
+ * SAMPLE and STAT writers are invoked at each step when enabled and
+ * manage their own timing. In OpenACC builds, atmospheric and deposition
+ * data are copied to the host only when their outputs require them.
  *
  * @param dirname A string representing the directory path where output files will be written.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -8029,13 +8076,14 @@ void mptrac_write_met(
  * @param met1 A pointer to a `met_t` structure representing the second set of meteorological data.
  * @param atm A pointer to an `atm_t` structure representing atmospheric data.
  * @param depo A pointer to the cumulative radionuclide ground inventories.
- * @param t A double value representing the time at which the output is being written.
+ * @param t Output model time [s since 2000-01-01 00:00 UTC].
  *
  * The function performs the following steps:
  * - Parses the input time (`t`) to extract year, month, day, hour, minute, and second.
  * - Updates host memory if necessary based on control parameters.
  * - Writes atmospheric data to files if specified by control parameters.
  * - Writes gridded data to files if specified by control parameters.
+ * - Writes mass-budget data if configured.
  * - Writes cumulative radionuclide deposition if specified by control parameters.
  * - Writes CSI (Critical Success Index) data to files if specified by control parameters.
  * - Writes ensemble data to files if specified by control parameters.
@@ -8062,7 +8110,7 @@ void mptrac_write_output(
  * @brief Updates device memory for specified data structures.
  *
  * This function updates the GPU memory with the data from the provided
- * host data structures (`ctl`, `cache`, `clim`, `atm`) using OpenACC directives.
+ * host data structures (`ctl`, `cache`, `clim`, `met0`, `met1`, `atm`) using OpenACC directives.
  * It ensures that the host data is transferred to the device for further computation.
  *
  * @param[in] ctl Pointer to the `ctl_t` structure. If not `NULL`, the corresponding
@@ -8071,14 +8119,18 @@ void mptrac_write_output(
  *                  device memory for `cache` is updated.
  * @param[in] clim Pointer to the `clim_t` structure. If not `NULL`, the corresponding
  *                 device memory for `clim` is updated.
- * @param[in] met0 Pointer to the first `met_t` structure. If not `NULL`, the corresponding
+ * @param[in] met0 Address of the pointer to the first `met_t` structure. If not `NULL`, the corresponding
  *                 device memory for `met0` is updated.
- * @param[in] met1 Pointer to the second `met_t` structure. If not `NULL`, the corresponding
+ * @param[in] met1 Address of the pointer to the second `met_t` structure. If not `NULL`, the corresponding
  *                 device memory for `met1` is updated.
  * @param[in] atm Pointer to the `atm_t` structure. If not `NULL`, the corresponding
  *                device memory for `atm` is updated.
  *
- * @note The function assumes that OpenACC is enabled and uses the `#pragma acc update` 
+ * @note Without OpenACC, this routine is a no-op. With OpenACC, every non-NULL
+ *       argument must refer to an existing device allocation. The whole
+ *       structure is transferred, not just its active array elements.
+ *       Ground inventories and DD state are not handled by this API.
+ *       It uses the `#pragma acc update` 
  *       directive for device memory synchronization. Each update operation is wrapped
  *       with a timer labeled as "UPDATE_DEVICE" for performance tracking.
  *
@@ -8100,7 +8152,7 @@ void mptrac_update_device(
  * @brief Updates host memory for specified data structures.
  *
  * This function transfers data from the device (GPU) memory back to the host memory 
- * for the provided data structures (`ctl`, `cache`, `clim`, `atm`) using OpenACC directives.
+ * for the provided data structures (`ctl`, `cache`, `clim`, `met0`, `met1`, `atm`) using OpenACC directives.
  * It ensures that the latest data from the device is synchronized with the host.
  *
  * @param[in] ctl Pointer to the `ctl_t` structure. If not `NULL`, the corresponding
@@ -8109,14 +8161,18 @@ void mptrac_update_device(
  *                  host memory for `cache` is updated from the device.
  * @param[in] clim Pointer to the `clim_t` structure. If not `NULL`, the corresponding
  *                 host memory for `clim` is updated from the device.
- * @param[in] met0 Pointer to the first `met_t` structure. If not `NULL`, the corresponding
+ * @param[in] met0 Address of the pointer to the first `met_t` structure. If not `NULL`, the corresponding
  *                 host memory for `met0` is updated.
- * @param[in] met1 Pointer to the second `met_t` structure. If not `NULL`, the corresponding
+ * @param[in] met1 Address of the pointer to the second `met_t` structure. If not `NULL`, the corresponding
  *                 host memory for `met1` is updated.
  * @param[in] atm Pointer to the `atm_t` structure. If not `NULL`, the corresponding
  *                host memory for `atm` is updated from the device.
  *
- * @note The function assumes that OpenACC is enabled and uses the `#pragma acc update` 
+ * @note Without OpenACC, this routine is a no-op. With OpenACC, every non-NULL
+ *       argument must refer to an existing device allocation. The whole
+ *       structure is transferred, not just its active array elements.
+ *       Ground inventories and DD state are not handled by this API.
+ *       It uses the `#pragma acc update` 
  *       directive for host memory synchronization. Each update operation is wrapped
  *       with a timer labeled as "UPDATE_HOST" for performance tracking.
  *
