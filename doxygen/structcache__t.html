@@ -109,7 +109,7 @@ Data Fields</h2></td></tr>
 <tr class="memdesc:a8ce0e8a193211fc8461b2043daf9b17c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared balloon pressure time series [hPa] for ISOSURF=4.  <br /></td></tr>
 <tr class="separator:a8ce0e8a193211fc8461b2043daf9b17c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4039e32188d12d6a86086d236676d993" id="r_a4039e32188d12d6a86086d236676d993"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4039e32188d12d6a86086d236676d993">iso_ts</a> [<a class="el" href="mptrac_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>]</td></tr>
-<tr class="memdesc:a4039e32188d12d6a86086d236676d993"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared balloon times [s] for ISOSURF=4.  <br /></td></tr>
+<tr class="memdesc:a4039e32188d12d6a86086d236676d993"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shared balloon times [s since 2000-01-01 UTC] for ISOSURF=4.  <br /></td></tr>
 <tr class="separator:a4039e32188d12d6a86086d236676d993"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4df585fc5eb4099f8cd54d77703ebf45" id="r_a4df585fc5eb4099f8cd54d77703ebf45"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4df585fc5eb4099f8cd54d77703ebf45">iso_n</a></td></tr>
 <tr class="memdesc:a4df585fc5eb4099f8cd54d77703ebf45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Isosurface balloon number of data points.  <br /></td></tr>
@@ -118,18 +118,18 @@ Data Fields</h2></td></tr>
 <tr class="memdesc:ad19e2c2f9492addace3898502a39d0e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-particle reference state for ISOSURF=2 or 3 (0 unset, 1 active, 2 saved).  <br /></td></tr>
 <tr class="separator:ad19e2c2f9492addace3898502a39d0e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaa7f03cf8194b0babb1d9c14dcabc84e" id="r_aaa7f03cf8194b0babb1d9c14dcabc84e"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa7f03cf8194b0babb1d9c14dcabc84e">uvwp</a> [<a class="el" href="mptrac_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>][3]</td></tr>
-<tr class="memdesc:aaa7f03cf8194b0babb1d9c14dcabc84e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wind perturbations: horizontal [m/s], mesoscale vertical [hPa/s].  <br /></td></tr>
+<tr class="memdesc:aaa7f03cf8194b0babb1d9c14dcabc84e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wind perturbations: horizontal [m/s], vertical [hPa/s] for mesoscale diffusion or [m/s] for Hanna PBL.  <br /></td></tr>
 <tr class="separator:aaa7f03cf8194b0babb1d9c14dcabc84e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa35b7fdf9768493f676a4e24ad78e4d9" id="r_aa35b7fdf9768493f676a4e24ad78e4d9"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa35b7fdf9768493f676a4e24ad78e4d9">rs</a> [3 *<a class="el" href="mptrac_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>+1]</td></tr>
-<tr class="memdesc:aa35b7fdf9768493f676a4e24ad78e4d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Random numbers.  <br /></td></tr>
+<tr class="memdesc:aa35b7fdf9768493f676a4e24ad78e4d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Random-number scratch buffer; extra element permits paired generation for odd sample counts.  <br /></td></tr>
 <tr class="separator:aa35b7fdf9768493f676a4e24ad78e4d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2ea05d5c51e9149cac55020d5c1b8c92" id="r_a2ea05d5c51e9149cac55020d5c1b8c92"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ea05d5c51e9149cac55020d5c1b8c92">dt</a> [<a class="el" href="mptrac_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>]</td></tr>
-<tr class="memdesc:a2ea05d5c51e9149cac55020d5c1b8c92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Timesteps [s].  <br /></td></tr>
+<tr class="memdesc:a2ea05d5c51e9149cac55020d5c1b8c92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Signed parcel timesteps [s]; zero skips inactive parcels.  <br /></td></tr>
 <tr class="separator:a2ea05d5c51e9149cac55020d5c1b8c92"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Cache data structure. </p>
-<p>This structure contains shared balloon data and particle wind perturbations. </p>
+<p>This structure contains shared balloon data and runtime particle state. Particle-indexed state follows the ordering of <a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a>, including during sorting and MPI migration. The random-number array is scratch storage. </p>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03749">3749</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 </div><h2 class="groupheader">Field Documentation</h2>
@@ -163,7 +163,7 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Shared balloon times [s] for ISOSURF=4. </p>
+<p>Shared balloon times [s since 2000-01-01 UTC] for ISOSURF=4. </p>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03755">3755</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
@@ -217,7 +217,7 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Wind perturbations: horizontal [m/s], mesoscale vertical [hPa/s]. </p>
+<p>Wind perturbations: horizontal [m/s], vertical [hPa/s] for mesoscale diffusion or [m/s] for Hanna PBL. </p>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03764">3764</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
@@ -235,7 +235,7 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Random numbers. </p>
+<p>Random-number scratch buffer; extra element permits paired generation for odd sample counts. </p>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03767">3767</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
@@ -253,7 +253,7 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Timesteps [s]. </p>
+<p>Signed parcel timesteps [s]; zero skips inactive parcels. </p>
 
 <p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03770">3770</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
@@ -265,7 +265,7 @@ Data Fields</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:58:06 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 21:14:37 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>

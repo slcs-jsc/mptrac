@@ -106,29 +106,29 @@ $(function(){ initResizable(false); });
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Data Fields</h2></td></tr>
 <tr class="memitem:a473366004c7195d5c455373296ee1833" id="r_a473366004c7195d5c455373296ee1833"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a473366004c7195d5c455373296ee1833">np</a></td></tr>
-<tr class="memdesc:a473366004c7195d5c455373296ee1833"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of air parcels.  <br /></td></tr>
+<tr class="memdesc:a473366004c7195d5c455373296ee1833"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of active air parcels (capacity NP, per rank with DD).  <br /></td></tr>
 <tr class="separator:a473366004c7195d5c455373296ee1833"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a05da6b99657d420d7bf4b37a392b048c" id="r_a05da6b99657d420d7bf4b37a392b048c"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05da6b99657d420d7bf4b37a392b048c">time</a> [<a class="el" href="mptrac_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>]</td></tr>
-<tr class="memdesc:a05da6b99657d420d7bf4b37a392b048c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time [s].  <br /></td></tr>
+<tr class="memdesc:a05da6b99657d420d7bf4b37a392b048c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parcel times [s since 2000-01-01 UTC].  <br /></td></tr>
 <tr class="separator:a05da6b99657d420d7bf4b37a392b048c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae769ef14e4824d35f47ad9dec75a4087" id="r_ae769ef14e4824d35f47ad9dec75a4087"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae769ef14e4824d35f47ad9dec75a4087">p</a> [<a class="el" href="mptrac_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>]</td></tr>
 <tr class="memdesc:ae769ef14e4824d35f47ad9dec75a4087"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pressure [hPa].  <br /></td></tr>
 <tr class="separator:ae769ef14e4824d35f47ad9dec75a4087"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2c8ffb598109120ed6d1f8e79aeb3ff8" id="r_a2c8ffb598109120ed6d1f8e79aeb3ff8"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c8ffb598109120ed6d1f8e79aeb3ff8">lon</a> [<a class="el" href="mptrac_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>]</td></tr>
-<tr class="memdesc:a2c8ffb598109120ed6d1f8e79aeb3ff8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Longitude [deg].  <br /></td></tr>
+<tr class="memdesc:a2c8ffb598109120ed6d1f8e79aeb3ff8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Longitude [deg] or UTM x coordinate [m].  <br /></td></tr>
 <tr class="separator:a2c8ffb598109120ed6d1f8e79aeb3ff8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a25ef7d304d5cfa54c5af30192620373b" id="r_a25ef7d304d5cfa54c5af30192620373b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25ef7d304d5cfa54c5af30192620373b">lat</a> [<a class="el" href="mptrac_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>]</td></tr>
-<tr class="memdesc:a25ef7d304d5cfa54c5af30192620373b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latitude [deg].  <br /></td></tr>
+<tr class="memdesc:a25ef7d304d5cfa54c5af30192620373b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latitude [deg] or UTM y coordinate [m].  <br /></td></tr>
 <tr class="separator:a25ef7d304d5cfa54c5af30192620373b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa1c8de5772120f4a283c9cedcbe43fb7" id="r_aa1c8de5772120f4a283c9cedcbe43fb7"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1c8de5772120f4a283c9cedcbe43fb7">q</a> [<a class="el" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>][<a class="el" href="mptrac_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>]</td></tr>
-<tr class="memdesc:aa1c8de5772120f4a283c9cedcbe43fb7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quantity data (for various, user-defined attributes).  <br /></td></tr>
+<tr class="memdesc:aa1c8de5772120f4a283c9cedcbe43fb7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quantity values in the units specified by <a class="el" href="structctl__t.html#a7dadf2efadc0802bd2c77aa8c39908dc" title="Quantity units.">ctl_t::qnt_unit</a>.  <br /></td></tr>
 <tr class="separator:aa1c8de5772120f4a283c9cedcbe43fb7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Air parcel data. </p>
-<p>This structure contains information related to air parcel data, including the number of air parcels, their respective times, pressures, longitudes, latitudes, and various user-defined attributes. </p>
+<p>This structure contains information related to air parcel data, including the number of air parcels, their respective times, pressures, longitudes, latitudes, and various user-defined attributes. Arrays use structure-of-arrays storage with fixed capacity NP; only indices below np and quantity indices below <a class="el" href="structctl__t.html#af189b70e15b3ed95191357717b80a2cc" title="Number of active quantities (capacity NQ).">ctl_t::nq</a> are active. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03685">3685</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03683">3683</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 </div><h2 class="groupheader">Field Documentation</h2>
 <a id="a473366004c7195d5c455373296ee1833" name="a473366004c7195d5c455373296ee1833"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a473366004c7195d5c455373296ee1833">&#9670;&#160;</a></span>np</h2>
@@ -142,9 +142,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Number of air parcels. </p>
+<p>Number of active air parcels (capacity NP, per rank with DD). </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03688">3688</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03686">3686</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -160,9 +160,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Time [s]. </p>
+<p>Parcel times [s since 2000-01-01 UTC]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03691">3691</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03689">3689</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -180,7 +180,7 @@ Data Fields</h2></td></tr>
 
 <p>Pressure [hPa]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03694">3694</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03692">3692</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -196,9 +196,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Longitude [deg]. </p>
+<p>Longitude [deg] or UTM x coordinate [m]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03697">3697</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03695">3695</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -214,9 +214,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Latitude [deg]. </p>
+<p>Latitude [deg] or UTM y coordinate [m]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03700">3700</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03698">3698</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -232,9 +232,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Quantity data (for various, user-defined attributes). </p>
+<p>Quantity values in the units specified by <a class="el" href="structctl__t.html#a7dadf2efadc0802bd2c77aa8c39908dc" title="Quantity units.">ctl_t::qnt_unit</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03703">3703</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03701">3701</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -244,7 +244,7 @@ Data Fields</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:58:06 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 21:14:37 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>

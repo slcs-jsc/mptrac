@@ -106,25 +106,25 @@ $(function(){ initResizable(false); });
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Data Fields</h2></td></tr>
 <tr class="memitem:a79ce74828014dd2521ceeedbd857d1a6" id="r_a79ce74828014dd2521ceeedbd857d1a6"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79ce74828014dd2521ceeedbd857d1a6">time</a></td></tr>
-<tr class="memdesc:a79ce74828014dd2521ceeedbd857d1a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time [s].  <br /></td></tr>
+<tr class="memdesc:a79ce74828014dd2521ceeedbd857d1a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time [s since 2000-01-01 UTC].  <br /></td></tr>
 <tr class="separator:a79ce74828014dd2521ceeedbd857d1a6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6638b464a989c9735c243e9935bc1708" id="r_a6638b464a989c9735c243e9935bc1708"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6638b464a989c9735c243e9935bc1708">p</a></td></tr>
 <tr class="memdesc:a6638b464a989c9735c243e9935bc1708"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pressure [hPa].  <br /></td></tr>
 <tr class="separator:a6638b464a989c9735c243e9935bc1708"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa195a4b71f896e92ec8aad6b2fe48439" id="r_aa195a4b71f896e92ec8aad6b2fe48439"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa195a4b71f896e92ec8aad6b2fe48439">lon</a></td></tr>
-<tr class="memdesc:aa195a4b71f896e92ec8aad6b2fe48439"><td class="mdescLeft">&#160;</td><td class="mdescRight">Longitude [deg].  <br /></td></tr>
+<tr class="memdesc:aa195a4b71f896e92ec8aad6b2fe48439"><td class="mdescLeft">&#160;</td><td class="mdescRight">Longitude [deg] or UTM x coordinate [m].  <br /></td></tr>
 <tr class="separator:aa195a4b71f896e92ec8aad6b2fe48439"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6e14963baf037c1f5306ed747f0c0fc2" id="r_a6e14963baf037c1f5306ed747f0c0fc2"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e14963baf037c1f5306ed747f0c0fc2">lat</a></td></tr>
-<tr class="memdesc:a6e14963baf037c1f5306ed747f0c0fc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latitude [deg].  <br /></td></tr>
+<tr class="memdesc:a6e14963baf037c1f5306ed747f0c0fc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latitude [deg] or UTM y coordinate [m].  <br /></td></tr>
 <tr class="separator:a6e14963baf037c1f5306ed747f0c0fc2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae74e8f671aaf97052ab523836ea84bdd" id="r_ae74e8f671aaf97052ab523836ea84bdd"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae74e8f671aaf97052ab523836ea84bdd">dt</a></td></tr>
-<tr class="memdesc:ae74e8f671aaf97052ab523836ea84bdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Individual time step [s].  <br /></td></tr>
+<tr class="memdesc:ae74e8f671aaf97052ab523836ea84bdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Signed individual timestep [s]; zero for an inactive parcel.  <br /></td></tr>
 <tr class="separator:ae74e8f671aaf97052ab523836ea84bdd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adabeda2e4d6dfb8b74685e488c5fb031" id="r_adabeda2e4d6dfb8b74685e488c5fb031"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adabeda2e4d6dfb8b74685e488c5fb031">q</a> [<a class="el" href="mptrac_8h.html#a68c2775fc4d7385df9c7bb96d23b482b">NQ</a>]</td></tr>
-<tr class="memdesc:adabeda2e4d6dfb8b74685e488c5fb031"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quantity data (for various, user-defined attributes).  <br /></td></tr>
+<tr class="memdesc:adabeda2e4d6dfb8b74685e488c5fb031"><td class="mdescLeft">&#160;</td><td class="mdescRight">Quantity values in the units specified by <a class="el" href="structctl__t.html#a7dadf2efadc0802bd2c77aa8c39908dc" title="Quantity units.">ctl_t::qnt_unit</a>.  <br /></td></tr>
 <tr class="separator:adabeda2e4d6dfb8b74685e488c5fb031"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8bd66caede752bfca69cf786450ac2ad" id="r_a8bd66caede752bfca69cf786450ac2ad"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8bd66caede752bfca69cf786450ac2ad">uvwp</a> [3]</td></tr>
-<tr class="memdesc:a8bd66caede752bfca69cf786450ac2ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Correlated velocity perturbations: horizontal [m/s], mesoscale vertical [hPa/s].  <br /></td></tr>
+<tr class="memdesc:a8bd66caede752bfca69cf786450ac2ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Correlated velocity perturbations: horizontal [m/s], vertical [hPa/s] for mesoscale diffusion or [m/s] for Hanna PBL.  <br /></td></tr>
 <tr class="separator:a8bd66caede752bfca69cf786450ac2ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a576b88e56881953e75629683a787a174" id="r_a576b88e56881953e75629683a787a174"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a576b88e56881953e75629683a787a174">iso_init</a></td></tr>
 <tr class="memdesc:a576b88e56881953e75629683a787a174"><td class="mdescLeft">&#160;</td><td class="mdescRight">Isosurface reference state: 0 unset, 1 active, 2 saved before a met-file boundary.  <br /></td></tr>
@@ -134,7 +134,7 @@ Data Fields</h2></td></tr>
 <div class="textblock"><p>Particle data. </p>
 <p>This structure contains information related to a single air parcel, including time, pressure, position, quantities, and the turbulent velocity state and individual time step needed when the particle migrates between MPI ranks. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03715">3715</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03713">3713</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 </div><h2 class="groupheader">Field Documentation</h2>
 <a id="a79ce74828014dd2521ceeedbd857d1a6" name="a79ce74828014dd2521ceeedbd857d1a6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a79ce74828014dd2521ceeedbd857d1a6">&#9670;&#160;</a></span>time</h2>
@@ -148,9 +148,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Time [s]. </p>
+<p>Time [s since 2000-01-01 UTC]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03718">3718</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03716">3716</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -168,7 +168,7 @@ Data Fields</h2></td></tr>
 
 <p>Pressure [hPa]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03721">3721</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03719">3719</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -184,9 +184,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Longitude [deg]. </p>
+<p>Longitude [deg] or UTM x coordinate [m]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03724">3724</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03722">3722</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -202,9 +202,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Latitude [deg]. </p>
+<p>Latitude [deg] or UTM y coordinate [m]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03727">3727</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03725">3725</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -220,9 +220,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Individual time step [s]. </p>
+<p>Signed individual timestep [s]; zero for an inactive parcel. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03730">3730</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03728">3728</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -238,9 +238,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Quantity data (for various, user-defined attributes). </p>
+<p>Quantity values in the units specified by <a class="el" href="structctl__t.html#a7dadf2efadc0802bd2c77aa8c39908dc" title="Quantity units.">ctl_t::qnt_unit</a>. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03733">3733</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03731">3731</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -256,9 +256,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Correlated velocity perturbations: horizontal [m/s], mesoscale vertical [hPa/s]. </p>
+<p>Correlated velocity perturbations: horizontal [m/s], vertical [hPa/s] for mesoscale diffusion or [m/s] for Hanna PBL. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03736">3736</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03734">3734</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -276,7 +276,7 @@ Data Fields</h2></td></tr>
 
 <p>Isosurface reference state: 0 unset, 1 active, 2 saved before a met-file boundary. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03739">3739</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l03737">3737</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -286,7 +286,7 @@ Data Fields</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Dec 8 2026 20:58:06 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Tue Dec 8 2026 21:14:37 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>
