@@ -8652,22 +8652,14 @@ void read_met_detrend(
 /**
  * @brief Extrapolates meteorological data.
  *
- * This function extrapolates meteorological data by filling missing
- * or invalid data points with values from the nearest valid point
- * above.  Extrapolation is performed column-wise, ensuring that
- * missing data points are replaced with valid values.
+ * This function scans each pressure column from the model top downward
+ * until the first nonfinite temperature or wind component is encountered.
+ * From that level downward, temperature, winds, humidity, ozone and
+ * cloud fields are copied from the adjacent level above. It is intended
+ * for missing near-surface or below-ground data, not arbitrary gaps.
  *
- * @param met A pointer to a structure containing meteorological data.
- *
- * The function performs the following steps:
- * - Sets up a timer to monitor the extrapolation time.
- * - Loops over each grid column in parallel.
- * - Finds the lowest valid data point within each column.
- * - Extrapolates missing or invalid data points by copying values from the nearest valid point above.
- * - Updates the meteorological data structure with the extrapolated values.
- *
- * @note Extrapolation is performed by copying values from the nearest valid point above to fill missing or invalid data points.
- *       OpenMP is utilized for parallelization to enhance performance by distributing the computation across multiple threads.
+ * @param met Meteorological fields, modified in place.
+ * @pre The topmost level must contain finite temperature and winds.
  *
  * @author Lars Hoffmann
  */
@@ -8824,7 +8816,7 @@ void read_met_grib_surface(
  * @brief Interpolates meteorological data to specified pressure levels.
  *
  * This function interpolates meteorological data from model levels to pressure levels.
- * The interpolation is performed in parallel over the spatial grid defined in the 
+ * Linear interpolation in pressure is performed in parallel over the spatial grid defined in the 
  * meteorological data structure.
  *
  * @param[in] ctl A pointer to a control structure containing the number of pressure levels (`met_np`)
@@ -8844,7 +8836,10 @@ void read_met_grib_surface(
  * - Interpolates the meteorological variable to the specified pressure levels.
  * - Copies the interpolated data back into the `var` array.
  *
- * @note The interpolation is performed in parallel using OpenMP.
+ * @note Source pressure profiles may be ascending or descending. Target
+ * pressures outside the source range are clamped to the nearest endpoint.
+ * The input variable is overwritten, but met->np and met->p are not changed.
+ * The interpolation is performed in parallel using OpenMP.
  *
  * @author Lars Hoffmann
  */
@@ -8869,9 +8864,11 @@ void read_met_ml2pl(
  * The function performs the following steps:
  * - Sets up a timer to monitor the processing time.
  * - Iterates over each grid point in parallel using OpenMP.
- * - Identifies inversions in both zeta and pressure profiles and interpolates linearly between them to make the profiles monotone increasing.
+ * - Identifies inversions in both zeta and pressure profiles and interpolates linearly between them to make zeta increase and pressure decrease with native level index.
  *
- * @note This function is crucial for maintaining the physical consistency of meteorological profiles, ensuring accurate atmospheric simulations.
+ * @note Only active for ADVECT_VERT_COORD=1. Interpolation across inversions
+ * uses the hybrid coordinate. The algorithm requires an upper level beyond
+ * each inversion with a value that restores the expected ordering.
  *
  * @author Jan Clemens
  */
@@ -9163,9 +9160,8 @@ void read_met_pbl(
  *
  * This function applies periodic boundary conditions to
  * meteorological data along the longitudinal axis.  It checks if the
- * difference between the last and first longitudes and the difference
- * between the second and first longitudes are approximately equal to
- * 360 degrees, indicating periodicity.  If the condition is met, the
+ * sum of the longitude span and the first grid spacing is approximately
+ * equal to 360 degrees, indicating periodicity.  If the condition is met, the
  * function increases the longitude counter, sets the longitude value
  * for the new grid point, and copies meteorological data from the
  * first grid point to the last grid point to ensure periodicity.
@@ -9174,8 +9170,8 @@ void read_met_pbl(
  *
  * The function performs the following steps:
  * - Sets timer for performance monitoring.
- * - Checks if the difference between the last and first longitudes and the difference between the second and first longitudes
- *   are approximately equal to 360 degrees, indicating periodicity.
+ * - Checks if the sum of the longitude span and the first grid spacing
+ *   is approximately equal to 360 degrees, indicating periodicity.
  * - If periodicity is confirmed:
  *   - Increases the longitude counter.
  *   - Sets the longitude value for the new grid point by adding the difference between the second and first longitudes
@@ -9198,7 +9194,7 @@ void read_met_periodic(
  * This function applies a fix for polar winds in meteorological data,
  * particularly focusing on the u and v wind components.  It checks if
  * the latitudes at the top and bottom of the grid are close to the
- * poles.  If so, it transforms the winds at 89-degree latitude into
+ * poles.  If so, it transforms the winds at the adjacent latitude ring into
  * Cartesian coordinates, takes their mean, and replaces the winds at
  * 90-degree latitude with this mean, effectively fixing the
  * unrealistic behavior of winds at the poles.
@@ -9209,13 +9205,14 @@ void read_met_periodic(
  * - Sets a timer for performance monitoring.
  * - Checks if the latitudes at the top and bottom of the grid are close to the poles (within 0.001 degree latitude of the poles).
  * - For each hemisphere (north and south):
- *   - Sets latitude indices for 89 degrees and 90 degrees.
+ *   - Sets latitude indices for the adjacent latitude ring and the polar row.
  *   - Determines the sign of longitude adjustments based on the hemisphere.
  *   - Constructs lookup tables for cosine and sine of longitudes.
  *   - Loops over pressure levels and performs the following operations:
- *     - Transforms u and v wind components at 89 degrees latitude into Cartesian coordinates and calculates their mean.
+ *     - Transforms u and v wind components at the adjacent latitude ring into Cartesian coordinates and calculates their mean.
  *     - Replaces u and v wind components at 90 degrees latitude with the calculated mean, effectively fixing the polar winds.
  *
+ * @note Projected grids and grids without both polar rows are left unchanged.
  * @note This function is useful for correcting unrealistic behavior of winds near the poles in meteorological data, which can affect various atmospheric simulations.
  * @note Based on a Python code provided by Jens-Uwe Grooß.
  *
@@ -9262,8 +9259,10 @@ void read_met_pv(
  * @brief Calculates the total column ozone from meteorological ozone data.
  *
  * This function calculates the total column ozone from the provided
- * meteorological ozone data.  It integrates ozone concentrations over
- * altitude to obtain the column ozone density.  The result is then
+ * meteorological ozone data.  It integrates ozone mass per unit area hydrostatically in pressure
+ * coordinates, using the mean mole fraction of each adjacent level pair.
+ * Only complete layers whose lower pressure level is at or above the
+ * local surface are included; no partial surface layer is integrated.  The result is then
  * converted to Dobson units, which represent the thickness of the
  * ozone layer if compressed into one layer at standard temperature
  * and pressure.
@@ -9273,7 +9272,7 @@ void read_met_pv(
  * The function performs the following steps:
  * - Sets a timer for performance monitoring.
  * - Loops over columns in longitude and latitude:
- *   - Integrates ozone concentrations over altitude.
+ *   - Integrates ozone mole fractions weighted by pressure thickness, molar mass ratio and inverse gravity.
  *   - Converts the integrated ozone density to Dobson units.
  *
  * @note Total column ozone is a critical metric for understanding ozone distribution in the atmosphere, with implications for climate, air quality, and UV radiation.
@@ -9289,7 +9288,9 @@ void read_met_ozone(
  * This function downsamples meteorological data based on the provided
  * control parameters.  It reduces the resolution of meteorological
  * data by averaging over specified intervals in longitude, latitude,
- * and altitude.
+ * and pressure-level indices. Smoothing uses separable tapered weights,
+ * normalized at each sampled grid point; the longitude stencil wraps,
+ * while latitude and pressure stencils are truncated at the edges.
  *
  * @param ctl A pointer to a structure containing control parameters for downsampling.
  * @param met A pointer to a structure containing meteorological data to be downsampled.
