@@ -10,7 +10,7 @@
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="298,177,376,157,377,162,299,182"/>
 <area shape="rect" id="Node000004" href="$mptrac_8c.html#acc0c1829ca7770d2dd6342f2cdf10bb9" title="Converts Julian seconds to calendar date and time components." alt="" coords="797,327,874,352"/>
 <area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="307,187,408,184,527,185,638,194,683,203,716,216,735,232,744,250,751,269,765,288,799,316,796,320,761,292,746,271,739,252,730,235,713,220,681,208,638,199,527,190,408,189,307,192"/>
-<area shape="rect" id="Node000006" href="$mptrac_8c.html#aa4b5f89a098befae2a864decab80f133" title="Broadcast a large byte buffer from rank zero in MPI_COMM_WORLD." alt="" coords="372,625,517,651"/>
+<area shape="rect" id="Node000006" href="$mptrac_8c.html#aa4b5f89a098befae2a864decab80f133" title="State variables of cuRAND random number generator." alt="" coords="372,625,517,651"/>
 <area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="307,619,356,625,356,630,306,624"/>
 <area shape="rect" id="Node000007" href="$mptrac_8c.html#acc520c5d948ea75f0acb9b351a6b8b75" title="Reads meteorological data from a binary file." alt="" coords="395,329,494,355"/>
 <area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="246,601,258,556,281,492,317,424,340,392,367,364,379,356,382,360,371,368,344,396,321,427,286,494,263,557,251,602"/>
