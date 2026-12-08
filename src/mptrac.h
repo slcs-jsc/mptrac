@@ -4215,6 +4215,7 @@ typedef struct {
    Functions...
    ------------------------------------------------------------ */
 
+#ifdef MPI
 /**
  * @brief Broadcast a large byte buffer from rank zero in MPI_COMM_WORLD.
  *
@@ -4231,6 +4232,7 @@ typedef struct {
 void broadcast_large_data(
   void *data,
   size_t N);
+#endif
 
 /**
  * @brief Converts Cartesian coordinates to geographic coordinates.
