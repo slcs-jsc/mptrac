@@ -41,23 +41,17 @@ MkDocs requires `mkdocs` and `mkdocs-material`. Inspect the generated
 pages in `docs/site/`, including equations, tables and internal links.
 Doxygen output is generated under `docs/docs/html/`.
 
-For changes to the API documentation, run the strict HTML audit from `src/`:
-
-```bash
-make doxygen-audit
-```
-
-This target uses the repository Doxyfile with `EXTRACT_ALL=NO`,
-`EXTRACT_STATIC=YES`, and `WARN_NO_PARAMDOC=YES`, preserves the configured preprocessing and
-exclusions, and fails on any Doxygen warning or build error. It writes
-warning diagnostics to `docs/docs/doxygen-audit.log` and prints the
-Doxygen version. Install Doxygen and Graphviz; the audit does not build
-MPTRAC or its libraries. Doxygen 1.9.8 is the reference version for the
-initial zero-warning audit; newer versions may report additional issues.
-The GitHub Actions documentation workflow runs the same target on pull
-requests and before publishing the site. Inspect the generated HTML for
-scientific accuracy, readability, and links: a warning-free build alone
-does not establish documentation correctness.
+The Doxyfile enables strict documentation checks, including static
+functions and parameter documentation (`EXTRACT_ALL=NO`,
+`EXTRACT_STATIC=YES`, `WARN_NO_PARAMDOC=YES`). With
+`WARN_AS_ERROR=FAIL_ON_WARNINGS`, Doxygen completes generation but
+returns a nonzero exit status if any warnings occur. Install Doxygen
+and Graphviz; no MPTRAC or library build is required. The reference
+version for the zero-warning audit is Doxygen 1.9.8.
+The GitHub Actions documentation workflow runs `make doxygen` on
+pull requests and before publishing the site. Inspect the generated
+HTML for scientific accuracy, readability, and links: a warning-free
+build alone does not establish documentation correctness.
 
 ## Related developer pages
 

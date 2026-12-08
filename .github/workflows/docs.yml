@@ -29,7 +29,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen graphviz
 
       - name: Strict Doxygen HTML audit
-        run: make -C src doxygen-audit
+        run: make -C src doxygen
 
   build-and-deploy:
     if: github.event_name != 'pull_request'
@@ -56,7 +56,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen graphviz
 
       - name: Strict Doxygen HTML audit
-        run: make -C src doxygen-audit
+        run: make -C src doxygen
 
       - name: Merge Doxygen output into site
         run: |
