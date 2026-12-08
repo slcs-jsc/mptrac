@@ -1,5 +1,5 @@
 <map id="module_isosurf" name="module_isosurf">
-<area shape="rect" id="Node000001" title="Apply the isosurface module to adjust atmospheric properties." alt="" coords="5,5,115,31"/>
-<area shape="rect" id="Node000002" href="$mptrac_8c.html#a4e1b87dc3c93a23c89f739adf10b60dc" title="Locate the index of the interval containing a given value in a sorted array." alt="" coords="163,5,237,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="115,16,147,16,147,21,115,21"/>
+<area shape="rect" id="Node000001" title="Apply the isosurface module to adjust atmospheric properties." alt="" coords="5,5,128,31"/>
+<area shape="rect" id="Node000002" href="$mptrac_8c.html#a4e1b87dc3c93a23c89f739adf10b60dc" title="Locate the index of the interval containing a given value in a sorted array." alt="" coords="176,5,259,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="128,15,162,15,162,21,128,21"/>
 </map>

@@ -1151,6 +1151,17 @@ make doxygen
 <p>MkDocs requires <code>mkdocs</code> and <code>mkdocs-material</code>. Inspect the generated
 pages in <code>docs/site/</code>, including equations, tables and internal links.
 Doxygen output is generated under <code>docs/docs/html/</code>.</p>
+<p>The Doxyfile enables strict documentation checks, including static
+functions and parameter documentation (<code>EXTRACT_ALL=NO</code>,
+<code>EXTRACT_STATIC=YES</code>, <code>WARN_NO_PARAMDOC=YES</code>). With
+<code>WARN_AS_ERROR=FAIL_ON_WARNINGS</code>, Doxygen completes generation but
+returns a nonzero exit status if any warnings occur. Install Doxygen
+and Graphviz; no MPTRAC or library build is required. The reference
+version for the zero-warning audit is Doxygen 1.9.8.
+The GitHub Actions documentation workflow runs <code>make doxygen</code> on
+pull requests and before publishing the site. Inspect the generated
+HTML for scientific accuracy, readability, and links: a warning-free
+build alone does not establish documentation correctness.</p>
 <h2 id="related-developer-pages">Related developer pages</h2>
 <ul>
 <li><a href="../code-structure/">Code structure</a>: architecture and major data structures.</li>

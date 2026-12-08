@@ -1,27 +1,39 @@
 <map id="read_met_nc" name="read_met_nc">
-<area shape="rect" id="Node000001" title="Reads meteorological data from a NetCDF file and processes it." alt="" coords="5,205,102,231"/>
-<area shape="rect" id="Node000002" href="$mptrac_8c.html#ae4562461a2883609e1768b1c3671eec4" title="Reads meteorological grid data from NetCDF files with domain decomposition." alt="" coords="161,105,285,131"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="76,202,185,137,188,142,79,207"/>
-<area shape="rect" id="Node000007" href="$mptrac_8c.html#aee59acd68ac53ea3f21da612b67231ae" title="Reads and processes meteorological level data from NetCDF files with domain decomposition." alt="" coords="154,205,292,231"/>
-<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="102,216,138,216,138,221,102,221"/>
-<area shape="rect" id="Node000011" href="$mptrac_8c.html#aa86499774fc9def653b04f95e56b4052" title="Reads and processes surface meteorological data from NetCDF files with domain decomposition." alt="" coords="150,255,296,280"/>
-<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="101,229,162,247,161,252,100,234"/>
-<area shape="rect" id="Node000003" href="$mptrac_8c.html#a0dd9b2e382c6f5e0b235208ec0fe3976" title="Read meteorological grid information and construct the domain&#45;decomposed grid with halo regions." alt="" coords="344,5,489,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="241,103,286,72,343,40,354,35,357,40,345,45,289,76,244,107"/>
-<area shape="rect" id="Node000004" href="$mptrac_8c.html#acc0c1829ca7770d2dd6342f2cdf10bb9" title="Converts Julian seconds to calendar date and time components." alt="" coords="378,55,455,80"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="274,102,362,79,364,84,276,107"/>
-<area shape="rect" id="Node000005" href="$mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="537,131,615,156"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="286,120,522,137,522,142,285,125"/>
-<area shape="rect" id="Node000006" href="$mptrac_8c.html#aaffa77ce2887c652b401f992f4886276" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="350,156,484,182"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="276,129,351,149,350,154,274,134"/>
-<area shape="poly" id="edge6_Node000006_Node000005" title=" " alt="" coords="484,155,521,149,522,155,485,161"/>
-<area shape="rect" id="Node000008" href="$mptrac_8c.html#a449f642b01d0dc65cc32f86a850bcb7b" title="Interpolates meteorological data to specified pressure levels." alt="" coords="360,205,473,231"/>
-<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="292,216,344,216,344,221,292,221"/>
-<area shape="rect" id="Node000010" href="$mptrac_8c.html#ab5d5e422bf6b29ab4f679acf8af8287b" title="Reads a 3&#45;dimensional meteorological variable from a NetCDF file." alt="" coords="358,255,475,280"/>
-<area shape="poly" id="edge10_Node000007_Node000010" title=" " alt="" coords="277,229,349,248,348,253,276,234"/>
-<area shape="rect" id="Node000009" href="$mptrac_8c.html#a4e1b87dc3c93a23c89f739adf10b60dc" title="Locate the index of the interval containing a given value in a sorted array." alt="" coords="539,205,613,231"/>
-<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="474,216,523,216,523,221,474,221"/>
-<area shape="poly" id="edge13_Node000011_Node000010" title=" " alt="" coords="296,265,343,265,343,270,296,270"/>
-<area shape="rect" id="Node000012" href="$mptrac_8c.html#a1325c11765edef1af05f72ea90088716" title="Reads a 2&#45;dimensional meteorological variable from a NetCDF file." alt="" coords="358,304,475,330"/>
-<area shape="poly" id="edge12_Node000011_Node000012" title=" " alt="" coords="277,278,349,297,348,302,276,284"/>
+<area shape="rect" id="Node000001" title="Reads meteorological data from a NetCDF file and processes it." alt="" coords="5,112,112,137"/>
+<area shape="rect" id="Node000002" href="$mptrac_8c.html#a4d6ec56b189e722a9e30fbb9b86d4ce1" title="Release host buffers used for global NetCDF slice redistribution." alt="" coords="177,13,304,39"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,110,110,79,159,48,174,41,176,46,161,52,113,83,76,114"/>
+<area shape="rect" id="Node000003" href="$mptrac_8c.html#a3d23ee8c8b5811abd9790bbbd91f7537" title="Prepare host buffers for global NetCDF slice redistribution." alt="" coords="180,63,301,88"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="105,110,179,89,180,94,107,115"/>
+<area shape="rect" id="Node000004" href="$mptrac_8c.html#ae4562461a2883609e1768b1c3671eec4" title="Reads meteorological grid data from NetCDF files with domain decomposition." alt="" coords="171,112,310,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="112,122,158,122,158,127,112,127"/>
+<area shape="rect" id="Node000009" href="$mptrac_8c.html#aee59acd68ac53ea3f21da612b67231ae" title="Reads and processes meteorological level data from NetCDF files with domain decomposition." alt="" coords="165,185,317,211"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="92,135,196,178,194,183,90,140"/>
+<area shape="rect" id="Node000016" href="$mptrac_8c.html#aa86499774fc9def653b04f95e56b4052" title="Reads and processes surface meteorological data from NetCDF files with domain decomposition." alt="" coords="160,235,321,260"/>
+<area shape="poly" id="edge16_Node000001_Node000016" title=" " alt="" coords="72,136,109,177,134,200,161,220,176,227,173,232,159,224,131,204,105,181,68,140"/>
+<area shape="rect" id="Node000005" href="$mptrac_8c.html#a0dd9b2e382c6f5e0b235208ec0fe3976" title="Read meteorological grid information and construct the domain&#45;decomposed grid with halo regions." alt="" coords="369,37,531,63"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="286,110,320,97,368,72,387,65,389,70,370,77,322,102,287,115"/>
+<area shape="rect" id="Node000006" href="$mptrac_8c.html#acc0c1829ca7770d2dd6342f2cdf10bb9" title="Converts Julian seconds to calendar date and time components." alt="" coords="407,87,493,112"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="310,114,393,104,393,109,311,119"/>
+<area shape="rect" id="Node000007" href="$mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="619,61,705,87"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="297,110,320,97,335,79,342,59,349,40,368,23,402,9,437,3,473,4,509,9,575,29,628,53,626,58,574,34,508,15,473,9,437,9,403,14,371,27,354,43,347,61,339,82,323,102,300,114"/>
+<area shape="rect" id="Node000008" href="$mptrac_8c.html#aaffa77ce2887c652b401f992f4886276" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="373,136,527,161"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="311,130,359,136,359,141,310,135"/>
+<area shape="poly" id="edge8_Node000008_Node000007" title=" " alt="" coords="492,134,530,121,615,89,616,94,532,126,493,139"/>
+<area shape="rect" id="Node000010" href="$mptrac_8c.html#a449f642b01d0dc65cc32f86a850bcb7b" title="Interpolates meteorological data to specified pressure levels." alt="" coords="386,185,514,211"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="317,195,372,195,372,201,317,201"/>
+<area shape="rect" id="Node000012" href="$mptrac_8c.html#ab5d5e422bf6b29ab4f679acf8af8287b" title="Reads a 3&#45;dimensional meteorological variable from a NetCDF file." alt="" coords="385,235,515,260"/>
+<area shape="poly" id="edge12_Node000009_Node000012" title=" " alt="" coords="296,208,383,229,382,234,295,213"/>
+<area shape="rect" id="Node000011" href="$mptrac_8c.html#a4e1b87dc3c93a23c89f739adf10b60dc" title="Locate the index of the interval containing a given value in a sorted array." alt="" coords="621,185,703,211"/>
+<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="514,195,607,195,607,201,514,201"/>
+<area shape="rect" id="Node000013" href="$mptrac_8c.html#a663511ffddc77aca7fc8741274c731dd" title="Validate a NetCDF variable for global horizontal&#45;slice reading." alt="" coords="579,235,745,260"/>
+<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="515,245,565,245,565,250,515,250"/>
+<area shape="rect" id="Node000014" href="$mptrac_8c.html#a54be63ae9439e1286384a36e5e7d5291" title="Read and redistribute one global horizontal NetCDF slice." alt="" coords="597,284,727,309"/>
+<area shape="poly" id="edge14_Node000012_Node000014" title=" " alt="" coords="506,258,594,278,593,284,505,263"/>
+<area shape="rect" id="Node000015" href="$mptrac_8c.html#afa8bcf549430f48e50363fe26b4eb054" title="Pack a rank&#39;s DD window from a global horizontal field." alt="" coords="793,284,924,309"/>
+<area shape="poly" id="edge15_Node000014_Node000015" title=" " alt="" coords="727,294,779,294,779,299,727,299"/>
+<area shape="poly" id="edge20_Node000016_Node000012" title=" " alt="" coords="322,245,372,245,372,250,322,250"/>
+<area shape="rect" id="Node000017" href="$mptrac_8c.html#a1325c11765edef1af05f72ea90088716" title="Reads a 2&#45;dimensional meteorological variable from a NetCDF file." alt="" coords="385,284,515,309"/>
+<area shape="poly" id="edge17_Node000016_Node000017" title=" " alt="" coords="296,258,383,278,382,284,295,263"/>
+<area shape="poly" id="edge18_Node000017_Node000013" title=" " alt="" coords="505,282,593,261,594,266,506,287"/>
+<area shape="poly" id="edge19_Node000017_Node000014" title=" " alt="" coords="515,294,583,294,583,299,515,299"/>
 </map>

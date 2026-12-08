@@ -1,5 +1,5 @@
 <map id="read_met_detrend" name="read_met_detrend">
-<area shape="rect" id="Node000001" title="Detrends meteorological data." alt="" coords="5,5,131,31"/>
-<area shape="rect" id="Node000002" href="$mptrac_8c.html#ae3aea782dfca9019f3f2d169f8cc0f6d" title="Converts geographic coordinates (longitude, latitude, altitude) to Cartesian coordinates." alt="" coords="179,5,250,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="131,16,163,16,163,21,131,21"/>
+<area shape="rect" id="Node000001" title="Detrends meteorological data." alt="" coords="5,5,147,31"/>
+<area shape="rect" id="Node000002" href="$mptrac_8c.html#ae3aea782dfca9019f3f2d169f8cc0f6d" title="Converts geographic coordinates (longitude, latitude, altitude) to Cartesian coordinates." alt="" coords="195,5,273,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="147,15,181,15,181,21,147,21"/>
 </map>

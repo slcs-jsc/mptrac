@@ -1,5 +1,5 @@
 <map id="time_from_filename" name="time_from_filename">
-<area shape="rect" id="Node000001" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="5,5,140,31"/>
-<area shape="rect" id="Node000002" href="$mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="188,5,265,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="140,16,172,16,172,21,140,21"/>
+<area shape="rect" id="Node000001" title="Extracts and converts a timestamp from a filename to Julian seconds." alt="" coords="5,5,160,31"/>
+<area shape="rect" id="Node000002" href="$mptrac_8c.html#a578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC." alt="" coords="208,5,295,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="160,15,194,15,194,21,160,21"/>
 </map>

@@ -1,7 +1,7 @@
 <map id="write_depo" name="write_depo">
-<area shape="rect" id="Node000001" title="Convert cumulative ground inventories to Bq m^&#45;2 and write them." alt="" coords="5,31,90,56"/>
-<area shape="rect" id="Node000002" href="$mptrac_8c.html#a2a023c3af1433054ddd85578ab0803d4" title="Write radioactive deposition densities as a gnuplot&#45;compatible table." alt="" coords="138,5,250,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="90,34,122,28,123,33,90,39"/>
-<area shape="rect" id="Node000003" href="$mptrac_8c.html#ad5658bf46d3988dd7ecab254fd60ddee" title="Write radioactive deposition densities as a CF&#45;style netCDF file." alt="" coords="141,55,246,80"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="90,48,126,54,125,59,90,53"/>
+<area shape="rect" id="Node000001" title="Convert cumulative ground inventories to Bq m^&#45;2 and write them." alt="" coords="5,31,100,56"/>
+<area shape="rect" id="Node000002" href="$mptrac_8c.html#a2a023c3af1433054ddd85578ab0803d4" title="Write radioactive deposition densities as a gnuplot&#45;compatible table." alt="" coords="148,5,271,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="100,33,134,28,135,33,101,38"/>
+<area shape="rect" id="Node000003" href="$mptrac_8c.html#ad5658bf46d3988dd7ecab254fd60ddee" title="Write radioactive deposition densities as a CF&#45;style netCDF file." alt="" coords="151,55,267,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="101,48,138,54,137,59,100,53"/>
 </map>
