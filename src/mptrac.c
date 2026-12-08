@@ -48,6 +48,7 @@ void broadcast_large_data(
   void *data,
   size_t N) {
 
+/*! Maximum byte count for one MPI_Bcast call. */
 #define CHUNK_SIZE 2147483647
 
   /* Broadcast the size of the data first... */
@@ -1921,9 +1922,11 @@ void day2doy(
 #ifdef DD
 /* Per-rank communication statistics use the existing MPI send counts. */
 #if LOGLEV >= 2
-static int *dd_node;
-static int dd_particle_bytes;
-static unsigned long long dd_sent, dd_intra, dd_inter;
+static int *dd_node; /*!< Mapping of MPI ranks to their node leader ranks. */
+static int dd_particle_bytes; /*!< Size of the MPI particle datatype [bytes]. */
+static unsigned long long dd_sent; /*!< Cumulative particles sent by this rank. */
+static unsigned long long dd_intra; /*!< Cumulative particles sent within the node. */
+static unsigned long long dd_inter; /*!< Cumulative particles sent to other nodes. */
 #endif
 
 void dd_assign_subdomains(
@@ -11225,8 +11228,9 @@ int read_met_nc_levels(
 /*****************************************************************************/
 
 #ifdef DD
-/* One file-local redistribution workspace. The eight entries per rank are
- * y/x starts, y/x counts, periodic x start/count, and the two x offsets. */
+/*! File-local redistribution workspace. The eight geometry entries per rank are
+ * y/x starts, y/x counts, periodic x start/count, and the two x offsets.
+ */
 static struct {
   unsigned long long *geometry;
   float *global, *packed, *local;
@@ -11234,7 +11238,16 @@ static struct {
   int rank, size;
 } met_global_2d;
 
-/*! Prepare reusable buffers and gather the exact DD read windows once. */
+/**
+ * @brief Prepare reusable buffers and gather the exact DD read windows once.
+ *
+ * Called collectively by all MPI ranks for the current meteorological file.
+ * Allocates the local and packing buffers; the global buffer is allocated
+ * lazily when this rank first reads a complete horizontal slice.
+ *
+ * @param dd Domain decomposition geometry and global grid dimensions.
+ * @param met Local meteorological grid dimensions including halos.
+ */
 static void met_global_2d_init(const dd_t *dd, const met_t *met) {
 
   MPI_Comm_rank(MPI_COMM_WORLD, &met_global_2d.rank);
@@ -11290,7 +11303,14 @@ static void met_global_2d_free(void) {
   memset(&met_global_2d, 0, sizeof(met_global_2d));
 }
 
-/*! Pack both DD windows, including the exact periodic halo and corners. */
+/**
+ * @brief Pack both DD windows, including the exact periodic halo and corners.
+ *
+ * @param[in] global Complete horizontal field in latitude-major order with longitude fastest.
+ * @param[out] packed Destination slice, including halos, with longitude fastest.
+ * @param[in] g Eight geometry entries for the destination rank.
+ * @param nx Number of longitudes in the global field.
+ */
 static void met_global_2d_pack(
   const float *global,
   float *packed,
@@ -11309,7 +11329,21 @@ static void met_global_2d_pack(
   }
 }
 
-/*! Read one complete horizontal slice, then distribute local raw floats. */
+/**
+ * @brief Read one complete horizontal slice, then distribute local raw floats.
+ *
+ * All ranks participate in the same call sequence. The reader rank is selected
+ * by the level index modulo the number of ranks. Only the first time record
+ * is read; the values are distributed before local meteorological conversion.
+ *
+ * @param ncid Open netCDF file identifier.
+ * @param varid netCDF variable identifier.
+ * @param ndims Number of variable dimensions (3 for surface fields, 4 for model levels).
+ * @param level Zero-based vertical level index; use zero for surface fields.
+ * @param dd Domain decomposition geometry and global grid dimensions.
+ * @return Pointer to the rank-local raw float buffer, overwritten by the next
+ * call and invalidated by met_global_2d_free().
+ */
 static const float *met_global_2d_read(
   const int ncid,
   const int varid,
@@ -11370,7 +11404,19 @@ static const float *met_global_2d_read(
   return met_global_2d.local;
 }
 
-/*! Reject layouts other than the supported benchmark NetCDF convention. */
+/**
+ * @brief Check the netCDF layout required by global horizontal-slice redistribution.
+ *
+ * Requires a nonempty first time dimension, followed by a vertical dimension
+ * for 4D fields, then latitude and longitude matching the global grid.
+ * Unsupported layouts cause a fatal error.
+ *
+ * @param ncid Open netCDF file identifier.
+ * @param varid netCDF variable identifier.
+ * @param ndims Expected number of dimensions (3 or 4).
+ * @param dd Domain decomposition geometry and global grid dimensions.
+ * @param levels Expected number of vertical levels for 4D fields.
+ */
 static void met_global_2d_check_var(
   const int ncid,
   const int varid,
