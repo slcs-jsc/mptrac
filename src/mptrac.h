@@ -8887,7 +8887,9 @@ int read_met_nc(
  * @param met Local meteorological grid dimensions including halos.
  * @author OpenAI Codex
  */
-void dd_met_nc_init(dd_t *dd, const met_t *met);
+void dd_met_nc_init(
+  dd_t * dd,
+  const met_t * met);
 
 /**
  * @brief Release host buffers used for global NetCDF slice redistribution.
@@ -8898,7 +8900,8 @@ void dd_met_nc_init(dd_t *dd, const met_t *met);
  * @param dd Domain decomposition state containing the buffers.
  * @author OpenAI Codex
  */
-void dd_met_nc_free(dd_t *dd);
+void dd_met_nc_free(
+  dd_t * dd);
 
 /**
  * @brief Pack a rank's DD window from a global horizontal field.
@@ -8912,8 +8915,11 @@ void dd_met_nc_free(dd_t *dd);
  * @param nx Number of longitudes in the global field.
  * @author OpenAI Codex
  */
-void dd_met_nc_pack(const float *global, float *packed,
-		    const unsigned long long *geometry, size_t nx);
+void dd_met_nc_pack(
+  const float *global,
+  float *packed,
+  const unsigned long long *geometry,
+  size_t nx);
 
 /**
  * @brief Read and redistribute one global horizontal NetCDF slice.
@@ -8931,8 +8937,12 @@ void dd_met_nc_pack(const float *global, float *packed,
  * invalidated by dd_met_nc_free().
  * @author OpenAI Codex
  */
-const float *dd_met_nc_read(int ncid, int varid, int ndims, int level,
-		    dd_t *dd);
+const float *dd_met_nc_read(
+  int ncid,
+  int varid,
+  int ndims,
+  int level,
+  dd_t * dd);
 
 /**
  * @brief Validate a NetCDF variable for global horizontal-slice reading.
@@ -8948,8 +8958,12 @@ const float *dd_met_nc_read(int ncid, int varid, int ndims, int level,
  * @param levels Expected level count for four-dimensional fields.
  * @author OpenAI Codex
  */
-void dd_met_nc_check_var(int ncid, int varid, int ndims, const dd_t *dd,
-			 int levels);
+void dd_met_nc_check_var(
+  int ncid,
+  int varid,
+  int ndims,
+  const dd_t * dd,
+  int levels);
 #endif
 
 /**

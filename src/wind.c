@@ -86,7 +86,8 @@ int main(
   if (!isfinite(pert_u) || !isfinite(pert_v) || !isfinite(pert_w)
       || !isfinite(pert_k_raw) || pert_k_raw < 1 || pert_k_raw > INT_MAX
       || pert_k_raw != floor(pert_k_raw))
-    ERRMSG("WIND_PERT amplitudes must be finite and WIND_PERT_K a positive integer!");
+    ERRMSG
+      ("WIND_PERT amplitudes must be finite and WIND_PERT_K a positive integer!");
   const int pert_k = (int) pert_k_raw;
   const double alpha =
     scan_ctl(argv[1], argc, argv, "WIND_ALPHA", -1, "0.0", NULL);
@@ -149,14 +150,14 @@ int main(
     for (int iy = 0; iy < ny; iy++) {
       double shape_u = 0, shape_v = 0, shape_w = 0;
       if (perturb) {
-        /* Taper the waves to zero at the poles. */
-        const double lon_phase = pert_k * DEG2RAD(met->lon[ix]);
-        const double lat_phase = pert_k * DEG2RAD(met->lat[iy]);
-        const double taper = SQR(cos(DEG2RAD(met->lat[iy])));
-        shape_u = taper * sin(lon_phase) * cos(lat_phase);
-        shape_v = taper * cos(lon_phase) * cos(lat_phase + M_PI / 4);
-        shape_w = taper * sin(lon_phase + M_PI / 4)
-          * sin(lat_phase + M_PI / 4);
+	/* Taper the waves to zero at the poles. */
+	const double lon_phase = pert_k * DEG2RAD(met->lon[ix]);
+	const double lat_phase = pert_k * DEG2RAD(met->lat[iy]);
+	const double taper = SQR(cos(DEG2RAD(met->lat[iy])));
+	shape_u = taper * sin(lon_phase) * cos(lat_phase);
+	shape_v = taper * cos(lon_phase) * cos(lat_phase + M_PI / 4);
+	shape_w = taper * sin(lon_phase + M_PI / 4)
+	  * sin(lat_phase + M_PI / 4);
       }
       const double usfc = u0
 	* (cos(DEG2RAD(met->lat[iy])) * cos(DEG2RAD(alpha))

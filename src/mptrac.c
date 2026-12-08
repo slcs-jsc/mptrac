@@ -59,7 +59,8 @@ void broadcast_large_data(
 
     /* Determine the start and end indices for the current chunk... */
     const size_t start = i * ((size_t) INT_MAX);
-    const size_t end = (start + ((size_t) INT_MAX) > N) ? N : start + ((size_t) INT_MAX);
+    const size_t end =
+      (start + ((size_t) INT_MAX) > N) ? N : start + ((size_t) INT_MAX);
     const size_t chunk_size = end - start;
 
     /* Broadcast the current chunk... */
@@ -1919,11 +1920,11 @@ void day2doy(
 #ifdef DD
 /* Per-rank communication statistics use the existing MPI send counts. */
 #if LOGLEV >= 2
-static int *dd_node; /*!< Mapping of MPI ranks to their node leader ranks. */
-static int dd_particle_bytes; /*!< Size of the MPI particle datatype [bytes]. */
-static unsigned long long dd_sent; /*!< Cumulative particles sent by this rank. */
-static unsigned long long dd_intra; /*!< Cumulative particles sent within the node. */
-static unsigned long long dd_inter; /*!< Cumulative particles sent to other nodes. */
+static int *dd_node;		/*!< Mapping of MPI ranks to their node leader ranks. */
+static int dd_particle_bytes;	/*!< Size of the MPI particle datatype [bytes]. */
+static unsigned long long dd_sent;	/*!< Cumulative particles sent by this rank. */
+static unsigned long long dd_intra;	/*!< Cumulative particles sent within the node. */
+static unsigned long long dd_inter;	/*!< Cumulative particles sent to other nodes. */
 #endif
 
 void dd_assign_subdomains(
@@ -2361,13 +2362,14 @@ void dd_init(
   /* Register the MPI_Particle data type... */
   const MPI_Datatype types[8] =
     { MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE,
-    MPI_FLOAT, MPI_UNSIGNED_CHAR };
+    MPI_FLOAT, MPI_UNSIGNED_CHAR
+  };
   const int blocklengths[8] = { 1, 1, 1, 1, 1, NQ, 3, 1 };
   const MPI_Aint displacements[8] =
     { offsetof(particle_t, time), offsetof(particle_t, p),
     offsetof(particle_t, lon), offsetof(particle_t, lat),
-      offsetof(particle_t, dt), offsetof(particle_t, q),
-      offsetof(particle_t, uvwp), offsetof(particle_t, iso_init)
+    offsetof(particle_t, dt), offsetof(particle_t, q),
+    offsetof(particle_t, uvwp), offsetof(particle_t, iso_init)
   };
   MPI_Datatype fields;
   MPI_Type_create_struct(8, blocklengths, displacements, types, &fields);
@@ -2397,9 +2399,9 @@ void dd_init(
     MPI_Comm_rank(shared, &local_rank);
     leader = local_rank == 0 ? rank : -1;
     MPI_Bcast(&leader, 1, MPI_INT, 0, shared);
-    ALLOC(dd_node, int, size);
-    MPI_Allgather(&leader, 1, MPI_INT, dd_node, 1, MPI_INT,
-		  MPI_COMM_WORLD);
+    ALLOC(dd_node, int,
+	  size);
+    MPI_Allgather(&leader, 1, MPI_INT, dd_node, 1, MPI_INT, MPI_COMM_WORLD);
     MPI_Type_size(dd->MPI_Particle, &dd_particle_bytes);
     dd_sent = dd_intra = dd_inter = 0;
     char hostname[MPI_MAX_PROCESSOR_NAME];
@@ -2518,24 +2520,24 @@ void sort_array(
 #endif
   {
 
-  /* perm maps each destination index to its original source index. Gather
-     every source value before any destination can overwrite it. */
+    /* perm maps each destination index to its original source index. Gather
+       every source value before any destination can overwrite it. */
 #ifdef _OPENACC
 #pragma acc parallel loop independent gang vector
 #else
 #pragma omp parallel for default(shared)
 #endif
-  for (int ip = 0; ip < np; ip++)
-    tmp[ip] = array[perm[ip]];
+    for (int ip = 0; ip < np; ip++)
+      tmp[ip] = array[perm[ip]];
 
-  /* The staging pass is complete, so writes to array are independent. */
+    /* The staging pass is complete, so writes to array are independent. */
 #ifdef _OPENACC
 #pragma acc parallel loop independent gang vector
 #else
 #pragma omp parallel for default(shared)
 #endif
-  for (int ip = 0; ip < np; ip++)
-    array[ip] = tmp[ip];
+    for (int ip = 0; ip < np; ip++)
+      array[ip] = tmp[ip];
   }
 }
 
@@ -2556,43 +2558,43 @@ void sort_uvwp(
 #endif
   {
 
-  /* The three float components share one double staging buffer. Finish
-     both passes for a component before reusing the buffer for the next. */
-  for (int j = 0; j < 3; j++) {
-    /* Gather first so in-place writes cannot race with source reads. */
+    /* The three float components share one double staging buffer. Finish
+       both passes for a component before reusing the buffer for the next. */
+    for (int j = 0; j < 3; j++) {
+      /* Gather first so in-place writes cannot race with source reads. */
+#ifdef _OPENACC
+#pragma acc parallel loop
+#else
+#pragma omp parallel for
+#endif
+      for (int ip = 0; ip < np; ip++)
+	tmp[ip] = cache->uvwp[perm[ip]][j];
+
+      /* Every float value is represented exactly while staged as double. */
+#ifdef _OPENACC
+#pragma acc parallel loop
+#else
+#pragma omp parallel for
+#endif
+      for (int ip = 0; ip < np; ip++)
+	cache->uvwp[ip][j] = (float) tmp[ip];
+    }
+
+    /* Reorder the particle-specific isosurface initialization state. */
 #ifdef _OPENACC
 #pragma acc parallel loop
 #else
 #pragma omp parallel for
 #endif
     for (int ip = 0; ip < np; ip++)
-      tmp[ip] = cache->uvwp[perm[ip]][j];
-
-    /* Every float value is represented exactly while staged as double. */
+      tmp[ip] = cache->iso_init[perm[ip]];
 #ifdef _OPENACC
 #pragma acc parallel loop
 #else
 #pragma omp parallel for
 #endif
     for (int ip = 0; ip < np; ip++)
-      cache->uvwp[ip][j] = (float) tmp[ip];
-  }
-
-  /* Reorder the particle-specific isosurface initialization state. */
-#ifdef _OPENACC
-#pragma acc parallel loop
-#else
-#pragma omp parallel for
-#endif
-  for (int ip = 0; ip < np; ip++)
-    tmp[ip] = cache->iso_init[perm[ip]];
-#ifdef _OPENACC
-#pragma acc parallel loop
-#else
-#pragma omp parallel for
-#endif
-  for (int ip = 0; ip < np; ip++)
-    cache->iso_init[ip] = (uint8_t) tmp[ip];
+      cache->iso_init[ip] = (uint8_t) tmp[ip];
   }
 }
 
@@ -4739,248 +4741,252 @@ void module_diff_pbl(
     module_rng(ctl, cache->rs, 3 * (size_t) atm->np, 1);
 
     /* Re-evaluate local PBL statistics at the updated particle position. */
-    PARTICLE_LOOP(0, atm->np, 1,
-		  "acc data present(ctl,cache,met0,met1,atm)") {
+    PARTICLE_LOOP(0, atm->np, 1, "acc data present(ctl,cache,met0,met1,atm)") {
 
-    double pbl, ps, dsigw_dz = 0.0, sig_u = 0.0, sig_v = 0.0, sig_w = 0.0;
-    double tau_u = 0.0, tau_v = 0.0, tau_w = 0.0;
+      double pbl, ps, dsigw_dz = 0.0, sig_u = 0.0, sig_v = 0.0, sig_w = 0.0;
+      double tau_u = 0.0, tau_v = 0.0, tau_w = 0.0;
 
-    /* Get PBL pressure... */
-    INTPOL_INIT;
-    INTPOL_2D(pbl, 1);
+      /* Get PBL pressure... */
+      INTPOL_INIT;
+      INTPOL_2D(pbl, 1);
 
-    /* Clear Hanna velocities outside the PBL before a later re-entry. */
-    if (atm->p[ip] < pbl) {
-      cache->uvwp[ip][0] = 0.0f;
-      cache->uvwp[ip][1] = 0.0f;
-      cache->uvwp[ip][2] = 0.0f;
-      continue;
-    }
+      /* Clear Hanna velocities outside the PBL before a later re-entry. */
+      if (atm->p[ip] < pbl) {
+	cache->uvwp[ip][0] = 0.0f;
+	cache->uvwp[ip][1] = 0.0f;
+	cache->uvwp[ip][2] = 0.0f;
+	continue;
+      }
 
-    /* Get surface pressure... */
-    INTPOL_2D(ps, 0);
+      /* Get surface pressure... */
+      INTPOL_2D(ps, 0);
 
-    /* Skip invalid or vanishing PBL layers. */
-    if (!(ps > 0.0 && pbl > 0.0 && ps > pbl))
-      continue;
+      /* Skip invalid or vanishing PBL layers. */
+      if (!(ps > 0.0 && pbl > 0.0 && ps > pbl))
+	continue;
 
-    /* Calculate heights [m] above ground.
-       Z() returns altitude in km, so multiply differences by 1e3. */
-    const double p = MIN(atm->p[ip], ps);
-    const double zs = Z(ps);
-    const double z_raw = 1e3 * (Z(p) - zs);
-    const double zi = 1e3 * (Z(pbl) - zs);
+      /* Calculate heights [m] above ground.
+         Z() returns altitude in km, so multiply differences by 1e3. */
+      const double p = MIN(atm->p[ip], ps);
+      const double zs = Z(ps);
+      const double z_raw = 1e3 * (Z(p) - zs);
+      const double zi = 1e3 * (Z(pbl) - zs);
 
-    /* Require a physically meaningful PBL depth. */
-    if (!(zi > 1.0))
-      continue;
+      /* Require a physically meaningful PBL depth. */
+      if (!(zi > 1.0))
+	continue;
 
-    /* Clamp height to the PBL interval for closure evaluation. */
-    const double z = CLAMP(z_raw, 0.0, zi);
-    const double zeta = CLAMP(z / zi, 1e-6, 1.0 - 1e-6);
-    const double z_m = MAX(z, 1.0);
+      /* Clamp height to the PBL interval for closure evaluation. */
+      const double z = CLAMP(z_raw, 0.0, zi);
+      const double zeta = CLAMP(z / zi, 1e-6, 1.0 - 1e-6);
+      const double z_m = MAX(z, 1.0);
 
-    /* Temporarily use clamped pressure for thermodynamic interpolation.
-       This avoids inconsistent interpolation if a particle has slipped
-       below the surface pressure. */
-    const double p_save = atm->p[ip];
-    atm->p[ip] = p;
+      /* Temporarily use clamped pressure for thermodynamic interpolation.
+         This avoids inconsistent interpolation if a particle has slipped
+         below the surface pressure. */
+      const double p_save = atm->p[ip];
+      atm->p[ip] = p;
 
-    /* Calculate friction velocity... */
-    double ess, nss, h2o, t;
-    INTPOL_2D(ess, 0);
-    INTPOL_2D(nss, 0);
-    INTPOL_3D(t, 1);
-    INTPOL_3D(h2o, 0);
-    double u, v;
-    INTPOL_3D(u, 0);
-    INTPOL_3D(v, 0);
+      /* Calculate friction velocity... */
+      double ess, nss, h2o, t;
+      INTPOL_2D(ess, 0);
+      INTPOL_2D(nss, 0);
+      INTPOL_3D(t, 1);
+      INTPOL_3D(h2o, 0);
+      double u, v;
+      INTPOL_3D(u, 0);
+      INTPOL_3D(v, 0);
 
-    /* Restore particle pressure before any continue/update path. */
-    atm->p[ip] = p_save;
+      /* Restore particle pressure before any continue/update path. */
+      atm->p[ip] = p_save;
 
-    const double tv = TVIRT(t, h2o);
-    const double thetav = THETAVIRT(p, t, h2o);
-    const double rho = RHO(p, tv);
-    const double tau = sqrt(SQR(ess) + SQR(nss));
+      const double tv = TVIRT(t, h2o);
+      const double thetav = THETAVIRT(p, t, h2o);
+      const double rho = RHO(p, tv);
+      const double tau = sqrt(SQR(ess) + SQR(nss));
 
-    if (!(rho > 0.0))
-      continue;
+      if (!(rho > 0.0))
+	continue;
 
-    const double ustar = sqrt(MAX(tau / rho, 0.0));
-    const double ust = MAX(1e-4, ustar);
+      const double ustar = sqrt(MAX(tau / rho, 0.0));
+      const double ust = MAX(1e-4, ustar);
 
-    /* Get surface sensible heat flux.
-       Sign convention assumed here: unstable surface heating gives shf < 0,
-       as in the existing implementation. */
-    double shf;
-    INTPOL_2D(shf, 1);
+      /* Get surface sensible heat flux.
+         Sign convention assumed here: unstable surface heating gives shf < 0,
+         as in the existing implementation. */
+      double shf;
+      INTPOL_2D(shf, 1);
 
-    /* Estimate Monin-Obukhov length [m] to distinguish
-       neutral, stable, and unstable cases. */
-    double ol = 1e12;
-    if (fabs(shf) > 1e-6)
-      ol = thetav * rho * CPD * SQR(ust) * ust / (KARMAN * G0 * shf);
+      /* Estimate Monin-Obukhov length [m] to distinguish
+         neutral, stable, and unstable cases. */
+      double ol = 1e12;
+      if (fabs(shf) > 1e-6)
+	ol = thetav * rho * CPD * SQR(ust) * ust / (KARMAN * G0 * shf);
 
-    /* Neutral conditions... */
-    if (zi / fabs(ol) < 1.0) {
+      /* Neutral conditions... */
+      if (zi / fabs(ol) < 1.0) {
 
-      /* corr has units of seconds, hence the exponential coefficients
-         have units of s^-1. The derivative d(sig_w)/dz therefore needs
-         the extra factor 1/ust. */
-      const double corr = z_m / ust;
-      const double sigw0 = 1.3 * ust * exp(-2e-4 * corr);
+	/* corr has units of seconds, hence the exponential coefficients
+	   have units of s^-1. The derivative d(sig_w)/dz therefore needs
+	   the extra factor 1/ust. */
+	const double corr = z_m / ust;
+	const double sigw0 = 1.3 * ust * exp(-2e-4 * corr);
 
-      sig_u = MAX(2.0 * ust * exp(-3e-4 * corr), 1e-5);
-      sig_v = MAX(sigw0, 1e-5);
-      sig_w = MAX(sigw0, 1e-5);
-      dsigw_dz = -2e-4 * sigw0 / ust;
+	sig_u = MAX(2.0 * ust * exp(-3e-4 * corr), 1e-5);
+	sig_v = MAX(sigw0, 1e-5);
+	sig_w = MAX(sigw0, 1e-5);
+	dsigw_dz = -2e-4 * sigw0 / ust;
 
-      tau_u = 0.5 * z_m / sig_w / (1.0 + 1.5e-3 * corr);
-      tau_v = tau_u;
-      tau_w = tau_u;
-    }
+	tau_u = 0.5 * z_m / sig_w / (1.0 + 1.5e-3 * corr);
+	tau_v = tau_u;
+	tau_w = tau_u;
+      }
 
-    /* Unstable conditions... */
-    else if (ol < 0.0) {
+      /* Unstable conditions... */
+      else if (ol < 0.0) {
 
-      /* Convective velocity scale [m/s]. */
-      const double wstar_arg = -G0 / thetav * shf / (rho * CPD) * zi;
-      const double wstar = pow(MAX(wstar_arg, 0.0), 1.0 / 3.0);
-      double dsigw2_dz = 0.0;
+	/* Convective velocity scale [m/s]. */
+	const double wstar_arg = -G0 / thetav * shf / (rho * CPD) * zi;
+	const double wstar = pow(MAX(wstar_arg, 0.0), 1.0 / 3.0);
+	double dsigw2_dz = 0.0;
 
-      /* Hanna1/FLEXPART turbulent velocity standard deviations [m/s]. */
-      sig_u = MAX(ust * pow(MAX(12.0 - 0.5 * zi / ol, 0.0), 1.0 / 3.0), 1e-6);
-      sig_v = sig_u;
+	/* Hanna1/FLEXPART turbulent velocity standard deviations [m/s]. */
+	sig_u =
+	  MAX(ust * pow(MAX(12.0 - 0.5 * zi / ol, 0.0), 1.0 / 3.0), 1e-6);
+	sig_v = sig_u;
 
-      /* Use the piecewise vertical-variance profile and its gradient... */
-      if (zeta < 0.03) {
-	const double arg = MAX(3.0 * zeta - ol / zi, 1e-12);
-	sig_w = 0.96 * wstar * pow(arg, 1.0 / 3.0);
-	dsigw2_dz = 1.8432 * SQR(wstar) / zi * pow(arg, -1.0 / 3.0);
-      } else if (zeta < 0.4) {
-	const double arg = MAX(3.0 * zeta - ol / zi, 1e-12);
-	const double s1 = 0.96 * pow(arg, 1.0 / 3.0);
-	const double s2 = 0.763 * pow(zeta, 0.175);
-	if (s1 < s2) {
-	  sig_w = wstar * s1;
+	/* Use the piecewise vertical-variance profile and its gradient... */
+	if (zeta < 0.03) {
+	  const double arg = MAX(3.0 * zeta - ol / zi, 1e-12);
+	  sig_w = 0.96 * wstar * pow(arg, 1.0 / 3.0);
 	  dsigw2_dz = 1.8432 * SQR(wstar) / zi * pow(arg, -1.0 / 3.0);
+	} else if (zeta < 0.4) {
+	  const double arg = MAX(3.0 * zeta - ol / zi, 1e-12);
+	  const double s1 = 0.96 * pow(arg, 1.0 / 3.0);
+	  const double s2 = 0.763 * pow(zeta, 0.175);
+	  if (s1 < s2) {
+	    sig_w = wstar * s1;
+	    dsigw2_dz = 1.8432 * SQR(wstar) / zi * pow(arg, -1.0 / 3.0);
+	  } else {
+	    sig_w = wstar * s2;
+	    dsigw2_dz = 0.203759 * SQR(wstar) / zi * pow(zeta, -0.65);
+	  }
+	} else if (zeta < 0.96) {
+	  sig_w = 0.722 * wstar * pow(1.0 - zeta, 0.207);
+	  dsigw2_dz = -0.215812 * SQR(wstar) / zi * pow(1.0 - zeta, -0.586);
 	} else {
-	  sig_w = wstar * s2;
-	  dsigw2_dz = 0.203759 * SQR(wstar) / zi * pow(zeta, -0.65);
+	  sig_w = 0.37 * wstar;
+	  dsigw2_dz = 0.0;
 	}
-      } else if (zeta < 0.96) {
-	sig_w = 0.722 * wstar * pow(1.0 - zeta, 0.207);
-	dsigw2_dz = -0.215812 * SQR(wstar) / zi * pow(1.0 - zeta, -0.586);
-      } else {
-	sig_w = 0.37 * wstar;
-	dsigw2_dz = 0.0;
+
+	sig_w = MAX(sig_w, 1e-6);
+	dsigw_dz = sig_w > 1e-12 ? 0.5 * dsigw2_dz / sig_w : 0.0;
+
+	/* Hanna/FLEXPART Lagrangian timescales [s]. */
+	tau_u = 0.15 * zi / MAX(sig_u, 1e-12);
+	tau_v = tau_u;
+
+	if (z_m < fabs(ol)) {
+	  const double denom = 0.55 - 0.38 * fabs(z_m / ol);
+	  tau_w = 0.1 * z_m / (sig_w * MAX(denom, 0.05));
+	} else if (zeta < 0.1)
+	  tau_w = 0.59 * z_m / sig_w;
+	else
+	  tau_w = 0.15 * zi / sig_w * (1.0 - exp(-5.0 * zeta));
       }
 
-      sig_w = MAX(sig_w, 1e-6);
-      dsigw_dz = sig_w > 1e-12 ? 0.5 * dsigw2_dz / sig_w : 0.0;
+      /* Stable conditions... */
+      else {
 
-      /* Hanna/FLEXPART Lagrangian timescales [s]. */
-      tau_u = 0.15 * zi / MAX(sig_u, 1e-12);
-      tau_v = tau_u;
+	sig_u = MAX(2.0 * ust * (1.0 - zeta), 1e-6);
+	sig_v = MAX(1.3 * ust * (1.0 - zeta), 1e-6);
+	sig_w = MAX(1.3 * ust * (1.0 - zeta), 1e-6);
+	dsigw_dz = -1.3 * ust / zi;
 
-      if (z_m < fabs(ol)) {
-	const double denom = 0.55 - 0.38 * fabs(z_m / ol);
-	tau_w = 0.1 * z_m / (sig_w * MAX(denom, 0.05));
-      } else if (zeta < 0.1)
-	tau_w = 0.59 * z_m / sig_w;
-      else
-	tau_w = 0.15 * zi / sig_w * (1.0 - exp(-5.0 * zeta));
-    }
-
-    /* Stable conditions... */
-    else {
-
-      sig_u = MAX(2.0 * ust * (1.0 - zeta), 1e-6);
-      sig_v = MAX(1.3 * ust * (1.0 - zeta), 1e-6);
-      sig_w = MAX(1.3 * ust * (1.0 - zeta), 1e-6);
-      dsigw_dz = -1.3 * ust / zi;
-
-      tau_u = 0.15 * zi / sig_u * sqrt(zeta);
-      tau_v = 0.467 * tau_u;
-      tau_w = 0.1 * zi / sig_w * pow(zeta, 0.8);
-    }
-
-    /* Apply FLEXPART-consistent lower bounds for timescales. */
-    tau_u = MAX(tau_u, 10.0);
-    tau_v = MAX(tau_v, 10.0);
-    tau_w = MAX(tau_w, 30.0);
-
-    /* Skip pathological states. */
-    if (!(sig_u > 0.0 && sig_v > 0.0
-	  && sig_w > 0.0 && tau_u > 0.0 && tau_v > 0.0 && tau_w > 0.0))
-      continue;
-
-    /* Update along-wind and cross-wind perturbations [m/s], retaining
-       the cached velocity in geographic east/north coordinates. */
-    const double dt = cache->dt[ip] / nsub;
-    const double dt_abs = fabs(dt);
-
-    const double wind = hypot(u, v);
-    const double cos_dir = isfinite(wind) && wind > 1e-6 ? u / wind : 1.0;
-    const double sin_dir = isfinite(wind) && wind > 1e-6 ? v / wind : 0.0;
-    const double along =
-      cos_dir * cache->uvwp[ip][0] + sin_dir * cache->uvwp[ip][1];
-    const double cross =
-      -sin_dir * cache->uvwp[ip][0] + cos_dir * cache->uvwp[ip][1];
-
-    const double ru = exp(-dt_abs / tau_u);
-    const double ru2 = sqrt(MAX(0.0, 1.0 - SQR(ru)));
-    const double rv = exp(-dt_abs / tau_v);
-    const double rv2 = sqrt(MAX(0.0, 1.0 - SQR(rv)));
-
-    const double along_new = along * ru + sig_u * ru2 * cache->rs[3 * ip];
-    const double cross_new = cross * rv + sig_v * rv2 * cache->rs[3 * ip + 1];
-    cache->uvwp[ip][0] = (float) (cos_dir * along_new - sin_dir * cross_new);
-    cache->uvwp[ip][1] = (float) (sin_dir * along_new + cos_dir * cross_new);
-
-    /* Update vertical perturbation [m/s].
-       The drift term is d(sig_w^2)/dz + sig_w^2/rho * d(rho)/dz.
-       With exponential scale height H0 [km], dln(rho)/dz ~= -1/(1000 H0). */
-    const double rw = exp(-dt_abs / tau_w);
-    const double rw2 = sqrt(MAX(0.0, 1.0 - SQR(rw)));
-    const double rhoaux = -1.0 / (1e3 * H0);
-
-    cache->uvwp[ip][2]
-      = (float) (cache->uvwp[ip][2] * rw + sig_w * rw2 * cache->rs[3 * ip + 2]
-		 + tau_w * (1.0 - rw)
-		 * (2.0 * sig_w * dsigw_dz + rhoaux * SQR(sig_w)));
-
-    /* Calculate new horizontal air parcel position. */
-    atm->lon[ip] += DX2COORD(met0, cache->uvwp[ip][0] * dt, atm->lat[ip]);
-    atm->lat[ip] += DY2COORD(met0, cache->uvwp[ip][1] * dt);
-
-    /* Calculate new height and reflect robustly at surface and PBL top.
-       Each boundary reflection reverses the vertical turbulent velocity.
-       This loop is intentionally simple and explicit: it remains correct
-       even if a large step crosses multiple boundaries. */
-    double znew = z + cache->uvwp[ip][2] * dt;
-
-    while (znew < 0.0 || znew > zi) {
-
-      if (znew < 0.0) {
-	znew = -znew;
-	cache->uvwp[ip][2] = -cache->uvwp[ip][2];
+	tau_u = 0.15 * zi / sig_u * sqrt(zeta);
+	tau_v = 0.467 * tau_u;
+	tau_w = 0.1 * zi / sig_w * pow(zeta, 0.8);
       }
 
-      if (znew > zi) {
-	znew = 2.0 * zi - znew;
-	cache->uvwp[ip][2] = -cache->uvwp[ip][2];
+      /* Apply FLEXPART-consistent lower bounds for timescales. */
+      tau_u = MAX(tau_u, 10.0);
+      tau_v = MAX(tau_v, 10.0);
+      tau_w = MAX(tau_w, 30.0);
+
+      /* Skip pathological states. */
+      if (!(sig_u > 0.0 && sig_v > 0.0
+	    && sig_w > 0.0 && tau_u > 0.0 && tau_v > 0.0 && tau_w > 0.0))
+	continue;
+
+      /* Update along-wind and cross-wind perturbations [m/s], retaining
+         the cached velocity in geographic east/north coordinates. */
+      const double dt = cache->dt[ip] / nsub;
+      const double dt_abs = fabs(dt);
+
+      const double wind = hypot(u, v);
+      const double cos_dir = isfinite(wind) && wind > 1e-6 ? u / wind : 1.0;
+      const double sin_dir = isfinite(wind) && wind > 1e-6 ? v / wind : 0.0;
+      const double along =
+	cos_dir * cache->uvwp[ip][0] + sin_dir * cache->uvwp[ip][1];
+      const double cross =
+	-sin_dir * cache->uvwp[ip][0] + cos_dir * cache->uvwp[ip][1];
+
+      const double ru = exp(-dt_abs / tau_u);
+      const double ru2 = sqrt(MAX(0.0, 1.0 - SQR(ru)));
+      const double rv = exp(-dt_abs / tau_v);
+      const double rv2 = sqrt(MAX(0.0, 1.0 - SQR(rv)));
+
+      const double along_new = along * ru + sig_u * ru2 * cache->rs[3 * ip];
+      const double cross_new =
+	cross * rv + sig_v * rv2 * cache->rs[3 * ip + 1];
+      cache->uvwp[ip][0] =
+	(float) (cos_dir * along_new - sin_dir * cross_new);
+      cache->uvwp[ip][1] =
+	(float) (sin_dir * along_new + cos_dir * cross_new);
+
+      /* Update vertical perturbation [m/s].
+         The drift term is d(sig_w^2)/dz + sig_w^2/rho * d(rho)/dz.
+         With exponential scale height H0 [km], dln(rho)/dz ~= -1/(1000 H0). */
+      const double rw = exp(-dt_abs / tau_w);
+      const double rw2 = sqrt(MAX(0.0, 1.0 - SQR(rw)));
+      const double rhoaux = -1.0 / (1e3 * H0);
+
+      cache->uvwp[ip][2]
+	= (float) (cache->uvwp[ip][2] * rw +
+		   sig_w * rw2 * cache->rs[3 * ip + 2]
+		   + tau_w * (1.0 - rw)
+		   * (2.0 * sig_w * dsigw_dz + rhoaux * SQR(sig_w)));
+
+      /* Calculate new horizontal air parcel position. */
+      atm->lon[ip] += DX2COORD(met0, cache->uvwp[ip][0] * dt, atm->lat[ip]);
+      atm->lat[ip] += DY2COORD(met0, cache->uvwp[ip][1] * dt);
+
+      /* Calculate new height and reflect robustly at surface and PBL top.
+         Each boundary reflection reverses the vertical turbulent velocity.
+         This loop is intentionally simple and explicit: it remains correct
+         even if a large step crosses multiple boundaries. */
+      double znew = z + cache->uvwp[ip][2] * dt;
+
+      while (znew < 0.0 || znew > zi) {
+
+	if (znew < 0.0) {
+	  znew = -znew;
+	  cache->uvwp[ip][2] = -cache->uvwp[ip][2];
+	}
+
+	if (znew > zi) {
+	  znew = 2.0 * zi - znew;
+	  cache->uvwp[ip][2] = -cache->uvwp[ip][2];
+	}
       }
-    }
 
-    /* Set pressure from reflected geometric height.
-       This is more consistent than a linearized DZ2DP update for
-       potentially large turbulent steps. */
-    atm->p[ip] = P(zs + znew / 1000.0);
+      /* Set pressure from reflected geometric height.
+         This is more consistent than a linearized DZ2DP update for
+         potentially large turbulent steps. */
+      atm->p[ip] = P(zs + znew / 1000.0);
 
-    /* Enforce exact pressure limits of the local PBL column. */
-    atm->p[ip] = CLAMP(atm->p[ip], pbl, ps);
+      /* Enforce exact pressure limits of the local PBL column. */
+      atm->p[ip] = CLAMP(atm->p[ip], pbl, ps);
     }
   }
 }
@@ -5301,8 +5307,7 @@ void module_h2o2_chem(
       clim_zm(&clim->h2o2, atm->time[ip], atm->lat[ip], atm->p[ip]);
     if (!isfinite(h2o2_vmr) || h2o2_vmr < 0)
       continue;
-    const double h2o2 = H_h2o2 * h2o2_vmr
-      * M * cor * 1000. / AVO;	/* unit: mol/L */
+    const double h2o2 = H_h2o2 * h2o2_vmr * M * cor * 1000. / AVO;	/* unit: mol/L */
 
     /* Volume water content in cloud [m^3 m^(-3)]... */
     const double rho_air = atm->p[ip] / (RI * t) * MA / 10.;
@@ -5395,7 +5400,8 @@ void module_isosurf_init(
       cache->iso_init[ip] = (!initial && cache->dt[ip] == 0) ? 2 : 1;
     }
     if (outside)
-      ERRMSG("Particle release time is outside the loaded meteorological interval for ISOSURF!");
+      ERRMSG
+	("Particle release time is outside the loaded meteorological interval for ISOSURF!");
   }
 
   /* Read balloon pressure data... */
@@ -5419,7 +5425,8 @@ void module_isosurf_init(
       if (cache->iso_n >= NP)
 	ERRMSG("Too many balloon pressure data points!");
       if (!isfinite(ts) || !isfinite(ps) || ps <= 0)
-	ERRMSG("Balloon times must be finite and pressures must be finite and positive!");
+	ERRMSG
+	  ("Balloon times must be finite and pressures must be finite and positive!");
       if (cache->iso_n > 0 && ts <= cache->iso_ts[cache->iso_n - 1])
 	ERRMSG("Balloon times must be strictly increasing!");
       cache->iso_ts[cache->iso_n] = ts;
@@ -5541,7 +5548,8 @@ void module_kpp_chem(
     ipar[1] = 1;		/* 0: NVAR-dimentional vector of tolerances; 1:scalar tolerances */
     ipar[3] = 4;		/* choice of the method:Rodas3 */
     const int status = Rosenbrock(var, fix, rconst, 0, ctl->dt_kpp,
-				   atol, rtol, &FunTemplate, &JacTemplate, rpar, ipar);
+				  atol, rtol, &FunTemplate, &JacTemplate,
+				  rpar, ipar);
     int valid = status == 1;
     for (int i = 0; i < nvar && valid; i++)
       valid = isfinite(var[i]);
@@ -6426,8 +6434,7 @@ void module_rng(
 	  ERRMSG("Too many random numbers requested!");
 	const size_t n_generate = (n < 4 ? 4 : n + (n & 1));
 	if (curandGenerateNormalDouble
-	    (rng_curand, rs, n_generate, 0.0,
-	     1.0) != CURAND_STATUS_SUCCESS)
+	    (rng_curand, rs, n_generate, 0.0, 1.0) != CURAND_STATUS_SUCCESS)
 	  ERRMSG("Cannot create random numbers!");
       }
     }
@@ -6448,8 +6455,8 @@ void module_sedi(
 
   /* Set timer... */
   SELECT_TIMER("MODULE_SEDI", "PHYSICS");
-    /* Loop over particles... */
-    PARTICLE_LOOP(0, atm->np, 1, "acc data present(ctl,cache,met0,met1,atm)") {
+  /* Loop over particles... */
+  PARTICLE_LOOP(0, atm->np, 1, "acc data present(ctl,cache,met0,met1,atm)") {
 
     /* Get temperature... */
     double t;
@@ -6972,8 +6979,7 @@ void mptrac_free(
 	"intra_bytes=%llu inter_bytes=%llu particle_bytes=%d",
 	rank, dd_sent, dd_intra, dd_inter,
 	dd_intra * (unsigned long long) dd_particle_bytes,
-	dd_inter * (unsigned long long) dd_particle_bytes,
-	dd_particle_bytes);
+	dd_inter * (unsigned long long) dd_particle_bytes, dd_particle_bytes);
     free(dd_node);
     dd_node = NULL;
   }
@@ -7179,7 +7185,8 @@ void mptrac_init(
   if (ctl->advect_vert_coord == 1)
     for (int ip = 1; ip < atm->np; ip++)
       if (atm->time[ip] != atm->time[0])
-	ERRMSG("Zeta advection requires identical particle initialization times!");
+	ERRMSG
+	  ("Zeta advection requires identical particle initialization times!");
 
   /* Initialize timesteps... */
   module_timesteps_init(ctl, atm);
@@ -7309,9 +7316,9 @@ void mptrac_read_clim(
   if (ctl->clim_h2o2_filename[0] != '-')
     read_clim_zm(ctl->clim_h2o2_filename, "H2O2", &clim->h2o2);
   if (ctl->h2o2_chem_reaction > 0
-      && (clim->h2o2.ntime < 2 || clim->h2o2.nlat < 2
-	  || clim->h2o2.np < 2))
-    ERRMSG("H2O2_CHEM_REACTION requires a valid CLIM_H2O2_FILENAME climatology!");
+      && (clim->h2o2.ntime < 2 || clim->h2o2.nlat < 2 || clim->h2o2.np < 2))
+    ERRMSG
+      ("H2O2_CHEM_REACTION requires a valid CLIM_H2O2_FILENAME climatology!");
 
   /* Read HO2 climatology... */
   if (ctl->clim_ho2_filename[0] != '-')
@@ -7321,7 +7328,7 @@ void mptrac_read_clim(
   if (ctl->clim_o1d_filename[0] != '-')
     read_clim_zm(ctl->clim_o1d_filename, "O1D", &clim->o1d);
   if (ctl->tracer_chem && (ctl->qnt_Cccl4 >= 0 || ctl->qnt_Cccl3f >= 0
-		   || ctl->qnt_Cccl2f2 >= 0 || ctl->qnt_Cn2o >= 0)) {
+			   || ctl->qnt_Cccl2f2 >= 0 || ctl->qnt_Cn2o >= 0)) {
     if (clim->photo.np < 2 || clim->photo.nsza < 2 || clim->photo.no3c < 2)
       ERRMSG("TRACER_CHEM requires a valid CLIM_PHOTO climatology!");
     if (clim->o1d.ntime < 2 || clim->o1d.nlat < 2 || clim->o1d.np < 2)
@@ -7560,8 +7567,7 @@ void mptrac_read_ctl(
       SET_QNT(qnt_iso_var, "iso_var", "isosurface reference value", "varies")
       SET_QNT(qnt_zeta, "zeta", "zeta coordinate", "K")
       SET_QNT(qnt_zeta_d, "zeta_d", "diagnosed zeta coordinate", "K")
-      SET_QNT(qnt_zeta_dot, "zeta_dot", "velocity of zeta coordinate",
-	      "K/s")
+      SET_QNT(qnt_zeta_dot, "zeta_dot", "velocity of zeta coordinate", "K/s")
       SET_QNT(qnt_eta, "eta", "eta coordinate", "1")
       SET_QNT(qnt_eta_d, "eta_d", "diagnosed eta coordinate", "1")
       SET_QNT(qnt_eta_dot, "eta_dot", "velocity of eta coordinate", "1/s")
@@ -7843,34 +7849,36 @@ void mptrac_read_ctl(
     scan_ctl(filename, argc, argv, "MET_DT_OUT", -1, "0.1", NULL);
   const int meteo_sampled =
     (ctl->qnt_ps >= 0 || ctl->qnt_ts >= 0 || ctl->qnt_zs >= 0
-	  || ctl->qnt_us >= 0 || ctl->qnt_vs >= 0 || ctl->qnt_ess >= 0
-	  || ctl->qnt_nss >= 0 || ctl->qnt_shf >= 0 || ctl->qnt_lsm >= 0
-	  || ctl->qnt_sst >= 0 || ctl->qnt_pbl >= 0 || ctl->qnt_pt >= 0
-	  || ctl->qnt_tt >= 0 || ctl->qnt_zt >= 0 || ctl->qnt_h2ot >= 0
-	  || ctl->qnt_zg >= 0 || ctl->qnt_p >= 0 || ctl->qnt_t >= 0
-	  || ctl->qnt_rho >= 0 || ctl->qnt_u >= 0 || ctl->qnt_v >= 0
-	  || ctl->qnt_w >= 0 || ctl->qnt_h2o >= 0 || ctl->qnt_o3 >= 0
-	  || ctl->qnt_lwc >= 0 || ctl->qnt_rwc >= 0 || ctl->qnt_iwc >= 0
-	  || ctl->qnt_swc >= 0 || ctl->qnt_cc >= 0 || ctl->qnt_pct >= 0
-	  || ctl->qnt_pcb >= 0 || ctl->qnt_cl >= 0 || ctl->qnt_plcl >= 0
-	  || ctl->qnt_plfc >= 0 || ctl->qnt_pel >= 0 || ctl->qnt_cape >= 0
-	  || ctl->qnt_cin >= 0 || ctl->qnt_o3c >= 0 || ctl->qnt_hno3 >= 0
-	  || ctl->qnt_oh >= 0 || ctl->qnt_h2o2 >= 0 || ctl->qnt_ho2 >= 0
-	  || ctl->qnt_o1d >= 0 || ctl->qnt_vh >= 0 || ctl->qnt_vz >= 0
-	  || ctl->qnt_psat >= 0 || ctl->qnt_psice >= 0 || ctl->qnt_pw >= 0
-	  || ctl->qnt_sh >= 0 || ctl->qnt_rh >= 0 || ctl->qnt_rhice >= 0
-	  || ctl->qnt_theta >= 0 || ctl->qnt_zeta >= 0
-	  || ctl->qnt_zeta_d >= 0 || ctl->qnt_eta >= 0
-	  || ctl->qnt_eta_d >= 0 || ctl->qnt_zeta_dot >= 0
-	  || ctl->qnt_eta_dot >= 0 || ctl->qnt_tvirt >= 0
-	  || ctl->qnt_lapse >= 0 || ctl->qnt_pv >= 0
-	  || ctl->qnt_tdew >= 0 || ctl->qnt_tice >= 0
-	  || ctl->qnt_tnat >= 0 || ctl->qnt_tsts >= 0);
+     || ctl->qnt_us >= 0 || ctl->qnt_vs >= 0 || ctl->qnt_ess >= 0
+     || ctl->qnt_nss >= 0 || ctl->qnt_shf >= 0 || ctl->qnt_lsm >= 0
+     || ctl->qnt_sst >= 0 || ctl->qnt_pbl >= 0 || ctl->qnt_pt >= 0
+     || ctl->qnt_tt >= 0 || ctl->qnt_zt >= 0 || ctl->qnt_h2ot >= 0
+     || ctl->qnt_zg >= 0 || ctl->qnt_p >= 0 || ctl->qnt_t >= 0
+     || ctl->qnt_rho >= 0 || ctl->qnt_u >= 0 || ctl->qnt_v >= 0
+     || ctl->qnt_w >= 0 || ctl->qnt_h2o >= 0 || ctl->qnt_o3 >= 0
+     || ctl->qnt_lwc >= 0 || ctl->qnt_rwc >= 0 || ctl->qnt_iwc >= 0
+     || ctl->qnt_swc >= 0 || ctl->qnt_cc >= 0 || ctl->qnt_pct >= 0
+     || ctl->qnt_pcb >= 0 || ctl->qnt_cl >= 0 || ctl->qnt_plcl >= 0
+     || ctl->qnt_plfc >= 0 || ctl->qnt_pel >= 0 || ctl->qnt_cape >= 0
+     || ctl->qnt_cin >= 0 || ctl->qnt_o3c >= 0 || ctl->qnt_hno3 >= 0
+     || ctl->qnt_oh >= 0 || ctl->qnt_h2o2 >= 0 || ctl->qnt_ho2 >= 0
+     || ctl->qnt_o1d >= 0 || ctl->qnt_vh >= 0 || ctl->qnt_vz >= 0
+     || ctl->qnt_psat >= 0 || ctl->qnt_psice >= 0 || ctl->qnt_pw >= 0
+     || ctl->qnt_sh >= 0 || ctl->qnt_rh >= 0 || ctl->qnt_rhice >= 0
+     || ctl->qnt_theta >= 0 || ctl->qnt_zeta >= 0
+     || ctl->qnt_zeta_d >= 0 || ctl->qnt_eta >= 0
+     || ctl->qnt_eta_d >= 0 || ctl->qnt_zeta_dot >= 0
+     || ctl->qnt_eta_dot >= 0 || ctl->qnt_tvirt >= 0
+     || ctl->qnt_lapse >= 0 || ctl->qnt_pv >= 0
+     || ctl->qnt_tdew >= 0 || ctl->qnt_tice >= 0
+     || ctl->qnt_tnat >= 0 || ctl->qnt_tsts >= 0);
   if (meteo_sampled && !isfinite(ctl->met_dt_out))
-    ERRMSG("MET_DT_OUT must be finite when meteorological sampling is enabled!");
+    ERRMSG
+      ("MET_DT_OUT must be finite when meteorological sampling is enabled!");
   if (meteo_sampled && ctl->met_dt_out >= ctl->dt_mod
       && !DT_ALIGNED(ctl->met_dt_out, ctl->dt_mod))
-    WARN("MET_DT_OUT is not an integer multiple of DT_MOD; meteorological sampling may be skipped!");
+    WARN
+      ("MET_DT_OUT is not an integer multiple of DT_MOD; meteorological sampling may be skipped!");
   ctl->met_cache =
     (int) scan_ctl(filename, argc, argv, "MET_CACHE", -1, "0", NULL);
   ctl->met_mpi_share =
@@ -7913,7 +7921,8 @@ void mptrac_read_ctl(
   ctl->dt_pbl = scan_ctl(filename, argc, argv, "DT_PBL", -1, "2", NULL);
   if (ctl->diffusion && ctl->turb_pbl_scheme == 1
       && (!isfinite(ctl->dt_pbl) || ctl->dt_pbl <= 0.0))
-    ERRMSG("DT_PBL must be finite and positive when Hanna-PBL diffusion is active!");
+    ERRMSG
+      ("DT_PBL must be finite and positive when Hanna-PBL diffusion is active!");
   ctl->turb_dx_pbl =
     scan_ctl(filename, argc, argv, "TURB_DX_PBL", -1, "50", NULL);
   ctl->turb_dx_trop =
@@ -7961,7 +7970,8 @@ void mptrac_read_ctl(
   }
   if (ctl->conv_cape >= 0 && ctl->met_cape == 0
       && (ctl->met_type == 0 || ctl->met_type == 6))
-    ERRMSG("ECP with MET_CAPE=0 requires binary meteo data with EL pressure; netCDF and GRIB readers do not load EL!");
+    ERRMSG
+      ("ECP with MET_CAPE=0 requires binary meteo data with EL pressure; netCDF and GRIB readers do not load EL!");
 
   /* Boundary conditions... */
   ctl->bound_mass =
@@ -8211,10 +8221,11 @@ void mptrac_read_ctl(
     ERRMSG("WET_DEPO_BC_H[1] must be finite for Henry-law scavenging!");
   if (ctl->wet_depo_ic_a == 0. && ctl->wet_depo_ic_h[0] > 0.
       && !isfinite(ctl->wet_depo_so2_ph))
-    ERRMSG("WET_DEPO_SO2_PH must be finite for in-cloud Henry-law scavenging!");
+    ERRMSG
+      ("WET_DEPO_SO2_PH must be finite for in-cloud Henry-law scavenging!");
   if (ctl->wet_depo_so2_ph > 0. && ctl->wet_depo_ic_a == 0.
-      && ctl->wet_depo_ic_h[0] > 0.
-      && ctl->species[0] != '-' && strcasecmp(ctl->species, "SO2") != 0)
+      && ctl->wet_depo_ic_h[0] > 0. && ctl->species[0] != '-'
+      && strcasecmp(ctl->species, "SO2") != 0)
     ERRMSG
       ("WET_DEPO_SO2_PH requires SPECIES=SO2 for in-cloud Henry-law scavenging!");
 
@@ -8236,8 +8247,7 @@ void mptrac_read_ctl(
     if (ctl->dry_depo_mode == 1
 	&& (!isfinite(ctl->dry_depo_vdep) || ctl->dry_depo_vdep <= 0.))
       ERRMSG("DRY_DEPO_VDEP must be finite and positive in mode 1!");
-    if (ctl->dry_depo_mode == 2
-	&& (ctl->qnt_rp < 0 || ctl->qnt_rhop < 0))
+    if (ctl->dry_depo_mode == 2 && (ctl->qnt_rp < 0 || ctl->qnt_rhop < 0))
       ERRMSG("DRY_DEPO_MODE=2 requires quantities rp and rhop!");
   }
 
@@ -8306,7 +8316,8 @@ void mptrac_read_ctl(
       ERRMSG("MIXING_DT must be an integer multiple of DT_MOD!");
   }
   if (ctl->mixing_tau_trop > 0 && ctl->met_coord_type == 1)
-    ERRMSG("Interparcel mixing requires geographic coordinates (MET_COORD_TYPE=0)!");
+    ERRMSG
+      ("Interparcel mixing requires geographic coordinates (MET_COORD_TYPE=0)!");
 
   /* Chemistry grid... */
   ctl->chemgrid_z0 =
@@ -8341,7 +8352,8 @@ void mptrac_read_ctl(
   if (!((ctl->tdec_trop == 0. && ctl->tdec_strat == 0.)
 	|| (isfinite(ctl->tdec_trop) && ctl->tdec_trop > 0.
 	    && isfinite(ctl->tdec_strat) && ctl->tdec_strat > 0.)))
-    ERRMSG("TDEC_TROP and TDEC_STRAT must both be zero or finite and positive!");
+    ERRMSG
+      ("TDEC_TROP and TDEC_STRAT must both be zero or finite and positive!");
 
   /* PSC analysis... */
   ctl->psc_h2o = scan_ctl(filename, argc, argv, "PSC_H2O", -1, "4e-6", NULL);
@@ -8358,7 +8370,8 @@ void mptrac_read_ctl(
     ERRMSG("ATM_DT_OUT must be finite and positive when output is enabled!");
   if (ctl->atm_basename[0] != '-' && ctl->atm_dt_out > 0
       && !DT_ALIGNED(ctl->atm_dt_out, ctl->dt_mod))
-    WARN("ATM_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
+    WARN
+      ("ATM_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
   ctl->atm_filter =
     (int) scan_ctl(filename, argc, argv, "ATM_FILTER", -1, "0", NULL);
   ctl->atm_stride =
@@ -8384,10 +8397,12 @@ void mptrac_read_ctl(
     scan_ctl(filename, argc, argv, "BUDGET_DT_OUT", -1, "86400", NULL);
   if (ctl->budget_basename[0] != '-'
       && (!isfinite(ctl->budget_dt_out) || ctl->budget_dt_out <= 0))
-    ERRMSG("BUDGET_DT_OUT must be finite and positive when output is enabled!");
+    ERRMSG
+      ("BUDGET_DT_OUT must be finite and positive when output is enabled!");
   if (ctl->budget_basename[0] != '-' && ctl->budget_dt_out > 0
       && !DT_ALIGNED(ctl->budget_dt_out, ctl->dt_mod))
-    WARN("BUDGET_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
+    WARN
+      ("BUDGET_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
 
   /* Output of radioactive deposition data... */
   scan_ctl(filename, argc, argv, "DEPO_BASENAME", -1, "-",
@@ -8399,7 +8414,8 @@ void mptrac_read_ctl(
     ERRMSG("DEPO_DT_OUT must be finite and positive when output is enabled!");
   if (ctl->depo_basename[0] != '-' && ctl->depo_dt_out > 0
       && !DT_ALIGNED(ctl->depo_dt_out, ctl->dt_mod))
-    WARN("DEPO_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
+    WARN
+      ("DEPO_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
   ctl->depo_type =
     (int) scan_ctl(filename, argc, argv, "DEPO_TYPE", -1, "0", NULL);
 
@@ -8413,7 +8429,8 @@ void mptrac_read_ctl(
     ERRMSG("CSI_DT_OUT must be finite and positive when output is enabled!");
   if (ctl->csi_basename[0] != '-' && ctl->csi_dt_out > 0
       && !DT_ALIGNED(ctl->csi_dt_out, ctl->dt_mod))
-    WARN("CSI_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
+    WARN
+      ("CSI_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
   scan_ctl(filename, argc, argv, "CSI_OBSFILE", -1, "-", ctl->csi_obsfile);
   ctl->csi_obsmin =
     scan_ctl(filename, argc, argv, "CSI_OBSMIN", -1, "0", NULL);
@@ -8438,7 +8455,7 @@ void mptrac_read_ctl(
     ERRMSG("Invalid CSI grid!");
   if (ctl->csi_basename[0] != '-' && ctl->met_coord_type == 0
       && (!isfinite(ctl->csi_lon0) || !isfinite(ctl->csi_lon1)
-          || ctl->csi_lon0 < -180 || ctl->csi_lon1 > 180))
+	  || ctl->csi_lon0 < -180 || ctl->csi_lon1 > 180))
     ERRMSG("CSI_LON0/1 must be within [-180, 180] for geographic output!");
 
   /* Output of ensemble data... */
@@ -8455,7 +8472,8 @@ void mptrac_read_ctl(
     ERRMSG("ENS_DT_OUT must be finite and positive when output is enabled!");
   if (ctl->ens_basename[0] != '-' && ctl->ens_dt_out > 0
       && !DT_ALIGNED(ctl->ens_dt_out, ctl->dt_mod))
-    WARN("ENS_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
+    WARN
+      ("ENS_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
 
   /* Output of grid data... */
   scan_ctl(filename, argc, argv, "GRID_BASENAME", -1, "-",
@@ -8469,7 +8487,8 @@ void mptrac_read_ctl(
     ERRMSG("GRID_DT_OUT must be finite and positive when output is enabled!");
   if (ctl->grid_basename[0] != '-' && ctl->grid_dt_out > 0
       && !DT_ALIGNED(ctl->grid_dt_out, ctl->dt_mod))
-    WARN("GRID_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
+    WARN
+      ("GRID_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
   ctl->grid_sparse =
     (int) scan_ctl(filename, argc, argv, "GRID_SPARSE", -1, "0", NULL);
   ctl->grid_nc_level =
@@ -8507,7 +8526,7 @@ void mptrac_read_ctl(
   if ((ctl->grid_basename[0] != '-' || ctl->depo_basename[0] != '-')
       && ctl->met_coord_type == 0
       && (!isfinite(ctl->grid_lon0) || !isfinite(ctl->grid_lon1)
-          || ctl->grid_lon0 < -180 || ctl->grid_lon1 > 180))
+	  || ctl->grid_lon0 < -180 || ctl->grid_lon1 > 180))
     ERRMSG("GRID_LON0/1 must be within [-180, 180] for geographic output!");
   if (ctl->depo_basename[0] != '-'
       && (ctl->depo_type < 0 || ctl->depo_type > 1))
@@ -8540,7 +8559,7 @@ void mptrac_read_ctl(
     ERRMSG("Invalid profile grid!");
   if (ctl->prof_basename[0] != '-' && ctl->met_coord_type == 0
       && (!isfinite(ctl->prof_lon0) || !isfinite(ctl->prof_lon1)
-          || ctl->prof_lon0 < -180 || ctl->prof_lon1 > 180))
+	  || ctl->prof_lon0 < -180 || ctl->prof_lon1 > 180))
     ERRMSG("PROF_LON0/1 must be within [-180, 180] for geographic output!");
 
   /* Output of sample data... */
@@ -8574,7 +8593,8 @@ void mptrac_read_ctl(
     ERRMSG("VTK_DT_OUT must be finite and positive when output is enabled!");
   if (ctl->vtk_basename[0] != '-' && ctl->vtk_dt_out > 0
       && !DT_ALIGNED(ctl->vtk_dt_out, ctl->dt_mod))
-    WARN("VTK_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
+    WARN
+      ("VTK_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
   ctl->vtk_stride =
     (int) scan_ctl(filename, argc, argv, "VTK_STRIDE", -1, "1", NULL);
   ctl->vtk_scale =
@@ -8621,7 +8641,8 @@ void mptrac_read_ctl(
     ERRMSG("Set DD_EXCHANGE_MODE to 0 (sort/push) or 1 (no sort)!");
   if (ctl->met_nc_read_mode == 1 &&
       (!ctl->dd || ctl->met_type != 0 || ctl->met_convention != 0))
-    ERRMSG("MET_NC_READ_MODE=1 requires MPI DD, NetCDF, and MET_CONVENTION=0!");
+    ERRMSG
+      ("MET_NC_READ_MODE=1 requires MPI DD, NetCDF, and MET_CONVENTION=0!");
 #ifndef DD
   if (ctl->met_nc_read_mode == 1)
     ERRMSG("MET_NC_READ_MODE=1 requires a DD build!");
@@ -8668,7 +8689,8 @@ void mptrac_read_ctl(
 	  || (ctl->vtk_basename[0] != '-' && ctl->vtk_dt_out > 0)
 	  || ctl->sort_dt > 0
 	  || (ctl->dd && ctl->dd_exchange_mode == 0 && ctl->dd_sort_dt > 0)))
-    WARN("Fractional DT_MOD may cause periodic events to be missed due to floating-point rounding in exact fmod comparisons!");
+    WARN
+      ("Fractional DT_MOD may cause periodic events to be missed due to floating-point rounding in exact fmod comparisons!");
 }
 
 /*****************************************************************************/
@@ -9268,7 +9290,8 @@ void mptrac_write_output(
       else if (ctl->atm_type_out >= 2)
 	sprintf(ext, "nc");
       sprintf(filename, "%s/%s_%04d_%02d_%02d_%02d_%02d_%02d.%s",
-	      dirname, ctl->atm_basename, year, mon, day, hour, min, sec, ext);
+	      dirname, ctl->atm_basename, year, mon, day, hour, min, sec,
+	      ext);
       mptrac_write_atm(filename, ctl, atm, t);
     }
   }
@@ -10738,7 +10761,7 @@ void read_met_nc_grid(
        (ncid, dimids[ctl->met_convention == 0 ? 0 : 2], levname, &dimlen));
   } else
     ERRMSG("Cannot determine vertical dimension!");
-      met->np = (int) dimlen;
+  met->np = (int) dimlen;
 
   LOG(2, "Number of levels: %d", met->np);
   if (met->np < 2 || met->np > EP)
@@ -11228,7 +11251,9 @@ int read_met_nc_levels(
 /*****************************************************************************/
 
 #ifdef DD
-void dd_met_nc_init(dd_t *dd, const met_t *met) {
+void dd_met_nc_init(
+  dd_t *dd,
+  const met_t *met) {
 
   /* Gather each rank's inner window, periodic halo, and local offsets... */
   MPI_Comm_rank(MPI_COMM_WORLD, &dd->met_nc_rank);
@@ -11252,7 +11277,8 @@ void dd_met_nc_init(dd_t *dd, const met_t *met) {
   const size_t local_elements = (size_t) met->nx * (size_t) met->ny;
   if (local_elements > SIZE_MAX / sizeof(float))
     ERRMSG("Local 2-D meteorological field exceeds addressable memory!");
-  ALLOC(dd->met_nc_local, float, local_elements);
+  ALLOC(dd->met_nc_local, float,
+	local_elements);
 
   /* Validate all gathered windows and reuse one buffer for the largest... */
   size_t packed_elements = 0;
@@ -11267,16 +11293,19 @@ void dd_met_nc_init(dd_t *dd, const met_t *met) {
     if (g[6] > width || g[3] > width - g[6]
 	|| g[7] > width || g[5] > width - g[7]
 	|| count > SIZE_MAX / sizeof(float)
-	|| g[0] + g[2] > ny || g[1] + g[3] > nx
-	|| g[4] + g[5] > nx)
+	|| g[0] + g[2] > ny || g[1] + g[3] > nx || g[4] + g[5] > nx)
       ERRMSG("Invalid DD window for global 2-D redistribution!");
     if (count > packed_elements)
       packed_elements = count;
   }
-  ALLOC(dd->met_nc_packed, float, packed_elements);
+  ALLOC(dd->met_nc_packed, float,
+	packed_elements);
 }
 
-void dd_met_nc_free(dd_t *dd) {
+/*****************************************************************************/
+
+void dd_met_nc_free(
+  dd_t *dd) {
 
   /* Release the per-file host buffers, including any lazy global field... */
   free(dd->met_nc_geometry);
@@ -11291,6 +11320,8 @@ void dd_met_nc_free(dd_t *dd) {
   dd->met_nc_size = 0;
 }
 
+/*****************************************************************************/
+
 void dd_met_nc_pack(
   const float *global,
   float *packed,
@@ -11301,7 +11332,8 @@ void dd_met_nc_pack(
   const size_t width = (size_t) g[3] + (size_t) g[5];
   for (size_t y = 0; y < (size_t) g[2]; y++) {
     float *row = packed + y * width;
-    const float *source = global + ((size_t) g[0] + y) * nx;
+    const float *source = global +(
+  (size_t) g[0] + y) * nx;
     memcpy(row + (size_t) g[6], source + (size_t) g[1],
 	   (size_t) g[3] * sizeof(float));
     if (g[5])
@@ -11309,6 +11341,8 @@ void dd_met_nc_pack(
 	     (size_t) g[5] * sizeof(float));
   }
 }
+
+/*****************************************************************************/
 
 const float *dd_met_nc_read(
   const int ncid,
@@ -11321,22 +11355,23 @@ const float *dd_met_nc_read(
   const int reader = level % dd->met_nc_size;
   if (dd->met_nc_rank == reader) {
     SELECT_TIMER("MET_READ", "INPUT");
+
     /* Allocate once on first use and reuse the field for later reads... */
     if (dd->met_nc_global == NULL)
       ALLOC(dd->met_nc_global, float,
-	    (size_t) dd->nx_glob * (size_t) dd->ny_glob);
+	      (size_t) dd->nx_glob * (size_t) dd->ny_glob);
     if (ndims == 4) {
       const size_t start[4] = { 0, (size_t) level, 0, 0 };
       const size_t count[4] = { 1, 1, (size_t) dd->ny_glob,
-	(size_t) dd->nx_glob };
-      NC(nc_get_vara_float(ncid, varid, start, count,
-			   dd->met_nc_global));
+	(size_t) dd->nx_glob
+      };
+      NC(nc_get_vara_float(ncid, varid, start, count, dd->met_nc_global));
     } else {
       const size_t start[3] = { 0, 0, 0 };
       const size_t count[3] = { 1, (size_t) dd->ny_glob,
-	(size_t) dd->nx_glob };
-      NC(nc_get_vara_float(ncid, varid, start, count,
-			   dd->met_nc_global));
+	(size_t) dd->nx_glob
+      };
+      NC(nc_get_vara_float(ncid, varid, start, count, dd->met_nc_global));
     }
   }
 
@@ -11347,12 +11382,11 @@ const float *dd_met_nc_read(
     const size_t elements = (size_t) g[2] * ((size_t) g[3] + (size_t) g[5]);
     if (dd->met_nc_rank == reader) {
       SELECT_TIMER("MET_PACK", "INPUT");
-      float *target = rank == reader ? dd->met_nc_local :
-	dd->met_nc_packed;
-      dd_met_nc_pack(dd->met_nc_global, target, g,
-		     (size_t) dd->nx_glob);
+      float *target = rank == reader ? dd->met_nc_local : dd->met_nc_packed;
+      dd_met_nc_pack(dd->met_nc_global, target, g, (size_t) dd->nx_glob);
       if (rank != reader) {
 	SELECT_TIMER("MET_MPI", "INPUT");
+
 	/* Keep each message within the MPI int count limit... */
 	for (size_t offset = 0; offset < elements;) {
 	  const int count = (int) MIN(elements - offset, (size_t) INT_MAX);
@@ -11364,6 +11398,7 @@ const float *dd_met_nc_read(
       }
     } else if (dd->met_nc_rank == rank) {
       SELECT_TIMER("MET_MPI", "INPUT");
+
       /* Receive the same chunks into this rank's reusable local buffer... */
       for (size_t offset = 0; offset < elements;) {
 	const int count = (int) MIN(elements - offset, (size_t) INT_MAX);
@@ -11377,6 +11412,8 @@ const float *dd_met_nc_read(
   return dd->met_nc_local;
 }
 
+/*****************************************************************************/
+
 void dd_met_nc_check_var(
   const int ncid,
   const int varid,
@@ -11387,6 +11424,7 @@ void dd_met_nc_check_var(
   int actual, ids[NC_MAX_VAR_DIMS];
   char name[NC_MAX_NAME + 1];
   size_t length;
+
   /* Require a nonempty time-first variable with the expected rank... */
   NC(nc_inq_varndims(ncid, varid, &actual));
   if (actual != ndims)
@@ -11398,6 +11436,7 @@ void dd_met_nc_check_var(
   NC(nc_inq_dimlen(ncid, ids[0], &length));
   if (length < 1)
     ERRMSG("MET_NC_READ_MODE=1 requires a nonempty time dimension!");
+
   /* Match the contiguous lon/lat layout to the global DD grid... */
   NC(nc_inq_dimname(ncid, ids[ndims - 1], name));
   if (strcmp(name, "lon") != 0)
@@ -11411,6 +11450,7 @@ void dd_met_nc_check_var(
   NC(nc_inq_dimlen(ncid, ids[ndims - 2], &length));
   if (length != (size_t) dd->ny_glob)
     ERRMSG("MET_NC_READ_MODE=1 requires latitude before longitude!");
+
   /* Four-dimensional fields must contain the complete level axis... */
   if (ndims == 4) {
     NC(nc_inq_dimlen(ncid, ids[1], &length));
@@ -11589,7 +11629,8 @@ int read_met_nc_2d(
 #pragma omp parallel for default(shared)
       for (int iy = 0; iy < met->ny; iy++)
 	for (int ix = 0; ix < met->nx; ix++) {
-	  const float aux = help[(size_t) iy * (size_t) met->nx + (size_t) ix];
+	  const float aux =
+	    help[(size_t) iy * (size_t) met->nx + (size_t) ix];
 	  if (init)
 	    dest[ix][iy] = 0;
 	  if ((fillval == 0 || aux != fillval)
@@ -11669,8 +11710,7 @@ int read_met_nc_2d(
     nc_var_par_access(ncid, varid, NC_COLLECTIVE);
 #endif
     NC(nc_get_vara_float
-       (ncid, varid, help_halo_bnd_start, help_halo_bnd_count,
-	help_halo));
+       (ncid, varid, help_halo_bnd_start, help_halo_bnd_count, help_halo));
 
     SELECT_TIMER("MET_CONVERT", "INPUT");
 
@@ -12001,8 +12041,7 @@ int read_met_nc_3d(
     if (dd->halo_bnd_count[1] > 0 && dd->halo_bnd_count[2] > 0
 	&& dd->halo_bnd_count[3] > 0) {
       NC(nc_get_vara_float
-	 (ncid, varid, help_halo_bnd_start, help_halo_bnd_count,
-	  help_halo));
+	 (ncid, varid, help_halo_bnd_start, help_halo_bnd_count, help_halo));
     }
 
     SELECT_TIMER("MET_CONVERT", "INPUT");
