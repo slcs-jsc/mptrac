@@ -5700,7 +5700,9 @@ void get_tropo(
  * values to fit within the specified longitude and latitude
  * arrays. The longitude is wrapped within a 360-degree range, and the
  * latitude is clamped within the valid range defined by the latitude
- * array.
+ * array. Longitude is adjusted by one revolution if necessary after
+ * taking the remainder modulo 360; it is not clamped to a regional grid.
+ * The longitude array must be ascending; latitude may have either ordering.
  *
  * @param[in] lons Pointer to an array of valid longitude values.
  * @param[in] nlon Number of elements in the longitude array.
@@ -5728,7 +5730,8 @@ void intpol_check_lon_lat(
  *
  * This function constrains the given UTM easting and northing values
  * so they remain within the limits defined by the provided x and y
- * coordinate arrays.
+ * coordinate arrays. Both coordinates are in metres; either array ordering
+ * is accepted.
  *
  * @param[in] lons Pointer to an array of valid x/easting values.
  * @param[in] nlon Number of elements in the x/easting array.
@@ -5757,25 +5760,25 @@ void intpol_check_cartesian(
  * This function interpolates meteorological variables to a specified
  * position and time. It calculates the interpolated value based on
  * the values provided at two time steps and performs interpolation in
- * time, longitude, latitude, and altitude dimensions.
+ * time, horizontal coordinates, and a column-dependent vertical coordinate.
  *
  * @param met0 Pointer to the meteorological data at the first time step.
- * @param height0 Array containing heights at the first time step.
+ * @param heights0 Array of native-level vertical coordinates at the first time step.
  * @param array0 Array containing meteorological variable values at the first time step.
  * @param met1 Pointer to the meteorological data at the second time step.
- * @param height1 Array containing heights at the second time step.
+ * @param heights1 Array of native-level vertical coordinates at the second time step.
  * @param array1 Array containing meteorological variable values at the second time step.
  * @param ts Absolute interpolation time [s] on the same time axis as met0 and met1.
  * @param height Vertical coordinate at which to interpolate (e.g., pressure or zeta).
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated variable value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
- * The function first restricts the longitude within the range [0,
- * 360) degrees.  It then calculates the horizontal indices (`ci[0]`
+ * The function first adjusts geographic or projected coordinates to the grid
+ * convention. It then calculates the horizontal indices (`ci[0]`
  * and `ci[1]`) based on the provided longitude and latitude. Next, it
  * locates the vertical indices for each edge of the column based on
  * the provided height.
@@ -5791,8 +5794,10 @@ void intpol_check_cartesian(
  * selected intervals. This is intended primarily to tolerate small boundary
  * excursions from integration, diffusion, or floating-point rounding.
  *
- * @note Ensure that all arrays (`height0`, `array0`, `height1`, `array1`, `ci`, `cw`)
- *       have sufficient memory allocated before calling this function.
+ * @note Ensure that all arrays (`heights0`, `array0`, `heights1`, `array1`, `ci`, `cw`)
+ *       have sufficient memory allocated before calling this function. At least
+ *       three indices and four weights are required. Reuse requires the
+ *       same vertical-coordinate fields and interpolation time.
  *
  * @author Jan Clemens
  */
@@ -5823,13 +5828,13 @@ void intpol_met_4d_zeta(
  *
  * @param met Pointer to the meteorological data.
  * @param array Array containing meteorological variable values.
- * @param p Pressure level at which to interpolate.
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param p Pressure [hPa].
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated variable value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
  * The function first checks the longitude and adjusts it if necessary
  * to ensure it falls within the valid range. It then calculates the
@@ -5844,6 +5849,9 @@ void intpol_met_4d_zeta(
  * Pressures outside the level range are linearly extrapolated using the
  * nearest level interval, primarily to tolerate small boundary excursions.
  *
+ * @note No missing-value fallback is applied; nonfinite inputs can propagate.
+ * @note The horizontal longitude/easting axis must be regular. Geographic
+ * latitude is clamped; UTM coordinates are clamped on both axes.
  * @note Ensure that the `array`, `ci`, and `cw` arrays have sufficient memory allocated
  *       before calling this function.
  *
@@ -5870,12 +5878,12 @@ void intpol_met_space_3d(
  *
  * @param met Pointer to the meteorological data.
  * @param array Array containing meteorological variable values.
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated variable value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
  * The function first checks the longitude and adjusts it if necessary
  * to ensure it falls within the valid range. It then calculates the
@@ -5889,6 +5897,8 @@ void intpol_met_space_3d(
  * of valid and missing data; selecting only finite corners would expand valid
  * regions, for example for a second tropopause or land-sea classifications.
  *
+ * @note The horizontal longitude/easting axis must be regular. Geographic
+ * latitude is clamped; UTM coordinates are clamped on both axes.
  * @note Ensure that the `array`, `ci`, and `cw` arrays have sufficient memory allocated
  *       before calling this function.
  *
@@ -5916,14 +5926,14 @@ void intpol_met_space_2d(
  * @param array0 3D array of meteorological data at time t0.
  * @param met1 Pointer to the meteorological data at time t1.
  * @param array1 3D array of meteorological data at time t1.
- * @param ts Time stamp at which to interpolate.
- * @param p Pressure level at which to interpolate.
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param ts Model time [s since 2000-01-01 00:00 UTC].
+ * @param p Pressure [hPa].
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
  * The function first performs spatial interpolation for both time
  * instances (t0 and t1) using the `intpol_met_space_3d` function. It
@@ -5935,6 +5945,11 @@ void intpol_met_space_2d(
  * Times outside the two meteorological timestamps are linearly extrapolated,
  * primarily to tolerate small boundary excursions.
  *
+ * @note Both snapshots must have matching grids and distinct, ordered times.
+ * Spatial indices and weights calculated for met0 are reused for met1.
+ * @note No missing-value fallback is applied; nonfinite inputs can propagate.
+ * @note The horizontal longitude/easting axis must be regular. Geographic
+ * latitude is clamped; UTM coordinates are clamped on both axes.
  * @note Ensure that the `ci` and `cw` arrays have sufficient memory allocated
  *       before calling this function.
  *
@@ -5966,27 +5981,31 @@ void intpol_met_time_3d(
  * @param array0 2D array of meteorological data at time t0.
  * @param met1 Pointer to the meteorological data at time t1.
  * @param array1 2D array of meteorological data at time t1.
- * @param ts Time stamp at which to interpolate.
- * @param lon Longitude at which to interpolate.
- * @param lat Latitude at which to interpolate.
+ * @param ts Model time [s since 2000-01-01 00:00 UTC].
+ * @param lon Longitude [deg] or UTM easting [m].
+ * @param lat Latitude [deg] or UTM northing [m].
  * @param var Pointer to store the interpolated value.
  * @param ci Array to store the calculated indices.
  * @param cw Array to store the weighting factors.
- * @param init Flag indicating if it's the first call (1) or not (0).
+ * @param init Recompute indices and weights (1), or reuse them for the same location and grid (0).
  *
  * The function first performs spatial interpolation for both time
  * instances (t0 and t1) using the `intpol_met_space_2d` function. It
  * then calculates the weighting factor `wt` based on the time stamp
  * `ts`. Finally, it performs temporal interpolation using the
  * interpolated values at t0 and t1 along with the weighting factor to
- * compute the final interpolated value stored in `var`.  If one of
- * the interpolated values is not finite, it selects the valid value
- * based on the weighting factor `wt`.
+ * compute the final interpolated value stored in `var`.  If either
+ * spatial value is nonfinite, the value from the nearer timestamp is
+ * returned, even if it is nonfinite (ties select met0).
  *
  * When both spatial values are finite, times outside the two meteorological
  * timestamps are linearly extrapolated, primarily to tolerate small boundary
  * excursions.
  *
+ * @note Both snapshots must have matching grids and distinct, ordered times.
+ * Spatial indices and weights calculated for met0 are reused for met1.
+ * @note The horizontal longitude/easting axis must be regular. Geographic
+ * latitude is clamped; UTM coordinates are clamped on both axes.
  * @note Ensure that the `ci` and `cw` arrays have sufficient memory allocated
  *       before calling this function.
  *
@@ -6010,9 +6029,11 @@ void intpol_met_time_2d(
  *
  * This function performs interpolation of tropopause data at a given
  * latitude, longitude, and time.  The interpolation can be performed
- * using either linear interpolation or nearest neighbor
- * interpolation.  The standard deviation of the data points used in
- * the interpolation is also computed.
+ * using trilinear interpolation only when method is 1 and all eight
+ * neighboring samples are finite; otherwise nearest-neighbor sampling
+ * is used, even if the selected sample is nonfinite. The population
+ * standard deviation is computed from all finite neighboring samples,
+ * independently of the interpolation method (zero if none are finite).
  *
  * @param time0 Time corresponding to the first data array `array0`.
  * @param array0 A 2D array of tropopause data at `time0`. The dimensions are `EX` by `EY`.
@@ -6025,7 +6046,7 @@ void intpol_met_time_2d(
  * @param time The specific time at which to interpolate the data.
  * @param lon The specific longitude at which to interpolate the data.
  * @param lat The specific latitude at which to interpolate the data.
- * @param method Interpolation method: `1` for linear interpolation, otherwise nearest neighbor interpolation is used.
+ * @param method Interpolation method: `1` for linear interpolation if all samples are finite, otherwise nearest neighbor.
  * @param var Pointer to the variable where the interpolated value will be stored.
  * @param sigma Pointer to the variable where the standard deviation of the data points will be stored.
  *
