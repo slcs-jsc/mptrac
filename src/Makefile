@@ -314,7 +314,7 @@ mptrac_fortran.o: mptrac_fortran.f90 mptrac.h Makefile
 	$(FC) $(FCFLAGS) -o mptrac_fortran.o -c mptrac_fortran.f90 $(LDFLAGS)
 
 trac_fortran: trac_fortran.f90 mptrac_fortran.o mptrac.o
-	$(FC) $(FCFLAGS) -o trac_fortran trac_fortran.f90 mptrac_fortran.o mptrac.o $(LDFLAGS)
+	$(FC) $(FCFLAGS) $(filter -acc,$(CFLAGS)) -o trac_fortran trac_fortran.f90 mptrac_fortran.o mptrac.o $(LDFLAGS)
 
 wrapper: trac_fortran
 
