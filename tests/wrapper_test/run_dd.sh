@@ -15,8 +15,6 @@ mkdir -p "$test_root/tests/dd_test" "$test_root/tests/wrapper_test/data"
 ln -s "$repo_dir/src" "$test_root/src"
 ln -s "$repo_dir/libs" "$test_root/libs"
 cp "$repo_dir/tests/dd_test/run.sh" "$test_root/tests/dd_test/run.sh"
-# CLaMS position output requires zeta_d; adapt only this isolated fixture.
-sed -i 's/QNT_NAME\[1\] = zeta$/QNT_NAME[1] = zeta_d/' "$test_root/tests/dd_test/run.sh"
 cp "$repo_dir/tests/wrapper_test/find-vars.sh" "$test_root/tests/wrapper_test/find-vars.sh"
 export LD_LIBRARY_PATH="$repo_dir/libs/build/lib:${LD_LIBRARY_PATH:-}"
 export OMP_NUM_THREADS=1
