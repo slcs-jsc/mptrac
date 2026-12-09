@@ -99,10 +99,13 @@ and netCDF particle files store pressure directly.
 | 3        | netCDF (CLaMS: trajectory and position file) |
 | 4        | netCDF (CLaMS: position file)                |
 
-CLaMS position and trajectory output require the configured `zeta_d` quantity
-for the diagnosed ZETA coordinate, including the final initialization file.
-Diabatic trajectory output additionally requires `zeta`. MPTRAC reports an
-error if a required quantity is absent.
+CLaMS position and trajectory output write the standard `ZETA` coordinate.
+With `ADVECT_VERT_COORD=1`, configure `zeta`; the prognostic value is also
+written to the final initialization file for restart. In other advection modes,
+configure `zeta_d`; its diagnostic value is written as `ZETA`. MPTRAC reports
+an error if the required quantity is absent. When either diagnostic coordinate
+is configured, meteorological diagnostics are refreshed at atmospheric output
+times even if `MET_DT_OUT` requests less frequent sampling.
 The one-dimensional `time` coordinate in a CLaMS trajectory file and its
 final initialization file gives the common output snapshot time. Particle
 release times are not represented by that coordinate.

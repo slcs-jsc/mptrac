@@ -7635,7 +7635,17 @@ void mptrac_read_ctl(
   if (ctl->advect_vert_coord == 1 && ctl->qnt_zeta < 0)
     ERRMSG("Add quantity zeta for diabatic advection!");
   if (ctl->advect_vert_coord == 3 && ctl->qnt_eta < 0)
-    ERRMSG("Add quantity eta for etadot avection!");
+    ERRMSG("Add quantity eta for eta advection!");
+  if (ctl->qnt_zeta >= 0 && ctl->advect_vert_coord != 1)
+    ERRMSG("Quantity zeta requires ADVECT_VERT_COORD = 1!");
+  if (ctl->qnt_zeta_dot >= 0 && ctl->advect_vert_coord != 1)
+    ERRMSG("Quantity zeta_dot requires ADVECT_VERT_COORD = 1!");
+  if (ctl->qnt_eta >= 0 && ctl->advect_vert_coord != 3)
+    ERRMSG("Quantity eta requires ADVECT_VERT_COORD = 3!");
+  if (ctl->qnt_eta_dot >= 0 && ctl->advect_vert_coord != 3)
+    ERRMSG("Quantity eta_dot requires ADVECT_VERT_COORD = 3!");
+  if (ctl->qnt_eta_d >= 0 && ctl->advect_vert_coord == 1)
+    ERRMSG("Quantity eta_d is incompatible with ADVECT_VERT_COORD = 1!");
 
   ctl->met_vert_coord =
     (int) scan_ctl(filename, argc, argv, "MET_VERT_COORD", -1, "0", NULL);
@@ -8937,8 +8947,13 @@ void mptrac_run_timestep(
 #endif
 
   /* Interpolate meteo data... */
-  if (ctl->met_dt_out > 0
-      && (ctl->met_dt_out < ctl->dt_mod || fmod(t, ctl->met_dt_out) == 0))
+  const int coordinate_output_due =
+    (ctl->qnt_zeta_d >= 0 || ctl->qnt_eta_d >= 0)
+    && ctl->atm_basename[0] != '-'
+    && (fmod(t, ctl->atm_dt_out) == 0 || t == ctl->t_stop);
+  if ((ctl->met_dt_out > 0
+       && (ctl->met_dt_out < ctl->dt_mod
+	   || fmod(t, ctl->met_dt_out) == 0)) || coordinate_output_due)
     module_meteo(ctl, cache, clim, *met0, *met1, atm);
 
   /* Check boundary conditions (initial)... */
@@ -11121,8 +11136,9 @@ int read_met_nc_levels(
       ERRMSG("Cannot read ZETA_DOT!");
   }
 
-  /* Set eta coordinate on native model levels... */
-  if (ctl->advect_vert_coord == 3 || ctl->qnt_eta_d >= 0) {
+  /* Reuse the native coordinate buffer for eta without replacing diabatic ZETA... */
+  if (ctl->advect_vert_coord == 3
+      || (ctl->qnt_eta_d >= 0 && ctl->advect_vert_coord != 1)) {
 #pragma omp parallel for default(shared)
     for (int ix = 0; ix < met->nx; ix++)
       for (int iy = 0; iy < met->ny; iy++)
@@ -14339,8 +14355,13 @@ void write_atm_clams(
 
   if (ctl->met_coord_type != 0)
     ERRMSG("CLaMS atmospheric files support only lat/lon grids");
-  if (ctl->qnt_zeta_d < 0 || ctl->qnt_zeta_d >= ctl->nq)
+  const int qnt_zeta_out =
+    ctl->advect_vert_coord == 1 ? ctl->qnt_zeta : ctl->qnt_zeta_d;
+  if (qnt_zeta_out < 0 || qnt_zeta_out >= ctl->nq) {
+    if (ctl->advect_vert_coord == 1)
+      ERRMSG("CLaMS diabatic position output requires quantity zeta!");
     ERRMSG("CLaMS position output requires quantity zeta_d!");
+  }
 
   int tid, pid, ncid, varid;
   size_t start[2], count[2];
@@ -14380,7 +14401,7 @@ void write_atm_clams(
   NC_PUT_DOUBLE("LAT", atm->lat, 0);
   NC_PUT_DOUBLE("LON", atm->lon, 0);
   NC_PUT_DOUBLE("PRESS", atm->p, 0);
-  NC_PUT_DOUBLE("ZETA", atm->q[ctl->qnt_zeta_d], 0);
+  NC_PUT_DOUBLE("ZETA", atm->q[qnt_zeta_out], 0);
   for (int iq = 0; iq < ctl->nq; iq++)
     NC_PUT_DOUBLE(ctl->qnt_name[iq], atm->q[iq], 0);
 
@@ -14398,11 +14419,13 @@ void write_atm_clams_traj(
 
   if (ctl->met_coord_type != 0)
     ERRMSG("CLaMS atmospheric files support only lat/lon grids");
-  if (ctl->qnt_zeta_d < 0 || ctl->qnt_zeta_d >= ctl->nq)
+  const int qnt_zeta_out =
+    ctl->advect_vert_coord == 1 ? ctl->qnt_zeta : ctl->qnt_zeta_d;
+  if (qnt_zeta_out < 0 || qnt_zeta_out >= ctl->nq) {
+    if (ctl->advect_vert_coord == 1)
+      ERRMSG("CLaMS diabatic trajectory output requires quantity zeta!");
     ERRMSG("CLaMS trajectory output requires quantity zeta_d!");
-  if (ctl->advect_vert_coord == 1
-      && (ctl->qnt_zeta < 0 || ctl->qnt_zeta >= ctl->nq))
-    ERRMSG("CLaMS diabatic trajectory output requires quantity zeta!");
+  }
 
   /* Global Counter... */
   static size_t out_cnt = 0;
@@ -14490,11 +14513,7 @@ void write_atm_clams_traj(
   NC_PUT_DOUBLE("LAT", atm->lat, 1);
   NC_PUT_DOUBLE("LON", atm->lon, 1);
   NC_PUT_DOUBLE("PRESS", atm->p, 1);
-  if (ctl->advect_vert_coord == 1) {
-    NC_PUT_DOUBLE("ZETA", atm->q[ctl->qnt_zeta], 1);
-  } else if (ctl->qnt_zeta >= 0) {
-    NC_PUT_DOUBLE("ZETA", atm->q[ctl->qnt_zeta_d], 1);
-  }
+  NC_PUT_DOUBLE("ZETA", atm->q[qnt_zeta_out], 1);
   for (int iq = 0; iq < ctl->nq; iq++)
     NC_PUT_DOUBLE(ctl->qnt_name[iq], atm->q[iq], 1);
 
@@ -14547,7 +14566,7 @@ void write_atm_clams_traj(
     NC_PUT_DOUBLE("LAT", atm->lat, 0);
     NC_PUT_DOUBLE("LON", atm->lon, 0);
     NC_PUT_DOUBLE("PRESS", atm->p, 0);
-    NC_PUT_DOUBLE("ZETA", atm->q[ctl->qnt_zeta_d], 0);
+    NC_PUT_DOUBLE("ZETA", atm->q[qnt_zeta_out], 0);
     for (int iq = 0; iq < ctl->nq; iq++)
       NC_PUT_DOUBLE(ctl->qnt_name[iq], atm->q[iq], 0);
 

@@ -17,6 +17,7 @@ export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
 
 # Run the application...
 cat > ./data/conv.ctl <<EOF
+ADVECT_VERT_COORD = 1
 NQ = 5
 QNT_NAME[0] = theta
 QNT_NAME[1] = pv
@@ -32,6 +33,60 @@ if $trac/atm_conv - ./data.ref/atm_input.tab 0 ./data/invalid_clams.nc 4 \
   exit 1
 fi
 grep -q 'requires quantity zeta_d' ./data/invalid_clams.log
+
+# CLaMS ZETA must round-trip with only the prognostic quantity in diabatic mode.
+printf '0 1 0 0 315\n' > ./data/zeta_input.tab
+cat > ./data/zeta.ctl <<EOF
+ADVECT_VERT_COORD = 1
+NQ = 1
+QNT_NAME[0] = zeta
+EOF
+$trac/atm_conv ./data/zeta.ctl ./data/zeta_input.tab 0 ./data/zeta.nc 4
+$trac/atm_conv ./data/zeta.ctl ./data/zeta.nc 4 ./data/zeta_output.tab 0
+awk '!/^#/ { if ($5 != 315) exit 1; found = 1 } END { if (!found) exit 1 }' \
+  ./data/zeta_output.tab
+
+# Reject native-coordinate quantities outside their advection mode.
+for quantity in zeta zeta_dot eta eta_dot; do
+  printf 'ADVECT_VERT_COORD = %s\nNQ = 1\nQNT_NAME[0] = %s\n' \
+    0 "$quantity" > ./data/invalid_coordinate.ctl
+  if $trac/atm_conv ./data/invalid_coordinate.ctl ./data/zeta_input.tab 0 \
+      ./data/invalid_coordinate.tab 0 > ./data/invalid_coordinate.log 2>&1; then
+    echo "Accepted $quantity outside its advection mode" >&2
+    exit 1
+  fi
+  grep -q "Quantity $quantity requires ADVECT_VERT_COORD" \
+    ./data/invalid_coordinate.log
+done
+cat > ./data/invalid_coordinate.ctl <<EOF
+ADVECT_VERT_COORD = 1
+MET_VERT_COORD = 3
+NQ = 2
+QNT_NAME[0] = zeta
+QNT_NAME[1] = eta_d
+EOF
+if $trac/atm_conv ./data/invalid_coordinate.ctl ./data/zeta_input.tab 0 \
+    ./data/invalid_coordinate.tab 0 > ./data/invalid_coordinate.log 2>&1; then
+  echo 'Accepted eta_d with diabatic advection' >&2
+  exit 1
+fi
+grep -q 'eta_d is incompatible with ADVECT_VERT_COORD = 1' \
+  ./data/invalid_coordinate.log
+
+# Diagnostic coordinates are optional in compatible pressure and eta modes.
+for mode in 0 2 3; do
+  if [[ $mode == 3 ]]; then
+    printf 'ADVECT_VERT_COORD = 3\nMET_VERT_COORD = 3\nNQ = 3\nQNT_NAME[0] = eta\nQNT_NAME[1] = eta_d\nQNT_NAME[2] = zeta_d\n' \
+      > ./data/coordinate.ctl
+    printf '0 1 0 0 0.5 0.5 315\n' > ./data/coordinate.tab
+  else
+    printf 'ADVECT_VERT_COORD = %s\nMET_VERT_COORD = 2\nNQ = 1\nQNT_NAME[0] = eta_d\n' \
+      "$mode" > ./data/coordinate.ctl
+    printf '0 1 0 0 0.5\n' > ./data/coordinate.tab
+  fi
+  $trac/atm_conv ./data/coordinate.ctl ./data/coordinate.tab 0 \
+    ./data/coordinate_output.tab 0 > ./data/coordinate.log 2>&1
+done
 
 # ------------------------------------------------------------
 # (2) Test diabatic transport calculations...
@@ -90,6 +145,28 @@ diff -q -s ./data.ref/atm_2016_07_01_06_00_00.tab ./data/atm_2016_07_01_06_00_00
 
 set -euo pipefail
 
+# Requesting zeta_d must leave real-data diabatic trajectories unchanged.
+sed -e 's/^NQ = 7$/NQ = 6/' \
+    -e '/^QNT_NAME\[4\] = zeta_d$/d' \
+    -e 's/^QNT_NAME\[5\] = ps$/QNT_NAME[4] = ps/' \
+    -e 's/^QNT_NAME\[6\] = p$/QNT_NAME[5] = p/' \
+    ./data/trac.ctl > ./data/trac_only.ctl
+$trac/trac ./data/dirlist trac_only.ctl ../data.ref/init/pos_glo_16070100.nc \
+  ATM_BASENAME atm_only GRID_BASENAME - > ./data/trac_only.log 2>&1
+diff -u \
+  <(awk '!/^#/ && NF {print $1,$2,$3,$4,$8,$10,$11}' \
+      ./data/atm_2016_07_01_06_00_00.tab) \
+  <(awk '!/^#/ && NF {print $1,$2,$3,$4,$8,$9,$10}' \
+      ./data/atm_only_2016_07_01_06_00_00.tab)
+
+# The prognostic coordinate must survive both CLaMS trajectory and restart I/O.
+$trac/trac ./data/dirlist trac_only.ctl ../data.ref/init/pos_glo_16070100.nc \
+  ATM_TYPE_OUT 3 ATM_BASENAME atm_only_clams GRID_BASENAME - \
+  > ./data/trac_only_clams.log 2>&1
+$trac/atm_conv ./data/trac_only.ctl ./data/init_fix_16070106.nc 4 \
+  ./data/restart.tab 0 > ./data/restart.log 2>&1
+diff -q ./data/atm_only_2016_07_01_06_00_00.tab ./data/restart.tab
+
 trac=../../src
 base=data/output_safety
 mkdir -p "$base"
@@ -116,7 +193,7 @@ NQ = 4
 QNT_NAME[0] = m
 QNT_NAME[1] = ens
 QNT_NAME[2] = zeta_d
-QNT_NAME[3] = zeta
+QNT_NAME[3] = theta
 NENS = 2
 MOLMASS = 64
 METBASE = $base/met
@@ -191,6 +268,16 @@ run_list alone_a "$base/a_alone"
 run_list alone_b "$base/b_alone"
 run_list sequence "$base/a_seq" "$base/b_seq"
 run_list reverse "$base/b_rev" "$base/a_rev"
+
+# A slow general meteo-sampling interval must not stale CLaMS ZETA.
+mkdir -p "$base/slow_meteo"
+cp "$base/a_alone/trac.ctl" "$base/a_alone/atm.tab" "$base/slow_meteo/"
+printf 'MET_DT_OUT = 3600\n' >> "$base/slow_meteo/trac.ctl"
+run_list slow_meteo_list "$base/slow_meteo"
+cmp "$base/a_alone/traj_fix_3d_00010100_00010100.nc" \
+  "$base/slow_meteo/traj_fix_3d_00010100_00010100.nc"
+cmp "$base/a_alone/init_fix_00010100.nc" \
+  "$base/slow_meteo/init_fix_00010100.nc"
 
 for task in a b; do
   for variant in seq rev; do

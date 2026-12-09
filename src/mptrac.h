@@ -9875,8 +9875,8 @@ void write_atm_bin(
  * parcel data into it. The data includes time, latitude, longitude,
  * pressure, and other specified quantities. The function defines the
  * dimensions and variables, sets global attributes, and writes the
- * data to the file. Only geographic grids are supported. The diagnosed
- * quantity zeta_d is required and is written as ZETA [K].
+ * data to the file. Only geographic grids are supported. ZETA [K] is
+ * taken from prognostic zeta in diabatic mode and diagnostic zeta_d otherwise.
  *
  * @param filename A string representing the name of the output file.
  * @param ctl A pointer to a `ctl_t` structure containing control parameters.
@@ -9905,8 +9905,9 @@ void write_atm_clams(
  * with data including time, latitude, longitude, pressure, and other
  * quantities. The function also handles the creation of a final
  * initialization file at the last time step. Only geographic grids are
- * supported. The quantity zeta_d is required, and diabatic trajectories
- * additionally require zeta. A static output counter tracks successive
+ * supported. ZETA is taken from prognostic zeta in diabatic mode and
+ * diagnostic zeta_d otherwise, including in the final initialization file.
+ * A static output counter tracks successive
  * records and is reset at the simulation start.
  *
  * @param dirname A string representing the directory name where the file will be created.

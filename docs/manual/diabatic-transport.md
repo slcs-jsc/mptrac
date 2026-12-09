@@ -48,6 +48,13 @@ this mode; staggered releases are rejected. Initial pressure is derived from
 the supplied particle `zeta`. The netCDF reader accepts `ZETA` or `zeta` in K,
 and `ZETA_DOT_TOT`, `ZETA_DOT_clr`, or `zeta_dot_clr` in K/day (converted to K/s).
 The optional particle diagnostic `zeta_dot` is stored and output in K/s.
+`zeta` and `zeta_dot` may only be requested in this advection mode.
+The diagnostic `zeta_d` may be requested in any advection mode. At each
+advection step, MPTRAC reconstructs the native coordinate from particle
+pressure before integration and converts the result back to pressure.
+Consequently, particle pressure is the state carried between steps, while
+the coordinate quantity records the current advection result. CLaMS restart
+files retain the prognostic `zeta` value in `ZETA`.
 The pressure-level target grid is described under
 [predefined pressure level sets](meteorological-input-data.md#predefined-pressure-level-sets).
 
@@ -81,5 +88,9 @@ Here, `eta` is the prognostic coordinate used by the advection scheme,
 `eta_dot` is the meteorological eta tendency interpolated to the parcel
 position, and `eta_d` is eta diagnosed independently from parcel pressure on
 the native model levels. The diagnostic `eta_d` is available with
-`MET_VERT_COORD = 2` or `3`. Missing `etadot` (in s⁻¹) or the required zeta-tendency input is treated
+`MET_VERT_COORD = 2` or `3` except during diabatic zeta advection, because
+both native coordinates share a meteorological buffer. `eta` and `eta_dot`
+may only be requested with `ADVECT_VERT_COORD = 3`. Missing `etadot` (in s⁻¹) or the required zeta-tendency input is treated
 as an error when the corresponding vertical-advection mode is enabled.
+Eta advection reconstructs `eta` from particle pressure at each step; initial
+pressure, rather than a supplied `eta` value, determines the initial position.
