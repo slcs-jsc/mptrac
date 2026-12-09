@@ -90,10 +90,13 @@ The Fortran `depo_t` mirrors the four cumulative ground-inventory arrays used
 by the C interface. `trac_fortran` allocates it, passes it through model
 initialization and each time step, writes deposition output through
 `mptrac_write_output`, and frees it together with the other model structures.
+The Fortran `dd_t` contains only the common prefix of the C structure. C
+allocates and frees the full structure, including the DD-only fields; Fortran
+passes its pointer to C and does not access those fields.
 
 ### Checking order and array sizes
 
-The field order, types, alignment and array sizes must match the C ABI. The structures in MPTRAC
+The shared field order, types, alignment and array sizes must match the C ABI. The structures in MPTRAC
 consist of extensive variable lists (up to O100 for the control
 parameter list) and data types that may also depend on self-defined
 structures (struct of struct). A shell script `find-vars.sh` (in
