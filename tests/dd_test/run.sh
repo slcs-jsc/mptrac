@@ -169,8 +169,15 @@ else
     atm_type_out_rank=0
     init_ext=nc
 fi
-met_grid_nx=${DD_MET_NX:-360}  # meteorological grid dimensions
-met_grid_ny=${DD_MET_NY:-181}
+
+# Keep the functional fixture within both wind and DD subdomain capacities.
+if [[ $benchmark == 1 ]]; then
+    met_grid_nx=${DD_MET_NX:-360}
+    met_grid_ny=${DD_MET_NY:-181}
+else
+    met_grid_nx=${DD_MET_NX:-15}
+    met_grid_ny=${DD_MET_NY:-13}
+fi
 met_grid_nz=${DD_MET_NZ:-60}
 dex_glob=$((met_grid_nx + 4))
 dey_glob=$((met_grid_ny + 5))
@@ -274,7 +281,6 @@ export OMP_PLACES=${OMP_PLACES:-sockets}
 #export LC_ALL=C
 
 defs="-DNP=${npmax} -DEX_GLOB=${dex_glob} -DEY_GLOB=${dey_glob} -DEP=${dez_glob} -DEX=${dex} -DEY=${dey} -DNQ=${nq}"
-trac_defs=$defs
 
 echo "[INFO] defs: $defs"
 echo "[INFO] LD_LIBRARY_PATH: $LD_LIBRARY_PATH"
@@ -302,10 +308,13 @@ else
         build_opt=(OPT="$DD_BENCH_OPT")
     fi
     
-    # Build input generators on the CPU, then force a separate trac object
-    # build with the requested accelerator setting.
-    make -j atm_init wind time2jsec DD=1 MPI=1 STATIC=0 GPU=0 THRUST=0 COMPILER=$compiler MPICC="$mpi_cc" DEFINES="$defs" "${build_opt[@]}"
-    make -B trac DD=1 MPI=1 STATIC=0 GPU=$use_gpu THRUST=$use_thrust COMPILER=$compiler MPICC="$mpi_cc" DEFINES="$trac_defs" "${build_opt[@]}"
+    if [[ $use_gpu == 0 && $use_thrust == 0 ]]; then
+        make -j atm_init wind time2jsec trac DD=1 MPI=1 STATIC=0 GPU=0 THRUST=0 COMPILER=$compiler MPICC="$mpi_cc" DEFINES="$defs" "${build_opt[@]}"
+    else
+        # Build input generators on the CPU, then rebuild trac with its options.
+        make -j atm_init wind time2jsec DD=1 MPI=1 STATIC=0 GPU=0 THRUST=0 COMPILER=$compiler MPICC="$mpi_cc" DEFINES="$defs" "${build_opt[@]}"
+        make -B trac DD=1 MPI=1 STATIC=0 GPU=$use_gpu THRUST=$use_thrust COMPILER=$compiler MPICC="$mpi_cc" DEFINES="$defs" "${build_opt[@]}"
+    fi
 fi
 
 #################################################################################################################

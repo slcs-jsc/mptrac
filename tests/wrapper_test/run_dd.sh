@@ -26,16 +26,8 @@ if ! (cd "$test_root/tests/wrapper_test" && ./find-vars.sh) \
     exit 1
 fi
 
-echo "Build wind generator for the global grid..."
-"${CC:-gcc}" -O2 -fopenmp -DNP=32 -DNQ=5 -DEX=360 -DEY=181 -DEP=90 \
-    '-DVERSION="wrapper-dd-test"' \
-    -I "$repo_dir/src" -I "$repo_dir/libs/build/include" \
-    -o "$test_root/wind" "$repo_dir/src/wind.c" "$repo_dir/src/mptrac.c" \
-    -L "$repo_dir/libs/build/lib" -lgsl -lgslcblas -lnetcdf -lm
-
 echo "Generate DD fixture..."
-if ! (cd "$test_root/tests/dd_test" && WIND_EXEC="$test_root/wind" \
-    DD_EXCHANGE_MODE=1 ./run.sh skip_run skip_compare) \
+if ! (cd "$test_root/tests/dd_test" && DD_EXCHANGE_MODE=1 ./run.sh skip_run skip_compare) \
     > "$test_root/fixture.log" 2>&1; then
     tail -n 40 "$test_root/fixture.log"
     if [[ -f "$test_root/tests/dd_test/data/wind_generation.log" ]]; then
