@@ -78,16 +78,15 @@ also requires the prognostic parcel quantity `eta`:
 ```
 MET_VERT_COORD = 3
 ADVECT_VERT_COORD = 3
-NQ = 3
+NQ = 1
 QNT_NAME[0] = eta
-QNT_NAME[1] = eta_dot
-QNT_NAME[2] = eta_d
 ```
 
-Here, `eta` is the prognostic coordinate used by the advection scheme,
-`eta_dot` is the meteorological eta tendency interpolated to the parcel
-position, and `eta_d` is eta diagnosed independently from parcel pressure on
-the native model levels. The diagnostic `eta_d` is available with
+Here, `eta` is the required prognostic coordinate used during advection.
+`eta_dot` and `eta_d` are optional particle diagnostics: `eta_dot` is the
+meteorological eta tendency interpolated to the parcel position, and `eta_d`
+is eta diagnosed independently from parcel pressure on the native model
+levels. The diagnostic `eta_d` is available with
 `MET_VERT_COORD = 2` or `3` except during diabatic zeta advection, because
 both native coordinates share a meteorological buffer. `eta` and `eta_dot`
 may only be requested with `ADVECT_VERT_COORD = 3`. Missing `etadot` (in s⁻¹) or the required zeta-tendency input is treated

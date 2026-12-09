@@ -28,6 +28,9 @@ Use matching compiler, MPI implementation, build flags and compile-time
 array dimensions for both languages. For MPI builds, configure `MPIFC`
 to match the C MPI compiler; both domain-decomposition exchange modes
 are supported. Clean and rebuild the wrapper after changes to the C ABI.
+With `COMPILER=nvc GPU=1`, the final `nvfortran` link includes `-acc` to
+link the NVIDIA OpenACC runtime. The wrapper tests do not validate GPU
+runtime behavior.
 
 ## Application
 
@@ -104,7 +107,10 @@ structures (struct of struct). A shell script `find-vars.sh` (in
 structures and variable dimensions. This script is automatically
 executed when the wrapper test is performed. The wrapper test also
 checks `cache_t` size, offsets and array shapes and compares C and
-Fortran simulation output. See the [test catalog](https://github.com/slcs-jsc/mptrac/blob/master/tests/README.md).
+Fortran simulation output. With `DD=1 MPI=1`, it runs a separate DD
+comparison using meteorological reader mode 1; this does not compare
+against the direct DD test's reference files. See the
+[test catalog](https://github.com/slcs-jsc/mptrac/blob/master/tests/README.md).
 
 ## Example
 

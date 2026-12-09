@@ -3,6 +3,27 @@
 The scripts in this directory run DD regression tests and optional performance
 measurements. Commands below assume the repository root as the working directory.
 
+## DD regression test
+
+The direct test uses a 360 × 181 × 60 synthetic meteorological grid and a
+3 × 3 decomposition. Its local build uses `EX=130`, `EY=70`, `EP=90`,
+`NP=32`, and `NQ=5`. By default, with `compile`, `run.sh` first saves a
+wind generator built with `EX=364`, `EY=186`, and `EP=90`, then builds the DD
+tools with local dimensions.
+The normal run generates wind data and compares particle snapshots with
+`data.ref/`:
+
+```bash
+cd tests/dd_test
+./run.sh compile
+DD_MET_NC_READ_MODE=1 ./run.sh skip_wind
+```
+
+The first run uses meteorological reader mode 0; the second reuses its wind
+data and checks reader mode 1 against the same references. Set `DD_MPICC`
+and `DD_MPIRUN` together if the MPI commands in `PATH` use a different
+compiler or MPI installation.
+
 ## DD performance benchmark
 
 `tests/dd_test/benchmark.sh` runs a matrix of the sort/push exchange path
@@ -328,7 +349,10 @@ test "$status" -eq 0
 ## Fortran wrapper DD test
 
 The DD branch of `wrapper_test` compares `trac_fortran` with `trac` using
-exchange mode 1. Build from `src/` with the DD test dimensions:
+exchange mode 1 and meteorological reader mode 1. It generates an isolated
+fixture and compares C and Fortran outputs rather than the direct DD
+references. Build from `src/` with the DD test dimensions, using matching
+C and Fortran MPI compiler wrappers:
 
 ```bash
 make clean
