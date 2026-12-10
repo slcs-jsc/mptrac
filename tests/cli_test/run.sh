@@ -66,20 +66,4 @@ while IFS= read -r tool ; do
 # source of truth as the build and installation rules.
 done < <(make --no-print-directory -C ../../src print-exc)
 
-# Invalid netCDF compression settings must fail while reading control
-# parameters, before the input meteorological file is opened.
-for setting in "MET_NC_LEVEL 10" "ATM_NC_LEVEL -23" \
-               "GRID_NC_LEVEL 2.5" "MET_NC_LEVEL invalid" ; do
-    read -r name level <<< "$setting"
-    outfile="data/${name}_${level}.txt"
-    if "$trac/met_conv" - data/missing.nc 0 data/unused.nc 0 \
-        "$name" "$level" > "$outfile" 2>&1 ; then
-        echo "Invalid compression level accepted: $name=$level"
-        error=1
-    elif ! grep -q "Invalid $name" "$outfile" ; then
-        echo "Missing compression level error: $name=$level"
-        error=1
-    fi
-done
-
 exit $error

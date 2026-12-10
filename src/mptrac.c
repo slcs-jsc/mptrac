@@ -7412,9 +7412,6 @@ void mptrac_read_ctl(
   char *argv[],
   ctl_t *ctl) {
 
-  char nc_level_text[LEN], *end;
-  double nc_level;
-
   /* Set timer... */
   SELECT_TIMER("READ_CTL", "INPUT");
 
@@ -7751,12 +7748,10 @@ void mptrac_read_ctl(
     (int) scan_ctl(filename, argc, argv, "MET_NC_READ_MODE", -1, "0", NULL);
   if (ctl->met_nc_read_mode < 0 || ctl->met_nc_read_mode > 1)
     ERRMSG("Set MET_NC_READ_MODE to 0 or 1!");
-  scan_ctl(filename, argc, argv, "MET_NC_LEVEL", -1, "0", nc_level_text);
-  nc_level = strtod(nc_level_text, &end);
-  if (end == nc_level_text || *end != '\0' || !isfinite(nc_level)
-      || nc_level < -22 || nc_level > 9 || nc_level != floor(nc_level))
+  ctl->met_nc_level =
+    (int) scan_ctl(filename, argc, argv, "MET_NC_LEVEL", -1, "0", NULL);
+  if (ctl->met_nc_level < -22 || ctl->met_nc_level > 9)
     ERRMSG("Invalid MET_NC_LEVEL (use 0, 1..9, or -1..-22)!");
-  ctl->met_nc_level = (int) nc_level;
   ctl->met_nc_quant =
     (int) scan_ctl(filename, argc, argv, "MET_NC_QUANT", -1, "0", NULL);
   ctl->met_zstd_level =
@@ -8447,12 +8442,10 @@ void mptrac_read_ctl(
     (int) scan_ctl(filename, argc, argv, "ATM_TYPE_OUT", -1, "-1", NULL);
   if (ctl->atm_type_out == -1)
     ctl->atm_type_out = ctl->atm_type;
-  scan_ctl(filename, argc, argv, "ATM_NC_LEVEL", -1, "0", nc_level_text);
-  nc_level = strtod(nc_level_text, &end);
-  if (end == nc_level_text || *end != '\0' || !isfinite(nc_level)
-      || nc_level < -22 || nc_level > 9 || nc_level != floor(nc_level))
+  ctl->atm_nc_level =
+    (int) scan_ctl(filename, argc, argv, "ATM_NC_LEVEL", -1, "0", NULL);
+  if (ctl->atm_nc_level < -22 || ctl->atm_nc_level > 9)
     ERRMSG("Invalid ATM_NC_LEVEL (use 0, 1..9, or -1..-22)!");
-  ctl->atm_nc_level = (int) nc_level;
   for (int iq = 0; iq < ctl->nq; iq++)
     ctl->atm_nc_quant[iq] =
       (int) scan_ctl(filename, argc, argv, "ATM_NC_QUANT", iq, "0", NULL);
@@ -8560,12 +8553,10 @@ void mptrac_read_ctl(
       ("GRID_DT_OUT is not an integer multiple of DT_MOD; output may be skipped!");
   ctl->grid_sparse =
     (int) scan_ctl(filename, argc, argv, "GRID_SPARSE", -1, "0", NULL);
-  scan_ctl(filename, argc, argv, "GRID_NC_LEVEL", -1, "0", nc_level_text);
-  nc_level = strtod(nc_level_text, &end);
-  if (end == nc_level_text || *end != '\0' || !isfinite(nc_level)
-      || nc_level < -22 || nc_level > 9 || nc_level != floor(nc_level))
+  ctl->grid_nc_level =
+    (int) scan_ctl(filename, argc, argv, "GRID_NC_LEVEL", -1, "0", NULL);
+  if (ctl->grid_nc_level < -22 || ctl->grid_nc_level > 9)
     ERRMSG("Invalid GRID_NC_LEVEL (use 0, 1..9, or -1..-22)!");
-  ctl->grid_nc_level = (int) nc_level;
   for (int iq = 0; iq < ctl->nq; iq++)
     ctl->grid_nc_quant[iq] =
       (int) scan_ctl(filename, argc, argv, "GRID_NC_QUANT", iq, "0", NULL);

@@ -59,10 +59,10 @@ For netCDF output, `MET_NC_LEVEL`, `ATM_NC_LEVEL`, and `GRID_NC_LEVEL`
 select compression for meteorological, particle, and grid variables,
 respectively. The default `0` disables compression. Levels `1` through `9`
 use zlib with shuffle; levels `-1` through `-22` use netCDF Zstandard at
-the corresponding positive level. Non-integer and out-of-range levels are
-rejected while reading the control settings. Zstandard
-requires a netCDF library with Zstandard filter support; MPTRAC's `ZSTD=1`
-build option controls a separate meteorological file format. Positive
+the corresponding positive level. Out-of-range levels are rejected while
+reading the control settings. Zstandard requires a netCDF library with
+Zstandard filter support; MPTRAC's `ZSTD=1` build option controls a separate
+meteorological file format. Positive
 `MET_NC_QUANT`, `ATM_NC_QUANT`, and `GRID_NC_QUANT` settings apply
 Granular BitRound quantization independently of the compression setting
 when supported by netCDF. Requesting an unavailable feature stops with
