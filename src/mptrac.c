@@ -24,16 +24,6 @@
 
 #include "mptrac.h"
 
-#ifdef NC_QUANTIZE_GRANULARBR
-#include <netcdf_meta.h>
-#endif
-#if defined(NC_HAS_ZSTD) && NC_HAS_ZSTD
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wredundant-decls"
-#include <netcdf_filter.h>
-#pragma GCC diagnostic pop
-#endif
-
 #ifdef KPP
 #include "kpp_chem.h"
 #endif
@@ -9431,22 +9421,22 @@ void nc_set_compression(
 
   /* Set quantization... */
   if (quant > 0) {
-#ifdef NC_QUANTIZE_GRANULARBR
+#ifdef NC4_FILTERS
     NC(nc_def_var_quantize(ncid, varid, NC_QUANTIZE_GRANULARBR, quant));
 #else
-    ERRMSG("NetCDF quantization is not supported by this NetCDF version!");
+    ERRMSG
+      ("NetCDF quantization requires MPTRAC compiled with NC4_FILTERS=1!");
 #endif
   }
 
   /* Set compression level... */
   if (level > 0)
-
     /* Use zlib... */
     NC(nc_def_var_deflate(ncid, varid, 1, 1, level));
   else if (level < 0) {
 
     /* Use zstd (if available via netCDF library)... */
-#if defined(NC_HAS_ZSTD) && NC_HAS_ZSTD
+#ifdef NC4_FILTERS
     int has_filter = 0;
     int result = nc_def_var_zstandard(ncid, varid, -level);
     if (result != NC_NOERR)
@@ -9458,7 +9448,7 @@ void nc_set_compression(
 	("NetCDF Zstandard compression is unavailable in this netCDF library!");
 #else
     ERRMSG
-      ("NetCDF Zstandard compression requires a netCDF library with Zstandard support (4.9.0 or newer)!");
+      ("NetCDF Zstandard compression requires MPTRAC compiled with NC4_FILTERS=1!");
 #endif
   }
 }

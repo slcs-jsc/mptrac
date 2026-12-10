@@ -181,6 +181,9 @@
 #include <limits.h>
 #include <math.h>
 #include <netcdf.h>
+#ifdef NC4_FILTERS
+#include <netcdf_filter.h>
+#endif
 #include <omp.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -8078,8 +8081,9 @@ double nat_temperature(
  * select Zstandard at the corresponding positive level. Zero leaves lossless
  * compression disabled. Positive quant values enable Granular BitRound
  * quantization independently of the lossless compressor; nonpositive values
- * leave it disabled. Invalid levels and unavailable requested features
- * terminate the program via ERRMSG() or NC().
+ * leave it disabled. Quantization and Zstandard require an MPTRAC build with
+ * NC4_FILTERS=1 and a compatible netCDF library. Invalid levels and
+ * unavailable requested features terminate the program via ERRMSG() or NC().
  *
  * @param ncid netCDF file ID in define mode.
  * @param varid Variable ID returned by nc_def_var().

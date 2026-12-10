@@ -68,6 +68,9 @@ ZFP ?= 0
 # Enable zstd compression...
 ZSTD ?= 0
 
+# Enable netCDF-4 quantization and Zstandard filters...
+NC4_FILTERS ?= 0
+
 # Enable LZ4 compression...
 LZ4 ?= 0
 
@@ -236,6 +239,11 @@ ifeq ($(ZSTD),1)
   CFLAGS += -DZSTD
 endif
 
+# netCDF-4 quantization and Zstandard filters...
+ifeq ($(NC4_FILTERS),1)
+  CFLAGS += -DNC4_FILTERS
+endif
+
 # LZ4 compression...
 ifeq ($(LZ4),1)
   LDFLAGS += -llz4
@@ -336,8 +344,8 @@ clean:
 
 coverage:
 	$(MAKE) clean
-	$(MAKE) COV=1 ZSTD=$(ZSTD) LZ4=$(LZ4) ZFP=$(ZFP) SZ3=$(SZ3) ECCODES=$(ECCODES) all
-	$(MAKE) COV=1 ZSTD=$(ZSTD) LZ4=$(LZ4) ZFP=$(ZFP) SZ3=$(SZ3) ECCODES=$(ECCODES) check
+	$(MAKE) COV=1 ZSTD=$(ZSTD) NC4_FILTERS=$(NC4_FILTERS) LZ4=$(LZ4) ZFP=$(ZFP) SZ3=$(SZ3) ECCODES=$(ECCODES) all
+	$(MAKE) COV=1 ZSTD=$(ZSTD) NC4_FILTERS=$(NC4_FILTERS) LZ4=$(LZ4) ZFP=$(ZFP) SZ3=$(SZ3) ECCODES=$(ECCODES) check
 	lcov --capture --directory . --output-file=coverage.info
 	genhtml coverage.info --legend --frames --output-directory=coverage
 	gcov -abcfu *.c || true
