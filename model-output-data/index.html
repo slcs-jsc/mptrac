@@ -1406,6 +1406,17 @@ results from different ranks.</p>
 <p><code>MET_DT_OUT</code> controls sampling of meteorological quantities along particle
 trajectories rather than file output. Nonpositive values disable sampling;
 a nonfinite value is rejected when such quantities are configured.</p>
+<p>For netCDF output, <code>MET_NC_LEVEL</code>, <code>ATM_NC_LEVEL</code>, and <code>GRID_NC_LEVEL</code>
+select compression for meteorological, particle, and grid variables,
+respectively. The default <code>0</code> disables compression. Levels <code>1</code> through <code>9</code>
+use zlib with shuffle; levels <code>-1</code> through <code>-22</code> use netCDF Zstandard at
+the corresponding positive level. Other levels are invalid. Zstandard
+requires a netCDF library with Zstandard filter support; MPTRAC's <code>ZSTD=1</code>
+build option controls a separate meteorological file format. Positive
+<code>MET_NC_QUANT</code>, <code>ATM_NC_QUANT</code>, and <code>GRID_NC_QUANT</code> settings apply
+Granular BitRound quantization independently of the compression setting
+when supported by netCDF. Requesting an unavailable feature stops with
+an error.</p>
 <h2 id="particle-data">Particle data</h2>
 <p>Particle output records the time, position, and configured quantities of
 each air parcel. It is suitable for trajectory analysis and subsequent
