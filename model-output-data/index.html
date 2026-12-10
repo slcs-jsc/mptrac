@@ -1411,13 +1411,14 @@ select compression for meteorological, particle, and grid variables,
 respectively. The default <code>0</code> disables compression. Levels <code>1</code> through <code>9</code>
 use zlib with shuffle; levels <code>-1</code> through <code>-22</code> use netCDF Zstandard at
 the corresponding positive level. Out-of-range levels are rejected while
-reading the control settings. Zstandard requires a netCDF library with
-Zstandard filter support; MPTRAC's <code>ZSTD=1</code> build option controls a separate
-meteorological file format. Positive
+reading the control settings. Zstandard and Granular BitRound quantization
+require <code>NC4_FILTERS=1</code> and a compatible netCDF library; the default
+<code>NC4_FILTERS=0</code> still supports zlib. MPTRAC's <code>ZSTD=1</code> build option controls
+a separate meteorological file format. Positive
 <code>MET_NC_QUANT</code>, <code>ATM_NC_QUANT</code>, and <code>GRID_NC_QUANT</code> settings apply
-Granular BitRound quantization independently of the compression setting
-when supported by netCDF. Requesting an unavailable feature stops with
-an error.</p>
+Granular BitRound quantization independently of the compression setting.
+Requesting either optional feature without <code>NC4_FILTERS=1</code> stops with an
+error.</p>
 <h2 id="particle-data">Particle data</h2>
 <p>Particle output records the time, position, and configured quantities of
 each air parcel. It is suitable for trajectory analysis and subsequent
