@@ -1003,7 +1003,8 @@
 <p>The two type arguments are numeric format identifiers (0–4); see
 <a href="../../model-output-data/#particle-data">particle data</a> for the format table.
 The control file defines the particle quantities. For CLaMS position
-output (type 4), configure <code>zeta_d</code> as described there. For CLaMS
+output (type 4), configure <code>zeta</code> in diabatic mode or <code>zeta_d</code> otherwise,
+as described there. For CLaMS
 trajectory output (type 3), also set <code>ATM_TYPE_OUT = 3</code> and the snapshot
 time in <code>T_STOP</code> in the control file. Type 4 is preferable when only a
 position snapshot is needed.</p>

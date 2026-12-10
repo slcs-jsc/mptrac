@@ -1254,7 +1254,10 @@ directory:</p>
 <p>Use matching compiler, MPI implementation, build flags and compile-time
 array dimensions for both languages. For MPI builds, configure <code>MPIFC</code>
 to match the C MPI compiler; both domain-decomposition exchange modes
-are supported. Clean and rebuild the wrapper after changes to the C ABI.</p>
+are supported. Clean and rebuild the wrapper after changes to the C ABI.
+With <code>COMPILER=nvc GPU=1</code>, the final <code>nvfortran</code> link includes <code>-acc</code> to
+link the NVIDIA OpenACC runtime. The wrapper tests do not validate GPU
+runtime behavior.</p>
 <h2 id="application">Application</h2>
 <h3 id="trac_fortranf90">trac_fortran.f90</h3>
 <p>This program calculates trajectories by calling MPTRAC's time step
@@ -1305,9 +1308,12 @@ indicate that they are interfaces to the original MPTRAC functions.</p>
 <p>The Fortran <code>depo_t</code> mirrors the four cumulative ground-inventory arrays used
 by the C interface. <code>trac_fortran</code> allocates it, passes it through model
 initialization and each time step, writes deposition output through
-<code>mptrac_write_output</code>, and frees it together with the other model structures.</p>
+<code>mptrac_write_output</code>, and frees it together with the other model structures.
+The Fortran <code>dd_t</code> contains only the common prefix of the C structure. C
+allocates and frees the full structure, including the DD-only fields; Fortran
+passes its pointer to C and does not access those fields.</p>
 <h3 id="checking-order-and-array-sizes">Checking order and array sizes</h3>
-<p>The field order, types, alignment and array sizes must match the C ABI. The structures in MPTRAC
+<p>The shared field order, types, alignment and array sizes must match the C ABI. The structures in MPTRAC
 consist of extensive variable lists (up to O100 for the control
 parameter list) and data types that may also depend on self-defined
 structures (struct of struct). A shell script <code>find-vars.sh</code> (in
@@ -1315,7 +1321,10 @@ structures (struct of struct). A shell script <code>find-vars.sh</code> (in
 structures and variable dimensions. This script is automatically
 executed when the wrapper test is performed. The wrapper test also
 checks <code>cache_t</code> size, offsets and array shapes and compares C and
-Fortran simulation output. See the <a href="https://github.com/slcs-jsc/mptrac/blob/master/tests/README.md">test catalog</a>.</p>
+Fortran simulation output. With <code>DD=1 MPI=1</code>, it runs a separate DD
+comparison using meteorological reader mode 1; this does not compare
+against the direct DD test's reference files. See the
+<a href="https://github.com/slcs-jsc/mptrac/blob/master/tests/README.md">test catalog</a>.</p>
 <h2 id="example">Example</h2>
 <p>An example of using the Fortran wrapper for trajectory calculations
 can be found in <code>tests/wrapper_test/run.sh</code>.</p>

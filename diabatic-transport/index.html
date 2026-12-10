@@ -1161,6 +1161,13 @@ this mode; staggered releases are rejected. Initial pressure is derived from
 the supplied particle <code>zeta</code>. The netCDF reader accepts <code>ZETA</code> or <code>zeta</code> in K,
 and <code>ZETA_DOT_TOT</code>, <code>ZETA_DOT_clr</code>, or <code>zeta_dot_clr</code> in K/day (converted to K/s).
 The optional particle diagnostic <code>zeta_dot</code> is stored and output in K/s.
+<code>zeta</code> and <code>zeta_dot</code> may only be requested in this advection mode.
+The diagnostic <code>zeta_d</code> may be requested in any advection mode. At each
+advection step, MPTRAC reconstructs the native coordinate from particle
+pressure before integration and converts the result back to pressure.
+Consequently, particle pressure is the state carried between steps, while
+the coordinate quantity records the current advection result. CLaMS restart
+files retain the prognostic <code>zeta</code> value in <code>ZETA</code>.
 The pressure-level target grid is described under
 <a href="../meteorological-input-data/#predefined-pressure-level-sets">predefined pressure level sets</a>.</p>
 <h2 id="eta-coordinate-transport">Eta-coordinate transport</h2>
@@ -1177,17 +1184,20 @@ hybrid coefficients as</p>
 also requires the prognostic parcel quantity <code>eta</code>:</p>
 <pre><code>MET_VERT_COORD = 3
 ADVECT_VERT_COORD = 3
-NQ = 3
+NQ = 1
 QNT_NAME[0] = eta
-QNT_NAME[1] = eta_dot
-QNT_NAME[2] = eta_d
 </code></pre>
-<p>Here, <code>eta</code> is the prognostic coordinate used by the advection scheme,
-<code>eta_dot</code> is the meteorological eta tendency interpolated to the parcel
-position, and <code>eta_d</code> is eta diagnosed independently from parcel pressure on
-the native model levels. The diagnostic <code>eta_d</code> is available with
-<code>MET_VERT_COORD = 2</code> or <code>3</code>. Missing <code>etadot</code> (in s⁻¹) or the required zeta-tendency input is treated
-as an error when the corresponding vertical-advection mode is enabled.</p>
+<p>Here, <code>eta</code> is the required prognostic coordinate used during advection.
+<code>eta_dot</code> and <code>eta_d</code> are optional particle diagnostics: <code>eta_dot</code> is the
+meteorological eta tendency interpolated to the parcel position, and <code>eta_d</code>
+is eta diagnosed independently from parcel pressure on the native model
+levels. The diagnostic <code>eta_d</code> is available with
+<code>MET_VERT_COORD = 2</code> or <code>3</code> except during diabatic zeta advection, because
+both native coordinates share a meteorological buffer. <code>eta</code> and <code>eta_dot</code>
+may only be requested with <code>ADVECT_VERT_COORD = 3</code>. Missing <code>etadot</code> (in s⁻¹) or the required zeta-tendency input is treated
+as an error when the corresponding vertical-advection mode is enabled.
+Eta advection reconstructs <code>eta</code> from particle pressure at each step; initial
+pressure, rather than a supplied <code>eta</code> value, determines the initial position.</p>
 
 
 
