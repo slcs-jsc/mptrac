@@ -30,9 +30,10 @@ free troposphere and stratosphere. The model is designed to run on
 parallel computing systems and supports large ensembles of trajectory
 calculations as well as spatially decomposed simulations.
 
-MPTRAC uses meteorological input data to compute air parcel motion and
-includes parameterizations for processes such as advection, diffusion,
-and convection. These capabilities allow the simulation of transport
+MPTRAC uses meteorological input data from various weather prediction
+and reanalysis centers, including ECMWF, NCEP, NASA, and JMA, to compute
+air parcel motion and includes parameterizations for processes such as
+advection, diffusion, and convection. These capabilities allow the simulation of transport
 over a wide range of spatial and temporal scales.
 
 Typical applications include studies of long-range pollutant transport,
