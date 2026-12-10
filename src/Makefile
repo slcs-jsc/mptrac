@@ -63,7 +63,7 @@ CURAND ?= 0
 THRUST ?= 0
 
 # Enable netCDF-4 compression filters...
-NC4_FILTERS ?= 0
+NC4_FILTERS ?= 1
 
 # Enable zfp compression...
 ZFP ?= 0

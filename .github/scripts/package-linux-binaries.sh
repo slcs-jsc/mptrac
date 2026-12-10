@@ -115,7 +115,7 @@ create_bundle() {
     echo "Built: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "Platform: Linux x86_64"
     echo "Compiler: $(gcc --version | head -n 1)"
-    echo "Configuration: MPI=0 GPU=0 ZFP=0 ZSTD=0 LZ4=0 SZ3=0 ECCODES=0 KPP=0 CMS=0"
+    echo "Configuration: MPI=0 GPU=0 NC4_FILTERS=0 ZFP=0 ZSTD=0 LZ4=0 SZ3=0 ECCODES=0 KPP=0 CMS=0"
   } >"${stage}/${package}/BUILD-INFO.txt"
 
   {

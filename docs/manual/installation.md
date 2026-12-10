@@ -151,9 +151,11 @@ Pay special attention to the following settings:
 
 * Set `NC4_FILTERS=1` to enable netCDF Granular BitRound quantization and
   Zstandard compression. This requires a compatible netCDF library providing
-  both APIs; Zstandard also needs a working filter plugin. The default is
-  `NC4_FILTERS=0`; this option is independent of `ZSTD=1`, which controls
-  MPTRAC's separate meteorological compression format.
+  both APIs; Zstandard also needs a working filter plugin. Set
+  `HDF5_PLUGIN_PATH` to its directory if HDF5 cannot find it. The default is
+  `NC4_FILTERS=1`; use `NC4_FILTERS=0` with older or incompatible netCDF
+  libraries. This option is independent of `ZSTD=1`, which controls MPTRAC's
+  separate meteorological compression format.
 
 * Some options in the Makefile are labeled as experimental. These
   features are still under development and may not be fully functional

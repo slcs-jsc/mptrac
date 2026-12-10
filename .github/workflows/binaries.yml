@@ -21,10 +21,10 @@ jobs:
           sudo apt-get install -y libgsl-dev libnetcdf-dev libhdf5-dev patchelf
 
       - name: Build
-        run: make -C src -j2
+        run: make -C src -j2 NC4_FILTERS=0
 
       - name: Test
-        run: make -C src check
+        run: make -C src check NC4_FILTERS=0
 
       - name: Package
         id: package
