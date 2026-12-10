@@ -178,6 +178,7 @@
 #include <gsl/gsl_sort.h>
 #include <gsl/gsl_spline.h>
 #include <gsl/gsl_statistics.h>
+#include <limits.h>
 #include <math.h>
 #include <netcdf.h>
 #include <omp.h>
@@ -1486,30 +1487,6 @@
     NC(nc_put_att_text(ncid, varid, "units", strnlen(units, LEN), units)); \
     nc_set_compression(ncid, varid, level, quant);				\
   } while (0)
-
-/**
- * @brief Set compression and Granular BitRound quantization for a netCDF variable.
- *
- * Call after defining the variable and before ending define mode. Positive
- * compression levels 1..9 select zlib with shuffle; negative levels -1..-22
- * select Zstandard at the corresponding positive level. Zero leaves lossless
- * compression disabled. Positive quant values enable Granular BitRound
- * quantization independently of the lossless compressor; nonpositive values
- * leave it disabled. Invalid levels and unavailable requested features
- * terminate the program via ERRMSG() or NC().
- *
- * @param ncid netCDF file ID in define mode.
- * @param varid Variable ID returned by nc_def_var().
- * @param level Compression level (0, 1..9, or -1..-22).
- * @param quant Number of significant decimal digits (nonpositive = off).
- *
- * @author OpenAI Codex
- */
-void nc_set_compression(
-  int ncid,
-  int varid,
-  int level,
-  int quant);
 
 /**
  * @brief Retrieve a double-precision variable from a NetCDF file.
@@ -8092,6 +8069,30 @@ double nat_temperature(
   const double p,
   const double h2o,
   const double hno3);
+
+/**
+ * @brief Set compression and Granular BitRound quantization for a netCDF variable.
+ *
+ * Call after defining the variable and before ending define mode. Positive
+ * compression levels 1..9 select zlib with shuffle; negative levels -1..-22
+ * select Zstandard at the corresponding positive level. Zero leaves lossless
+ * compression disabled. Positive quant values enable Granular BitRound
+ * quantization independently of the lossless compressor; nonpositive values
+ * leave it disabled. Invalid levels and unavailable requested features
+ * terminate the program via ERRMSG() or NC().
+ *
+ * @param ncid netCDF file ID in define mode.
+ * @param varid Variable ID returned by nc_def_var().
+ * @param level Compression level (0, 1..9, or -1..-22).
+ * @param quant Number of significant decimal digits (nonpositive = off).
+ *
+ * @author OpenAI Codex
+ */
+void nc_set_compression(
+  int ncid,
+  int varid,
+  int level,
+  int quant);
 
 /**
  * @brief Computes a weighting factor based on planetary boundary layer pressure.
