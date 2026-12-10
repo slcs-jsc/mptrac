@@ -182,7 +182,11 @@
 #include <math.h>
 #include <netcdf.h>
 #ifdef NC4_FILTERS
+/* netcdf_filter.h repeats two declarations from netcdf.h in netCDF 4.9.2. */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wredundant-decls"
 #include <netcdf_filter.h>
+#pragma GCC diagnostic pop
 #endif
 #include <omp.h>
 #include <stdint.h>
