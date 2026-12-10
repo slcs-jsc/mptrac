@@ -38,6 +38,10 @@ for setting in 'zlib 3 0' 'zstd -3 0' 'quant 0 4' \
     elif grep -q 'requires MPTRAC compiled with NC4_FILTERS=1' "$logfile" ; then
 	echo "Skipping unavailable netCDF filter: $name"
 	rm -f "$ncfile"
+    elif [ "$level" -lt 0 ] && \
+	grep -Fq 'NetCDF Zstandard compression is unavailable in this netCDF library' "$logfile" ; then
+	echo "Skipping unavailable netCDF Zstandard compression: $name"
+	rm -f "$ncfile"
     else
 	cat "$logfile"
 	error=1
