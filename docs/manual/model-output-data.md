@@ -55,6 +55,18 @@ results from different ranks.
 trajectories rather than file output. Nonpositive values disable sampling;
 a nonfinite value is rejected when such quantities are configured.
 
+For netCDF output, `MET_NC_LEVEL`, `ATM_NC_LEVEL`, and `GRID_NC_LEVEL`
+select compression for meteorological, particle, and grid variables,
+respectively. The default `0` disables compression. Levels `1` through `9`
+use zlib with shuffle; levels `-1` through `-22` use netCDF Zstandard at
+the corresponding positive level. Other levels are invalid. Zstandard
+requires a netCDF library with Zstandard filter support; MPTRAC's `ZSTD=1`
+build option controls a separate meteorological file format. Positive
+`MET_NC_QUANT`, `ATM_NC_QUANT`, and `GRID_NC_QUANT` settings apply
+Granular BitRound quantization independently of the compression setting
+when supported by netCDF. Requesting an unavailable feature stops with
+an error.
+
 ## Particle data
 
 Particle output records the time, position, and configured quantities of

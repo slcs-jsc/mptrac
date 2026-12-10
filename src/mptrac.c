@@ -25,10 +25,58 @@
 #include "mptrac.h"
 
 #include <limits.h>
+#ifdef NC_QUANTIZE_GRANULARBR
+#include <netcdf_meta.h>
+#endif
+#if defined(NC_HAS_ZSTD) && NC_HAS_ZSTD
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wredundant-decls"
+#include <netcdf_filter.h>
+#pragma GCC diagnostic pop
+#endif
 
 #ifdef KPP
 #include "kpp_chem.h"
 #endif
+
+/*****************************************************************************/
+
+void nc_set_compression(
+  int ncid,
+  int varid,
+  int level,
+  int quant) {
+
+  if (level < -22 || level > 9)
+    ERRMSG("Invalid netCDF compression level %d (expected -22..9)", level);
+
+  if (quant > 0) {
+#ifdef NC_QUANTIZE_GRANULARBR
+    NC(nc_def_var_quantize(ncid, varid, NC_QUANTIZE_GRANULARBR, quant));
+#else
+    ERRMSG("NetCDF quantization is not supported by this NetCDF version");
+#endif
+  }
+
+  if (level > 0)
+    NC(nc_def_var_deflate(ncid, varid, 1, 1, level));
+  else if (level < 0) {
+#if defined(NC_HAS_ZSTD) && NC_HAS_ZSTD
+    int has_filter = 0;
+    int result = nc_def_var_zstandard(ncid, varid, -level);
+    if (result != NC_NOERR)
+      ERRMSG("NetCDF Zstandard compression is unavailable: %s",
+	     nc_strerror(result));
+    NC(nc_inq_var_zstandard(ncid, varid, &has_filter, NULL));
+    if (!has_filter)
+      ERRMSG
+	("NetCDF Zstandard compression is unavailable in this netCDF library");
+#else
+    ERRMSG
+      ("NetCDF Zstandard compression requires a netCDF library with Zstandard support (4.9.0 or newer)");
+#endif
+  }
+}
 
 /*! State variables of GSL random number generators. */
 static gsl_rng *rng[NTHREADS];

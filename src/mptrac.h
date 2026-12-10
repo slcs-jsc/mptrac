@@ -1466,8 +1466,8 @@
  * This macro defines a NetCDF variable with the specified name, data
  * type, dimensions, long name, and units. It also sets the
  * `long_name` and `units` attributes for the variable.
- * It optionally enables deflate compression and Granular BitRound
- * quantization. Requires enclosing ncid and varid variables.
+ * It applies the requested compression and Granular BitRound quantization
+ * through nc_set_compression(). Requires enclosing ncid and varid variables.
  *
  * @param varname Name of the variable.
  * @param type Data type of the variable.
@@ -1475,8 +1475,8 @@
  * @param dims Array of dimension IDs.
  * @param long_name Long name of the variable.
  * @param units Units of the variable.
- * @param level zlib compression level (0 = off).
- * @param quant Number of digits for quantization (0 = off).
+ * @param level Compression level (0 = off, 1..9 = zlib, -1..-22 = Zstandard).
+ * @param quant Number of significant digits for quantization (nonpositive = off).
  *
  * @author Lars Hoffmann
  */
@@ -1484,42 +1484,32 @@
     NC(nc_def_var(ncid, varname, type, ndims, dims, &varid));		\
     NC(nc_put_att_text(ncid, varid, "long_name", strnlen(long_name, LEN), long_name)); \
     NC(nc_put_att_text(ncid, varid, "units", strnlen(units, LEN), units)); \
-    NC_DEF_VAR_QUANTIZE(quant);						\
-    if((level) != 0) {							\
-      NC(nc_def_var_deflate(ncid, varid, 1, 1, level));			\
-      /* unsigned int ulevel = (unsigned int)level; */			\
-      /* NC(nc_def_var_filter(ncid, varid, 32015, 1, (unsigned int[]){ulevel})); */ \
-    }									\
+    nc_set_compression(ncid, varid, level, quant);				\
   } while (0)
 
-#ifdef NC_QUANTIZE_GRANULARBR
 /**
- * @brief Enable netCDF Granular BitRound quantization for the current variable.
+ * @brief Set compression and Granular BitRound quantization for a netCDF variable.
  *
- * Uses the enclosing ncid and varid. Nonpositive values leave quantization disabled.
+ * Call after defining the variable and before ending define mode. Positive
+ * compression levels 1..9 select zlib with shuffle; negative levels -1..-22
+ * select Zstandard at the corresponding positive level. Zero leaves lossless
+ * compression disabled. Positive quant values enable Granular BitRound
+ * quantization independently of the lossless compressor; nonpositive values
+ * leave it disabled. Invalid levels and unavailable requested features
+ * terminate the program via ERRMSG() or NC().
  *
- * @param quant Number of significant digits.
+ * @param ncid netCDF file ID in define mode.
+ * @param varid Variable ID returned by nc_def_var().
+ * @param level Compression level (0, 1..9, or -1..-22).
+ * @param quant Number of significant decimal digits (nonpositive = off).
  *
  * @author OpenAI Codex
  */
-#define NC_DEF_VAR_QUANTIZE(quant) do {					\
-    if((quant) > 0)							\
-      NC(nc_def_var_quantize(ncid, varid, NC_QUANTIZE_GRANULARBR, quant)); \
-  } while(0)
-#else
-/**
- * @brief Reject requested quantization when the netCDF library lacks support.
- *
- * @param quant Number of significant digits; nonpositive values are accepted
- * without enabling quantization.
- *
- * @author OpenAI Codex
- */
-#define NC_DEF_VAR_QUANTIZE(quant) do {					\
-    if((quant) > 0)							\
-      ERRMSG("NetCDF quantization is not supported by this NetCDF version"); \
-  } while(0)
-#endif
+void nc_set_compression(
+  int ncid,
+  int varid,
+  int level,
+  int quant);
 
 /**
  * @brief Retrieve a double-precision variable from a NetCDF file.
@@ -2833,7 +2823,7 @@ typedef struct {
   /*! NetCDF DD input (0=local hyperslabs, 1=global 2-D slices via MPI). */
   int met_nc_read_mode;
 
-  /*! zlib compression level of netCDF meteo files (0=off). */
+  /*! netCDF meteo compression level (0=off, 1..9=zlib, -1..-22=Zstandard). */
   int met_nc_level;
 
   /*! Number of significant decimal digits for Granular BitRound quantization of netCDF meteorological fields (0=off). */
@@ -3301,7 +3291,7 @@ typedef struct {
      3=CLaMS_traj, 4=CLaMS_pos). */
   int atm_type_out;
 
-  /*! zlib compression level of netCDF atmospheric data files (0=off). */
+  /*! netCDF atmospheric compression level (0=off, 1..9=zlib, -1..-22=Zstandard). */
   int atm_nc_level;
 
   /*! Number of digits for quantization of netCDF atmospheric data files (0=off). */
@@ -3385,7 +3375,7 @@ typedef struct {
   /*! Sparse output in grid data files (0=no, 1=yes). */
   int grid_sparse;
 
-  /*! zlib compression level of netCDF grid data files (0=off). */
+  /*! netCDF grid compression level (0=off, 1..9=zlib, -1..-22=Zstandard). */
   int grid_nc_level;
 
   /*! Number of digits for quantization of netCDF grid data files (0=off). */
