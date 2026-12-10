@@ -1,4 +1,5 @@
 #! /bin/bash
+set -e
 
 # Set environment...
 export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
@@ -73,7 +74,8 @@ $trac/atm_init data/trac.ctl data/atm_init.tab \
 	       INIT_T0 "$t0" INIT_T1 "$t0" \
 	       INIT_Z0 10.0 INIT_Z1 10.0 \
 	       INIT_LON0 -72.117 INIT_LON1 -72.117 \
-	       INIT_LAT0 -40.59 INIT_LAT1 -40.59
+	       INIT_LAT0 -40.59 INIT_LAT1 -40.59 \
+	       INIT_MASS 1
 
 # Split air parcels...
 $trac/atm_split data/trac.ctl data/atm_init.tab data/atm_split.tab \
