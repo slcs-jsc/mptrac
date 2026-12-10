@@ -1319,9 +1319,11 @@ emacs Makefile
 <li>
 <p>Set <code>NC4_FILTERS=1</code> to enable netCDF Granular BitRound quantization and
   Zstandard compression. This requires a compatible netCDF library providing
-  both APIs; Zstandard also needs a working filter plugin. The default is
-  <code>NC4_FILTERS=0</code>; this option is independent of <code>ZSTD=1</code>, which controls
-  MPTRAC's separate meteorological compression format.</p>
+  both APIs; Zstandard also needs a working filter plugin. Set
+  <code>HDF5_PLUGIN_PATH</code> to its directory if HDF5 cannot find it. The default is
+  <code>NC4_FILTERS=1</code>; use <code>NC4_FILTERS=0</code> with older or incompatible netCDF
+  libraries. This option is independent of <code>ZSTD=1</code>, which controls MPTRAC's
+  separate meteorological compression format.</p>
 </li>
 <li>
 <p>Some options in the Makefile are labeled as experimental. These
