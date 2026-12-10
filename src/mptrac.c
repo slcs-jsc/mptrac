@@ -9431,8 +9431,10 @@ void nc_set_compression(
 
   /* Set compression level... */
   if (level > 0)
+
     /* Use zlib... */
     NC(nc_def_var_deflate(ncid, varid, 1, 1, level));
+
   else if (level < 0) {
 
     /* Use zstd (if available via netCDF library)... */

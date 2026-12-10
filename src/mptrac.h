@@ -180,6 +180,14 @@
 #include <gsl/gsl_statistics.h>
 #include <limits.h>
 #include <math.h>
+#include <omp.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <sys/time.h>
+
 #include <netcdf.h>
 #ifdef NC4_FILTERS
 /* netcdf_filter.h repeats two declarations from netcdf.h in netCDF 4.9.2. */
@@ -188,13 +196,6 @@
 #include <netcdf_filter.h>
 #pragma GCC diagnostic pop
 #endif
-#include <omp.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
-#include <sys/time.h>
 
 #ifdef MPI
 #include "mpi.h"
