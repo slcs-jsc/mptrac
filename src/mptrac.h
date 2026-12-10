@@ -648,19 +648,20 @@
  * @param ptr Writable pointer variable receiving the allocation.
  * @param type Element type.
  * @param n Number of elements.
+ *
  * @author Lars Hoffmann
  */
 #ifdef _OPENACC
-#define ALLOC(ptr, type, n) do {                                       \
+#define ALLOC(ptr, type, n) do {					\
     if (acc_get_num_devices(acc_device_nvidia) <= 0)                    \
-      ERRMSG("Not running on a GPU device!");                          \
+      ERRMSG("Not running on a GPU device!");				\
     if (((ptr) = calloc((size_t)(n), sizeof(type))) == NULL)            \
-      ERRMSG("Out of memory!");                                        \
+      ERRMSG("Out of memory!");						\
   } while (0)
 #else
-#define ALLOC(ptr, type, n) do {                                       \
+#define ALLOC(ptr, type, n) do {					\
     if (((ptr) = calloc((size_t)(n), sizeof(type))) == NULL)            \
-      ERRMSG("Out of memory!");                                        \
+      ERRMSG("Out of memory!");						\
   } while (0)
 #endif
 
@@ -894,7 +895,8 @@
  *
  * @author Robin Brase
  */
-#define DX2COORD(met, dx, lat) (((met)->coord_type == 0)? DX2DEG((dx) / 1000.0, (lat)) : ((dx) ))
+#define DX2COORD(met, dx, lat)						\
+  (((met)->coord_type == 0)? DX2DEG((dx) / 1000.0, (lat)) : ((dx) ))
 
 /**
  * @brief Convert a northward displacement to a horizontal grid-coordinate increment.
@@ -908,7 +910,8 @@
  *
  * @author Robin Brase
  */
-#define DY2COORD(met, dy)  (((met)->coord_type == 0)? DY2DEG((dy) / 1000.0) : ((dy) ))
+#define DY2COORD(met, dy) \
+  (((met)->coord_type == 0)? DY2DEG((dy) / 1000.0) : ((dy) ))
 
 /**
  * @brief Calculate the distance between two points in Cartesian coordinates.
@@ -1035,7 +1038,7 @@
  * @param y The divisor.
  * @return The floating-point remainder of x divided by y.
  *
- * @note Substitute for fmod() on devices. The divisor must be nonzero
+ * @note Substitute for fmod() on GPU devices. The divisor must be nonzero
  * and the truncated quotient must fit in an int. Arguments may be
  * evaluated more than once.
  *
@@ -1054,10 +1057,12 @@
  * @param dt Interval [s].
  * @param dt_mod Model timestep [s].
  * @return Nonzero if the interval is finite and aligned, zero otherwise.
+ *
+ * @author OpenAI Codex
  */
-#define DT_ALIGNED(dt, dt_mod) \
-  (isfinite(dt) && isfinite(dt_mod) && (dt_mod) > 0 && \
-   (dt) >= (dt_mod) && (dt) / (dt_mod) <= 0x1p52 && \
+#define DT_ALIGNED(dt, dt_mod)				 \
+  (isfinite(dt) && isfinite(dt_mod) && (dt_mod) > 0 &&	 \
+   (dt) >= (dt_mod) && (dt) / (dt_mod) <= 0x1p52 &&	 \
    fabs((dt) / (dt_mod) - nearbyint((dt) / (dt_mod))) <= \
    fmin(8 * DBL_EPSILON * ((dt) / (dt_mod)), 1e-8))
 
@@ -1078,23 +1083,23 @@
  *
  * @author OpenAI Codex
  */
-#define OBS_TIME_WINDOW(ctl, t, t0, t1) do {                         \
-    (t0) = (t) - 0.5 * (ctl)->dt_mod;                               \
-    (t1) = (t) + 0.5 * (ctl)->dt_mod;                               \
-    const double remaining = (ctl)->direction * ((ctl)->t_stop - (t)); \
-    if (remaining > 0 && remaining < (ctl)->dt_mod) {              \
-      const double boundary = 0.5 * ((t) + (ctl)->t_stop);         \
-      if ((ctl)->direction > 0) (t1) = boundary;                   \
-      else (t0) = boundary;                                       \
-    } else if ((t) == (ctl)->t_stop) {                             \
+#define OBS_TIME_WINDOW(ctl, t, t0, t1) do {				\
+    (t0) = (t) - 0.5 * (ctl)->dt_mod;					\
+    (t1) = (t) + 0.5 * (ctl)->dt_mod;					\
+    const double remaining = (ctl)->direction * ((ctl)->t_stop - (t));	\
+    if (remaining > 0 && remaining < (ctl)->dt_mod) {			\
+      const double boundary = 0.5 * ((t) + (ctl)->t_stop);		\
+      if ((ctl)->direction > 0) (t1) = boundary;			\
+      else (t0) = boundary;						\
+    } else if ((t) == (ctl)->t_stop) {					\
       const double remainder = fmod(fabs((ctl)->t_stop - (ctl)->t_start), \
-                                    (ctl)->dt_mod);                \
-      if (remainder > 0 && remainder < (ctl)->dt_mod) {            \
+                                    (ctl)->dt_mod);			\
+      if (remainder > 0 && remainder < (ctl)->dt_mod) {			\
         const double boundary = (t) - 0.5 * (ctl)->direction * remainder; \
-        if ((ctl)->direction > 0) (t0) = boundary;                 \
-        else (t1) = boundary;                                     \
-      }                                                           \
-    }                                                             \
+        if ((ctl)->direction > 0) (t0) = boundary;			\
+        else (t1) = boundary;						\
+      }									\
+    }									\
   } while (0)
 
 /**
@@ -1126,7 +1131,7 @@
  *
  * @author Lars Hoffmann
  */
-#define FWRITE(ptr, type, size, out) do {					\
+#define FWRITE(ptr, type, size, out) do {				\
     if(fwrite(ptr, sizeof(type), size, out)!=size)			\
       ERRMSG("Error while writing!");					\
   } while (0)
@@ -1148,12 +1153,13 @@
  * @param var Meteorological member name and writable result variable.
  * @param init Nonzero to calculate indices and weights; zero to reuse
  *             them at the same interpolation point on compatible grids.
+ *
  * @author Lars Hoffmann
  */
-#define INTPOL_2D(var, init)						do { \
-  intpol_met_time_2d(met0, met0->var, met1, met1->var,			\
-		     atm->time[ip], atm->lon[ip], atm->lat[ip],		\
-		     &var, ci, cw, init); \
+#define INTPOL_2D(var, init) do {					\
+    intpol_met_time_2d(met0, met0->var, met1, met1->var,		\
+		       atm->time[ip], atm->lon[ip], atm->lat[ip],	\
+		       &var, ci, cw, init);				\
   } while (0)
 
 /**
@@ -1165,13 +1171,14 @@
  * @param var Meteorological member name and writable result variable.
  * @param init Nonzero to calculate indices and weights; zero to reuse
  *             them at the same interpolation point on compatible grids.
+ *
  * @author Lars Hoffmann
  */
-#define INTPOL_3D(var, init)						do { \
-  intpol_met_time_3d(met0, met0->var, met1, met1->var,			\
-		     atm->time[ip], atm->p[ip],				\
-		     atm->lon[ip], atm->lat[ip],			\
-		     &var, ci, cw, init); \
+#define INTPOL_3D(var, init) do {					\
+    intpol_met_time_3d(met0, met0->var, met1, met1->var,		\
+		       atm->time[ip], atm->p[ip],			\
+		       atm->lon[ip], atm->lat[ip],			\
+		       &var, ci, cw, init);				\
   } while (0)
 
 /**
@@ -1188,7 +1195,7 @@
  *
  * @author Lars Hofmann
  */
-#define INTPOL_SPACE_ALL(p, lon, lat) do {					\
+#define INTPOL_SPACE_ALL(p, lon, lat) do {				\
     intpol_met_space_3d(met, met->z, p, lon, lat, &z, ci, cw, 1);	\
     intpol_met_space_3d(met, met->t, p, lon, lat, &t, ci, cw, 0);	\
     intpol_met_space_3d(met, met->u, p, lon, lat, &u, ci, cw, 0);	\
@@ -1342,68 +1349,68 @@
  *
  * @author Lars Hoffmann
  */
-#define MET_HEADER							do { \
-  fprintf(out,								\
-	  "# $1 = time [s]\n"						\
-	  "# $2 = altitude [km]\n"					\
-	  "# $3 = longitude [deg]\n"					\
-	  "# $4 = latitude [deg]\n"					\
-	  "# $5 = pressure [hPa]\n"					\
-	  "# $6 = temperature [K]\n"					\
-	  "# $7 = zonal wind [m/s]\n"					\
-	  "# $8 = meridional wind [m/s]\n"				\
-	  "# $9 = vertical velocity [hPa/s]\n"				\
-	  "# $10 = H2O volume mixing ratio [ppv]\n");			\
-  fprintf(out,								\
-	  "# $11 = O3 volume mixing ratio [ppv]\n"			\
-	  "# $12 = geopotential height [km]\n"				\
-	  "# $13 = potential vorticity [PVU]\n"				\
-	  "# $14 = surface pressure [hPa]\n"				\
-	  "# $15 = surface temperature [K]\n"				\
-	  "# $16 = surface geopotential height [km]\n"			\
-          "# $17 = surface zonal wind [m/s]\n"				\
-          "# $18 = surface meridional wind [m/s]\n"			\
-	  "# $19 = eastward turbulent surface stress [N/m^2]\n"		\
-          "# $20 = northward turbulent surface stress [N/m^2]\n");	\
-  fprintf(out,								\
-          "# $21 = surface sensible heat flux [W/m^2]\n"	      	\
-    	  "# $22 = land-sea mask [1]\n"					\
-    	  "# $23 = sea surface temperature [K]\n"			\
-	  "# $24 = tropopause pressure [hPa]\n"				\
-	  "# $25 = tropopause geopotential height [km]\n"		\
-	  "# $26 = tropopause temperature [K]\n"			\
-	  "# $27 = tropopause water vapor [ppv]\n"			\
-	  "# $28 = cloud liquid water content [kg/kg]\n"		\
-    	  "# $29 = cloud rain water content [kg/kg]\n"			\
-	  "# $30 = cloud ice water content [kg/kg]\n");			\
-  fprintf(out,								\
-    	  "# $31 = cloud snow water content [kg/kg]\n"			\
-	  "# $32 = cloud cover [1]\n"					\
-	  "# $33 = total column cloud water [kg/m^2]\n"			\
-	  "# $34 = cloud top pressure [hPa]\n"				\
-	  "# $35 = cloud bottom pressure [hPa]\n"			\
-	  "# $36 = pressure at lifted condensation level (LCL) [hPa]\n"	\
-	  "# $37 = pressure at level of free convection (LFC) [hPa]\n"	\
-	  "# $38 = pressure at equilibrium level (EL) [hPa]\n"		\
-	  "# $39 = convective available potential energy (CAPE) [J/kg]\n" \
-	  "# $40 = convective inhibition (CIN) [J/kg]\n");		\
-  fprintf(out,								\
-	  "# $41 = relative humidity over water [%%]\n"			\
-	  "# $42 = relative humidity over ice [%%]\n"			\
-	  "# $43 = dew point temperature [K]\n"				\
-	  "# $44 = frost point temperature [K]\n"			\
-	  "# $45 = NAT temperature [K]\n"				\
-	  "# $46 = HNO3 volume mixing ratio [ppv]\n"			\
-	  "# $47 = OH volume mixing ratio [ppv]\n"			\
-	  "# $48 = H2O2 volume mixing ratio [ppv]\n"			\
-	  "# $49 = HO2 volume mixing ratio [ppv]\n"			\
-	  "# $50 = O(1D) volume mixing ratio [ppv]\n");			\
-  fprintf(out,								\
-	  "# $51 = boundary layer pressure [hPa]\n"			\
-	  "# $52 = total column ozone [DU]\n"				\
-	  "# $53 = number of data points\n"				\
-	  "# $54 = number of tropopause data points\n"			\
-	  "# $55 = number of CAPE data points\n"); \
+#define MET_HEADER do {							\
+    fprintf(out,							\
+	    "# $1 = time [s]\n"						\
+	    "# $2 = altitude [km]\n"					\
+	    "# $3 = longitude [deg]\n"					\
+	    "# $4 = latitude [deg]\n"					\
+	    "# $5 = pressure [hPa]\n"					\
+	    "# $6 = temperature [K]\n"					\
+	    "# $7 = zonal wind [m/s]\n"					\
+	    "# $8 = meridional wind [m/s]\n"				\
+	    "# $9 = vertical velocity [hPa/s]\n"			\
+	    "# $10 = H2O volume mixing ratio [ppv]\n");			\
+    fprintf(out,							\
+	    "# $11 = O3 volume mixing ratio [ppv]\n"			\
+	    "# $12 = geopotential height [km]\n"			\
+	    "# $13 = potential vorticity [PVU]\n"			\
+	    "# $14 = surface pressure [hPa]\n"				\
+	    "# $15 = surface temperature [K]\n"				\
+	    "# $16 = surface geopotential height [km]\n"		\
+	    "# $17 = surface zonal wind [m/s]\n"			\
+	    "# $18 = surface meridional wind [m/s]\n"			\
+	    "# $19 = eastward turbulent surface stress [N/m^2]\n"	\
+	    "# $20 = northward turbulent surface stress [N/m^2]\n");	\
+    fprintf(out,							\
+	    "# $21 = surface sensible heat flux [W/m^2]\n"	      	\
+	    "# $22 = land-sea mask [1]\n"				\
+	    "# $23 = sea surface temperature [K]\n"			\
+	    "# $24 = tropopause pressure [hPa]\n"			\
+	    "# $25 = tropopause geopotential height [km]\n"		\
+	    "# $26 = tropopause temperature [K]\n"			\
+	    "# $27 = tropopause water vapor [ppv]\n"			\
+	    "# $28 = cloud liquid water content [kg/kg]\n"		\
+	    "# $29 = cloud rain water content [kg/kg]\n"		\
+	    "# $30 = cloud ice water content [kg/kg]\n");		\
+    fprintf(out,							\
+	    "# $31 = cloud snow water content [kg/kg]\n"		\
+	    "# $32 = cloud cover [1]\n"					\
+	    "# $33 = total column cloud water [kg/m^2]\n"		\
+	    "# $34 = cloud top pressure [hPa]\n"			\
+	    "# $35 = cloud bottom pressure [hPa]\n"			\
+	    "# $36 = pressure at lifted condensation level (LCL) [hPa]\n" \
+	    "# $37 = pressure at level of free convection (LFC) [hPa]\n" \
+	    "# $38 = pressure at equilibrium level (EL) [hPa]\n"	\
+	    "# $39 = convective available potential energy (CAPE) [J/kg]\n" \
+	    "# $40 = convective inhibition (CIN) [J/kg]\n");		\
+    fprintf(out,							\
+	    "# $41 = relative humidity over water [%%]\n"		\
+	    "# $42 = relative humidity over ice [%%]\n"			\
+	    "# $43 = dew point temperature [K]\n"			\
+	    "# $44 = frost point temperature [K]\n"			\
+	    "# $45 = NAT temperature [K]\n"				\
+	    "# $46 = HNO3 volume mixing ratio [ppv]\n"			\
+	    "# $47 = OH volume mixing ratio [ppv]\n"			\
+	    "# $48 = H2O2 volume mixing ratio [ppv]\n"			\
+	    "# $49 = HO2 volume mixing ratio [ppv]\n"			\
+	    "# $50 = O(1D) volume mixing ratio [ppv]\n");		\
+    fprintf(out,							\
+	    "# $51 = boundary layer pressure [hPa]\n"			\
+	    "# $52 = total column ozone [DU]\n"				\
+	    "# $53 = number of data points\n"				\
+	    "# $54 = number of tropopause data points\n"		\
+	    "# $55 = number of CAPE data points\n");			\
   } while (0)
 
 /**
@@ -1433,7 +1440,7 @@
  *
  * @author Lars Hoffmann
  */
-#define MOLEC_DENS(p,t)			\
+#define MOLEC_DENS(p,t)				\
   (AVO * 1e-6 * ((p) * 100) / (RI * (t)))
 
 /**
@@ -1477,7 +1484,7 @@
     NC(nc_def_var(ncid, varname, type, ndims, dims, &varid));		\
     NC(nc_put_att_text(ncid, varid, "long_name", strnlen(long_name, LEN), long_name)); \
     NC(nc_put_att_text(ncid, varid, "units", strnlen(units, LEN), units)); \
-    NC_DEF_VAR_QUANTIZE(quant); \
+    NC_DEF_VAR_QUANTIZE(quant);						\
     if((level) != 0) {							\
       NC(nc_def_var_deflate(ncid, varid, 1, 1, level));			\
       /* unsigned int ulevel = (unsigned int)level; */			\
@@ -1492,9 +1499,11 @@
  * Uses the enclosing ncid and varid. Nonpositive values leave quantization disabled.
  *
  * @param quant Number of significant digits.
+ *
+ * @author OpenAI Codex
  */
-#define NC_DEF_VAR_QUANTIZE(quant) do { \
-    if((quant) > 0) \
+#define NC_DEF_VAR_QUANTIZE(quant) do {					\
+    if((quant) > 0)							\
       NC(nc_def_var_quantize(ncid, varid, NC_QUANTIZE_GRANULARBR, quant)); \
   } while(0)
 #else
@@ -1503,9 +1512,11 @@
  *
  * @param quant Number of significant digits; nonpositive values are accepted
  * without enabling quantization.
+ *
+ * @author OpenAI Codex
  */
-#define NC_DEF_VAR_QUANTIZE(quant) do { \
-    if((quant) > 0) \
+#define NC_DEF_VAR_QUANTIZE(quant) do {					\
+    if((quant) > 0)							\
       ERRMSG("NetCDF quantization is not supported by this NetCDF version"); \
   } while(0)
 #endif
@@ -1559,13 +1570,13 @@
  * @author Jan Clemens
  */
 #define NC_INQ_DIM(dimname, ptr, min, max, check) do {       \
-    int dimid; size_t naux;				  \
-    NC(nc_inq_dimid(ncid, dimname, &dimid));		  \
-    NC(nc_inq_dimlen(ncid, dimid, &naux));		  \
-    *ptr = (int)naux;                                     \
-    if (check)		                                  \
-      if ((*ptr) < (min) || (*ptr) > (max))		  \
-        ERRMSG("Dimension %s is out of range!", dimname); \
+    int dimid; size_t naux;				     \
+    NC(nc_inq_dimid(ncid, dimname, &dimid));		     \
+    NC(nc_inq_dimlen(ncid, dimid, &naux));		     \
+    *ptr = (int)naux;					     \
+    if (check)						     \
+      if ((*ptr) < (min) || (*ptr) > (max))		     \
+        ERRMSG("Dimension %s is out of range!", dimname);    \
   } while (0)
 
 /**
@@ -1595,7 +1606,7 @@
  *
  * @author Lars Hoffmann
  */
-#define NC_PUT_FLOAT(varname, ptr, hyperslab) do {			\
+#define NC_PUT_FLOAT(varname, ptr, hyperslab) do {		\
     NC(nc_inq_varid(ncid, varname, &varid));			\
     if(hyperslab) {						\
       NC(nc_put_vara_float(ncid, varid, start, count, ptr));	\
@@ -1613,7 +1624,7 @@
  *
  * @author Lars Hoffmann
  */
-#define NC_PUT_INT(varname, ptr, hyperslab) do {			\
+#define NC_PUT_INT(varname, ptr, hyperslab) do {		\
     NC(nc_inq_varid(ncid, varname, &varid));			\
     if(hyperslab) {						\
       NC(nc_put_vara_int(ncid, varid, start, count, ptr));	\
@@ -1644,8 +1655,8 @@
  *
  * @author Lars Hoffmann
  */
-#define NC_PUT_ATT_GLOBAL(attname, text)				do { \
-  NC(nc_put_att_text(ncid, NC_GLOBAL, attname, strnlen(text, LEN), text)); \
+#define NC_PUT_ATT_GLOBAL(attname, text) do {				\
+    NC(nc_put_att_text(ncid, NC_GLOBAL, attname, strnlen(text, LEN), text)); \
   } while (0)
 
 /**
@@ -1687,13 +1698,13 @@
  * @author Lars Hoffmann
  */
 #ifdef _OPENACC
-#define PARTICLE_LOOP(ip0, ip1, check_dt, ...)		\
-  const int ip0_const = ip0;                            \
-  const int ip1_const = ip1;                            \
-  _Pragma(__VA_ARGS__)					\
-  _Pragma("acc parallel loop independent gang vector")  \
-  for (int ip = ip0_const; ip < ip1_const; ip++)        \
-    if (!check_dt || cache->dt[ip] != 0)
+#define PARTICLE_LOOP(ip0, ip1, check_dt, ...)			\
+  const int ip0_const = ip0;					\
+  const int ip1_const = ip1;					\
+  _Pragma(__VA_ARGS__)						\
+       _Pragma("acc parallel loop independent gang vector")	\
+       for (int ip = ip0_const; ip < ip1_const; ip++)		\
+	 if (!check_dt || cache->dt[ip] != 0)
 #else
 #define PARTICLE_LOOP(ip0, ip1, check_dt, ...)		\
   const int ip0_const = ip0;                            \
@@ -1917,9 +1928,9 @@
  *
  * @author Lars Hoffmann
  */
-#define SET_ATM(qnt, val)			do { \
-  if (ctl->qnt >= 0)				\
-    atm->q[ctl->qnt][ip] = val; \
+#define SET_ATM(qnt, val) do {			\
+    if (ctl->qnt >= 0)				\
+      atm->q[ctl->qnt][ip] = val;		\
   } while (0)
 
 /**
@@ -3600,7 +3611,6 @@ typedef struct {
 
 } particle_t;
 
-
 /**
  * @brief Cache data structure.
  * 
@@ -5271,7 +5281,6 @@ void dd_count_outgoing(
   dd_t * dd,
   int *nkeep,
   int *npart);
-
 
 /**
  * @brief Read meteorological grid information and construct the
@@ -8885,6 +8894,7 @@ int read_met_nc(
  *
  * @param dd Domain decomposition state and destination for the buffers.
  * @param met Local meteorological grid dimensions including halos.
+ *
  * @author OpenAI Codex
  */
 void dd_met_nc_init(
