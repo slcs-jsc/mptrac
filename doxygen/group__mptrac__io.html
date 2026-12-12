@@ -236,6 +236,7 @@ Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <p>Parcel and observation files, compression, and format helpers. </p>
+<p>Format-specific readers and writers convert <a class="el" href="structatm__t.html">atm_t</a> parcel state to and from ASCII, binary, NetCDF, and CLaMS representations. Observation readers and <a class="el" href="group__mptrac__io.html#ga7a3277ab872141360b876c25b5643ba6" title="Reads kernel function data from a file and populates the provided arrays.">read_kernel()</a> supply external data used by verification and sampling diagnostics. Compression helpers encode or decode supported meteorological cache formats, while NetCDF and ecCodes macros centralize repetitive format operations and error checks. High-level entry points in <a class="el" href="group__mptrac__interface.html">High-level interface</a> choose formats and filenames; this group implements the lower-level file operations. Meteorological readers and writers remain together in <a class="el" href="group__mptrac__meteorology.html">Meteorological data</a> because they also interpret field and grid conventions. Optional compression and GRIB paths depend on their build features. Particle files preserve configured quantities and coordinates, but are not complete checkpoints for random-generator, cache, or deposition-inventory state. </p>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="ga5aa74f0eae3fc2645b1fd1ec7efe0c8c" name="ga5aa74f0eae3fc2645b1fd1ec7efe0c8c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga5aa74f0eae3fc2645b1fd1ec7efe0c8c">&#9670;&#160;</a></span>codes_handle</h2>
@@ -251,7 +252,7 @@ Functions</h2></td></tr>
 
 <p>Placeholder when ECCODES is not available. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00287">287</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00454">454</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -293,8 +294,8 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Throughput in MiB/s, or <code>NAN</code> if <code>dt</code> is not positive.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00811">811</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  812</span>                                                          : NAN)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00978">978</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  979</span>                                                          : NAN)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -335,7 +336,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Compression ratio.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00824">824</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00991">991</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -376,7 +377,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Bits per stored value.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00837">837</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01004">1004</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -411,12 +412,12 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Nils Nobre Wittwer </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01042">1042</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1042</span>                    {                                                   \</div>
-<div class="line"><span class="lineno"> 1043</span>    <span class="keywordtype">int</span> ecc_result=(cmd);                                               \</div>
-<div class="line"><span class="lineno"> 1044</span>    if(ecc_result!=0)                                                   \</div>
-<div class="line"><span class="lineno"> 1045</span>      ERRMSG(<span class="stringliteral">&quot;ECCODES error: %s&quot;</span>, codes_get_error_message(ecc_result)); \</div>
-<div class="line"><span class="lineno"> 1046</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01209">1209</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1209</span>                    {                                                   \</div>
+<div class="line"><span class="lineno"> 1210</span>    <span class="keywordtype">int</span> ecc_result=(cmd);                                               \</div>
+<div class="line"><span class="lineno"> 1211</span>    if(ecc_result!=0)                                                   \</div>
+<div class="line"><span class="lineno"> 1212</span>      ERRMSG(<span class="stringliteral">&quot;ECCODES error: %s&quot;</span>, codes_get_error_message(ecc_result)); \</div>
+<div class="line"><span class="lineno"> 1213</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -481,17 +482,17 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Nils Nobre Wittwer </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01062">1062</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1062</span>                                                                     {  \</div>
-<div class="line"><span class="lineno"> 1063</span>    if(strcmp(short_name, variable) == 0) {                             \</div>
-<div class="line"><span class="lineno"> 1064</span>      if ((found_flag) == 0)                                            \</div>
-<div class="line"><span class="lineno"> 1065</span>        LOG(2, <span class="stringliteral">&quot;Read 2-D variable: %s (GRIB)&quot;</span>, variable);               \</div>
-<div class="line"><span class="lineno"> 1066</span>      for (<span class="keywordtype">int</span> ix = 0; ix &lt; met-&gt;nx; ix++)                              \</div>
-<div class="line"><span class="lineno"> 1067</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> iy = 0; iy &lt; met-&gt;ny; iy++)                            \</div>
-<div class="line"><span class="lineno"> 1068</span>          target[ix][iy] = (<span class="keywordtype">float</span>)(values[iy * met-&gt;nx + ix] * scaling_factor); \</div>
-<div class="line"><span class="lineno"> 1069</span>      found_flag = 1;                                                   \</div>
-<div class="line"><span class="lineno"> 1070</span>    }                                                                   \</div>
-<div class="line"><span class="lineno"> 1071</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01229">1229</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1229</span>                                                                     {  \</div>
+<div class="line"><span class="lineno"> 1230</span>    if(strcmp(short_name, variable) == 0) {                             \</div>
+<div class="line"><span class="lineno"> 1231</span>      if ((found_flag) == 0)                                            \</div>
+<div class="line"><span class="lineno"> 1232</span>        LOG(2, <span class="stringliteral">&quot;Read 2-D variable: %s (GRIB)&quot;</span>, variable);               \</div>
+<div class="line"><span class="lineno"> 1233</span>      for (<span class="keywordtype">int</span> ix = 0; ix &lt; met-&gt;nx; ix++)                              \</div>
+<div class="line"><span class="lineno"> 1234</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> iy = 0; iy &lt; met-&gt;ny; iy++)                            \</div>
+<div class="line"><span class="lineno"> 1235</span>          target[ix][iy] = (<span class="keywordtype">float</span>)(values[iy * met-&gt;nx + ix] * scaling_factor); \</div>
+<div class="line"><span class="lineno"> 1236</span>      found_flag = 1;                                                   \</div>
+<div class="line"><span class="lineno"> 1237</span>    }                                                                   \</div>
+<div class="line"><span class="lineno"> 1238</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -563,17 +564,17 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Nils Nobre Wittwer </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01088">1088</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1088</span>                                                                            { \</div>
-<div class="line"><span class="lineno"> 1089</span>    if(strcmp(short_name, variable) == 0) {                             \</div>
-<div class="line"><span class="lineno"> 1090</span>      if ((found_flag) == 0)                                            \</div>
-<div class="line"><span class="lineno"> 1091</span>        LOG(2, <span class="stringliteral">&quot;Read 3-D variable: %s (GRIB)&quot;</span>, variable);               \</div>
-<div class="line"><span class="lineno"> 1092</span>      for (<span class="keywordtype">int</span> ix = 0; ix &lt; met-&gt;nx; ix++)                              \</div>
-<div class="line"><span class="lineno"> 1093</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> iy = 0; iy &lt; met-&gt;ny; iy++)                            \</div>
-<div class="line"><span class="lineno"> 1094</span>          target[ix][iy][level] = (<span class="keywordtype">float</span>) (values[iy * met-&gt;nx + ix] * scaling_factor); \</div>
-<div class="line"><span class="lineno"> 1095</span>      found_flag += 1;                                                  \</div>
-<div class="line"><span class="lineno"> 1096</span>    }                                                                   \</div>
-<div class="line"><span class="lineno"> 1097</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01255">1255</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1255</span>                                                                            { \</div>
+<div class="line"><span class="lineno"> 1256</span>    if(strcmp(short_name, variable) == 0) {                             \</div>
+<div class="line"><span class="lineno"> 1257</span>      if ((found_flag) == 0)                                            \</div>
+<div class="line"><span class="lineno"> 1258</span>        LOG(2, <span class="stringliteral">&quot;Read 3-D variable: %s (GRIB)&quot;</span>, variable);               \</div>
+<div class="line"><span class="lineno"> 1259</span>      for (<span class="keywordtype">int</span> ix = 0; ix &lt; met-&gt;nx; ix++)                              \</div>
+<div class="line"><span class="lineno"> 1260</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> iy = 0; iy &lt; met-&gt;ny; iy++)                            \</div>
+<div class="line"><span class="lineno"> 1261</span>          target[ix][iy][level] = (<span class="keywordtype">float</span>) (values[iy * met-&gt;nx + ix] * scaling_factor); \</div>
+<div class="line"><span class="lineno"> 1262</span>      found_flag += 1;                                                  \</div>
+<div class="line"><span class="lineno"> 1263</span>    }                                                                   \</div>
+<div class="line"><span class="lineno"> 1264</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -632,11 +633,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01190">1190</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1190</span>                                      {                                 \</div>
-<div class="line"><span class="lineno"> 1191</span>    if(fread(ptr, <span class="keyword">sizeof</span>(type), size, in)!=size)                        \</div>
-<div class="line"><span class="lineno"> 1192</span>      ERRMSG(<span class="stringliteral">&quot;Error while reading!&quot;</span>);                                   \</div>
-<div class="line"><span class="lineno"> 1193</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01357">1357</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1357</span>                                      {                                 \</div>
+<div class="line"><span class="lineno"> 1358</span>    if(fread(ptr, <span class="keyword">sizeof</span>(type), size, in)!=size)                        \</div>
+<div class="line"><span class="lineno"> 1359</span>      ERRMSG(<span class="stringliteral">&quot;Error while reading!&quot;</span>);                                   \</div>
+<div class="line"><span class="lineno"> 1360</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -695,11 +696,11 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01208">1208</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1208</span>                                        {                               \</div>
-<div class="line"><span class="lineno"> 1209</span>    if(fwrite(ptr, <span class="keyword">sizeof</span>(type), size, out)!=size)                      \</div>
-<div class="line"><span class="lineno"> 1210</span>      ERRMSG(<span class="stringliteral">&quot;Error while writing!&quot;</span>);                                   \</div>
-<div class="line"><span class="lineno"> 1211</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01375">1375</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1375</span>                                        {                               \</div>
+<div class="line"><span class="lineno"> 1376</span>    if(fwrite(ptr, <span class="keyword">sizeof</span>(type), size, out)!=size)                      \</div>
+<div class="line"><span class="lineno"> 1377</span>      ERRMSG(<span class="stringliteral">&quot;Error while writing!&quot;</span>);                                   \</div>
+<div class="line"><span class="lineno"> 1378</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -719,70 +720,70 @@ Functions</h2></td></tr>
 <p>Requires a writable FILE stream named out in the enclosing scope.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01435">1435</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1435</span>                      {                                                 \</div>
-<div class="line"><span class="lineno"> 1436</span>    fprintf(out,                                                        \</div>
-<div class="line"><span class="lineno"> 1437</span>            <span class="stringliteral">&quot;# $1 = time [s]\n&quot;</span>                                         \</div>
-<div class="line"><span class="lineno"> 1438</span>            <span class="stringliteral">&quot;# $2 = altitude [km]\n&quot;</span>                                    \</div>
-<div class="line"><span class="lineno"> 1439</span>            <span class="stringliteral">&quot;# $3 = longitude [deg]\n&quot;</span>                                  \</div>
-<div class="line"><span class="lineno"> 1440</span>            <span class="stringliteral">&quot;# $4 = latitude [deg]\n&quot;</span>                                   \</div>
-<div class="line"><span class="lineno"> 1441</span>            <span class="stringliteral">&quot;# $5 = pressure [hPa]\n&quot;</span>                                   \</div>
-<div class="line"><span class="lineno"> 1442</span>            <span class="stringliteral">&quot;# $6 = temperature [K]\n&quot;</span>                                  \</div>
-<div class="line"><span class="lineno"> 1443</span>            <span class="stringliteral">&quot;# $7 = zonal wind [m/s]\n&quot;</span>                                 \</div>
-<div class="line"><span class="lineno"> 1444</span>            <span class="stringliteral">&quot;# $8 = meridional wind [m/s]\n&quot;</span>                            \</div>
-<div class="line"><span class="lineno"> 1445</span>            <span class="stringliteral">&quot;# $9 = vertical velocity [hPa/s]\n&quot;</span>                        \</div>
-<div class="line"><span class="lineno"> 1446</span>            <span class="stringliteral">&quot;# $10 = H2O volume mixing ratio [ppv]\n&quot;</span>);                 \</div>
-<div class="line"><span class="lineno"> 1447</span>    fprintf(out,                                                        \</div>
-<div class="line"><span class="lineno"> 1448</span>            <span class="stringliteral">&quot;# $11 = O3 volume mixing ratio [ppv]\n&quot;</span>                    \</div>
-<div class="line"><span class="lineno"> 1449</span>            <span class="stringliteral">&quot;# $12 = geopotential height [km]\n&quot;</span>                        \</div>
-<div class="line"><span class="lineno"> 1450</span>            <span class="stringliteral">&quot;# $13 = potential vorticity [PVU]\n&quot;</span>                       \</div>
-<div class="line"><span class="lineno"> 1451</span>            <span class="stringliteral">&quot;# $14 = surface pressure [hPa]\n&quot;</span>                          \</div>
-<div class="line"><span class="lineno"> 1452</span>            <span class="stringliteral">&quot;# $15 = surface temperature [K]\n&quot;</span>                         \</div>
-<div class="line"><span class="lineno"> 1453</span>            <span class="stringliteral">&quot;# $16 = surface geopotential height [km]\n&quot;</span>                \</div>
-<div class="line"><span class="lineno"> 1454</span>            <span class="stringliteral">&quot;# $17 = surface zonal wind [m/s]\n&quot;</span>                        \</div>
-<div class="line"><span class="lineno"> 1455</span>            <span class="stringliteral">&quot;# $18 = surface meridional wind [m/s]\n&quot;</span>                   \</div>
-<div class="line"><span class="lineno"> 1456</span>            <span class="stringliteral">&quot;# $19 = eastward turbulent surface stress [N/m^2]\n&quot;</span>       \</div>
-<div class="line"><span class="lineno"> 1457</span>            <span class="stringliteral">&quot;# $20 = northward turbulent surface stress [N/m^2]\n&quot;</span>);    \</div>
-<div class="line"><span class="lineno"> 1458</span>    fprintf(out,                                                        \</div>
-<div class="line"><span class="lineno"> 1459</span>            <span class="stringliteral">&quot;# $21 = surface sensible heat flux [W/m^2]\n&quot;</span>              \</div>
-<div class="line"><span class="lineno"> 1460</span>            <span class="stringliteral">&quot;# $22 = land-sea mask [1]\n&quot;</span>                               \</div>
-<div class="line"><span class="lineno"> 1461</span>            <span class="stringliteral">&quot;# $23 = sea surface temperature [K]\n&quot;</span>                     \</div>
-<div class="line"><span class="lineno"> 1462</span>            <span class="stringliteral">&quot;# $24 = tropopause pressure [hPa]\n&quot;</span>                       \</div>
-<div class="line"><span class="lineno"> 1463</span>            <span class="stringliteral">&quot;# $25 = tropopause geopotential height [km]\n&quot;</span>             \</div>
-<div class="line"><span class="lineno"> 1464</span>            <span class="stringliteral">&quot;# $26 = tropopause temperature [K]\n&quot;</span>                      \</div>
-<div class="line"><span class="lineno"> 1465</span>            <span class="stringliteral">&quot;# $27 = tropopause water vapor [ppv]\n&quot;</span>                    \</div>
-<div class="line"><span class="lineno"> 1466</span>            <span class="stringliteral">&quot;# $28 = cloud liquid water content [kg/kg]\n&quot;</span>              \</div>
-<div class="line"><span class="lineno"> 1467</span>            <span class="stringliteral">&quot;# $29 = cloud rain water content [kg/kg]\n&quot;</span>                \</div>
-<div class="line"><span class="lineno"> 1468</span>            <span class="stringliteral">&quot;# $30 = cloud ice water content [kg/kg]\n&quot;</span>);               \</div>
-<div class="line"><span class="lineno"> 1469</span>    fprintf(out,                                                        \</div>
-<div class="line"><span class="lineno"> 1470</span>            <span class="stringliteral">&quot;# $31 = cloud snow water content [kg/kg]\n&quot;</span>                \</div>
-<div class="line"><span class="lineno"> 1471</span>            <span class="stringliteral">&quot;# $32 = cloud cover [1]\n&quot;</span>                                 \</div>
-<div class="line"><span class="lineno"> 1472</span>            <span class="stringliteral">&quot;# $33 = total column cloud water [kg/m^2]\n&quot;</span>               \</div>
-<div class="line"><span class="lineno"> 1473</span>            <span class="stringliteral">&quot;# $34 = cloud top pressure [hPa]\n&quot;</span>                        \</div>
-<div class="line"><span class="lineno"> 1474</span>            <span class="stringliteral">&quot;# $35 = cloud bottom pressure [hPa]\n&quot;</span>                     \</div>
-<div class="line"><span class="lineno"> 1475</span>            <span class="stringliteral">&quot;# $36 = pressure at lifted condensation level (LCL) [hPa]\n&quot;</span> \</div>
-<div class="line"><span class="lineno"> 1476</span>            <span class="stringliteral">&quot;# $37 = pressure at level of free convection (LFC) [hPa]\n&quot;</span> \</div>
-<div class="line"><span class="lineno"> 1477</span>            <span class="stringliteral">&quot;# $38 = pressure at equilibrium level (EL) [hPa]\n&quot;</span>        \</div>
-<div class="line"><span class="lineno"> 1478</span>            <span class="stringliteral">&quot;# $39 = convective available potential energy (CAPE) [J/kg]\n&quot;</span> \</div>
-<div class="line"><span class="lineno"> 1479</span>            <span class="stringliteral">&quot;# $40 = convective inhibition (CIN) [J/kg]\n&quot;</span>);            \</div>
-<div class="line"><span class="lineno"> 1480</span>    fprintf(out,                                                        \</div>
-<div class="line"><span class="lineno"> 1481</span>            <span class="stringliteral">&quot;# $41 = relative humidity over water [%%]\n&quot;</span>               \</div>
-<div class="line"><span class="lineno"> 1482</span>            <span class="stringliteral">&quot;# $42 = relative humidity over ice [%%]\n&quot;</span>                 \</div>
-<div class="line"><span class="lineno"> 1483</span>            <span class="stringliteral">&quot;# $43 = dew point temperature [K]\n&quot;</span>                       \</div>
-<div class="line"><span class="lineno"> 1484</span>            <span class="stringliteral">&quot;# $44 = frost point temperature [K]\n&quot;</span>                     \</div>
-<div class="line"><span class="lineno"> 1485</span>            <span class="stringliteral">&quot;# $45 = NAT temperature [K]\n&quot;</span>                             \</div>
-<div class="line"><span class="lineno"> 1486</span>            <span class="stringliteral">&quot;# $46 = HNO3 volume mixing ratio [ppv]\n&quot;</span>                  \</div>
-<div class="line"><span class="lineno"> 1487</span>            <span class="stringliteral">&quot;# $47 = OH volume mixing ratio [ppv]\n&quot;</span>                    \</div>
-<div class="line"><span class="lineno"> 1488</span>            <span class="stringliteral">&quot;# $48 = H2O2 volume mixing ratio [ppv]\n&quot;</span>                  \</div>
-<div class="line"><span class="lineno"> 1489</span>            <span class="stringliteral">&quot;# $49 = HO2 volume mixing ratio [ppv]\n&quot;</span>                   \</div>
-<div class="line"><span class="lineno"> 1490</span>            <span class="stringliteral">&quot;# $50 = O(1D) volume mixing ratio [ppv]\n&quot;</span>);               \</div>
-<div class="line"><span class="lineno"> 1491</span>    fprintf(out,                                                        \</div>
-<div class="line"><span class="lineno"> 1492</span>            <span class="stringliteral">&quot;# $51 = boundary layer pressure [hPa]\n&quot;</span>                   \</div>
-<div class="line"><span class="lineno"> 1493</span>            <span class="stringliteral">&quot;# $52 = total column ozone [DU]\n&quot;</span>                         \</div>
-<div class="line"><span class="lineno"> 1494</span>            <span class="stringliteral">&quot;# $53 = number of data points\n&quot;</span>                           \</div>
-<div class="line"><span class="lineno"> 1495</span>            <span class="stringliteral">&quot;# $54 = number of tropopause data points\n&quot;</span>                \</div>
-<div class="line"><span class="lineno"> 1496</span>            <span class="stringliteral">&quot;# $55 = number of CAPE data points\n&quot;</span>);                    \</div>
-<div class="line"><span class="lineno"> 1497</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01602">1602</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1602</span>                      {                                                 \</div>
+<div class="line"><span class="lineno"> 1603</span>    fprintf(out,                                                        \</div>
+<div class="line"><span class="lineno"> 1604</span>            <span class="stringliteral">&quot;# $1 = time [s]\n&quot;</span>                                         \</div>
+<div class="line"><span class="lineno"> 1605</span>            <span class="stringliteral">&quot;# $2 = altitude [km]\n&quot;</span>                                    \</div>
+<div class="line"><span class="lineno"> 1606</span>            <span class="stringliteral">&quot;# $3 = longitude [deg]\n&quot;</span>                                  \</div>
+<div class="line"><span class="lineno"> 1607</span>            <span class="stringliteral">&quot;# $4 = latitude [deg]\n&quot;</span>                                   \</div>
+<div class="line"><span class="lineno"> 1608</span>            <span class="stringliteral">&quot;# $5 = pressure [hPa]\n&quot;</span>                                   \</div>
+<div class="line"><span class="lineno"> 1609</span>            <span class="stringliteral">&quot;# $6 = temperature [K]\n&quot;</span>                                  \</div>
+<div class="line"><span class="lineno"> 1610</span>            <span class="stringliteral">&quot;# $7 = zonal wind [m/s]\n&quot;</span>                                 \</div>
+<div class="line"><span class="lineno"> 1611</span>            <span class="stringliteral">&quot;# $8 = meridional wind [m/s]\n&quot;</span>                            \</div>
+<div class="line"><span class="lineno"> 1612</span>            <span class="stringliteral">&quot;# $9 = vertical velocity [hPa/s]\n&quot;</span>                        \</div>
+<div class="line"><span class="lineno"> 1613</span>            <span class="stringliteral">&quot;# $10 = H2O volume mixing ratio [ppv]\n&quot;</span>);                 \</div>
+<div class="line"><span class="lineno"> 1614</span>    fprintf(out,                                                        \</div>
+<div class="line"><span class="lineno"> 1615</span>            <span class="stringliteral">&quot;# $11 = O3 volume mixing ratio [ppv]\n&quot;</span>                    \</div>
+<div class="line"><span class="lineno"> 1616</span>            <span class="stringliteral">&quot;# $12 = geopotential height [km]\n&quot;</span>                        \</div>
+<div class="line"><span class="lineno"> 1617</span>            <span class="stringliteral">&quot;# $13 = potential vorticity [PVU]\n&quot;</span>                       \</div>
+<div class="line"><span class="lineno"> 1618</span>            <span class="stringliteral">&quot;# $14 = surface pressure [hPa]\n&quot;</span>                          \</div>
+<div class="line"><span class="lineno"> 1619</span>            <span class="stringliteral">&quot;# $15 = surface temperature [K]\n&quot;</span>                         \</div>
+<div class="line"><span class="lineno"> 1620</span>            <span class="stringliteral">&quot;# $16 = surface geopotential height [km]\n&quot;</span>                \</div>
+<div class="line"><span class="lineno"> 1621</span>            <span class="stringliteral">&quot;# $17 = surface zonal wind [m/s]\n&quot;</span>                        \</div>
+<div class="line"><span class="lineno"> 1622</span>            <span class="stringliteral">&quot;# $18 = surface meridional wind [m/s]\n&quot;</span>                   \</div>
+<div class="line"><span class="lineno"> 1623</span>            <span class="stringliteral">&quot;# $19 = eastward turbulent surface stress [N/m^2]\n&quot;</span>       \</div>
+<div class="line"><span class="lineno"> 1624</span>            <span class="stringliteral">&quot;# $20 = northward turbulent surface stress [N/m^2]\n&quot;</span>);    \</div>
+<div class="line"><span class="lineno"> 1625</span>    fprintf(out,                                                        \</div>
+<div class="line"><span class="lineno"> 1626</span>            <span class="stringliteral">&quot;# $21 = surface sensible heat flux [W/m^2]\n&quot;</span>              \</div>
+<div class="line"><span class="lineno"> 1627</span>            <span class="stringliteral">&quot;# $22 = land-sea mask [1]\n&quot;</span>                               \</div>
+<div class="line"><span class="lineno"> 1628</span>            <span class="stringliteral">&quot;# $23 = sea surface temperature [K]\n&quot;</span>                     \</div>
+<div class="line"><span class="lineno"> 1629</span>            <span class="stringliteral">&quot;# $24 = tropopause pressure [hPa]\n&quot;</span>                       \</div>
+<div class="line"><span class="lineno"> 1630</span>            <span class="stringliteral">&quot;# $25 = tropopause geopotential height [km]\n&quot;</span>             \</div>
+<div class="line"><span class="lineno"> 1631</span>            <span class="stringliteral">&quot;# $26 = tropopause temperature [K]\n&quot;</span>                      \</div>
+<div class="line"><span class="lineno"> 1632</span>            <span class="stringliteral">&quot;# $27 = tropopause water vapor [ppv]\n&quot;</span>                    \</div>
+<div class="line"><span class="lineno"> 1633</span>            <span class="stringliteral">&quot;# $28 = cloud liquid water content [kg/kg]\n&quot;</span>              \</div>
+<div class="line"><span class="lineno"> 1634</span>            <span class="stringliteral">&quot;# $29 = cloud rain water content [kg/kg]\n&quot;</span>                \</div>
+<div class="line"><span class="lineno"> 1635</span>            <span class="stringliteral">&quot;# $30 = cloud ice water content [kg/kg]\n&quot;</span>);               \</div>
+<div class="line"><span class="lineno"> 1636</span>    fprintf(out,                                                        \</div>
+<div class="line"><span class="lineno"> 1637</span>            <span class="stringliteral">&quot;# $31 = cloud snow water content [kg/kg]\n&quot;</span>                \</div>
+<div class="line"><span class="lineno"> 1638</span>            <span class="stringliteral">&quot;# $32 = cloud cover [1]\n&quot;</span>                                 \</div>
+<div class="line"><span class="lineno"> 1639</span>            <span class="stringliteral">&quot;# $33 = total column cloud water [kg/m^2]\n&quot;</span>               \</div>
+<div class="line"><span class="lineno"> 1640</span>            <span class="stringliteral">&quot;# $34 = cloud top pressure [hPa]\n&quot;</span>                        \</div>
+<div class="line"><span class="lineno"> 1641</span>            <span class="stringliteral">&quot;# $35 = cloud bottom pressure [hPa]\n&quot;</span>                     \</div>
+<div class="line"><span class="lineno"> 1642</span>            <span class="stringliteral">&quot;# $36 = pressure at lifted condensation level (LCL) [hPa]\n&quot;</span> \</div>
+<div class="line"><span class="lineno"> 1643</span>            <span class="stringliteral">&quot;# $37 = pressure at level of free convection (LFC) [hPa]\n&quot;</span> \</div>
+<div class="line"><span class="lineno"> 1644</span>            <span class="stringliteral">&quot;# $38 = pressure at equilibrium level (EL) [hPa]\n&quot;</span>        \</div>
+<div class="line"><span class="lineno"> 1645</span>            <span class="stringliteral">&quot;# $39 = convective available potential energy (CAPE) [J/kg]\n&quot;</span> \</div>
+<div class="line"><span class="lineno"> 1646</span>            <span class="stringliteral">&quot;# $40 = convective inhibition (CIN) [J/kg]\n&quot;</span>);            \</div>
+<div class="line"><span class="lineno"> 1647</span>    fprintf(out,                                                        \</div>
+<div class="line"><span class="lineno"> 1648</span>            <span class="stringliteral">&quot;# $41 = relative humidity over water [%%]\n&quot;</span>               \</div>
+<div class="line"><span class="lineno"> 1649</span>            <span class="stringliteral">&quot;# $42 = relative humidity over ice [%%]\n&quot;</span>                 \</div>
+<div class="line"><span class="lineno"> 1650</span>            <span class="stringliteral">&quot;# $43 = dew point temperature [K]\n&quot;</span>                       \</div>
+<div class="line"><span class="lineno"> 1651</span>            <span class="stringliteral">&quot;# $44 = frost point temperature [K]\n&quot;</span>                     \</div>
+<div class="line"><span class="lineno"> 1652</span>            <span class="stringliteral">&quot;# $45 = NAT temperature [K]\n&quot;</span>                             \</div>
+<div class="line"><span class="lineno"> 1653</span>            <span class="stringliteral">&quot;# $46 = HNO3 volume mixing ratio [ppv]\n&quot;</span>                  \</div>
+<div class="line"><span class="lineno"> 1654</span>            <span class="stringliteral">&quot;# $47 = OH volume mixing ratio [ppv]\n&quot;</span>                    \</div>
+<div class="line"><span class="lineno"> 1655</span>            <span class="stringliteral">&quot;# $48 = H2O2 volume mixing ratio [ppv]\n&quot;</span>                  \</div>
+<div class="line"><span class="lineno"> 1656</span>            <span class="stringliteral">&quot;# $49 = HO2 volume mixing ratio [ppv]\n&quot;</span>                   \</div>
+<div class="line"><span class="lineno"> 1657</span>            <span class="stringliteral">&quot;# $50 = O(1D) volume mixing ratio [ppv]\n&quot;</span>);               \</div>
+<div class="line"><span class="lineno"> 1658</span>    fprintf(out,                                                        \</div>
+<div class="line"><span class="lineno"> 1659</span>            <span class="stringliteral">&quot;# $51 = boundary layer pressure [hPa]\n&quot;</span>                   \</div>
+<div class="line"><span class="lineno"> 1660</span>            <span class="stringliteral">&quot;# $52 = total column ozone [DU]\n&quot;</span>                         \</div>
+<div class="line"><span class="lineno"> 1661</span>            <span class="stringliteral">&quot;# $53 = number of data points\n&quot;</span>                           \</div>
+<div class="line"><span class="lineno"> 1662</span>            <span class="stringliteral">&quot;# $54 = number of tropopause data points\n&quot;</span>                \</div>
+<div class="line"><span class="lineno"> 1663</span>            <span class="stringliteral">&quot;# $55 = number of CAPE data points\n&quot;</span>);                    \</div>
+<div class="line"><span class="lineno"> 1664</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -817,12 +818,12 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01543">1543</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1543</span>                   {                                 \</div>
-<div class="line"><span class="lineno"> 1544</span>    <span class="keywordtype">int</span> nc_result=(cmd);                             \</div>
-<div class="line"><span class="lineno"> 1545</span>    if(nc_result!=NC_NOERR)                          \</div>
-<div class="line"><span class="lineno"> 1546</span>      ERRMSG(<span class="stringliteral">&quot;%s&quot;</span>, nc_strerror(nc_result));          \</div>
-<div class="line"><span class="lineno"> 1547</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01710">1710</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1710</span>                   {                                 \</div>
+<div class="line"><span class="lineno"> 1711</span>    <span class="keywordtype">int</span> nc_result=(cmd);                             \</div>
+<div class="line"><span class="lineno"> 1712</span>    if(nc_result!=NC_NOERR)                          \</div>
+<div class="line"><span class="lineno"> 1713</span>      ERRMSG(<span class="stringliteral">&quot;%s&quot;</span>, nc_strerror(nc_result));          \</div>
+<div class="line"><span class="lineno"> 1714</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -893,7 +894,7 @@ Functions</h2></td></tr>
 <div class="line">    NC(nc_put_att_text(ncid, varid, <span class="stringliteral">&quot;units&quot;</span>, strnlen(units, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>), units)); \</div>
 <div class="line">    nc_set_compression(ncid, varid, level, quant);                              \</div>
 <div class="line">  } <span class="keywordflow">while</span> (0)</div>
-<div class="ttc" id="agroup__mptrac__model_html_ga05b49c662c073f89e86804f7856622a0"><div class="ttname"><a href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a></div><div class="ttdeci">#define LEN</div><div class="ttdoc">Maximum length of ASCII data lines.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00605">mptrac.h:605</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga05b49c662c073f89e86804f7856622a0"><div class="ttname"><a href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a></div><div class="ttdeci">#define LEN</div><div class="ttdoc">Maximum length of ASCII data lines.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00772">mptrac.h:772</a></div></div>
 </div><!-- fragment -->
 <p>Define a NetCDF variable with attributes. </p>
 <p>This macro defines a NetCDF variable with the specified name, data type, dimensions, long name, and units. It also sets the <code>long_name</code> and <code>units</code> attributes for the variable. It applies the requested compression and Granular BitRound quantization through <a class="el" href="group__mptrac__io.html#ga821610622bccf285b45aa7e0ac6792ae" title="Set compression and Granular BitRound quantization for a netCDF variable.">nc_set_compression()</a>. Requires enclosing ncid and varid variables.</p>
@@ -912,13 +913,13 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01570">1570</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1570</span>                                                                                  { \</div>
-<div class="line"><span class="lineno"> 1571</span>    NC(nc_def_var(ncid, varname, type, ndims, dims, &amp;varid));           \</div>
-<div class="line"><span class="lineno"> 1572</span>    NC(nc_put_att_text(ncid, varid, <span class="stringliteral">&quot;long_name&quot;</span>, strnlen(long_name, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>), long_name)); \</div>
-<div class="line"><span class="lineno"> 1573</span>    NC(nc_put_att_text(ncid, varid, <span class="stringliteral">&quot;units&quot;</span>, strnlen(units, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>), units)); \</div>
-<div class="line"><span class="lineno"> 1574</span>    nc_set_compression(ncid, varid, level, quant);                              \</div>
-<div class="line"><span class="lineno"> 1575</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01737">1737</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1737</span>                                                                                  { \</div>
+<div class="line"><span class="lineno"> 1738</span>    NC(nc_def_var(ncid, varname, type, ndims, dims, &amp;varid));           \</div>
+<div class="line"><span class="lineno"> 1739</span>    NC(nc_put_att_text(ncid, varid, <span class="stringliteral">&quot;long_name&quot;</span>, strnlen(long_name, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>), long_name)); \</div>
+<div class="line"><span class="lineno"> 1740</span>    NC(nc_put_att_text(ncid, varid, <span class="stringliteral">&quot;units&quot;</span>, strnlen(units, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>), units)); \</div>
+<div class="line"><span class="lineno"> 1741</span>    nc_set_compression(ncid, varid, level, quant);                              \</div>
+<div class="line"><span class="lineno"> 1742</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -977,18 +978,18 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01596">1596</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1596</span>                                              {                 \</div>
-<div class="line"><span class="lineno"> 1597</span>    if(force) {                                                 \</div>
-<div class="line"><span class="lineno"> 1598</span>      NC(nc_inq_varid(ncid, varname, &amp;varid));                  \</div>
-<div class="line"><span class="lineno"> 1599</span>      NC(nc_get_var_double(ncid, varid, ptr));                  \</div>
-<div class="line"><span class="lineno"> 1600</span>    } <span class="keywordflow">else</span> {                                                    \</div>
-<div class="line"><span class="lineno"> 1601</span>      if(nc_inq_varid(ncid, varname, &amp;varid) == NC_NOERR) {     \</div>
-<div class="line"><span class="lineno"> 1602</span>        NC(nc_get_var_double(ncid, varid, ptr));                \</div>
-<div class="line"><span class="lineno"> 1603</span>      } else                                                    \</div>
-<div class="line"><span class="lineno"> 1604</span>        WARN(<span class="stringliteral">&quot;netCDF variable %s is missing!&quot;</span>, varname);        \</div>
-<div class="line"><span class="lineno"> 1605</span>    }                                                           \</div>
-<div class="line"><span class="lineno"> 1606</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01763">1763</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1763</span>                                              {                 \</div>
+<div class="line"><span class="lineno"> 1764</span>    if(force) {                                                 \</div>
+<div class="line"><span class="lineno"> 1765</span>      NC(nc_inq_varid(ncid, varname, &amp;varid));                  \</div>
+<div class="line"><span class="lineno"> 1766</span>      NC(nc_get_var_double(ncid, varid, ptr));                  \</div>
+<div class="line"><span class="lineno"> 1767</span>    } <span class="keywordflow">else</span> {                                                    \</div>
+<div class="line"><span class="lineno"> 1768</span>      if(nc_inq_varid(ncid, varname, &amp;varid) == NC_NOERR) {     \</div>
+<div class="line"><span class="lineno"> 1769</span>        NC(nc_get_var_double(ncid, varid, ptr));                \</div>
+<div class="line"><span class="lineno"> 1770</span>      } else                                                    \</div>
+<div class="line"><span class="lineno"> 1771</span>        WARN(<span class="stringliteral">&quot;netCDF variable %s is missing!&quot;</span>, varname);        \</div>
+<div class="line"><span class="lineno"> 1772</span>    }                                                           \</div>
+<div class="line"><span class="lineno"> 1773</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1061,16 +1062,16 @@ Functions</h2></td></tr>
 <dd>
 Jan Clemens </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01627">1627</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1627</span>                                                     {       \</div>
-<div class="line"><span class="lineno"> 1628</span>    <span class="keywordtype">int</span> dimid; <span class="keywordtype">size_t</span> naux;                                  \</div>
-<div class="line"><span class="lineno"> 1629</span>    NC(nc_inq_dimid(ncid, dimname, &amp;dimid));                 \</div>
-<div class="line"><span class="lineno"> 1630</span>    NC(nc_inq_dimlen(ncid, dimid, &amp;naux));                   \</div>
-<div class="line"><span class="lineno"> 1631</span>    *ptr = (int)naux;                                        \</div>
-<div class="line"><span class="lineno"> 1632</span>    if (check)                                               \</div>
-<div class="line"><span class="lineno"> 1633</span>      if ((*ptr) &lt; (min) || (*ptr) &gt; (max))                  \</div>
-<div class="line"><span class="lineno"> 1634</span>        ERRMSG(<span class="stringliteral">&quot;Dimension %s is out of range!&quot;</span>, dimname);    \</div>
-<div class="line"><span class="lineno"> 1635</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01794">1794</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1794</span>                                                     {       \</div>
+<div class="line"><span class="lineno"> 1795</span>    <span class="keywordtype">int</span> dimid; <span class="keywordtype">size_t</span> naux;                                  \</div>
+<div class="line"><span class="lineno"> 1796</span>    NC(nc_inq_dimid(ncid, dimname, &amp;dimid));                 \</div>
+<div class="line"><span class="lineno"> 1797</span>    NC(nc_inq_dimlen(ncid, dimid, &amp;naux));                   \</div>
+<div class="line"><span class="lineno"> 1798</span>    *ptr = (int)naux;                                        \</div>
+<div class="line"><span class="lineno"> 1799</span>    if (check)                                               \</div>
+<div class="line"><span class="lineno"> 1800</span>      if ((*ptr) &lt; (min) || (*ptr) &gt; (max))                  \</div>
+<div class="line"><span class="lineno"> 1801</span>        ERRMSG(<span class="stringliteral">&quot;Dimension %s is out of range!&quot;</span>, dimname);    \</div>
+<div class="line"><span class="lineno"> 1802</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1125,15 +1126,15 @@ Jan Clemens </dd></dl>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01647">1647</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1647</span>                                                  {             \</div>
-<div class="line"><span class="lineno"> 1648</span>    NC(nc_inq_varid(ncid, varname, &amp;varid));                    \</div>
-<div class="line"><span class="lineno"> 1649</span>    if(hyperslab) {                                             \</div>
-<div class="line"><span class="lineno"> 1650</span>      NC(nc_put_vara_double(ncid, varid, start, count, ptr));   \</div>
-<div class="line"><span class="lineno"> 1651</span>    } <span class="keywordflow">else</span> {                                                    \</div>
-<div class="line"><span class="lineno"> 1652</span>      NC(nc_put_var_double(ncid, varid, ptr));                  \</div>
-<div class="line"><span class="lineno"> 1653</span>    }                                                           \</div>
-<div class="line"><span class="lineno"> 1654</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01814">1814</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1814</span>                                                  {             \</div>
+<div class="line"><span class="lineno"> 1815</span>    NC(nc_inq_varid(ncid, varname, &amp;varid));                    \</div>
+<div class="line"><span class="lineno"> 1816</span>    if(hyperslab) {                                             \</div>
+<div class="line"><span class="lineno"> 1817</span>      NC(nc_put_vara_double(ncid, varid, start, count, ptr));   \</div>
+<div class="line"><span class="lineno"> 1818</span>    } <span class="keywordflow">else</span> {                                                    \</div>
+<div class="line"><span class="lineno"> 1819</span>      NC(nc_put_var_double(ncid, varid, ptr));                  \</div>
+<div class="line"><span class="lineno"> 1820</span>    }                                                           \</div>
+<div class="line"><span class="lineno"> 1821</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1188,15 +1189,15 @@ Jan Clemens </dd></dl>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01666">1666</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1666</span>                                                 {              \</div>
-<div class="line"><span class="lineno"> 1667</span>    NC(nc_inq_varid(ncid, varname, &amp;varid));                    \</div>
-<div class="line"><span class="lineno"> 1668</span>    if(hyperslab) {                                             \</div>
-<div class="line"><span class="lineno"> 1669</span>      NC(nc_put_vara_float(ncid, varid, start, count, ptr));    \</div>
-<div class="line"><span class="lineno"> 1670</span>    } <span class="keywordflow">else</span> {                                                    \</div>
-<div class="line"><span class="lineno"> 1671</span>      NC(nc_put_var_float(ncid, varid, ptr));                   \</div>
-<div class="line"><span class="lineno"> 1672</span>    }                                                           \</div>
-<div class="line"><span class="lineno"> 1673</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01833">1833</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1833</span>                                                 {              \</div>
+<div class="line"><span class="lineno"> 1834</span>    NC(nc_inq_varid(ncid, varname, &amp;varid));                    \</div>
+<div class="line"><span class="lineno"> 1835</span>    if(hyperslab) {                                             \</div>
+<div class="line"><span class="lineno"> 1836</span>      NC(nc_put_vara_float(ncid, varid, start, count, ptr));    \</div>
+<div class="line"><span class="lineno"> 1837</span>    } <span class="keywordflow">else</span> {                                                    \</div>
+<div class="line"><span class="lineno"> 1838</span>      NC(nc_put_var_float(ncid, varid, ptr));                   \</div>
+<div class="line"><span class="lineno"> 1839</span>    }                                                           \</div>
+<div class="line"><span class="lineno"> 1840</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1251,15 +1252,15 @@ Jan Clemens </dd></dl>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01685">1685</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1685</span>                                               {                \</div>
-<div class="line"><span class="lineno"> 1686</span>    NC(nc_inq_varid(ncid, varname, &amp;varid));                    \</div>
-<div class="line"><span class="lineno"> 1687</span>    if(hyperslab) {                                             \</div>
-<div class="line"><span class="lineno"> 1688</span>      NC(nc_put_vara_int(ncid, varid, start, count, ptr));      \</div>
-<div class="line"><span class="lineno"> 1689</span>    } <span class="keywordflow">else</span> {                                                    \</div>
-<div class="line"><span class="lineno"> 1690</span>      NC(nc_put_var_int(ncid, varid, ptr));                     \</div>
-<div class="line"><span class="lineno"> 1691</span>    }                                                           \</div>
-<div class="line"><span class="lineno"> 1692</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01852">1852</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1852</span>                                               {                \</div>
+<div class="line"><span class="lineno"> 1853</span>    NC(nc_inq_varid(ncid, varname, &amp;varid));                    \</div>
+<div class="line"><span class="lineno"> 1854</span>    if(hyperslab) {                                             \</div>
+<div class="line"><span class="lineno"> 1855</span>      NC(nc_put_vara_int(ncid, varid, start, count, ptr));      \</div>
+<div class="line"><span class="lineno"> 1856</span>    } <span class="keywordflow">else</span> {                                                    \</div>
+<div class="line"><span class="lineno"> 1857</span>      NC(nc_put_var_int(ncid, varid, ptr));                     \</div>
+<div class="line"><span class="lineno"> 1858</span>    }                                                           \</div>
+<div class="line"><span class="lineno"> 1859</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1310,11 +1311,11 @@ Jan Clemens </dd></dl>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01704">1704</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1704</span>                                              {                         \</div>
-<div class="line"><span class="lineno"> 1705</span>    NC(nc_inq_varid(ncid, varname, &amp;varid));                            \</div>
-<div class="line"><span class="lineno"> 1706</span>    NC(nc_put_att_text(ncid, varid, attname, strnlen(text, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>), text)); \</div>
-<div class="line"><span class="lineno"> 1707</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01871">1871</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1871</span>                                              {                         \</div>
+<div class="line"><span class="lineno"> 1872</span>    NC(nc_inq_varid(ncid, varname, &amp;varid));                            \</div>
+<div class="line"><span class="lineno"> 1873</span>    NC(nc_put_att_text(ncid, varid, attname, strnlen(text, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>), text)); \</div>
+<div class="line"><span class="lineno"> 1874</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1357,10 +1358,10 @@ Jan Clemens </dd></dl>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01718">1718</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1718</span>                                            {                           \</div>
-<div class="line"><span class="lineno"> 1719</span>    NC(nc_put_att_text(ncid, NC_GLOBAL, attname, strnlen(text, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>), text)); \</div>
-<div class="line"><span class="lineno"> 1720</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01885">1885</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1885</span>                                            {                           \</div>
+<div class="line"><span class="lineno"> 1886</span>    NC(nc_put_att_text(ncid, NC_GLOBAL, attname, strnlen(text, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>), text)); \</div>
+<div class="line"><span class="lineno"> 1887</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1406,7 +1407,7 @@ Jan Clemens </dd></dl>
 <div class="line">      if(sscanf(tok, format, &amp;(var))!=1) continue;                      \</div>
 <div class="line">    } else <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(&quot;Error while reading!&quot;);                              \</div>
 <div class="line">  }</div>
-<div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02443">mptrac.h:2443</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02610">mptrac.h:2610</a></div></div>
 </div><!-- fragment -->
 <p>Get string tokens. </p>
 <p>This macro extracts tokens from a given string, typically used for parsing input lines.</p>
@@ -1422,12 +1423,12 @@ Jan Clemens </dd></dl>
 <p>The macro tokenizes the input line using space and tab characters as delimiters. It then parses each token according to the specified format string and stores the parsed value in the provided variable.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02203">2203</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2203</span>                                    {                                   \</div>
-<div class="line"><span class="lineno"> 2204</span>    if(((tok)=strtok((line), <span class="stringliteral">&quot; \t&quot;</span>))) {                                 \</div>
-<div class="line"><span class="lineno"> 2205</span>      if(sscanf(tok, format, &amp;(var))!=1) continue;                      \</div>
-<div class="line"><span class="lineno"> 2206</span>    } else <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(&quot;Error while reading!&quot;);                              \</div>
-<div class="line"><span class="lineno"> 2207</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02370">2370</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2370</span>                                    {                                   \</div>
+<div class="line"><span class="lineno"> 2371</span>    if(((tok)=strtok((line), <span class="stringliteral">&quot; \t&quot;</span>))) {                                 \</div>
+<div class="line"><span class="lineno"> 2372</span>      if(sscanf(tok, format, &amp;(var))!=1) continue;                      \</div>
+<div class="line"><span class="lineno"> 2373</span>    } else <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(&quot;Error while reading!&quot;);                              \</div>
+<div class="line"><span class="lineno"> 2374</span>  }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1630,7 +1631,7 @@ Jan Clemens </dd></dl>
 <div class="line"><span class="lineno">  762</span>          nrmse, t_comp, <a class="code hl_define" href="group__mptrac__io.html#gab1a8b004581fcbd915f4c8ab800f3b2c">COMPRESS_SPEED</a>(nbytes, t_comp), t_decomp,</div>
 <div class="line"><span class="lineno">  763</span>          <a class="code hl_define" href="group__mptrac__io.html#gab1a8b004581fcbd915f4c8ab800f3b2c">COMPRESS_SPEED</a>(nbytes, t_decomp));</div>
 <div class="line"><span class="lineno">  764</span>}</div>
-<div class="ttc" id="agroup__mptrac__io_html_gab1a8b004581fcbd915f4c8ab800f3b2c"><div class="ttname"><a href="group__mptrac__io.html#gab1a8b004581fcbd915f4c8ab800f3b2c">COMPRESS_SPEED</a></div><div class="ttdeci">#define COMPRESS_SPEED(nbytes, dt)</div><div class="ttdoc">Calculate compression throughput in MiB/s.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00811">mptrac.h:811</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_gab1a8b004581fcbd915f4c8ab800f3b2c"><div class="ttname"><a href="group__mptrac__io.html#gab1a8b004581fcbd915f4c8ab800f3b2c">COMPRESS_SPEED</a></div><div class="ttdeci">#define COMPRESS_SPEED(nbytes, dt)</div><div class="ttdoc">Calculate compression throughput in MiB/s.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00978">mptrac.h:978</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1780,8 +1781,8 @@ Jan Clemens </dd></dl>
 <div class="line"><span class="lineno">  809</span>  free(tmp_cmp);</div>
 <div class="line"><span class="lineno">  810</span>}</div>
 <div class="ttc" id="agroup__mptrac__io_html_gae9f0c3f03e2e5704e2cde5cfedd8708b"><div class="ttname"><a href="group__mptrac__io.html#gae9f0c3f03e2e5704e2cde5cfedd8708b">compress_log_level</a></div><div class="ttdeci">void compress_log_level(FILE *out, const char *codec, const char *varname, const size_t lev, const double plev, const double ratio, const double bpv, const double t_comp, const double t_decomp, const size_t n, const size_t nbytes, const float *org, const float *cmp)</div><div class="ttdoc">Write one row of per-level compression diagnostics.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00669">mptrac.c:669</a></div></div>
-<div class="ttc" id="agroup__mptrac__model_html_ga9aee3e5daf3b1051597d21ab093adbd0"><div class="ttname"><a href="group__mptrac__model.html#ga9aee3e5daf3b1051597d21ab093adbd0">ALLOC</a></div><div class="ttdeci">#define ALLOC(ptr, type, n)</div><div class="ttdoc">Allocate zero-initialized host memory with calloc().</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00709">mptrac.h:709</a></div></div>
-<div class="ttc" id="astructmet__t_html_affbacae5925ff68007396b525622ee34"><div class="ttname"><a href="structmet__t.html#affbacae5925ff68007396b525622ee34">met_t::p</a></div><div class="ttdeci">double p[EP]</div><div class="ttdoc">Pressure levels [hPa].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03980">mptrac.h:3980</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga9aee3e5daf3b1051597d21ab093adbd0"><div class="ttname"><a href="group__mptrac__model.html#ga9aee3e5daf3b1051597d21ab093adbd0">ALLOC</a></div><div class="ttdeci">#define ALLOC(ptr, type, n)</div><div class="ttdoc">Allocate zero-initialized host memory with calloc().</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00876">mptrac.h:876</a></div></div>
+<div class="ttc" id="astructmet__t_html_affbacae5925ff68007396b525622ee34"><div class="ttname"><a href="structmet__t.html#affbacae5925ff68007396b525622ee34">met_t::p</a></div><div class="ttdeci">double p[EP]</div><div class="ttdoc">Pressure levels [hPa].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04147">mptrac.h:4147</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -2121,7 +2122,7 @@ Here is the call graph for this function:</div>
 <div class="line"><span class="lineno">  906</span> </div>
 <div class="line"><span class="lineno">  907</span>  <span class="keywordflow">return</span> enabled;</div>
 <div class="line"><span class="lineno">  908</span>}</div>
-<div class="ttc" id="agroup__mptrac__io_html_ga68e3272a6f873b919d4f6d8982042a50"><div class="ttname"><a href="group__mptrac__io.html#ga68e3272a6f873b919d4f6d8982042a50">FREAD</a></div><div class="ttdeci">#define FREAD(ptr, type, size, in)</div><div class="ttdoc">Read exactly the requested number of elements from a file stream.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01190">mptrac.h:1190</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_ga68e3272a6f873b919d4f6d8982042a50"><div class="ttname"><a href="group__mptrac__io.html#ga68e3272a6f873b919d4f6d8982042a50">FREAD</a></div><div class="ttdeci">#define FREAD(ptr, type, size, in)</div><div class="ttdoc">Read exactly the requested number of elements from a file stream.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01357">mptrac.h:1357</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2225,7 +2226,7 @@ Here is the call graph for this function:</div>
 <div class="line"><span class="lineno">  943</span>         nz,</div>
 <div class="line"><span class="lineno">  944</span>         out);</div>
 <div class="line"><span class="lineno">  945</span>}</div>
-<div class="ttc" id="agroup__mptrac__io_html_ga1e67562ddd8fb52548a4ca02d3640bac"><div class="ttname"><a href="group__mptrac__io.html#ga1e67562ddd8fb52548a4ca02d3640bac">FWRITE</a></div><div class="ttdeci">#define FWRITE(ptr, type, size, out)</div><div class="ttdoc">Write exactly the requested number of elements to a file stream.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01208">mptrac.h:1208</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_ga1e67562ddd8fb52548a4ca02d3640bac"><div class="ttname"><a href="group__mptrac__io.html#ga1e67562ddd8fb52548a4ca02d3640bac">FWRITE</a></div><div class="ttdeci">#define FWRITE(ptr, type, size, out)</div><div class="ttdoc">Write exactly the requested number of elements to a file stream.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01375">mptrac.h:1375</a></div></div>
 <div class="ttc" id="agroup__mptrac__io_html_ga79b6277066a57d9e6fa7d72928f9d9d4"><div class="ttname"><a href="group__mptrac__io.html#ga79b6277066a57d9e6fa7d72928f9d9d4">compress_scale_to_unit</a></div><div class="ttdeci">void compress_scale_to_unit(float *array, const size_t nxy, const size_t nz, double *off, double *scl)</div><div class="ttdoc">Scales each vertical level of a 3-D field independently to the interval [0,1].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00814">mptrac.c:814</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
@@ -2621,16 +2622,16 @@ Here is the call graph for this function:</div>
 <div class="line"><span class="lineno"> 1257</span>  <span class="comment">/* Free... */</span></div>
 <div class="line"><span class="lineno"> 1258</span>  free(sarray);</div>
 <div class="line"><span class="lineno"> 1259</span>}</div>
-<div class="ttc" id="agroup__mptrac__io_html_ga1bd4533a462d5f016cf5bce30e135b91"><div class="ttname"><a href="group__mptrac__io.html#ga1bd4533a462d5f016cf5bce30e135b91">COMPRESS_BPV</a></div><div class="ttdeci">#define COMPRESS_BPV(n, stored_size)</div><div class="ttdoc">Calculate bits per value from stored size and element count.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00837">mptrac.h:837</a></div></div>
-<div class="ttc" id="agroup__mptrac__io_html_ga79a66bb4e9ed84549b965dd0e446fe58"><div class="ttname"><a href="group__mptrac__io.html#ga79a66bb4e9ed84549b965dd0e446fe58">COMPRESS_RATIO</a></div><div class="ttdeci">#define COMPRESS_RATIO(raw_size, stored_size)</div><div class="ttdoc">Calculate the compression ratio from raw and stored byte counts.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00824">mptrac.h:824</a></div></div>
-<div class="ttc" id="agroup__mptrac__model_html_gacaa1c3fa56061380a29889d703236251"><div class="ttname"><a href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a></div><div class="ttdeci">#define LOG(level,...)</div><div class="ttdoc">Print a log message with a specified logging level.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02371">mptrac.h:2371</a></div></div>
-<div class="ttc" id="agroup__mptrac__model_html_gadb5bf6fbe6405b09bad71e89e1da5850"><div class="ttname"><a href="group__mptrac__model.html#gadb5bf6fbe6405b09bad71e89e1da5850">EP</a></div><div class="ttdeci">#define EP</div><div class="ttdoc">Compile-time capacity for pressure and native model levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00590">mptrac.h:590</a></div></div>
-<div class="ttc" id="astructctl__t_html_a07e4c5ab7f01cf74531b0b6340c8420f"><div class="ttname"><a href="structctl__t.html#a07e4c5ab7f01cf74531b0b6340c8420f">ctl_t::met_zstd_nworkers</a></div><div class="ttdeci">int met_zstd_nworkers</div><div class="ttdoc">ZSTD number of worker threads (0=single-threaded, default=4).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02938">mptrac.h:2938</a></div></div>
-<div class="ttc" id="astructctl__t_html_a1601f7c2d8e163790e3a81cc647b7756"><div class="ttname"><a href="structctl__t.html#a1601f7c2d8e163790e3a81cc647b7756">ctl_t::met_zstd_level</a></div><div class="ttdeci">int met_zstd_level</div><div class="ttdoc">ZSTD compression level (from -5 to 22, default=-3).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02935">mptrac.h:2935</a></div></div>
-<div class="ttc" id="astructctl__t_html_a43ce856df0e0654182b4b06c87582909"><div class="ttname"><a href="structctl__t.html#a43ce856df0e0654182b4b06c87582909">ctl_t::met_pck_zstd</a></div><div class="ttdeci">int met_pck_zstd</div><div class="ttdoc">Apply an additional ZSTD compression step to PCK payloads (0=off, 1=on).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02944">mptrac.h:2944</a></div></div>
-<div class="ttc" id="astructmet__t_html_a2bbd96a0a7184bc730c14323a067a760"><div class="ttname"><a href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">met_t::nx</a></div><div class="ttdeci">int nx</div><div class="ttdoc">Number of active x coordinates (capacity EX).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03962">mptrac.h:3962</a></div></div>
-<div class="ttc" id="astructmet__t_html_a3a066580dfee9253cfe22b1e4ebf73b9"><div class="ttname"><a href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">met_t::ny</a></div><div class="ttdeci">int ny</div><div class="ttdoc">Number of active y coordinates (capacity EY).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03965">mptrac.h:3965</a></div></div>
-<div class="ttc" id="astructmet__t_html_a5d4eb4cd28aa5db1ec672368921c0b8f"><div class="ttname"><a href="structmet__t.html#a5d4eb4cd28aa5db1ec672368921c0b8f">met_t::np</a></div><div class="ttdeci">int np</div><div class="ttdoc">Number of pressure levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03968">mptrac.h:3968</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_ga1bd4533a462d5f016cf5bce30e135b91"><div class="ttname"><a href="group__mptrac__io.html#ga1bd4533a462d5f016cf5bce30e135b91">COMPRESS_BPV</a></div><div class="ttdeci">#define COMPRESS_BPV(n, stored_size)</div><div class="ttdoc">Calculate bits per value from stored size and element count.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01004">mptrac.h:1004</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_ga79a66bb4e9ed84549b965dd0e446fe58"><div class="ttname"><a href="group__mptrac__io.html#ga79a66bb4e9ed84549b965dd0e446fe58">COMPRESS_RATIO</a></div><div class="ttdeci">#define COMPRESS_RATIO(raw_size, stored_size)</div><div class="ttdoc">Calculate the compression ratio from raw and stored byte counts.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00991">mptrac.h:991</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_gacaa1c3fa56061380a29889d703236251"><div class="ttname"><a href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a></div><div class="ttdeci">#define LOG(level,...)</div><div class="ttdoc">Print a log message with a specified logging level.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02538">mptrac.h:2538</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_gadb5bf6fbe6405b09bad71e89e1da5850"><div class="ttname"><a href="group__mptrac__model.html#gadb5bf6fbe6405b09bad71e89e1da5850">EP</a></div><div class="ttdeci">#define EP</div><div class="ttdoc">Compile-time capacity for pressure and native model levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00757">mptrac.h:757</a></div></div>
+<div class="ttc" id="astructctl__t_html_a07e4c5ab7f01cf74531b0b6340c8420f"><div class="ttname"><a href="structctl__t.html#a07e4c5ab7f01cf74531b0b6340c8420f">ctl_t::met_zstd_nworkers</a></div><div class="ttdeci">int met_zstd_nworkers</div><div class="ttdoc">ZSTD number of worker threads (0=single-threaded, default=4).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03105">mptrac.h:3105</a></div></div>
+<div class="ttc" id="astructctl__t_html_a1601f7c2d8e163790e3a81cc647b7756"><div class="ttname"><a href="structctl__t.html#a1601f7c2d8e163790e3a81cc647b7756">ctl_t::met_zstd_level</a></div><div class="ttdeci">int met_zstd_level</div><div class="ttdoc">ZSTD compression level (from -5 to 22, default=-3).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03102">mptrac.h:3102</a></div></div>
+<div class="ttc" id="astructctl__t_html_a43ce856df0e0654182b4b06c87582909"><div class="ttname"><a href="structctl__t.html#a43ce856df0e0654182b4b06c87582909">ctl_t::met_pck_zstd</a></div><div class="ttdeci">int met_pck_zstd</div><div class="ttdoc">Apply an additional ZSTD compression step to PCK payloads (0=off, 1=on).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03111">mptrac.h:3111</a></div></div>
+<div class="ttc" id="astructmet__t_html_a2bbd96a0a7184bc730c14323a067a760"><div class="ttname"><a href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">met_t::nx</a></div><div class="ttdeci">int nx</div><div class="ttdoc">Number of active x coordinates (capacity EX).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04129">mptrac.h:4129</a></div></div>
+<div class="ttc" id="astructmet__t_html_a3a066580dfee9253cfe22b1e4ebf73b9"><div class="ttname"><a href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">met_t::ny</a></div><div class="ttdeci">int ny</div><div class="ttdoc">Number of active y coordinates (capacity EY).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04132">mptrac.h:4132</a></div></div>
+<div class="ttc" id="astructmet__t_html_a5d4eb4cd28aa5db1ec672368921c0b8f"><div class="ttname"><a href="structmet__t.html#a5d4eb4cd28aa5db1ec672368921c0b8f">met_t::np</a></div><div class="ttdeci">int np</div><div class="ttdoc">Number of pressure levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04135">mptrac.h:4135</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -3071,7 +3072,7 @@ The default acceleration factor is 1 when <code>ctl-&gt;met_lz4_accel</code> is 
 <div class="line"><span class="lineno"> 9455</span><span class="preprocessor">#endif</span></div>
 <div class="line"><span class="lineno"> 9456</span>  }</div>
 <div class="line"><span class="lineno"> 9457</span>}</div>
-<div class="ttc" id="agroup__mptrac__io_html_ga2678db26e1acda0cccd79553b9cc9b51"><div class="ttname"><a href="group__mptrac__io.html#ga2678db26e1acda0cccd79553b9cc9b51">NC</a></div><div class="ttdeci">#define NC(cmd)</div><div class="ttdoc">Execute a NetCDF command and check for errors.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01543">mptrac.h:1543</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_ga2678db26e1acda0cccd79553b9cc9b51"><div class="ttname"><a href="group__mptrac__io.html#ga2678db26e1acda0cccd79553b9cc9b51">NC</a></div><div class="ttdeci">#define NC(cmd)</div><div class="ttdoc">Execute a NetCDF command and check for errors.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01710">mptrac.h:1710</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -3175,17 +3176,17 @@ The default acceleration factor is 1 when <code>ctl-&gt;met_lz4_accel</code> is 
 <div class="line"><span class="lineno"> 9521</span>  <span class="comment">/* Return success... */</span></div>
 <div class="line"><span class="lineno"> 9522</span>  <span class="keywordflow">return</span> 1;</div>
 <div class="line"><span class="lineno"> 9523</span>}</div>
-<div class="ttc" id="agroup__mptrac__io_html_ga8b61d1304377b77925b2802459ddae98"><div class="ttname"><a href="group__mptrac__io.html#ga8b61d1304377b77925b2802459ddae98">TOK</a></div><div class="ttdeci">#define TOK(line, tok, format, var)</div><div class="ttdoc">Get string tokens.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02203">mptrac.h:2203</a></div></div>
-<div class="ttc" id="agroup__mptrac__model_html_ga8f75b971030a39ef811d3526a62b36b8"><div class="ttname"><a href="group__mptrac__model.html#ga8f75b971030a39ef811d3526a62b36b8">WARN</a></div><div class="ttdeci">#define WARN(...)</div><div class="ttdoc">Print a warning message with contextual information.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02409">mptrac.h:2409</a></div></div>
-<div class="ttc" id="agroup__mptrac__model_html_gab04c88bedc6b2be8ddfe7aa8d3e93f06"><div class="ttname"><a href="group__mptrac__model.html#gab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a></div><div class="ttdeci">#define NP</div><div class="ttdoc">Compile-time air-parcel array capacity (per MPI rank).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00615">mptrac.h:615</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga5e1d0f42ad38aba63907665ccdd43b86"><div class="ttname"><a href="group__mptrac__utilities.html#ga5e1d0f42ad38aba63907665ccdd43b86">P</a></div><div class="ttdeci">#define P(z)</div><div class="ttdoc">Compute pressure at given altitude.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01802">mptrac.h:1802</a></div></div>
-<div class="ttc" id="astructatm__t_html_a05da6b99657d420d7bf4b37a392b048c"><div class="ttname"><a href="structatm__t.html#a05da6b99657d420d7bf4b37a392b048c">atm_t::time</a></div><div class="ttdeci">double time[NP]</div><div class="ttdoc">Parcel times [s since 2000-01-01 UTC].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03655">mptrac.h:3655</a></div></div>
-<div class="ttc" id="astructatm__t_html_a25ef7d304d5cfa54c5af30192620373b"><div class="ttname"><a href="structatm__t.html#a25ef7d304d5cfa54c5af30192620373b">atm_t::lat</a></div><div class="ttdeci">double lat[NP]</div><div class="ttdoc">Latitude [deg] or UTM y coordinate [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03664">mptrac.h:3664</a></div></div>
-<div class="ttc" id="astructatm__t_html_a2c8ffb598109120ed6d1f8e79aeb3ff8"><div class="ttname"><a href="structatm__t.html#a2c8ffb598109120ed6d1f8e79aeb3ff8">atm_t::lon</a></div><div class="ttdeci">double lon[NP]</div><div class="ttdoc">Longitude [deg] or UTM x coordinate [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03661">mptrac.h:3661</a></div></div>
-<div class="ttc" id="astructatm__t_html_a473366004c7195d5c455373296ee1833"><div class="ttname"><a href="structatm__t.html#a473366004c7195d5c455373296ee1833">atm_t::np</a></div><div class="ttdeci">int np</div><div class="ttdoc">Number of active air parcels (capacity NP, per rank with DD).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03652">mptrac.h:3652</a></div></div>
-<div class="ttc" id="astructatm__t_html_aa1c8de5772120f4a283c9cedcbe43fb7"><div class="ttname"><a href="structatm__t.html#aa1c8de5772120f4a283c9cedcbe43fb7">atm_t::q</a></div><div class="ttdeci">double q[NQ][NP]</div><div class="ttdoc">Quantity values in the units specified by ctl_t::qnt_unit.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03667">mptrac.h:3667</a></div></div>
-<div class="ttc" id="astructatm__t_html_ae769ef14e4824d35f47ad9dec75a4087"><div class="ttname"><a href="structatm__t.html#ae769ef14e4824d35f47ad9dec75a4087">atm_t::p</a></div><div class="ttdeci">double p[NP]</div><div class="ttdoc">Pressure [hPa].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03658">mptrac.h:3658</a></div></div>
-<div class="ttc" id="astructctl__t_html_af189b70e15b3ed95191357717b80a2cc"><div class="ttname"><a href="structctl__t.html#af189b70e15b3ed95191357717b80a2cc">ctl_t::nq</a></div><div class="ttdeci">int nq</div><div class="ttdoc">Number of active quantities (capacity NQ).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02547">mptrac.h:2547</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_ga8b61d1304377b77925b2802459ddae98"><div class="ttname"><a href="group__mptrac__io.html#ga8b61d1304377b77925b2802459ddae98">TOK</a></div><div class="ttdeci">#define TOK(line, tok, format, var)</div><div class="ttdoc">Get string tokens.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02370">mptrac.h:2370</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga8f75b971030a39ef811d3526a62b36b8"><div class="ttname"><a href="group__mptrac__model.html#ga8f75b971030a39ef811d3526a62b36b8">WARN</a></div><div class="ttdeci">#define WARN(...)</div><div class="ttdoc">Print a warning message with contextual information.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02576">mptrac.h:2576</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_gab04c88bedc6b2be8ddfe7aa8d3e93f06"><div class="ttname"><a href="group__mptrac__model.html#gab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a></div><div class="ttdeci">#define NP</div><div class="ttdoc">Compile-time air-parcel array capacity (per MPI rank).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00782">mptrac.h:782</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga5e1d0f42ad38aba63907665ccdd43b86"><div class="ttname"><a href="group__mptrac__utilities.html#ga5e1d0f42ad38aba63907665ccdd43b86">P</a></div><div class="ttdeci">#define P(z)</div><div class="ttdoc">Compute pressure at given altitude.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01969">mptrac.h:1969</a></div></div>
+<div class="ttc" id="astructatm__t_html_a05da6b99657d420d7bf4b37a392b048c"><div class="ttname"><a href="structatm__t.html#a05da6b99657d420d7bf4b37a392b048c">atm_t::time</a></div><div class="ttdeci">double time[NP]</div><div class="ttdoc">Parcel times [s since 2000-01-01 UTC].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03822">mptrac.h:3822</a></div></div>
+<div class="ttc" id="astructatm__t_html_a25ef7d304d5cfa54c5af30192620373b"><div class="ttname"><a href="structatm__t.html#a25ef7d304d5cfa54c5af30192620373b">atm_t::lat</a></div><div class="ttdeci">double lat[NP]</div><div class="ttdoc">Latitude [deg] or UTM y coordinate [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03831">mptrac.h:3831</a></div></div>
+<div class="ttc" id="astructatm__t_html_a2c8ffb598109120ed6d1f8e79aeb3ff8"><div class="ttname"><a href="structatm__t.html#a2c8ffb598109120ed6d1f8e79aeb3ff8">atm_t::lon</a></div><div class="ttdeci">double lon[NP]</div><div class="ttdoc">Longitude [deg] or UTM x coordinate [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03828">mptrac.h:3828</a></div></div>
+<div class="ttc" id="astructatm__t_html_a473366004c7195d5c455373296ee1833"><div class="ttname"><a href="structatm__t.html#a473366004c7195d5c455373296ee1833">atm_t::np</a></div><div class="ttdeci">int np</div><div class="ttdoc">Number of active air parcels (capacity NP, per rank with DD).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03819">mptrac.h:3819</a></div></div>
+<div class="ttc" id="astructatm__t_html_aa1c8de5772120f4a283c9cedcbe43fb7"><div class="ttname"><a href="structatm__t.html#aa1c8de5772120f4a283c9cedcbe43fb7">atm_t::q</a></div><div class="ttdeci">double q[NQ][NP]</div><div class="ttdoc">Quantity values in the units specified by ctl_t::qnt_unit.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03834">mptrac.h:3834</a></div></div>
+<div class="ttc" id="astructatm__t_html_ae769ef14e4824d35f47ad9dec75a4087"><div class="ttname"><a href="structatm__t.html#ae769ef14e4824d35f47ad9dec75a4087">atm_t::p</a></div><div class="ttdeci">double p[NP]</div><div class="ttdoc">Pressure [hPa].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03825">mptrac.h:3825</a></div></div>
+<div class="ttc" id="astructctl__t_html_af189b70e15b3ed95191357717b80a2cc"><div class="ttname"><a href="structctl__t.html#af189b70e15b3ed95191357717b80a2cc">ctl_t::nq</a></div><div class="ttdeci">int nq</div><div class="ttdoc">Number of active quantities (capacity NQ).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02714">mptrac.h:2714</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -3416,12 +3417,12 @@ The default acceleration factor is 1 when <code>ctl-&gt;met_lz4_accel</code> is 
 <div class="line"><span class="lineno"> 9642</span>  <span class="comment">/* Return success... */</span></div>
 <div class="line"><span class="lineno"> 9643</span>  <span class="keywordflow">return</span> 1;</div>
 <div class="line"><span class="lineno"> 9644</span>}</div>
-<div class="ttc" id="agroup__mptrac__io_html_gad7d3c9758dc177ab607539de4625d6ca"><div class="ttname"><a href="group__mptrac__io.html#gad7d3c9758dc177ab607539de4625d6ca">NC_GET_DOUBLE</a></div><div class="ttdeci">#define NC_GET_DOUBLE(varname, ptr, force)</div><div class="ttdoc">Retrieve a double-precision variable from a NetCDF file.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01596">mptrac.h:1596</a></div></div>
-<div class="ttc" id="agroup__mptrac__io_html_gaf2af2081610570f29a5d50b3864b4f9c"><div class="ttname"><a href="group__mptrac__io.html#gaf2af2081610570f29a5d50b3864b4f9c">NC_INQ_DIM</a></div><div class="ttdeci">#define NC_INQ_DIM(dimname, ptr, min, max, check)</div><div class="ttdoc">Inquire the length of a dimension in a NetCDF file.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01627">mptrac.h:1627</a></div></div>
-<div class="ttc" id="astructctl__t_html_a8a96f7d7b47b13cf7359afb9f513f690"><div class="ttname"><a href="structctl__t.html#a8a96f7d7b47b13cf7359afb9f513f690">ctl_t::qnt_name</a></div><div class="ttdeci">char qnt_name[NQ][LEN]</div><div class="ttdoc">Quantity names.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02550">mptrac.h:2550</a></div></div>
-<div class="ttc" id="astructctl__t_html_a9382d9e9b29e10eeee582e1e10ff365a"><div class="ttname"><a href="structctl__t.html#a9382d9e9b29e10eeee582e1e10ff365a">ctl_t::qnt_zeta</a></div><div class="ttdeci">int qnt_zeta</div><div class="ttdoc">Quantity array index for zeta vertical coordinate.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02757">mptrac.h:2757</a></div></div>
-<div class="ttc" id="astructctl__t_html_ad9524b57f1aaace70190a78966fc5076"><div class="ttname"><a href="structctl__t.html#ad9524b57f1aaace70190a78966fc5076">ctl_t::advect_vert_coord</a></div><div class="ttdeci">int advect_vert_coord</div><div class="ttdoc">Advection vertical coordinate (0=pressure on pressure levels, 1=zeta on native levels,...</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03084">mptrac.h:3084</a></div></div>
-<div class="ttc" id="astructctl__t_html_ae2b121b96ddbf1374615e4b984e709e3"><div class="ttname"><a href="structctl__t.html#ae2b121b96ddbf1374615e4b984e709e3">ctl_t::met_coord_type</a></div><div class="ttdeci">int met_coord_type</div><div class="ttdoc">Meteorological and particle horizontal coordinates (0=longitude/latitude [deg], default; 1=UTM x/y [m...</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02900">mptrac.h:2900</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_gad7d3c9758dc177ab607539de4625d6ca"><div class="ttname"><a href="group__mptrac__io.html#gad7d3c9758dc177ab607539de4625d6ca">NC_GET_DOUBLE</a></div><div class="ttdeci">#define NC_GET_DOUBLE(varname, ptr, force)</div><div class="ttdoc">Retrieve a double-precision variable from a NetCDF file.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01763">mptrac.h:1763</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_gaf2af2081610570f29a5d50b3864b4f9c"><div class="ttname"><a href="group__mptrac__io.html#gaf2af2081610570f29a5d50b3864b4f9c">NC_INQ_DIM</a></div><div class="ttdeci">#define NC_INQ_DIM(dimname, ptr, min, max, check)</div><div class="ttdoc">Inquire the length of a dimension in a NetCDF file.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01794">mptrac.h:1794</a></div></div>
+<div class="ttc" id="astructctl__t_html_a8a96f7d7b47b13cf7359afb9f513f690"><div class="ttname"><a href="structctl__t.html#a8a96f7d7b47b13cf7359afb9f513f690">ctl_t::qnt_name</a></div><div class="ttdeci">char qnt_name[NQ][LEN]</div><div class="ttdoc">Quantity names.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02717">mptrac.h:2717</a></div></div>
+<div class="ttc" id="astructctl__t_html_a9382d9e9b29e10eeee582e1e10ff365a"><div class="ttname"><a href="structctl__t.html#a9382d9e9b29e10eeee582e1e10ff365a">ctl_t::qnt_zeta</a></div><div class="ttdeci">int qnt_zeta</div><div class="ttdoc">Quantity array index for zeta vertical coordinate.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02924">mptrac.h:2924</a></div></div>
+<div class="ttc" id="astructctl__t_html_ad9524b57f1aaace70190a78966fc5076"><div class="ttname"><a href="structctl__t.html#ad9524b57f1aaace70190a78966fc5076">ctl_t::advect_vert_coord</a></div><div class="ttdeci">int advect_vert_coord</div><div class="ttdoc">Advection vertical coordinate (0=pressure on pressure levels, 1=zeta on native levels,...</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03251">mptrac.h:3251</a></div></div>
+<div class="ttc" id="astructctl__t_html_ae2b121b96ddbf1374615e4b984e709e3"><div class="ttname"><a href="structctl__t.html#ae2b121b96ddbf1374615e4b984e709e3">ctl_t::met_coord_type</a></div><div class="ttdeci">int met_coord_type</div><div class="ttdoc">Meteorological and particle horizontal coordinates (0=longitude/latitude [deg], default; 1=UTM x/y [m...</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03067">mptrac.h:3067</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -3748,7 +3749,7 @@ Mingzhao Liu </dd></dl>
 <div class="line"><span class="lineno">13829</span>}</div>
 <div class="ttc" id="agroup__mptrac__io_html_ga29da9a205ad3577ba3890f3e1e4350c3"><div class="ttname"><a href="group__mptrac__io.html#ga29da9a205ad3577ba3890f3e1e4350c3">read_obs_asc</a></div><div class="ttdeci">void read_obs_asc(const char *filename, double *rt, double *rz, double *rlon, double *rlat, double *robs, int *nobs)</div><div class="ttdoc">Reads observation data from an ASCII file.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l13833">mptrac.c:13833</a></div></div>
 <div class="ttc" id="agroup__mptrac__io_html_ga4536a82b3dc62081d26114c1250b1427"><div class="ttname"><a href="group__mptrac__io.html#ga4536a82b3dc62081d26114c1250b1427">read_obs_nc</a></div><div class="ttdeci">void read_obs_nc(const char *filename, double *rt, double *rz, double *rlon, double *rlat, double *robs, int *nobs)</div><div class="ttdoc">Reads observation data from a NetCDF file.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l13861">mptrac.c:13861</a></div></div>
-<div class="ttc" id="astructctl__t_html_a874cf53d903cea2e96423bacd2fafdab"><div class="ttname"><a href="structctl__t.html#a874cf53d903cea2e96423bacd2fafdab">ctl_t::obs_type</a></div><div class="ttdeci">int obs_type</div><div class="ttdoc">Type of observation data files (0=ASCII, 1=netCDF).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03403">mptrac.h:3403</a></div></div>
+<div class="ttc" id="astructctl__t_html_a874cf53d903cea2e96423bacd2fafdab"><div class="ttname"><a href="structctl__t.html#a874cf53d903cea2e96423bacd2fafdab">ctl_t::obs_type</a></div><div class="ttdeci">int obs_type</div><div class="ttdoc">Type of observation data files (0=ASCII, 1=netCDF).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03570">mptrac.h:3570</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -3863,7 +3864,7 @@ Here is the call graph for this function:</div>
 <div class="line"><span class="lineno">13855</span>  <span class="comment">/* Close observation data file... */</span></div>
 <div class="line"><span class="lineno">13856</span>  fclose(in);</div>
 <div class="line"><span class="lineno">13857</span>}</div>
-<div class="ttc" id="agroup__mptrac__model_html_ga4e6d37e546b0cac9bffdd01ec84f53dd"><div class="ttname"><a href="group__mptrac__model.html#ga4e6d37e546b0cac9bffdd01ec84f53dd">NOBS</a></div><div class="ttdeci">#define NOBS</div><div class="ttdoc">Maximum number of observation data points.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00635">mptrac.h:635</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga4e6d37e546b0cac9bffdd01ec84f53dd"><div class="ttname"><a href="group__mptrac__model.html#ga4e6d37e546b0cac9bffdd01ec84f53dd">NOBS</a></div><div class="ttdeci">#define NOBS</div><div class="ttdoc">Maximum number of observation data points.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00802">mptrac.h:802</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -4120,14 +4121,14 @@ Here is the call graph for this function:</div>
 <div class="line"><span class="lineno">14350</span>  <span class="comment">/* Close file... */</span></div>
 <div class="line"><span class="lineno">14351</span>  fclose(out);</div>
 <div class="line"><span class="lineno">14352</span>}</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga58b4f1573922a1f73dd4bf014fd441bf"><div class="ttname"><a href="group__mptrac__utilities.html#ga58b4f1573922a1f73dd4bf014fd441bf">Z</a></div><div class="ttdeci">#define Z(p)</div><div class="ttdoc">Convert pressure to altitude.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02275">mptrac.h:2275</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga58b4f1573922a1f73dd4bf014fd441bf"><div class="ttname"><a href="group__mptrac__utilities.html#ga58b4f1573922a1f73dd4bf014fd441bf">Z</a></div><div class="ttdeci">#define Z(p)</div><div class="ttdoc">Convert pressure to altitude.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02442">mptrac.h:2442</a></div></div>
 <div class="ttc" id="agroup__mptrac__utilities_html_gacc0c1829ca7770d2dd6342f2cdf10bb9"><div class="ttname"><a href="group__mptrac__utilities.html#gacc0c1829ca7770d2dd6342f2cdf10bb9">jsec2time</a></div><div class="ttdeci">void jsec2time(const double jsec, int *year, int *mon, int *day, int *hour, int *min, int *sec, double *remain)</div><div class="ttdoc">Converts Julian seconds to calendar date and time components.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03611">mptrac.c:3611</a></div></div>
-<div class="ttc" id="astructctl__t_html_a06975fa14d8c7f7813bf83fa4166f819"><div class="ttname"><a href="structctl__t.html#a06975fa14d8c7f7813bf83fa4166f819">ctl_t::atm_gpfile</a></div><div class="ttdeci">char atm_gpfile[LEN]</div><div class="ttdoc">Gnuplot file for atmospheric data.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03376">mptrac.h:3376</a></div></div>
-<div class="ttc" id="astructctl__t_html_a0811163b931ce18a07fbad57ea280a85"><div class="ttname"><a href="structctl__t.html#a0811163b931ce18a07fbad57ea280a85">ctl_t::qnt_format</a></div><div class="ttdeci">char qnt_format[NQ][LEN]</div><div class="ttdoc">Quantity output format.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02559">mptrac.h:2559</a></div></div>
-<div class="ttc" id="astructctl__t_html_a718d3200f867d9018369f12f66464807"><div class="ttname"><a href="structctl__t.html#a718d3200f867d9018369f12f66464807">ctl_t::dt_mod</a></div><div class="ttdeci">double dt_mod</div><div class="ttdoc">Nominal positive model timestep magnitude [s] (default 180); must not exceed DT_MET.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02884">mptrac.h:2884</a></div></div>
-<div class="ttc" id="astructctl__t_html_a7dadf2efadc0802bd2c77aa8c39908dc"><div class="ttname"><a href="structctl__t.html#a7dadf2efadc0802bd2c77aa8c39908dc">ctl_t::qnt_unit</a></div><div class="ttdeci">char qnt_unit[NQ][LEN]</div><div class="ttdoc">Quantity units.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02556">mptrac.h:2556</a></div></div>
-<div class="ttc" id="astructctl__t_html_a9279f2a56adc9780721e00e35bed2b3d"><div class="ttname"><a href="structctl__t.html#a9279f2a56adc9780721e00e35bed2b3d">ctl_t::atm_filter</a></div><div class="ttdeci">int atm_filter</div><div class="ttdoc">Time filter for atmospheric data output (0=none, 1=missval, 2=remove).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03382">mptrac.h:3382</a></div></div>
-<div class="ttc" id="astructctl__t_html_aa98efec197e5a7bf0abd5f30ba44de72"><div class="ttname"><a href="structctl__t.html#aa98efec197e5a7bf0abd5f30ba44de72">ctl_t::atm_stride</a></div><div class="ttdeci">int atm_stride</div><div class="ttdoc">Particle index stride for atmospheric data files.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03385">mptrac.h:3385</a></div></div>
+<div class="ttc" id="astructctl__t_html_a06975fa14d8c7f7813bf83fa4166f819"><div class="ttname"><a href="structctl__t.html#a06975fa14d8c7f7813bf83fa4166f819">ctl_t::atm_gpfile</a></div><div class="ttdeci">char atm_gpfile[LEN]</div><div class="ttdoc">Gnuplot file for atmospheric data.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03543">mptrac.h:3543</a></div></div>
+<div class="ttc" id="astructctl__t_html_a0811163b931ce18a07fbad57ea280a85"><div class="ttname"><a href="structctl__t.html#a0811163b931ce18a07fbad57ea280a85">ctl_t::qnt_format</a></div><div class="ttdeci">char qnt_format[NQ][LEN]</div><div class="ttdoc">Quantity output format.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02726">mptrac.h:2726</a></div></div>
+<div class="ttc" id="astructctl__t_html_a718d3200f867d9018369f12f66464807"><div class="ttname"><a href="structctl__t.html#a718d3200f867d9018369f12f66464807">ctl_t::dt_mod</a></div><div class="ttdeci">double dt_mod</div><div class="ttdoc">Nominal positive model timestep magnitude [s] (default 180); must not exceed DT_MET.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03051">mptrac.h:3051</a></div></div>
+<div class="ttc" id="astructctl__t_html_a7dadf2efadc0802bd2c77aa8c39908dc"><div class="ttname"><a href="structctl__t.html#a7dadf2efadc0802bd2c77aa8c39908dc">ctl_t::qnt_unit</a></div><div class="ttdeci">char qnt_unit[NQ][LEN]</div><div class="ttdoc">Quantity units.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02723">mptrac.h:2723</a></div></div>
+<div class="ttc" id="astructctl__t_html_a9279f2a56adc9780721e00e35bed2b3d"><div class="ttname"><a href="structctl__t.html#a9279f2a56adc9780721e00e35bed2b3d">ctl_t::atm_filter</a></div><div class="ttdeci">int atm_filter</div><div class="ttdoc">Time filter for atmospheric data output (0=none, 1=missval, 2=remove).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03549">mptrac.h:3549</a></div></div>
+<div class="ttc" id="astructctl__t_html_aa98efec197e5a7bf0abd5f30ba44de72"><div class="ttname"><a href="structctl__t.html#aa98efec197e5a7bf0abd5f30ba44de72">ctl_t::atm_stride</a></div><div class="ttdeci">int atm_stride</div><div class="ttdoc">Particle index stride for atmospheric data files.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03552">mptrac.h:3552</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -4352,12 +4353,12 @@ Here is the call graph for this function:</div>
 <div class="line"><span class="lineno">14463</span>  <span class="comment">/* Close file... */</span></div>
 <div class="line"><span class="lineno">14464</span>  <a class="code hl_define" href="group__mptrac__io.html#ga2678db26e1acda0cccd79553b9cc9b51">NC</a>(nc_close(ncid));</div>
 <div class="line"><span class="lineno">14465</span>}</div>
-<div class="ttc" id="agroup__mptrac__io_html_ga218e2f27b530e30c0905d28be265e00f"><div class="ttname"><a href="group__mptrac__io.html#ga218e2f27b530e30c0905d28be265e00f">NC_PUT_ATT_GLOBAL</a></div><div class="ttdeci">#define NC_PUT_ATT_GLOBAL(attname, text)</div><div class="ttdoc">Add a global text attribute to a netCDF file.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01718">mptrac.h:1718</a></div></div>
-<div class="ttc" id="agroup__mptrac__io_html_gacca20163a6d11e1ee94426b2e44d5c17"><div class="ttname"><a href="group__mptrac__io.html#gacca20163a6d11e1ee94426b2e44d5c17">NC_DEF_VAR</a></div><div class="ttdeci">#define NC_DEF_VAR(varname, type, ndims, dims, long_name, units, level, quant)</div><div class="ttdoc">Define a NetCDF variable with attributes.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01570">mptrac.h:1570</a></div></div>
-<div class="ttc" id="agroup__mptrac__io_html_gae8b2166768c41952fc7e05faef7bb593"><div class="ttname"><a href="group__mptrac__io.html#gae8b2166768c41952fc7e05faef7bb593">NC_PUT_DOUBLE</a></div><div class="ttdeci">#define NC_PUT_DOUBLE(varname, ptr, hyperslab)</div><div class="ttdoc">Write double-precision data to a netCDF variable.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01647">mptrac.h:1647</a></div></div>
-<div class="ttc" id="astructctl__t_html_a6dcfd67edca4a35aeca78f6bfbd04487"><div class="ttname"><a href="structctl__t.html#a6dcfd67edca4a35aeca78f6bfbd04487">ctl_t::qnt_zeta_d</a></div><div class="ttdeci">int qnt_zeta_d</div><div class="ttdoc">Quantity array index for diagnosed zeta vertical coordinate.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02760">mptrac.h:2760</a></div></div>
-<div class="ttc" id="astructctl__t_html_ac13bb67666a0310b0f8b591e1d2a29bb"><div class="ttname"><a href="structctl__t.html#ac13bb67666a0310b0f8b591e1d2a29bb">ctl_t::atm_nc_quant</a></div><div class="ttdeci">int atm_nc_quant[NQ]</div><div class="ttdoc">Number of digits for quantization of netCDF atmospheric data files (0=off).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03400">mptrac.h:3400</a></div></div>
-<div class="ttc" id="astructctl__t_html_adbebe57221067b42b5f3186a40d06128"><div class="ttname"><a href="structctl__t.html#adbebe57221067b42b5f3186a40d06128">ctl_t::atm_nc_level</a></div><div class="ttdeci">int atm_nc_level</div><div class="ttdoc">netCDF atmospheric compression level (0=off, 1..9=zlib, -1..-22=Zstandard).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03397">mptrac.h:3397</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_ga218e2f27b530e30c0905d28be265e00f"><div class="ttname"><a href="group__mptrac__io.html#ga218e2f27b530e30c0905d28be265e00f">NC_PUT_ATT_GLOBAL</a></div><div class="ttdeci">#define NC_PUT_ATT_GLOBAL(attname, text)</div><div class="ttdoc">Add a global text attribute to a netCDF file.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01885">mptrac.h:1885</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_gacca20163a6d11e1ee94426b2e44d5c17"><div class="ttname"><a href="group__mptrac__io.html#gacca20163a6d11e1ee94426b2e44d5c17">NC_DEF_VAR</a></div><div class="ttdeci">#define NC_DEF_VAR(varname, type, ndims, dims, long_name, units, level, quant)</div><div class="ttdoc">Define a NetCDF variable with attributes.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01737">mptrac.h:1737</a></div></div>
+<div class="ttc" id="agroup__mptrac__io_html_gae8b2166768c41952fc7e05faef7bb593"><div class="ttname"><a href="group__mptrac__io.html#gae8b2166768c41952fc7e05faef7bb593">NC_PUT_DOUBLE</a></div><div class="ttdeci">#define NC_PUT_DOUBLE(varname, ptr, hyperslab)</div><div class="ttdoc">Write double-precision data to a netCDF variable.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01814">mptrac.h:1814</a></div></div>
+<div class="ttc" id="astructctl__t_html_a6dcfd67edca4a35aeca78f6bfbd04487"><div class="ttname"><a href="structctl__t.html#a6dcfd67edca4a35aeca78f6bfbd04487">ctl_t::qnt_zeta_d</a></div><div class="ttdeci">int qnt_zeta_d</div><div class="ttdoc">Quantity array index for diagnosed zeta vertical coordinate.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02927">mptrac.h:2927</a></div></div>
+<div class="ttc" id="astructctl__t_html_ac13bb67666a0310b0f8b591e1d2a29bb"><div class="ttname"><a href="structctl__t.html#ac13bb67666a0310b0f8b591e1d2a29bb">ctl_t::atm_nc_quant</a></div><div class="ttdeci">int atm_nc_quant[NQ]</div><div class="ttdoc">Number of digits for quantization of netCDF atmospheric data files (0=off).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03567">mptrac.h:3567</a></div></div>
+<div class="ttc" id="astructctl__t_html_adbebe57221067b42b5f3186a40d06128"><div class="ttname"><a href="structctl__t.html#adbebe57221067b42b5f3186a40d06128">ctl_t::atm_nc_level</a></div><div class="ttdeci">int atm_nc_level</div><div class="ttdoc">netCDF atmospheric compression level (0=off, 1..9=zlib, -1..-22=Zstandard).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03564">mptrac.h:3564</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -4580,8 +4581,8 @@ Here is the call graph for this function:</div>
 <div class="line"><span class="lineno">14629</span>    <a class="code hl_define" href="group__mptrac__io.html#ga2678db26e1acda0cccd79553b9cc9b51">NC</a>(nc_close(ncid));</div>
 <div class="line"><span class="lineno">14630</span>  }</div>
 <div class="line"><span class="lineno">14631</span>}</div>
-<div class="ttc" id="astructctl__t_html_a649752813806c995ee09923a44d0e974"><div class="ttname"><a href="structctl__t.html#a649752813806c995ee09923a44d0e974">ctl_t::t_stop</a></div><div class="ttdeci">double t_stop</div><div class="ttdoc">Simulation stop time [s since 2000-01-01 UTC]; values above 1e99 select the endpoint from parcel time...</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02881">mptrac.h:2881</a></div></div>
-<div class="ttc" id="astructctl__t_html_aee3354b4dacf5d89944ae0b7faaa12c6"><div class="ttname"><a href="structctl__t.html#aee3354b4dacf5d89944ae0b7faaa12c6">ctl_t::t_start</a></div><div class="ttdeci">double t_start</div><div class="ttdoc">Derived simulation start time [s since 2000-01-01 UTC], aligned to the model timestep.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02878">mptrac.h:2878</a></div></div>
+<div class="ttc" id="astructctl__t_html_a649752813806c995ee09923a44d0e974"><div class="ttname"><a href="structctl__t.html#a649752813806c995ee09923a44d0e974">ctl_t::t_stop</a></div><div class="ttdeci">double t_stop</div><div class="ttdoc">Simulation stop time [s since 2000-01-01 UTC]; values above 1e99 select the endpoint from parcel time...</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03048">mptrac.h:3048</a></div></div>
+<div class="ttc" id="astructctl__t_html_aee3354b4dacf5d89944ae0b7faaa12c6"><div class="ttname"><a href="structctl__t.html#aee3354b4dacf5d89944ae0b7faaa12c6">ctl_t::t_start</a></div><div class="ttdeci">double t_start</div><div class="ttdoc">Derived simulation start time [s since 2000-01-01 UTC], aligned to the model timestep.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03045">mptrac.h:3045</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -4691,14 +4692,14 @@ Here is the call graph for this function:</div>
 <div class="line"><span class="lineno">14678</span>  <span class="comment">/* Close file... */</span></div>
 <div class="line"><span class="lineno">14679</span>  <a class="code hl_define" href="group__mptrac__io.html#ga2678db26e1acda0cccd79553b9cc9b51">NC</a>(nc_close(ncid));</div>
 <div class="line"><span class="lineno">14680</span>}</div>
-<div class="ttc" id="astructctl__t_html_aef44654a72cbb96ba47c6284bd5f2316"><div class="ttname"><a href="structctl__t.html#aef44654a72cbb96ba47c6284bd5f2316">ctl_t::qnt_longname</a></div><div class="ttdeci">char qnt_longname[NQ][LEN]</div><div class="ttdoc">Quantity long names.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02553">mptrac.h:2553</a></div></div>
+<div class="ttc" id="astructctl__t_html_aef44654a72cbb96ba47c6284bd5f2316"><div class="ttname"><a href="structctl__t.html#aef44654a72cbb96ba47c6284bd5f2316">ctl_t::qnt_longname</a></div><div class="ttdeci">char qnt_longname[NQ][LEN]</div><div class="ttdoc">Quantity long names.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02720">mptrac.h:2720</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 12 2026 14:35:33 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Sat Dec 12 2026 16:01:54 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>

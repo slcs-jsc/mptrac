@@ -290,6 +290,7 @@ Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <p>Coordinate and time conversions, thermodynamics, and numerical operations. </p>
+<p>This group contains shared constants and small calculations used across the model. Coordinate macros convert between angles, distance, pressure, and reference pressure altitude; thermodynamic macros evaluate quantities such as humidity, density, and potential temperature. <a class="el" href="group__mptrac__utilities.html#gaaf98f7230de0893b8dc4833d3c83c7a4" title="Converts Cartesian coordinates to geographic coordinates.">cart2geo()</a> and <a class="el" href="group__mptrac__utilities.html#gae3aea782dfca9019f3f2d169f8cc0f6d" title="Converts geographic coordinates (longitude, latitude, altitude) to Cartesian coordinates.">geo2cart()</a> convert geographic and Cartesian positions, while <a class="el" href="group__mptrac__utilities.html#gacc0c1829ca7770d2dd6342f2cdf10bb9" title="Converts Julian seconds to calendar date and time components.">jsec2time()</a>, <a class="el" href="group__mptrac__utilities.html#ga578e7ebaa62304182de8fe7ddf144b8f" title="Converts time components to seconds since January 1, 2000, 00:00:00 UTC.">time2jsec()</a>, <a class="el" href="group__mptrac__utilities.html#ga0816a7fc51af1fbaf5146435baf29f82" title="Get day of year from date.">day2doy()</a>, and <a class="el" href="group__mptrac__utilities.html#gab49cba44fc2caf4c419798b0ffc47f77" title="Converts a given day of the year (DOY) to a date (month and day).">doy2day()</a> connect model time to calendar values. Array indexing, vector, clamping, and other numerical macros support the grid and particle code. <a class="el" href="group__mptrac__transport.html">Atmospheric transport</a> uses the coordinate conversions, <a class="el" href="group__mptrac__meteorology.html">Meteorological data</a> uses the physical constants, and <a class="el" href="group__mptrac__io.html">Data formats and input/output</a> uses time conversion for file naming. Units and coordinate conventions vary by operation and are specified on the individual API entries. Some macros evaluate arguments more than once; callers must follow their documented argument constraints. </p>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="ga174754c04acfba9e1f66ba249e68643a" name="ga174754c04acfba9e1f66ba249e68643a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga174754c04acfba9e1f66ba249e68643a">&#9670;&#160;</a></span>AVO</h2>
@@ -305,7 +306,7 @@ Functions</h2></td></tr>
 
 <p>Avogadro constant [1/mol]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00296">296</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00463">463</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -323,7 +324,7 @@ Functions</h2></td></tr>
 
 <p>Specific heat of dry air at constant pressure [J/(kg K)]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00301">301</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00468">468</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -341,7 +342,7 @@ Functions</h2></td></tr>
 
 <p>Ratio of dry-air to water-vapor specific gas constants (RA/Rv = MH2O/MA) [1]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00306">306</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00473">473</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -359,7 +360,7 @@ Functions</h2></td></tr>
 
 <p>Standard gravity [m/s^2]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00311">311</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00478">478</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -377,7 +378,7 @@ Functions</h2></td></tr>
 
 <p>Constant reference scale height of the exponential pressure-altitude relation [km]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00316">316</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00483">483</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -395,7 +396,7 @@ Functions</h2></td></tr>
 
 <p>Latent heat of vaporization of water [J/kg]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00321">321</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00488">488</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -413,7 +414,7 @@ Functions</h2></td></tr>
 
 <p>Karman's constant. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00326">326</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00493">493</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -431,7 +432,7 @@ Functions</h2></td></tr>
 
 <p>Boltzmann constant [kg m^2/(K s^2)]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00331">331</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00498">498</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -449,7 +450,7 @@ Functions</h2></td></tr>
 
 <p>Molar mass of dry air [g/mol]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00336">336</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00503">503</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -467,7 +468,7 @@ Functions</h2></td></tr>
 
 <p>Molar mass of water vapor [g/mol]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00341">341</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00508">508</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -485,7 +486,7 @@ Functions</h2></td></tr>
 
 <p>Standard pressure [hPa]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00351">351</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00518">518</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -503,7 +504,7 @@ Functions</h2></td></tr>
 
 <p>Specific gas constant of dry air [J/(kg K)]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00356">356</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00523">523</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -521,7 +522,7 @@ Functions</h2></td></tr>
 
 <p>Mean radius of Earth [km]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00361">361</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00528">528</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -539,7 +540,7 @@ Functions</h2></td></tr>
 
 <p>Ideal gas constant [J/(mol K)]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00366">366</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00533">533</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -557,7 +558,7 @@ Functions</h2></td></tr>
 
 <p>Exponent used for potential-temperature calculations [1]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00371">371</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00538">538</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -575,7 +576,7 @@ Functions</h2></td></tr>
 
 <p>Angular velocity of Earth [s^-1]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00376">376</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00543">543</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -593,7 +594,7 @@ Functions</h2></td></tr>
 
 <p>Mean mass of an air molecule [kg]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00386">386</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00553">553</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -611,7 +612,7 @@ Functions</h2></td></tr>
 
 <p>Standard temperature [K]. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00581">581</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00748">748</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -660,7 +661,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Linear index.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00728">728</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00895">895</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -723,7 +724,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Linear index.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00746">746</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00913">913</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -773,8 +774,8 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The clamped value between <code>lo</code> and <code>hi</code>.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00795">795</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  796</span>                       : (((v) &gt; (hi)) ? (hi) : (v)))</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00962">962</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  963</span>                       : (((v) &gt; (hi)) ? (hi) : (v)))</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -818,7 +819,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Eastward distance [km].</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00852">852</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01019">1019</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -851,7 +852,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Northward distance [km].</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00866">866</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01033">1033</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -882,7 +883,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Angle [rad].</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00880">880</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01047">1047</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -927,7 +928,7 @@ Functions</h2></td></tr>
 <dl class="section warning"><dt>Warning</dt><dd>The linear approximation is unsuitable for large pressure differences.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00896">896</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01063">1063</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -958,8 +959,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">  (((lat) &lt; -89.999 || (lat) &gt; 89.999) ? 0                      \</div>
 <div class="line">   : (dx) * 180. / (M_PI * <a class="code hl_define" href="group__mptrac__utilities.html#ga0600e3f227b6e9a3ae26f4d6e2a0581e">RE</a> * cos(<a class="code hl_define" href="group__mptrac__utilities.html#gaa3616a5af1a14b0a5a1b2f542066ae45">DEG2RAD</a>(lat))))</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga0600e3f227b6e9a3ae26f4d6e2a0581e"><div class="ttname"><a href="group__mptrac__utilities.html#ga0600e3f227b6e9a3ae26f4d6e2a0581e">RE</a></div><div class="ttdeci">#define RE</div><div class="ttdoc">Mean radius of Earth [km].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00361">mptrac.h:361</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_gaa3616a5af1a14b0a5a1b2f542066ae45"><div class="ttname"><a href="group__mptrac__utilities.html#gaa3616a5af1a14b0a5a1b2f542066ae45">DEG2RAD</a></div><div class="ttdeci">#define DEG2RAD(deg)</div><div class="ttdoc">Convert degrees to radians.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00880">mptrac.h:880</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga0600e3f227b6e9a3ae26f4d6e2a0581e"><div class="ttname"><a href="group__mptrac__utilities.html#ga0600e3f227b6e9a3ae26f4d6e2a0581e">RE</a></div><div class="ttdeci">#define RE</div><div class="ttdoc">Mean radius of Earth [km].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00528">mptrac.h:528</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_gaa3616a5af1a14b0a5a1b2f542066ae45"><div class="ttname"><a href="group__mptrac__utilities.html#gaa3616a5af1a14b0a5a1b2f542066ae45">DEG2RAD</a></div><div class="ttdeci">#define DEG2RAD(deg)</div><div class="ttdoc">Convert degrees to radians.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01047">mptrac.h:1047</a></div></div>
 </div><!-- fragment -->
 <p>Convert an eastward distance to a longitude difference. </p>
 <p class="formulaDsp">
@@ -975,8 +976,8 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Longitude difference [deg], or zero outside [-89.999, 89.999] degrees.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00911">911</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  913</span>   : (dx) * 180. / (M_PI * <a class="code hl_define" href="group__mptrac__utilities.html#ga0600e3f227b6e9a3ae26f4d6e2a0581e">RE</a> * cos(<a class="code hl_define" href="group__mptrac__utilities.html#gaa3616a5af1a14b0a5a1b2f542066ae45">DEG2RAD</a>(lat))))</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01078">1078</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1080</span>   : (dx) * 180. / (M_PI * <a class="code hl_define" href="group__mptrac__utilities.html#ga0600e3f227b6e9a3ae26f4d6e2a0581e">RE</a> * cos(<a class="code hl_define" href="group__mptrac__utilities.html#gaa3616a5af1a14b0a5a1b2f542066ae45">DEG2RAD</a>(lat))))</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1009,7 +1010,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Latitude difference [deg].</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00926">926</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01093">1093</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1054,7 +1055,7 @@ Functions</h2></td></tr>
 <dl class="section warning"><dt>Warning</dt><dd>The linear approximation is unsuitable for large altitude differences.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00943">943</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01110">1110</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1103,8 +1104,8 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Longitude increment [deg] or UTM easting increment [m].</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Robin Brase </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00960">960</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  961</span>                                                          : ((dx) ))</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01127">1127</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1128</span>                                                          : ((dx) ))</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1146,8 +1147,8 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Latitude increment [deg] or UTM northing increment [m].</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Robin Brase </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00976">976</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  977</span>                                                   : ((dy) ))</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01143">1143</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1144</span>                                                   : ((dy) ))</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1189,7 +1190,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The distance between the two points.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00993">993</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01160">1160</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1231,7 +1232,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The squared distance between the two points.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01010">1010</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01177">1177</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1273,7 +1274,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The dot product of the two vectors.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01027">1027</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01194">1194</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1316,7 +1317,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>Substitute for fmod() on GPU devices. The divisor must be nonzero and the truncated quotient must fit in an int. Arguments may be evaluated more than once.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01117">1117</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01284">1284</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1359,8 +1360,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">  (1e3 * <a class="code hl_define" href="group__mptrac__utilities.html#ga6440afc9207bc5eba00d9161ff744e16">G0</a> / <a class="code hl_define" href="group__mptrac__utilities.html#ga30a3f049b718d26a32f16ed72716d588">RA</a> * ((t2) - (t1)) / ((t2) + (t1))                        \</div>
 <div class="line">   * ((p2) + (p1)) / ((p2) - (p1)))</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga30a3f049b718d26a32f16ed72716d588"><div class="ttname"><a href="group__mptrac__utilities.html#ga30a3f049b718d26a32f16ed72716d588">RA</a></div><div class="ttdeci">#define RA</div><div class="ttdoc">Specific gas constant of dry air [J/(kg K)].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00356">mptrac.h:356</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga6440afc9207bc5eba00d9161ff744e16"><div class="ttname"><a href="group__mptrac__utilities.html#ga6440afc9207bc5eba00d9161ff744e16">G0</a></div><div class="ttdeci">#define G0</div><div class="ttdoc">Standard gravity [m/s^2].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00311">mptrac.h:311</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga30a3f049b718d26a32f16ed72716d588"><div class="ttname"><a href="group__mptrac__utilities.html#ga30a3f049b718d26a32f16ed72716d588">RA</a></div><div class="ttdeci">#define RA</div><div class="ttdoc">Specific gas constant of dry air [J/(kg K)].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00523">mptrac.h:523</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga6440afc9207bc5eba00d9161ff744e16"><div class="ttname"><a href="group__mptrac__utilities.html#ga6440afc9207bc5eba00d9161ff744e16">G0</a></div><div class="ttdeci">#define G0</div><div class="ttdoc">Standard gravity [m/s^2].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00478">mptrac.h:478</a></div></div>
 </div><!-- fragment -->
 <p>Calculate lapse rate. </p>
 <p>This macro calculates the lapse rate between two pressure levels given their temperatures and pressures.</p>
@@ -1376,7 +1377,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The lapse rate (in K/km).</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01387">1387</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01554">1554</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1418,8 +1419,8 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The larger value.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01424">1424</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1425</span>                :(b))</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01591">1591</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1592</span>                :(b))</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1461,8 +1462,8 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The smaller value.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01513">1513</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1514</span>                :(b))</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01680">1680</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1681</span>                :(b))</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1503,7 +1504,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The constants \( P_0 \) and \( H_0 \) must be defined before using this macro.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01802">1802</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01969">1969</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1543,7 +1544,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The constants \( T_0 \) must be defined before using this macro.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01827">1827</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01994">1994</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1583,7 +1584,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The constant \( T_0 \) must be defined before using this macro.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01852">1852</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02019">2019</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1636,7 +1637,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The constant \( \epsilon \) must be defined before using this macro.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01880">1880</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02047">2047</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1667,7 +1668,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Angle [deg].</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01894">1894</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02061">2061</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1729,7 +1730,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The macros <a class="el" href="group__mptrac__utilities.html#ga1f71059c62f3f9c3db1f6eb5f94dd7a8" title="Calculate partial water vapor pressure.">PW()</a> and <a class="el" href="group__mptrac__utilities.html#gadc5ae7e10b1b021fb68397df5bad0a64" title="Compute saturation pressure over water.">PSAT()</a> must be defined before using this macro.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01925">1925</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02092">2092</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1791,7 +1792,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The macros <a class="el" href="group__mptrac__utilities.html#ga1f71059c62f3f9c3db1f6eb5f94dd7a8" title="Calculate partial water vapor pressure.">PW()</a> and <a class="el" href="group__mptrac__utilities.html#ga70eb939aa0b84d808a49a4a18111ae9f" title="Compute saturation pressure over ice (WMO, 2018).">PSICE()</a> must be defined before using this macro.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01956">1956</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02123">2123</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1843,7 +1844,7 @@ Functions</h2></td></tr>
 </ul>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01982">1982</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02149">2149</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1875,7 +1876,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The macro assumes that 'EPS' is defined and represents the ratio of the molecular weight of water vapor to the molecular weight of dry air.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02049">2049</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02216">2216</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1906,7 +1907,7 @@ Functions</h2></td></tr>
 <dl class="section warning"><dt>Warning</dt><dd>The argument is evaluated twice; use a side-effect-free expression.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02062">2062</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02229">2229</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1953,8 +1954,8 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02075">2075</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2076</span>     {type tmp = x; x = y; y = tmp;} <span class="keywordflow">while</span>(0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02242">2242</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2243</span>     {type tmp = x; x = y; y = tmp;} <span class="keywordflow">while</span>(0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1985,8 +1986,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">  (<a class="code hl_define" href="group__mptrac__utilities.html#gad41b89d4eb6d63a0def5e5fd2a5ab326">T0</a> + 243.12 * log(<a class="code hl_define" href="group__mptrac__utilities.html#ga1f71059c62f3f9c3db1f6eb5f94dd7a8">PW</a>((p), (h2o)) / 6.112)    \</div>
 <div class="line">   / (17.62 - log(<a class="code hl_define" href="group__mptrac__utilities.html#ga1f71059c62f3f9c3db1f6eb5f94dd7a8">PW</a>((p), (h2o)) / 6.112)))</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga1f71059c62f3f9c3db1f6eb5f94dd7a8"><div class="ttname"><a href="group__mptrac__utilities.html#ga1f71059c62f3f9c3db1f6eb5f94dd7a8">PW</a></div><div class="ttdeci">#define PW(p, h2o)</div><div class="ttdoc">Calculate partial water vapor pressure.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01880">mptrac.h:1880</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_gad41b89d4eb6d63a0def5e5fd2a5ab326"><div class="ttname"><a href="group__mptrac__utilities.html#gad41b89d4eb6d63a0def5e5fd2a5ab326">T0</a></div><div class="ttdeci">#define T0</div><div class="ttdoc">Standard temperature [K].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00581">mptrac.h:581</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga1f71059c62f3f9c3db1f6eb5f94dd7a8"><div class="ttname"><a href="group__mptrac__utilities.html#ga1f71059c62f3f9c3db1f6eb5f94dd7a8">PW</a></div><div class="ttdeci">#define PW(p, h2o)</div><div class="ttdoc">Calculate partial water vapor pressure.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02047">mptrac.h:2047</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_gad41b89d4eb6d63a0def5e5fd2a5ab326"><div class="ttname"><a href="group__mptrac__utilities.html#gad41b89d4eb6d63a0def5e5fd2a5ab326">T0</a></div><div class="ttdeci">#define T0</div><div class="ttdoc">Standard temperature [K].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00748">mptrac.h:748</a></div></div>
 </div><!-- fragment -->
 <p>Calculate dew point temperature. </p>
 <p>This macro computes the dew point temperature using the formula provided by the World Meteorological Organization (WMO, 2018).</p>
@@ -2009,7 +2010,7 @@ Functions</h2></td></tr>
 </ul>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02100">2100</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02267">2267</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -2062,7 +2063,7 @@ Functions</h2></td></tr>
 </ul>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02126">2126</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02293">2293</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -2113,7 +2114,7 @@ Functions</h2></td></tr>
 </ul>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02151">2151</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02318">2318</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -2173,7 +2174,7 @@ Functions</h2></td></tr>
 </ul>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02181">2181</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02348">2348</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -2217,7 +2218,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>EPS is typically defined as 0.622.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02229">2229</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02396">2396</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -2251,7 +2252,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>H0 and P0 are typically defined as constants specific to the atmosphere.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02275">2275</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02442">2442</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -2306,9 +2307,9 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">  (<a class="code hl_define" href="group__mptrac__utilities.html#ga7e71def3baefc10ec36f1dd48da4050e">RI</a> / <a class="code hl_define" href="group__mptrac__utilities.html#ga11702dcb3f3ec928229185eb96686127">MA</a> / <a class="code hl_define" href="group__mptrac__utilities.html#ga6440afc9207bc5eba00d9161ff744e16">G0</a> * 0.5 * (<a class="code hl_define" href="group__mptrac__utilities.html#ga068492d8c01b3b2d1aebf28ded97bb71">TVIRT</a>((t0), (h2o0)) + <a class="code hl_define" href="group__mptrac__utilities.html#ga068492d8c01b3b2d1aebf28ded97bb71">TVIRT</a>((t1), (h2o1)))     \</div>
 <div class="line">   * ((lnp0) - (lnp1)))</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga068492d8c01b3b2d1aebf28ded97bb71"><div class="ttname"><a href="group__mptrac__utilities.html#ga068492d8c01b3b2d1aebf28ded97bb71">TVIRT</a></div><div class="ttdeci">#define TVIRT(t, h2o)</div><div class="ttdoc">Compute virtual temperature.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02229">mptrac.h:2229</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga11702dcb3f3ec928229185eb96686127"><div class="ttname"><a href="group__mptrac__utilities.html#ga11702dcb3f3ec928229185eb96686127">MA</a></div><div class="ttdeci">#define MA</div><div class="ttdoc">Molar mass of dry air [g/mol].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00336">mptrac.h:336</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga7e71def3baefc10ec36f1dd48da4050e"><div class="ttname"><a href="group__mptrac__utilities.html#ga7e71def3baefc10ec36f1dd48da4050e">RI</a></div><div class="ttdeci">#define RI</div><div class="ttdoc">Ideal gas constant [J/(mol K)].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00366">mptrac.h:366</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga068492d8c01b3b2d1aebf28ded97bb71"><div class="ttname"><a href="group__mptrac__utilities.html#ga068492d8c01b3b2d1aebf28ded97bb71">TVIRT</a></div><div class="ttdeci">#define TVIRT(t, h2o)</div><div class="ttdoc">Compute virtual temperature.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02396">mptrac.h:2396</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga11702dcb3f3ec928229185eb96686127"><div class="ttname"><a href="group__mptrac__utilities.html#ga11702dcb3f3ec928229185eb96686127">MA</a></div><div class="ttdeci">#define MA</div><div class="ttdoc">Molar mass of dry air [g/mol].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00503">mptrac.h:503</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga7e71def3baefc10ec36f1dd48da4050e"><div class="ttname"><a href="group__mptrac__utilities.html#ga7e71def3baefc10ec36f1dd48da4050e">RI</a></div><div class="ttdeci">#define RI</div><div class="ttdoc">Ideal gas constant [J/(mol K)].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00533">mptrac.h:533</a></div></div>
 </div><!-- fragment -->
 <p>Calculate geopotential height difference. </p>
 <p>This macro calculates the geopotential height difference between two pressure levels using the hypsometric equation.</p>
@@ -2328,7 +2329,7 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The universal molar gas constant (RI), the molar mass of dry air (MA), and the acceleration due to gravity at the surface of the Earth (G0) are typically defined as constants specific to the atmosphere.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02307">2307</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02474">2474</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -2366,7 +2367,7 @@ Functions</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line">  (((p) / (ps) &lt;= 0.3 ? 1. :                                            \</div>
 <div class="line">    sin(M_PI / 2. * (1. - (p) / (ps)) / (1. - 0.3)))                    \</div>
 <div class="line">   * <a class="code hl_define" href="group__mptrac__utilities.html#ga7d6c988afa363960f9cb5f3b589d2ae4">THETA</a>((p), (t)))</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga7d6c988afa363960f9cb5f3b589d2ae4"><div class="ttname"><a href="group__mptrac__utilities.html#ga7d6c988afa363960f9cb5f3b589d2ae4">THETA</a></div><div class="ttdeci">#define THETA(p, t)</div><div class="ttdoc">Compute potential temperature.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02151">mptrac.h:2151</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga7d6c988afa363960f9cb5f3b589d2ae4"><div class="ttname"><a href="group__mptrac__utilities.html#ga7d6c988afa363960f9cb5f3b589d2ae4">THETA</a></div><div class="ttdeci">#define THETA(p, t)</div><div class="ttdoc">Compute potential temperature.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02318">mptrac.h:2318</a></div></div>
 </div><!-- fragment -->
 <p>Computes the value of the zeta vertical coordinate. </p>
 <p>This macro calculates the zeta vertical coordinate based on the given surface pressure (<code>ps</code>), pressure (<code>p</code>), and temperature (<code>t</code>). The calculation depends on the ratio <code>p/ps</code>:</p><ul>
@@ -2384,10 +2385,10 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Computed zeta vertical coordinate [K].</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02327">2327</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2328</span>                           :                                            \</div>
-<div class="line"><span class="lineno"> 2329</span>    sin(M_PI / 2. * (1. - (p) / (ps)) / (1. - 0.3)))                    \</div>
-<div class="line"><span class="lineno"> 2330</span>   * <a class="code hl_define" href="group__mptrac__utilities.html#ga7d6c988afa363960f9cb5f3b589d2ae4">THETA</a>((p), (t)))</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02494">2494</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2495</span>                           :                                            \</div>
+<div class="line"><span class="lineno"> 2496</span>    sin(M_PI / 2. * (1. - (p) / (ps)) / (1. - 0.3)))                    \</div>
+<div class="line"><span class="lineno"> 2497</span>   * <a class="code hl_define" href="group__mptrac__utilities.html#ga7d6c988afa363960f9cb5f3b589d2ae4">THETA</a>((p), (t)))</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2452,8 +2453,8 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno">   84</span>  *lon = <a class="code hl_define" href="group__mptrac__utilities.html#gaacc958134b53425ec947541bb72ac8b1">RAD2DEG</a>(atan2(x[1], x[0]));</div>
 <div class="line"><span class="lineno">   85</span>  *z = radius - <a class="code hl_define" href="group__mptrac__utilities.html#ga0600e3f227b6e9a3ae26f4d6e2a0581e">RE</a>;</div>
 <div class="line"><span class="lineno">   86</span>}</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga2f872a4cdfaa577c03b9dea8201028e8"><div class="ttname"><a href="group__mptrac__utilities.html#ga2f872a4cdfaa577c03b9dea8201028e8">DOTP</a></div><div class="ttdeci">#define DOTP(a, b)</div><div class="ttdoc">Calculate the dot product of two vectors.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01027">mptrac.h:1027</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_gaacc958134b53425ec947541bb72ac8b1"><div class="ttname"><a href="group__mptrac__utilities.html#gaacc958134b53425ec947541bb72ac8b1">RAD2DEG</a></div><div class="ttdeci">#define RAD2DEG(rad)</div><div class="ttdoc">Convert radians to degrees.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01894">mptrac.h:1894</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga2f872a4cdfaa577c03b9dea8201028e8"><div class="ttname"><a href="group__mptrac__utilities.html#ga2f872a4cdfaa577c03b9dea8201028e8">DOTP</a></div><div class="ttdeci">#define DOTP(a, b)</div><div class="ttdoc">Calculate the dot product of two vectors.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01194">mptrac.h:1194</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_gaacc958134b53425ec947541bb72ac8b1"><div class="ttname"><a href="group__mptrac__utilities.html#gaacc958134b53425ec947541bb72ac8b1">RAD2DEG</a></div><div class="ttdeci">#define RAD2DEG(rad)</div><div class="ttdoc">Convert radians to degrees.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02061">mptrac.h:2061</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2541,7 +2542,7 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno"> 1895</span>  <span class="keywordflow">return</span> sin(lat_help) * sindec + cos(lat_help) * sqrt(1 -</div>
 <div class="line"><span class="lineno"> 1896</span>                                                       <a class="code hl_define" href="group__mptrac__utilities.html#gaa7866fa5e4e0ee9b034e9dab6599a9cc">SQR</a>(sindec)) * cos(h);</div>
 <div class="line"><span class="lineno"> 1897</span>}</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_gaa7866fa5e4e0ee9b034e9dab6599a9cc"><div class="ttname"><a href="group__mptrac__utilities.html#gaa7866fa5e4e0ee9b034e9dab6599a9cc">SQR</a></div><div class="ttdeci">#define SQR(x)</div><div class="ttdoc">Compute the square of a value.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02062">mptrac.h:2062</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_gaa7866fa5e4e0ee9b034e9dab6599a9cc"><div class="ttname"><a href="group__mptrac__utilities.html#gaa7866fa5e4e0ee9b034e9dab6599a9cc">SQR</a></div><div class="ttdeci">#define SQR(x)</div><div class="ttdoc">Compute the square of a value.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02229">mptrac.h:2229</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2777,8 +2778,8 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno"> 2927</span>  gsl_fft_complex_wavetable_free(wavetable);</div>
 <div class="line"><span class="lineno"> 2928</span>  gsl_fft_complex_workspace_free(workspace);</div>
 <div class="line"><span class="lineno"> 2929</span>}</div>
-<div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02443">mptrac.h:2443</a></div></div>
-<div class="ttc" id="agroup__mptrac__model_html_ga6c2e35fdcd9091ccada629895fa1d034"><div class="ttname"><a href="group__mptrac__model.html#ga6c2e35fdcd9091ccada629895fa1d034">EX</a></div><div class="ttdeci">#define EX</div><div class="ttdoc">Compile-time x-axis capacity of a meteorological grid, including local halos with DD.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00595">mptrac.h:595</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02610">mptrac.h:2610</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga6c2e35fdcd9091ccada629895fa1d034"><div class="ttname"><a href="group__mptrac__model.html#ga6c2e35fdcd9091ccada629895fa1d034">EX</a></div><div class="ttdeci">#define EX</div><div class="ttdoc">Compile-time x-axis capacity of a meteorological grid, including local halos with DD.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00762">mptrac.h:762</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -3178,7 +3179,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 12 2026 14:35:33 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Sat Dec 12 2026 16:01:54 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>

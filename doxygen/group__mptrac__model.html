@@ -205,6 +205,7 @@ Variables</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <p>Control settings, parcel and runtime state, lifecycle, timesteps, and logging. </p>
+<p><a class="el" href="structctl__t.html">ctl_t</a> holds run controls and the mapping from configured quantity names to indices in <a class="el" href="structatm__t.html">atm_t</a>. Particle arrays in <a class="el" href="structatm__t.html" title="Air parcel data.">atm_t</a> have compile-time capacities, but only active parcels and quantities take part in a run. <a class="el" href="structcache__t.html">cache_t</a> stores per-particle timesteps, perturbations, and other runtime state that must follow the particle ordering. This group also contains capacity constants, allocation and logging macros, timing support, and the random-number routines <a class="el" href="group__mptrac__model.html#ga9430c769e61661f2da526feb29d2d032" title="Initialize random number generators for parallel tasks.">module_rng_init()</a> and <a class="el" href="group__mptrac__model.html#gaab313e4929e7379aca2aee1ee36873d9" title="Generate random numbers using various methods and distributions.">module_rng()</a>. The timestep and observation-window helpers support the scheduling performed by <a class="el" href="group__mptrac__interface.html">the high-level interface</a>. Keep quantity indices and cache entries aligned with their parcels when sorting or migrating particles; <a class="el" href="group__mptrac__parallel.html">parallel execution</a> handles those transfers. The model state is shared by transport, physics, diagnostics, and input/output routines. </p>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="gadb5bf6fbe6405b09bad71e89e1da5850" name="gadb5bf6fbe6405b09bad71e89e1da5850"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gadb5bf6fbe6405b09bad71e89e1da5850">&#9670;&#160;</a></span>EP</h2>
@@ -220,7 +221,7 @@ Variables</h2></td></tr>
 
 <p>Compile-time capacity for pressure and native model levels. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00590">590</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00757">757</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -238,7 +239,7 @@ Variables</h2></td></tr>
 
 <p>Compile-time x-axis capacity of a meteorological grid, including local halos with DD. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00595">595</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00762">762</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -256,7 +257,7 @@ Variables</h2></td></tr>
 
 <p>Compile-time y-axis capacity of a meteorological grid, including local halos with DD. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00600">600</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00767">767</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -274,7 +275,7 @@ Variables</h2></td></tr>
 
 <p>Maximum length of ASCII data lines. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00605">605</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00772">772</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -292,7 +293,7 @@ Variables</h2></td></tr>
 
 <p>Number of pressure-level fields in the binary meteorological format and per-field compression settings (must be 13: z, t, u, v, w, pv, h2o, o3, lwc, rwc, iwc, swc, cc). </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00610">610</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00777">777</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -310,7 +311,7 @@ Variables</h2></td></tr>
 
 <p>Compile-time air-parcel array capacity (per MPI rank). </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00615">615</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00782">782</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -328,7 +329,7 @@ Variables</h2></td></tr>
 
 <p>Compile-time capacity for quantities per air parcel. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00620">620</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00787">787</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -346,7 +347,7 @@ Variables</h2></td></tr>
 
 <p>Maximum number of data points for CSI calculation. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00625">625</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00792">792</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -364,7 +365,7 @@ Variables</h2></td></tr>
 
 <p>Maximum number of data points for ensemble analysis. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00630">630</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00797">797</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -382,7 +383,7 @@ Variables</h2></td></tr>
 
 <p>Maximum number of observation data points. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00635">635</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00802">802</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -400,7 +401,7 @@ Variables</h2></td></tr>
 
 <p>Maximum number of pressure levels for climatological data. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00655">655</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00822">822</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -452,11 +453,11 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00709">709</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  709</span>                               {                                        \</div>
-<div class="line"><span class="lineno">  710</span>    if (((ptr) = calloc((<span class="keywordtype">size_t</span>)(n), <span class="keyword">sizeof</span>(type))) == NULL)            \</div>
-<div class="line"><span class="lineno">  711</span>      ERRMSG(<span class="stringliteral">&quot;Out of memory!&quot;</span>);                                         \</div>
-<div class="line"><span class="lineno">  712</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l00876">876</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  876</span>                               {                                        \</div>
+<div class="line"><span class="lineno">  877</span>    if (((ptr) = calloc((<span class="keywordtype">size_t</span>)(n), <span class="keyword">sizeof</span>(type))) == NULL)            \</div>
+<div class="line"><span class="lineno">  878</span>      ERRMSG(<span class="stringliteral">&quot;Out of memory!&quot;</span>);                                         \</div>
+<div class="line"><span class="lineno">  879</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -502,7 +503,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Nonzero if the interval is finite and aligned, zero otherwise.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>OpenAI Codex </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01134">1134</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01301">1301</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -575,25 +576,25 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>OpenAI Codex </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01158">1158</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1158</span>                                           {                            \</div>
-<div class="line"><span class="lineno"> 1159</span>    (t0) = (t) - 0.5 * (ctl)-&gt;dt_mod;                                   \</div>
-<div class="line"><span class="lineno"> 1160</span>    (t1) = (t) + 0.5 * (ctl)-&gt;dt_mod;                                   \</div>
-<div class="line"><span class="lineno"> 1161</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> remaining = (ctl)-&gt;direction * ((ctl)-&gt;t_stop - (t));  \</div>
-<div class="line"><span class="lineno"> 1162</span>    if (remaining &gt; 0 &amp;&amp; remaining &lt; (ctl)-&gt;dt_mod) {                   \</div>
-<div class="line"><span class="lineno"> 1163</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> boundary = 0.5 * ((t) + (ctl)-&gt;t_stop);              \</div>
-<div class="line"><span class="lineno"> 1164</span>      if ((ctl)-&gt;direction &gt; 0) (t1) = boundary;                        \</div>
-<div class="line"><span class="lineno"> 1165</span>      else (t0) = boundary;                                             \</div>
-<div class="line"><span class="lineno"> 1166</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> ((t) == (ctl)-&gt;t_stop) {                                  \</div>
-<div class="line"><span class="lineno"> 1167</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> remainder = fmod(fabs((ctl)-&gt;t_stop - (ctl)-&gt;t_start), \</div>
-<div class="line"><span class="lineno"> 1168</span>                                    (ctl)-&gt;dt_mod);                     \</div>
-<div class="line"><span class="lineno"> 1169</span>      if (remainder &gt; 0 &amp;&amp; remainder &lt; (ctl)-&gt;dt_mod) {                 \</div>
-<div class="line"><span class="lineno"> 1170</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> boundary = (t) - 0.5 * (ctl)-&gt;direction * remainder; \</div>
-<div class="line"><span class="lineno"> 1171</span>        if ((ctl)-&gt;direction &gt; 0) (t0) = boundary;                      \</div>
-<div class="line"><span class="lineno"> 1172</span>        else (t1) = boundary;                                           \</div>
-<div class="line"><span class="lineno"> 1173</span>      }                                                                 \</div>
-<div class="line"><span class="lineno"> 1174</span>    }                                                                   \</div>
-<div class="line"><span class="lineno"> 1175</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01325">1325</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1325</span>                                           {                            \</div>
+<div class="line"><span class="lineno"> 1326</span>    (t0) = (t) - 0.5 * (ctl)-&gt;dt_mod;                                   \</div>
+<div class="line"><span class="lineno"> 1327</span>    (t1) = (t) + 0.5 * (ctl)-&gt;dt_mod;                                   \</div>
+<div class="line"><span class="lineno"> 1328</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> remaining = (ctl)-&gt;direction * ((ctl)-&gt;t_stop - (t));  \</div>
+<div class="line"><span class="lineno"> 1329</span>    if (remaining &gt; 0 &amp;&amp; remaining &lt; (ctl)-&gt;dt_mod) {                   \</div>
+<div class="line"><span class="lineno"> 1330</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> boundary = 0.5 * ((t) + (ctl)-&gt;t_stop);              \</div>
+<div class="line"><span class="lineno"> 1331</span>      if ((ctl)-&gt;direction &gt; 0) (t1) = boundary;                        \</div>
+<div class="line"><span class="lineno"> 1332</span>      else (t0) = boundary;                                             \</div>
+<div class="line"><span class="lineno"> 1333</span>    } <span class="keywordflow">else</span> <span class="keywordflow">if</span> ((t) == (ctl)-&gt;t_stop) {                                  \</div>
+<div class="line"><span class="lineno"> 1334</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> remainder = fmod(fabs((ctl)-&gt;t_stop - (ctl)-&gt;t_start), \</div>
+<div class="line"><span class="lineno"> 1335</span>                                    (ctl)-&gt;dt_mod);                     \</div>
+<div class="line"><span class="lineno"> 1336</span>      if (remainder &gt; 0 &amp;&amp; remainder &lt; (ctl)-&gt;dt_mod) {                 \</div>
+<div class="line"><span class="lineno"> 1337</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> boundary = (t) - 0.5 * (ctl)-&gt;direction * remainder; \</div>
+<div class="line"><span class="lineno"> 1338</span>        if ((ctl)-&gt;direction &gt; 0) (t0) = boundary;                      \</div>
+<div class="line"><span class="lineno"> 1339</span>        else (t1) = boundary;                                           \</div>
+<div class="line"><span class="lineno"> 1340</span>      }                                                                 \</div>
+<div class="line"><span class="lineno"> 1341</span>    }                                                                   \</div>
+<div class="line"><span class="lineno"> 1342</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -639,11 +640,11 @@ Variables</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The macro assumes the existence of structures 'ctl' and 'atm' containing the control indices and atmospheric data, respectively, and an index 'ip' representing the data point.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02002">2002</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2002</span>                             {                  \</div>
-<div class="line"><span class="lineno"> 2003</span>    if (ctl-&gt;qnt &gt;= 0)                          \</div>
-<div class="line"><span class="lineno"> 2004</span>      atm-&gt;q[ctl-&gt;qnt][ip] = val;               \</div>
-<div class="line"><span class="lineno"> 2005</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02169">2169</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2169</span>                             {                  \</div>
+<div class="line"><span class="lineno"> 2170</span>    if (ctl-&gt;qnt &gt;= 0)                          \</div>
+<div class="line"><span class="lineno"> 2171</span>      atm-&gt;q[ctl-&gt;qnt][ip] = val;               \</div>
+<div class="line"><span class="lineno"> 2172</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -704,12 +705,12 @@ Variables</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The macro assumes the existence of structures 'ctl' containing control information. It also assumes the presence of 'iq', representing the index of the atmospheric quantity.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02027">2027</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2028</span>                                                {       \</div>
-<div class="line"><span class="lineno"> 2029</span>    ctl-&gt;qnt = iq;                                      \</div>
-<div class="line"><span class="lineno"> 2030</span>    sprintf(ctl-&gt;qnt_longname[iq], longname);           \</div>
-<div class="line"><span class="lineno"> 2031</span>    sprintf(ctl-&gt;qnt_unit[iq], unit);                   \</div>
-<div class="line"><span class="lineno"> 2032</span>  } <span class="keywordflow">else</span></div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02194">2194</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2195</span>                                                {       \</div>
+<div class="line"><span class="lineno"> 2196</span>    ctl-&gt;qnt = iq;                                      \</div>
+<div class="line"><span class="lineno"> 2197</span>    sprintf(ctl-&gt;qnt_longname[iq], longname);           \</div>
+<div class="line"><span class="lineno"> 2198</span>    sprintf(ctl-&gt;qnt_unit[iq], unit);                   \</div>
+<div class="line"><span class="lineno"> 2199</span>  } <span class="keywordflow">else</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -739,16 +740,16 @@ Variables</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>This macro expects local <code>argc</code> and <code>argv</code> variables and a local <code><a class="el" href="atm2grid_8c.html#ae8605e2b78cd4a81b6c6b5c30cb7366a" title="Print command-line help.">usage()</a></code> function.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02244">2244</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2245</span>     {                                                                  \</div>
-<div class="line"><span class="lineno"> 2246</span>    <span class="keywordtype">int</span> iusage;                                                         \</div>
-<div class="line"><span class="lineno"> 2247</span>    for (iusage = 1; iusage &lt; argc; iusage++)                           \</div>
-<div class="line"><span class="lineno"> 2248</span>      <span class="keywordflow">if</span> (!strcmp(argv[iusage], <span class="stringliteral">&quot;-h&quot;</span>)                                   \</div>
-<div class="line"><span class="lineno"> 2249</span>          || !strcmp(argv[iusage], <span class="stringliteral">&quot;--help&quot;</span>)) {                         \</div>
-<div class="line"><span class="lineno"> 2250</span>        usage();                                                        \</div>
-<div class="line"><span class="lineno"> 2251</span>        <span class="keywordflow">return</span> EXIT_SUCCESS;                                            \</div>
-<div class="line"><span class="lineno"> 2252</span>      }                                                                 \</div>
-<div class="line"><span class="lineno"> 2253</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02411">2411</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2412</span>     {                                                                  \</div>
+<div class="line"><span class="lineno"> 2413</span>    <span class="keywordtype">int</span> iusage;                                                         \</div>
+<div class="line"><span class="lineno"> 2414</span>    for (iusage = 1; iusage &lt; argc; iusage++)                           \</div>
+<div class="line"><span class="lineno"> 2415</span>      <span class="keywordflow">if</span> (!strcmp(argv[iusage], <span class="stringliteral">&quot;-h&quot;</span>)                                   \</div>
+<div class="line"><span class="lineno"> 2416</span>          || !strcmp(argv[iusage], <span class="stringliteral">&quot;--help&quot;</span>)) {                         \</div>
+<div class="line"><span class="lineno"> 2417</span>        usage();                                                        \</div>
+<div class="line"><span class="lineno"> 2418</span>        <span class="keywordflow">return</span> EXIT_SUCCESS;                                            \</div>
+<div class="line"><span class="lineno"> 2419</span>      }                                                                 \</div>
+<div class="line"><span class="lineno"> 2420</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -766,7 +767,7 @@ Variables</h2></td></tr>
 
 <p>Level of log messages (0=none, 1=basic, 2=detailed, 3=debug). </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02338">2338</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02505">2505</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -803,7 +804,7 @@ Variables</h2></td></tr>
 <div class="line">      printf(<span class="stringliteral">&quot;\n&quot;</span>);                                                     \</div>
 <div class="line">    }                                                                   \</div>
 <div class="line">  } <span class="keywordflow">while</span> (0)</div>
-<div class="ttc" id="agroup__mptrac__model_html_gaa0c49f3ada06708693de9e60b449964c"><div class="ttname"><a href="group__mptrac__model.html#gaa0c49f3ada06708693de9e60b449964c">LOGLEV</a></div><div class="ttdeci">#define LOGLEV</div><div class="ttdoc">Level of log messages (0=none, 1=basic, 2=detailed, 3=debug).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02338">mptrac.h:2338</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_gaa0c49f3ada06708693de9e60b449964c"><div class="ttname"><a href="group__mptrac__model.html#gaa0c49f3ada06708693de9e60b449964c">LOGLEV</a></div><div class="ttdeci">#define LOGLEV</div><div class="ttdoc">Level of log messages (0=none, 1=basic, 2=detailed, 3=debug).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02505">mptrac.h:2505</a></div></div>
 </div><!-- fragment -->
 <p>Print a log message with a specified logging level. </p>
 <p>This macro prints a formatted log message to the standard output if the specified logging level meets certain conditions. The message will be indented if the logging level is greater than or equal to 2.</p>
@@ -822,15 +823,15 @@ Variables</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The <code>LOGLEV</code> macro must be defined with an appropriate logging level before using the <code>LOG</code> macro.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02371">2371</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2371</span>                           {                                            \</div>
-<div class="line"><span class="lineno"> 2372</span>    if(level &gt;= 2)                                                      \</div>
-<div class="line"><span class="lineno"> 2373</span>      printf(<span class="stringliteral">&quot;  &quot;</span>);                                                     \</div>
-<div class="line"><span class="lineno"> 2374</span>    if(level &lt;= <a class="code hl_define" href="group__mptrac__model.html#gaa0c49f3ada06708693de9e60b449964c">LOGLEV</a>) {                                               \</div>
-<div class="line"><span class="lineno"> 2375</span>      printf(__VA_ARGS__);                                              \</div>
-<div class="line"><span class="lineno"> 2376</span>      printf(<span class="stringliteral">&quot;\n&quot;</span>);                                                     \</div>
-<div class="line"><span class="lineno"> 2377</span>    }                                                                   \</div>
-<div class="line"><span class="lineno"> 2378</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02538">2538</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2538</span>                           {                                            \</div>
+<div class="line"><span class="lineno"> 2539</span>    if(level &gt;= 2)                                                      \</div>
+<div class="line"><span class="lineno"> 2540</span>      printf(<span class="stringliteral">&quot;  &quot;</span>);                                                     \</div>
+<div class="line"><span class="lineno"> 2541</span>    if(level &lt;= <a class="code hl_define" href="group__mptrac__model.html#gaa0c49f3ada06708693de9e60b449964c">LOGLEV</a>) {                                               \</div>
+<div class="line"><span class="lineno"> 2542</span>      printf(__VA_ARGS__);                                              \</div>
+<div class="line"><span class="lineno"> 2543</span>      printf(<span class="stringliteral">&quot;\n&quot;</span>);                                                     \</div>
+<div class="line"><span class="lineno"> 2544</span>    }                                                                   \</div>
+<div class="line"><span class="lineno"> 2545</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -871,11 +872,11 @@ Variables</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The <code>LOG</code> macro must be defined before using the <code>WARN</code> macro.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02409">2409</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2409</span>                     {                                                  \</div>
-<div class="line"><span class="lineno"> 2410</span>    printf(<span class="stringliteral">&quot;\nWarning (%s, %s, l%d): &quot;</span>, __FILE__, __func__, __LINE__);  \</div>
-<div class="line"><span class="lineno"> 2411</span>    LOG(0, __VA_ARGS__);                                                \</div>
-<div class="line"><span class="lineno"> 2412</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02576">2576</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2576</span>                     {                                                  \</div>
+<div class="line"><span class="lineno"> 2577</span>    printf(<span class="stringliteral">&quot;\nWarning (%s, %s, l%d): &quot;</span>, __FILE__, __func__, __LINE__);  \</div>
+<div class="line"><span class="lineno"> 2578</span>    LOG(0, __VA_ARGS__);                                                \</div>
+<div class="line"><span class="lineno"> 2579</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -917,12 +918,12 @@ Variables</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The <code>LOG</code> macro must be defined before using the <code>ERRMSG</code> macro.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02443">2443</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2443</span>                       {                                                        \</div>
-<div class="line"><span class="lineno"> 2444</span>    printf(<span class="stringliteral">&quot;\nError (%s, %s, l%d): &quot;</span>, __FILE__, __func__, __LINE__);    \</div>
-<div class="line"><span class="lineno"> 2445</span>    LOG(0, __VA_ARGS__);                                                \</div>
-<div class="line"><span class="lineno"> 2446</span>    exit(EXIT_FAILURE);                                                 \</div>
-<div class="line"><span class="lineno"> 2447</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02610">2610</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2610</span>                       {                                                        \</div>
+<div class="line"><span class="lineno"> 2611</span>    printf(<span class="stringliteral">&quot;\nError (%s, %s, l%d): &quot;</span>, __FILE__, __func__, __LINE__);    \</div>
+<div class="line"><span class="lineno"> 2612</span>    LOG(0, __VA_ARGS__);                                                \</div>
+<div class="line"><span class="lineno"> 2613</span>    exit(EXIT_FAILURE);                                                 \</div>
+<div class="line"><span class="lineno"> 2614</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -976,11 +977,11 @@ Variables</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The format string must be compatible with the type of the variable being printed.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02479">2479</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2479</span>                                                                           { \</div>
-<div class="line"><span class="lineno"> 2480</span>  printf(<span class="stringliteral">&quot;Print (%s, %s, l%d): %s= &quot;</span>format<span class="stringliteral">&quot;\n&quot;</span>,                         \</div>
-<div class="line"><span class="lineno"> 2481</span>         __FILE__, __func__, __LINE__, #var, var); \</div>
-<div class="line"><span class="lineno"> 2482</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02646">2646</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2646</span>                                                                           { \</div>
+<div class="line"><span class="lineno"> 2647</span>  printf(<span class="stringliteral">&quot;Print (%s, %s, l%d): %s= &quot;</span>format<span class="stringliteral">&quot;\n&quot;</span>,                         \</div>
+<div class="line"><span class="lineno"> 2648</span>         __FILE__, __func__, __LINE__, #var, var); \</div>
+<div class="line"><span class="lineno"> 2649</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -998,7 +999,7 @@ Variables</h2></td></tr>
 
 <p>Maximum number of timers. </p>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02489">2489</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02656">2656</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -1022,10 +1023,10 @@ Variables</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The <code>timer</code> function must be defined elsewhere in the codebase for this macro to function correctly.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02505">2505</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2505</span>                                                   { \</div>
-<div class="line"><span class="lineno"> 2506</span>  timer(<span class="stringliteral">&quot;END&quot;</span>, <span class="stringliteral">&quot;END&quot;</span>, 1); \</div>
-<div class="line"><span class="lineno"> 2507</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02672">2672</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2672</span>                                                   { \</div>
+<div class="line"><span class="lineno"> 2673</span>  timer(<span class="stringliteral">&quot;END&quot;</span>, <span class="stringliteral">&quot;END&quot;</span>, 1); \</div>
+<div class="line"><span class="lineno"> 2674</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1069,10 +1070,10 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02522">2522</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2522</span>                                                   { \</div>
-<div class="line"><span class="lineno"> 2523</span>  timer(<span class="keywordtype">id</span>, group, 0); \</div>
-<div class="line"><span class="lineno"> 2524</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l02689">2689</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2689</span>                                                   { \</div>
+<div class="line"><span class="lineno"> 2690</span>  timer(<span class="keywordtype">id</span>, group, 0); \</div>
+<div class="line"><span class="lineno"> 2691</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1141,10 +1142,10 @@ Squares spaces initial counters by 2^48 values; task 0 retains the original sequ
 <div class="line"><span class="lineno"> 6336</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot set stream for random number generator!&quot;</span>);</div>
 <div class="line"><span class="lineno"> 6337</span><span class="preprocessor">#endif</span></div>
 <div class="line"><span class="lineno"> 6338</span>}</div>
-<div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02443">mptrac.h:2443</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02610">mptrac.h:2610</a></div></div>
 <div class="ttc" id="agroup__mptrac__model_html_ga5dfbf21215aec08a87ff487de877a044"><div class="ttname"><a href="group__mptrac__model.html#ga5dfbf21215aec08a87ff487de877a044">rng_ctr</a></div><div class="ttdeci">static uint64_t rng_ctr</div><div class="ttdoc">Counter variable of Squares random number generator.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00037">mptrac.c:37</a></div></div>
 <div class="ttc" id="agroup__mptrac__model_html_gaf6b2f6063804a9b7b72712e4471c58d8"><div class="ttname"><a href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a></div><div class="ttdeci">static gsl_rng * rng[NTHREADS]</div><div class="ttdoc">State variables of GSL random number generators.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00034">mptrac.c:34</a></div></div>
-<div class="ttc" id="agroup__mptrac__parallel_html_ga51ca9914034cd3e92903476fd4eebbd6"><div class="ttname"><a href="group__mptrac__parallel.html#ga51ca9914034cd3e92903476fd4eebbd6">NTHREADS</a></div><div class="ttdeci">#define NTHREADS</div><div class="ttdoc">Maximum number of OpenMP threads.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00640">mptrac.h:640</a></div></div>
+<div class="ttc" id="agroup__mptrac__parallel_html_ga51ca9914034cd3e92903476fd4eebbd6"><div class="ttname"><a href="group__mptrac__parallel.html#ga51ca9914034cd3e92903476fd4eebbd6">NTHREADS</a></div><div class="ttdeci">#define NTHREADS</div><div class="ttdoc">Maximum number of OpenMP threads.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00807">mptrac.h:807</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1311,9 +1312,9 @@ Requesting cuRAND without CURAND support causes a fatal error.</dd></dl>
 <div class="line"><span class="lineno"> 6443</span><span class="preprocessor">#endif</span></div>
 <div class="line"><span class="lineno"> 6444</span>  }</div>
 <div class="line"><span class="lineno"> 6445</span>}</div>
-<div class="ttc" id="agroup__mptrac__model_html_ga2b61365bd73a3cf3c059940b7e008749"><div class="ttname"><a href="group__mptrac__model.html#ga2b61365bd73a3cf3c059940b7e008749">SELECT_TIMER</a></div><div class="ttdeci">#define SELECT_TIMER(id, group)</div><div class="ttdoc">Select and start a timer with specific attributes.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02522">mptrac.h:2522</a></div></div>
-<div class="ttc" id="agroup__mptrac__model_html_gab04c88bedc6b2be8ddfe7aa8d3e93f06"><div class="ttname"><a href="group__mptrac__model.html#gab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a></div><div class="ttdeci">#define NP</div><div class="ttdoc">Compile-time air-parcel array capacity (per MPI rank).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00615">mptrac.h:615</a></div></div>
-<div class="ttc" id="astructctl__t_html_a42c9413e93cc78f0e6ad427693a4e796"><div class="ttname"><a href="structctl__t.html#a42c9413e93cc78f0e6ad427693a4e796">ctl_t::rng_type</a></div><div class="ttdeci">int rng_type</div><div class="ttdoc">Random number generator (0=GSL, 1=Squares, default, 2=cuRAND with CURAND support).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03087">mptrac.h:3087</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga2b61365bd73a3cf3c059940b7e008749"><div class="ttname"><a href="group__mptrac__model.html#ga2b61365bd73a3cf3c059940b7e008749">SELECT_TIMER</a></div><div class="ttdeci">#define SELECT_TIMER(id, group)</div><div class="ttdoc">Select and start a timer with specific attributes.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02689">mptrac.h:2689</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_gab04c88bedc6b2be8ddfe7aa8d3e93f06"><div class="ttname"><a href="group__mptrac__model.html#gab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a></div><div class="ttdeci">#define NP</div><div class="ttdoc">Compile-time air-parcel array capacity (per MPI rank).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00782">mptrac.h:782</a></div></div>
+<div class="ttc" id="astructctl__t_html_a42c9413e93cc78f0e6ad427693a4e796"><div class="ttname"><a href="structctl__t.html#a42c9413e93cc78f0e6ad427693a4e796">ctl_t::rng_type</a></div><div class="ttdeci">int rng_type</div><div class="ttdoc">Random number generator (0=GSL, 1=Squares, default, 2=cuRAND with CURAND support).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03254">mptrac.h:3254</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1465,8 +1466,8 @@ Requesting cuRAND without CURAND support causes a fatal error.</dd></dl>
 <div class="line"><span class="lineno">13956</span>    sprintf(value, <span class="stringliteral">&quot;%s&quot;</span>, rval);</div>
 <div class="line"><span class="lineno">13957</span>  <span class="keywordflow">return</span> atof(rval);</div>
 <div class="line"><span class="lineno">13958</span>}</div>
-<div class="ttc" id="agroup__mptrac__model_html_ga05b49c662c073f89e86804f7856622a0"><div class="ttname"><a href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a></div><div class="ttdeci">#define LEN</div><div class="ttdoc">Maximum length of ASCII data lines.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00605">mptrac.h:605</a></div></div>
-<div class="ttc" id="agroup__mptrac__model_html_gacaa1c3fa56061380a29889d703236251"><div class="ttname"><a href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a></div><div class="ttdeci">#define LOG(level,...)</div><div class="ttdoc">Print a log message with a specified logging level.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02371">mptrac.h:2371</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga05b49c662c073f89e86804f7856622a0"><div class="ttname"><a href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a></div><div class="ttdeci">#define LEN</div><div class="ttdoc">Maximum length of ASCII data lines.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00772">mptrac.h:772</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_gacaa1c3fa56061380a29889d703236251"><div class="ttname"><a href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a></div><div class="ttdeci">#define LOG(level,...)</div><div class="ttdoc">Print a log message with a specified logging level.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02538">mptrac.h:2538</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1591,9 +1592,9 @@ The maximum number of timers and groups is defined by the <code>NTIMER</code> ma
 <div class="line"><span class="lineno">14184</span>  <span class="comment">/* Save starting time... */</span></div>
 <div class="line"><span class="lineno">14185</span>  t0 = t1;</div>
 <div class="line"><span class="lineno">14186</span>}</div>
-<div class="ttc" id="agroup__mptrac__model_html_gab14495ae1f9667df5d198613bcc8d092"><div class="ttname"><a href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a></div><div class="ttdeci">#define NTIMER</div><div class="ttdoc">Maximum number of timers.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02489">mptrac.h:2489</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga3acffbd305ee72dcd4593c0d8af64a4f"><div class="ttname"><a href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a></div><div class="ttdeci">#define MIN(a, b)</div><div class="ttdoc">Return the smaller of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01513">mptrac.h:1513</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_gafa99ec4acc4ecb2dc3c2d05da15d0e3f"><div class="ttname"><a href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a></div><div class="ttdeci">#define MAX(a, b)</div><div class="ttdoc">Return the larger of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01424">mptrac.h:1424</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_gab14495ae1f9667df5d198613bcc8d092"><div class="ttname"><a href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a></div><div class="ttdeci">#define NTIMER</div><div class="ttdoc">Maximum number of timers.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02656">mptrac.h:2656</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga3acffbd305ee72dcd4593c0d8af64a4f"><div class="ttname"><a href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a></div><div class="ttdeci">#define MIN(a, b)</div><div class="ttdoc">Return the smaller of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01680">mptrac.h:1680</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_gafa99ec4acc4ecb2dc3c2d05da15d0e3f"><div class="ttname"><a href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a></div><div class="ttdeci">#define MAX(a, b)</div><div class="ttdoc">Return the larger of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01591">mptrac.h:1591</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1653,7 +1654,7 @@ The maximum number of timers and groups is defined by the <code>NTIMER</code> ma
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 12 2026 14:35:32 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Sat Dec 12 2026 16:01:53 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>
