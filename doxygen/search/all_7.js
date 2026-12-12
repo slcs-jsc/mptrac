@@ -1,13 +1,13 @@
 var searchData=
 [
-  ['h0_0',['H0',['../mptrac_8h.html#a2091e935ef46727f066804a98a0d039f',1,'mptrac.h']]],
+  ['h0_0',['H0',['../group__mptrac__utilities.html#ga2091e935ef46727f066804a98a0d039f',1,'mptrac.h']]],
   ['h2o_1',['h2o',['../structmet__t.html#a135f6e1c898c2d206d9a032de0e7b579',1,'met_t::h2o'],['../structclim__photo__t.html#a9fa1455abe22aeb4f7b7b5cf89552e96',1,'clim_photo_t::h2o']]],
   ['h2o2_2',['h2o2',['../structclim__photo__t.html#a99f80dc1408865a6c931b47610238e03',1,'clim_photo_t::h2o2'],['../structclim__t.html#ab7f787719be51524b1389bb0bf347934',1,'clim_t::h2o2']]],
   ['h2o2_5fchem_5freaction_3',['h2o2_chem_reaction',['../structctl__t.html#abfeedfc5c515f8d03de56c2cd06aa633',1,'ctl_t']]],
-  ['h2o2_5fhenry_5fref_4',['H2O2_HENRY_REF',['../mptrac_8h.html#abaafdd015298b4942b6048bff590c475',1,'mptrac.h']]],
-  ['h2o2_5fhenry_5ftemp_5',['H2O2_HENRY_TEMP',['../mptrac_8h.html#a48c8f9e07009e406ea55244a7f44e7e9',1,'mptrac.h']]],
-  ['h2o2_5fso2_5frate_5fref_6',['H2O2_SO2_RATE_REF',['../mptrac_8h.html#a6b21b33c346c4942071217be14618234',1,'mptrac.h']]],
-  ['h2o2_5fso2_5frate_5ftemp_7',['H2O2_SO2_RATE_TEMP',['../mptrac_8h.html#a901e19cf87c185c4e9a2e6b69c569748',1,'mptrac.h']]],
+  ['h2o2_5fhenry_5fref_4',['H2O2_HENRY_REF',['../group__mptrac__chemistry.html#gabaafdd015298b4942b6048bff590c475',1,'mptrac.h']]],
+  ['h2o2_5fhenry_5ftemp_5',['H2O2_HENRY_TEMP',['../group__mptrac__chemistry.html#ga48c8f9e07009e406ea55244a7f44e7e9',1,'mptrac.h']]],
+  ['h2o2_5fso2_5frate_5fref_6',['H2O2_SO2_RATE_REF',['../group__mptrac__chemistry.html#ga6b21b33c346c4942071217be14618234',1,'mptrac.h']]],
+  ['h2o2_5fso2_5frate_5ftemp_7',['H2O2_SO2_RATE_TEMP',['../group__mptrac__chemistry.html#ga901e19cf87c185c4e9a2e6b69c569748',1,'mptrac.h']]],
   ['h2ot_8',['h2ot',['../structmet__t.html#ac87fdccf57a65247062baccf2c2e85e8',1,'met_t']]],
   ['halo_5fbnd_5fcount_9',['halo_bnd_count',['../structdd__t.html#a061319c81804cc16cb884a04e10dee5a',1,'dd_t']]],
   ['halo_5fbnd_5fstart_10',['halo_bnd_start',['../structdd__t.html#a37bbf55e5d18a77ea32169d6c7ad0c37',1,'dd_t']]],

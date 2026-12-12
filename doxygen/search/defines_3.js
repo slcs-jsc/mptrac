@@ -1,11 +1,7 @@
 var searchData=
 [
-  ['ecc_0',['ECC',['../mptrac_8h.html#aeabba41ec64b3f196c1e6802e22f265d',1,'mptrac.h']]],
-  ['ecc_5fread_5f2d_1',['ECC_READ_2D',['../mptrac_8h.html#a9ef36660c77a006dcb280b1cfd2e9945',1,'mptrac.h']]],
-  ['ecc_5fread_5f3d_2',['ECC_READ_3D',['../mptrac_8h.html#a2d623ce25098e81e4de78bbb09b10f5b',1,'mptrac.h']]],
-  ['ep_3',['EP',['../mptrac_8h.html#adb5bf6fbe6405b09bad71e89e1da5850',1,'mptrac.h']]],
-  ['eps_4',['EPS',['../mptrac_8h.html#a6ebf6899d6c1c8b7b9d09be872c05aae',1,'mptrac.h']]],
-  ['errmsg_5',['ERRMSG',['../mptrac_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875',1,'mptrac.h']]],
-  ['ex_6',['EX',['../mptrac_8h.html#a6c2e35fdcd9091ccada629895fa1d034',1,'mptrac.h']]],
-  ['ey_7',['EY',['../mptrac_8h.html#a423a96c51fa2ea8a6406113803acbbc1',1,'mptrac.h']]]
+  ['nt_0',['nt',['../tropo__clim_8c.html#a7d5ef0de19030d43f98042e1c4a9f605',1,'NT:&#160;tropo_clim.c'],['../tropo__sample_8c.html#a7d5ef0de19030d43f98042e1c4a9f605',1,'NT:&#160;tropo_sample.c'],['../tropo__zm_8c.html#a7d5ef0de19030d43f98042e1c4a9f605',1,'NT:&#160;tropo_zm.c']]],
+  ['nx_1',['NX',['../met__map_8c.html#a4a9d32ff035c82119003134767948ebf',1,'met_map.c']]],
+  ['ny_2',['ny',['../met__map_8c.html#a652e87ecc9140879666ae9d6bf4ca893',1,'NY:&#160;met_map.c'],['../met__zm_8c.html#a652e87ecc9140879666ae9d6bf4ca893',1,'NY:&#160;met_zm.c']]],
+  ['nz_3',['nz',['../met__prof_8c.html#a693aee47b2103d0a7fcd3a0a0dd4fb57',1,'NZ:&#160;met_prof.c'],['../met__zm_8c.html#a693aee47b2103d0a7fcd3a0a0dd4fb57',1,'NZ:&#160;met_zm.c']]]
 ];

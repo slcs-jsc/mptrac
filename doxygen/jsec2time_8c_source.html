@@ -130,18 +130,18 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  <span class="keywordtype">int</span> day, hour, min, mon, sec, year;</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  <span class="comment">/* Print usage information... */</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  <a class="code hl_define" href="mptrac_8h.html#a56fe9bff0a1be75aae2da3e593053e2c">USAGE</a>;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  <a class="code hl_define" href="group__mptrac__model.html#ga56fe9bff0a1be75aae2da3e593053e2c">USAGE</a>;</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>  <span class="comment">/* Check arguments... */</span></div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  <span class="keywordflow">if</span> (argc &lt; 2)</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <a class="code hl_define" href="mptrac_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Missing or invalid command-line arguments.\n\n&quot;</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Missing or invalid command-line arguments.\n\n&quot;</span></div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>           <span class="stringliteral">&quot;Usage: jsec2time &lt;jsec&gt;\n\n&quot;</span> <span class="stringliteral">&quot;Use -h for full help.&quot;</span>);</div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <span class="comment">/* Read arguments... */</span></div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> jsec = atof(argv[1]);</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <span class="comment">/* Convert time... */</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <a class="code hl_function" href="mptrac_8c.html#acc0c1829ca7770d2dd6342f2cdf10bb9">jsec2time</a>(jsec, &amp;year, &amp;mon, &amp;day, &amp;hour, &amp;min, &amp;sec, &amp;remain);</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <a class="code hl_function" href="group__mptrac__utilities.html#gacc0c1829ca7770d2dd6342f2cdf10bb9">jsec2time</a>(jsec, &amp;year, &amp;mon, &amp;day, &amp;hour, &amp;min, &amp;sec, &amp;remain);</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  printf(<span class="stringliteral">&quot;%d %d %d %d %d %d %g\n&quot;</span>, year, mon, day, hour, min, sec, remain);</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
@@ -165,15 +165,15 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  printf(<span class="stringliteral">&quot;  Manual: https://slcs-jsc.github.io/mptrac/\n&quot;</span>);</div>
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>}</div>
 </div>
+<div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02440">mptrac.h:2440</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga56fe9bff0a1be75aae2da3e593053e2c"><div class="ttname"><a href="group__mptrac__model.html#ga56fe9bff0a1be75aae2da3e593053e2c">USAGE</a></div><div class="ttdeci">#define USAGE</div><div class="ttdoc">Print usage information on -h or --help.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02241">mptrac.h:2241</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_gacc0c1829ca7770d2dd6342f2cdf10bb9"><div class="ttname"><a href="group__mptrac__utilities.html#gacc0c1829ca7770d2dd6342f2cdf10bb9">jsec2time</a></div><div class="ttdeci">void jsec2time(const double jsec, int *year, int *mon, int *day, int *hour, int *min, int *sec, double *remain)</div><div class="ttdoc">Converts Julian seconds to calendar date and time components.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03611">mptrac.c:3611</a></div></div>
 <div class="ttc" id="ajsec2time_8c_html_ae8605e2b78cd4a81b6c6b5c30cb7366a"><div class="ttname"><a href="jsec2time_8c.html#ae8605e2b78cd4a81b6c6b5c30cb7366a">usage</a></div><div class="ttdeci">void usage(void)</div><div class="ttdoc">Print command-line help.</div><div class="ttdef"><b>Definition</b> <a href="jsec2time_8c_source.html#l00068">jsec2time.c:68</a></div></div>
-<div class="ttc" id="amptrac_8c_html_acc0c1829ca7770d2dd6342f2cdf10bb9"><div class="ttname"><a href="mptrac_8c.html#acc0c1829ca7770d2dd6342f2cdf10bb9">jsec2time</a></div><div class="ttdeci">void jsec2time(const double jsec, int *year, int *mon, int *day, int *hour, int *min, int *sec, double *remain)</div><div class="ttdoc">Converts Julian seconds to calendar date and time components.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03611">mptrac.c:3611</a></div></div>
 <div class="ttc" id="amptrac_8h_html"><div class="ttname"><a href="mptrac_8h.html">mptrac.h</a></div><div class="ttdoc">MPTRAC library declarations.</div></div>
-<div class="ttc" id="amptrac_8h_html_a3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="mptrac_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02330">mptrac.h:2330</a></div></div>
-<div class="ttc" id="amptrac_8h_html_a56fe9bff0a1be75aae2da3e593053e2c"><div class="ttname"><a href="mptrac_8h.html#a56fe9bff0a1be75aae2da3e593053e2c">USAGE</a></div><div class="ttdeci">#define USAGE</div><div class="ttdoc">Print usage information on -h or --help.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02137">mptrac.h:2137</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 12 2026 08:01:45 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Sat Dec 12 2026 14:31:54 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>

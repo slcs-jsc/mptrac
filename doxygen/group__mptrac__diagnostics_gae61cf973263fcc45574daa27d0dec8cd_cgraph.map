@@ -1,0 +1,5 @@
+<map id="kernel_weight" name="kernel_weight">
+<area shape="rect" id="Node000001" title="Calculates the kernel weight based on altitude and given kernel data." alt="" coords="5,5,119,31"/>
+<area shape="rect" id="Node000002" href="$group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc" title="Locate the index of the interval containing a given value in a sorted array." alt="" coords="167,5,249,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="119,15,153,15,153,21,119,21"/>
+</map>

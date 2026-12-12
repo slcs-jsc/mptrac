@@ -1,9 +1,0 @@
-<map id="read_met_nc_2d" name="read_met_nc_2d">
-<area shape="rect" id="Node000001" title="Reads a 2&#45;dimensional meteorological variable from a NetCDF file." alt="" coords="5,31,135,56"/>
-<area shape="rect" id="Node000002" href="$mptrac_8c.html#a663511ffddc77aca7fc8741274c731dd" title="Validate a NetCDF variable for global horizontal&#45;slice reading." alt="" coords="183,5,349,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="135,32,169,28,169,33,136,38"/>
-<area shape="rect" id="Node000003" href="$mptrac_8c.html#a54be63ae9439e1286384a36e5e7d5291" title="Read and redistribute one global horizontal NetCDF slice." alt="" coords="201,55,331,80"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="136,49,188,55,187,60,135,54"/>
-<area shape="rect" id="Node000004" href="$mptrac_8c.html#afa8bcf549430f48e50363fe26b4eb054" title="Pack a rank&#39;s DD window from a global horizontal field." alt="" coords="397,55,528,80"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="331,65,383,65,383,70,331,70"/>
-</map>

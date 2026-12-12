@@ -1,0 +1,5 @@
+<map id="read_clim_photo" name="read_clim_photo">
+<area shape="rect" id="Node000001" title="Reads photolysis rates from a NetCDF file and populates the given photolysis structure." alt="" coords="5,5,136,31"/>
+<area shape="rect" id="Node000002" href="$group__mptrac__climatology.html#ga4392a0ab24a984ac30ed1ef85a89257d" title="Reads a 3D climatological photochemistry variable from a NetCDF file." alt="" coords="184,5,349,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="136,15,170,15,170,21,136,21"/>
+</map>

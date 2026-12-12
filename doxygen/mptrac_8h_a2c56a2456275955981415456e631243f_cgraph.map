@@ -1,5 +1,0 @@
-<map id="locate_vert" name="locate_vert">
-<area shape="rect" id="Node000001" title="Locate the four vertical indices of a box for a given vertical coordinate value." alt="" coords="5,5,100,31"/>
-<area shape="rect" id="Node000002" href="$mptrac_8c.html#a8b9ae6cda41f85d46c6333d039ee0861" title="Locate the index of the interval containing a given value in an irregularly spaced array." alt="" coords="148,5,267,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="100,15,134,15,134,21,100,21"/>
-</map>

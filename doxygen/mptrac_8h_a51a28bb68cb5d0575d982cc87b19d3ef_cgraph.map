@@ -1,5 +1,0 @@
-<map id="mptrac_free" name="mptrac_free">
-<area shape="rect" id="Node000001" title="Frees memory resources allocated for MPTRAC." alt="" coords="5,5,107,31"/>
-<area shape="rect" id="Node000002" href="$mptrac_8c.html#a4d6ec56b189e722a9e30fbb9b86d4ce1" title="Release host buffers used for global NetCDF slice redistribution." alt="" coords="155,5,281,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="107,15,141,15,141,21,107,21"/>
-</map>

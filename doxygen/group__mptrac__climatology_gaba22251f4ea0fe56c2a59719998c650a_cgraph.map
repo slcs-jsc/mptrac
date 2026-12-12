@@ -1,0 +1,5 @@
+<map id="clim_oh_diurnal_correction" name="clim_oh_diurnal_correction">
+<area shape="rect" id="Node000001" title="Applies a diurnal correction to the hydroxyl radical (OH) concentration in climatology data." alt="" coords="5,5,203,31"/>
+<area shape="rect" id="Node000002" href="$group__mptrac__utilities.html#ga1c8c72b0bc66d214b4575c13a7a0eb6b" title="Calculates the cosine of the solar zenith angle." alt="" coords="251,5,324,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="203,15,237,15,237,21,203,21"/>
+</map>

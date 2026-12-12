@@ -126,11 +126,11 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  <span class="keywordtype">char</span> *argv[]) {</div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>  <span class="comment">/* Print usage information... */</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  <a class="code hl_define" href="mptrac_8h.html#a56fe9bff0a1be75aae2da3e593053e2c">USAGE</a>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  <a class="code hl_define" href="group__mptrac__model.html#ga56fe9bff0a1be75aae2da3e593053e2c">USAGE</a>;</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  <span class="comment">/* Check arguments... */</span></div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  <span class="keywordflow">if</span> (argc &lt; 5)</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <a class="code hl_define" href="mptrac_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Missing or invalid command-line arguments.\n\n&quot;</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Missing or invalid command-line arguments.\n\n&quot;</span></div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>           <span class="stringliteral">&quot;Usage: sedi &lt;p&gt; &lt;T&gt; &lt;r_p&gt; &lt;rho_p&gt;\n\n&quot;</span> <span class="stringliteral">&quot;Use -h for full help.&quot;</span>);</div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  <span class="comment">/* Read arguments... */</span></div>
@@ -140,10 +140,10 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> rho_p = atof(argv[4]);</div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  <span class="comment">/* Calculate sedimentation velocity... */</span></div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> vs = <a class="code hl_function" href="mptrac_8c.html#a1b580107362b559d90f6766d340cc370">sedi</a>(p, T, r_p, rho_p);</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> vs = <a class="code hl_function" href="group__mptrac__chemistry.html#ga1b580107362b559d90f6766d340cc370">sedi</a>(p, T, r_p, rho_p);</div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="comment">/* Density of dry air [kg / m^3]... */</span></div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> rho = 100. * p / (<a class="code hl_define" href="mptrac_8h.html#a30a3f049b718d26a32f16ed72716d588">RA</a> * T);</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> rho = 100. * p / (<a class="code hl_define" href="group__mptrac__utilities.html#ga30a3f049b718d26a32f16ed72716d588">RA</a> * T);</div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <span class="comment">/* Dynamic viscosity of air [kg / (m s)]... */</span></div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> eta = 1.8325e-5 * (416.16 / (T + 120.)) * pow(T / 296.16, 1.5);</div>
@@ -156,7 +156,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  printf(<span class="stringliteral">&quot;    T= %g K\n&quot;</span>, T);</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  printf(<span class="stringliteral">&quot;  r_p= %g microns\n&quot;</span>, r_p);</div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  printf(<span class="stringliteral">&quot;rho_p= %g kg/m^3\n&quot;</span>, rho_p);</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  printf(<span class="stringliteral">&quot;rho_a= %g kg/m^3\n&quot;</span>, <a class="code hl_define" href="mptrac_8h.html#ae088e183d18a16fd6ab469d48ce3f06a">RHO</a>(p, T));</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  printf(<span class="stringliteral">&quot;rho_a= %g kg/m^3\n&quot;</span>, <a class="code hl_define" href="group__mptrac__utilities.html#gae088e183d18a16fd6ab469d48ce3f06a">RHO</a>(p, T));</div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  printf(<span class="stringliteral">&quot;  v_s= %g m/s\n&quot;</span>, vs);</div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  printf(<span class="stringliteral">&quot;   Re= %g\n&quot;</span>, Re);</div>
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
@@ -185,17 +185,17 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  printf(<span class="stringliteral">&quot;  Manual: https://slcs-jsc.github.io/mptrac/\n&quot;</span>);</div>
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>}</div>
 </div>
-<div class="ttc" id="amptrac_8c_html_a1b580107362b559d90f6766d340cc370"><div class="ttname"><a href="mptrac_8c.html#a1b580107362b559d90f6766d340cc370">sedi</a></div><div class="ttdeci">double sedi(const double p, const double T, const double rp, const double rhop)</div><div class="ttdoc">Calculates the sedimentation velocity of a particle in air.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l13962">mptrac.c:13962</a></div></div>
+<div class="ttc" id="agroup__mptrac__chemistry_html_ga1b580107362b559d90f6766d340cc370"><div class="ttname"><a href="group__mptrac__chemistry.html#ga1b580107362b559d90f6766d340cc370">sedi</a></div><div class="ttdeci">double sedi(const double p, const double T, const double rp, const double rhop)</div><div class="ttdoc">Calculates the sedimentation velocity of a particle in air.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l13962">mptrac.c:13962</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02440">mptrac.h:2440</a></div></div>
+<div class="ttc" id="agroup__mptrac__model_html_ga56fe9bff0a1be75aae2da3e593053e2c"><div class="ttname"><a href="group__mptrac__model.html#ga56fe9bff0a1be75aae2da3e593053e2c">USAGE</a></div><div class="ttdeci">#define USAGE</div><div class="ttdoc">Print usage information on -h or --help.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02241">mptrac.h:2241</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga30a3f049b718d26a32f16ed72716d588"><div class="ttname"><a href="group__mptrac__utilities.html#ga30a3f049b718d26a32f16ed72716d588">RA</a></div><div class="ttdeci">#define RA</div><div class="ttdoc">Specific gas constant of dry air [J/(kg K)].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00353">mptrac.h:353</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_gae088e183d18a16fd6ab469d48ce3f06a"><div class="ttname"><a href="group__mptrac__utilities.html#gae088e183d18a16fd6ab469d48ce3f06a">RHO</a></div><div class="ttdeci">#define RHO(p, t)</div><div class="ttdoc">Compute density of air.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01979">mptrac.h:1979</a></div></div>
 <div class="ttc" id="amptrac_8h_html"><div class="ttname"><a href="mptrac_8h.html">mptrac.h</a></div><div class="ttdoc">MPTRAC library declarations.</div></div>
-<div class="ttc" id="amptrac_8h_html_a30a3f049b718d26a32f16ed72716d588"><div class="ttname"><a href="mptrac_8h.html#a30a3f049b718d26a32f16ed72716d588">RA</a></div><div class="ttdeci">#define RA</div><div class="ttdoc">Specific gas constant of dry air [J/(kg K)].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00319">mptrac.h:319</a></div></div>
-<div class="ttc" id="amptrac_8h_html_a3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="mptrac_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02330">mptrac.h:2330</a></div></div>
-<div class="ttc" id="amptrac_8h_html_a56fe9bff0a1be75aae2da3e593053e2c"><div class="ttname"><a href="mptrac_8h.html#a56fe9bff0a1be75aae2da3e593053e2c">USAGE</a></div><div class="ttdeci">#define USAGE</div><div class="ttdoc">Print usage information on -h or --help.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02137">mptrac.h:2137</a></div></div>
-<div class="ttc" id="amptrac_8h_html_ae088e183d18a16fd6ab469d48ce3f06a"><div class="ttname"><a href="mptrac_8h.html#ae088e183d18a16fd6ab469d48ce3f06a">RHO</a></div><div class="ttdeci">#define RHO(p, t)</div><div class="ttdoc">Compute density of air.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01887">mptrac.h:1887</a></div></div>
 <div class="ttc" id="asedi_8c_html_ae8605e2b78cd4a81b6c6b5c30cb7366a"><div class="ttname"><a href="sedi_8c.html#ae8605e2b78cd4a81b6c6b5c30cb7366a">usage</a></div><div class="ttdeci">void usage(void)</div><div class="ttdoc">Print command-line help.</div><div class="ttdef"><b>Definition</b> <a href="sedi_8c_source.html#l00084">sedi.c:84</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 12 2026 08:01:45 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Sat Dec 12 2026 14:31:54 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>

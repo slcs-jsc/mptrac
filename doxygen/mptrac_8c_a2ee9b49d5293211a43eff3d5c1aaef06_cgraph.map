@@ -1,5 +1,0 @@
-<map id="compress_pck" name="compress_pck">
-<area shape="rect" id="Node000001" title="Compresses or decompresses a 3‑D float array using the PCK format." alt="" coords="5,5,120,31"/>
-<area shape="rect" id="Node000002" href="$mptrac_8c.html#ae9f0c3f03e2e5704e2cde5cfedd8708b" title="Write one row of per&#45;level compression diagnostics." alt="" coords="168,5,319,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="120,15,154,15,154,21,120,21"/>
-</map>

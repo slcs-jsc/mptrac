@@ -1,0 +1,30 @@
+<map id="module_meteo" name="module_meteo">
+<area shape="rect" id="Node000001" title="Update atmospheric properties using meteorological data." alt="" coords="5,104,125,129"/>
+<area shape="rect" id="Node000002" href="$group__mptrac__climatology.html#ga9ba00889eeb600010467d8b62de94a36" title="Calculates the hydroxyl radical (OH) concentration from climatology data, with an optional diurnal co..." alt="" coords="202,53,275,79"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,101,188,78,190,83,110,106"/>
+<area shape="rect" id="Node000003" href="$group__mptrac__climatology.html#ga41f5ab8ff7acad400fe7332b6b53288a" title="Interpolates monthly mean zonal mean climatological variables." alt="" coords="389,5,466,31"/>
+<area shape="poly" id="edge6_Node000001_Node000003" title=" " alt="" coords="78,102,118,69,144,52,172,38,225,23,279,15,375,12,375,18,280,21,226,29,174,43,147,56,121,73,81,106"/>
+<area shape="rect" id="Node000007" href="$group__mptrac__interpolation.html#ga52ad82091c3f977ba43c5983aa048667" title="Interpolates meteorological variables to a given position and time." alt="" coords="352,104,503,129"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="126,114,338,114,338,119,126,119"/>
+<area shape="rect" id="Node000012" href="$group__mptrac__meteorology.html#gafa485eb277a5ced6dac0ed77665c976c" title="Calculates the moist adiabatic lapse rate in Kelvin per kilometer." alt="" coords="193,155,284,180"/>
+<area shape="poly" id="edge14_Node000001_Node000012" title=" " alt="" coords="110,127,182,148,180,153,109,132"/>
+<area shape="rect" id="Node000013" href="$group__mptrac__chemistry.html#ga623b433e01381315e5d49fc4c2bc3548" title="Calculates the nitric acid trihydrate (NAT) temperature." alt="" coords="173,204,304,229"/>
+<area shape="poly" id="edge15_Node000001_Node000013" title=" " alt="" coords="83,127,123,158,175,190,187,196,185,201,172,195,120,162,80,131"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="275,54,374,29,376,34,276,59"/>
+<area shape="rect" id="Node000006" href="$group__mptrac__utilities.html#ga1c8c72b0bc66d214b4575c13a7a0eb6b" title="Calculates the cosine of the solar zenith angle." alt="" coords="391,55,464,80"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="275,64,377,64,377,70,275,69"/>
+<area shape="rect" id="Node000004" href="$group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc" title="Locate the index of the interval containing a given value in a sorted array." alt="" coords="595,55,677,80"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="467,24,582,52,581,57,466,30"/>
+<area shape="rect" id="Node000005" href="$group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d" title="Locate the index of the interval containing a given value in a regular grid." alt="" coords="591,5,681,31"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="466,15,577,15,577,21,466,21"/>
+<area shape="poly" id="edge10_Node000007_Node000004" title=" " alt="" coords="481,101,580,78,582,83,482,107"/>
+<area shape="poly" id="edge11_Node000007_Node000005" title=" " alt="" coords="476,101,501,89,515,77,524,65,534,52,549,40,577,27,579,32,552,44,538,56,529,68,519,81,504,94,478,106"/>
+<area shape="rect" id="Node000008" href="$group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672" title="Clamps UTM coordinates to the valid bounds." alt="" coords="551,104,721,129"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="503,114,537,114,537,119,503,119"/>
+<area shape="rect" id="Node000009" href="$group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d" title="Adjusts longitude and latitude to ensure they fall within valid bounds." alt="" coords="559,153,713,179"/>
+<area shape="poly" id="edge9_Node000007_Node000009" title=" " alt="" coords="482,127,569,148,568,153,481,132"/>
+<area shape="rect" id="Node000010" href="$group__mptrac__interpolation.html#ga2c56a2456275955981415456e631243f" title="Locate the four vertical indices of a box for a given vertical coordinate value." alt="" coords="589,203,683,228"/>
+<area shape="poly" id="edge12_Node000007_Node000010" title=" " alt="" coords="447,127,493,158,552,189,576,198,574,203,550,194,491,162,445,132"/>
+<area shape="rect" id="Node000011" href="$group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861" title="Locate the index of the interval containing a given value in an irregularly spaced array." alt="" coords="769,203,888,228"/>
+<area shape="poly" id="edge13_Node000010_Node000011" title=" " alt="" coords="684,213,756,213,756,218,684,218"/>
+</map>
