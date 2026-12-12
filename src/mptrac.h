@@ -168,39 +168,206 @@
 
 /** @defgroup mptrac_interface High-level interface
  * @brief Model setup, data exchange, timestep execution, and output entry points.
+ * @details These functions form the main library workflow used by the
+ * trajectory driver and external callers. mptrac_alloc() creates the
+ * principal model objects, while mptrac_read_ctl(), mptrac_read_clim(),
+ * and mptrac_read_atm() load configuration and initial data.
+ * mptrac_get_met() supplies successive meteorological snapshots to
+ * mptrac_run_timestep(), which invokes the enabled transport and process
+ * modules. mptrac_write_output() schedules the requested products, and
+ * mptrac_free() releases allocated objects. The caller controls the time
+ * loop and must follow the initialization and final-step sequence described
+ * in the user manual. In OpenACC builds, mptrac_update_host() and
+ * mptrac_update_device() make host/device synchronization explicit. The
+ * entry points operate on @ref ctl_t, @ref atm_t, @ref met_t, and the other
+ * structures described in @ref mptrac_model "model state"; their specialized
+ * readers, modules, and writers remain documented in the related groups.
  */
 /** @defgroup mptrac_model Model configuration, state and execution
  * @brief Control settings, parcel and runtime state, lifecycle, timesteps, and logging.
+ * @details @ref ctl_t holds run controls and the mapping from configured
+ * quantity names to indices in @ref atm_t. Particle arrays in atm_t have
+ * compile-time capacities, but only active parcels and quantities take part
+ * in a run. @ref cache_t stores per-particle timesteps, perturbations, and
+ * other runtime state that must follow the particle ordering. This group
+ * also contains capacity constants, allocation and logging macros, timing
+ * support, and the random-number routines module_rng_init() and
+ * module_rng(). The timestep and observation-window helpers support the
+ * scheduling performed by @ref mptrac_interface "the high-level interface".
+ * Keep quantity indices and cache entries aligned with their parcels when
+ * sorting or migrating particles; @ref mptrac_parallel "parallel execution"
+ * handles those transfers. The model state is shared by transport,
+ * physics, diagnostics, and input/output routines.
  */
 /** @defgroup mptrac_transport Atmospheric transport
  * @brief Advection, parcel positioning, boundary conditions, and vertical trajectories.
+ * @details This group advances parcel positions and applies the positional
+ * rules used by the timestep driver. module_timesteps() determines which
+ * parcels participate in a step and their individual signed timesteps.
+ * module_advect() integrates motion from resolved winds supplied through
+ * @ref mptrac_meteorology "meteorological data" and
+ * @ref mptrac_interpolation "interpolation". The selected vertical mode
+ * may use pressure, zeta, or eta on native model levels; downstream
+ * process modules continue to use parcel pressure. module_isosurf() adds
+ * the configured isosurface constraint, while module_position() checks
+ * positions around movement and module_bound_cond() applies prescribed
+ * tracer boundary conditions. Initialization routines establish state
+ * needed by advection and isosurface modes. @ref atm_t holds the parcel
+ * coordinates; @ref cache_t carries their associated timestep and
+ * isosurface state. @ref mptrac_interface "The high-level driver" selects
+ * and orders these operations each model step.
  */
 /** @defgroup mptrac_mixing Convection and mixing
  * @brief Convective transport, diffusion, boundary-layer processes, and mixing.
+ * @details These optional modules represent unresolved movement and
+ * exchange in addition to the resolved advection in @ref mptrac_transport.
+ * module_diff_turb() applies configured turbulent diffusion;
+ * module_diff_pbl() provides the optional PBL-specific scheme, and
+ * module_diff_meso() uses correlated mesoscale wind perturbations.
+ * module_convection() handles the configured convective transport, while
+ * module_mixing() exchanges tracer quantities among parcels. The weighting
+ * helpers pbl_weight() and tropo_weight() distinguish atmospheric regions
+ * for relevant parameterizations. The modules use @ref met_t fields and
+ * @ref ctl_t settings, and stochastic schemes draw from the random-number
+ * support in @ref mptrac_model. Perturbation state in @ref cache_t must
+ * remain aligned with @ref atm_t when particles are sorted or exchanged.
+ * Invocation intervals and module order are controlled by
+ * mptrac_run_timestep(), rather than by these routines independently.
  */
 /** @defgroup mptrac_chemistry Chemistry and deposition
  * @brief Chemical transformations, decay, sedimentation, deposition, and process parameters.
+ * @details This group changes parcel quantities or removes material through
+ * configured processes. module_chem_init() prepares chemistry state, and
+ * module_chem_grid() derives concentrations needed by selected reactions.
+ * The OH, aqueous H2O2, tracer, and optional KPP modules use combinations
+ * of @ref clim_t and @ref met_t data. Separate routines implement generic
+ * decay, radioactive decay, sedimentation, and wet or dry deposition.
+ * @ref depo_t holds ground inventories accumulated by radioactive
+ * deposition; its contents are distinct from the particle state in
+ * @ref atm_t and are not part of particle restart files. Constants in this
+ * group record the rates and reference values used by these processes.
+ * @ref ctl_t selects the enabled modules, and mptrac_run_timestep() invokes
+ * them in a defined order after transport and mixing. Output of deposition
+ * inventories belongs to @ref mptrac_diagnostics "diagnostics".
  */
 /** @defgroup mptrac_meteorology Meteorological data
  * @brief Meteorological fields, input and output, preprocessing, and derived quantities.
+ * @details @ref met_t stores a meteorological snapshot, including grid
+ * coordinates, surface fields, vertical profiles, and derived diagnostics.
+ * Its arrays have fixed capacities, while dimensions in the structure
+ * identify active extents. Readers accept supported NetCDF, binary, and
+ * GRIB inputs; format-specific routines populate the same internal fields.
+ * Preprocessing derives quantities such as boundary-layer, cloud,
+ * geopotential, and tropopause information for transport and physics.
+ * Writers export supported meteorological formats, with native-level
+ * information subject to the format's documented limits. The
+ * @ref mptrac_interface "high-level interface" selects and loads snapshots;
+ * @ref mptrac_interpolation "interpolation" uses the two surrounding
+ * snapshots when sampling winds or other fields at parcel positions.
+ * Pressure-level and native-level paths have different input requirements,
+ * so a reader's coordinate and unit conventions matter to downstream
+ * modules.
  */
 /** @defgroup mptrac_climatology Climatological data
  * @brief Climatological fields, readers, and lookup calculations.
+ * @details @ref clim_t collects reference fields used when a process needs
+ * information beyond the current meteorological snapshots. Its component
+ * structures @ref clim_photo_t, @ref clim_ts_t, and @ref clim_zm_t represent
+ * photolysis data, time series, and zonal means. Readers initialize these
+ * tables, while clim_oh(), clim_photo(), clim_ts(), clim_zm(), and
+ * clim_tropo() evaluate them for a requested time and location. The
+ * climatology capacities in this group bound the supported input grids.
+ * Chemistry and some transport or boundary-condition calculations obtain
+ * these values through @ref mptrac_chemistry and @ref mptrac_transport.
+ * Climatological lookup is distinct from sampling the time-varying
+ * @ref met_t snapshots: callers must initialize the configured tables
+ * before using modules that depend on them. The high-level workflow
+ * loads climatology through mptrac_read_clim().
  */
 /** @defgroup mptrac_interpolation Interpolation and grid lookup
  * @brief Spatial and temporal interpolation, grid searches, and splines.
+ * @details These routines locate parcel coordinates within meteorological
+ * grids and sample fields between grid points and snapshot times.
+ * intpol_met_space_2d() and intpol_met_space_3d() handle spatial fields;
+ * intpol_met_time_2d() and intpol_met_time_3d() combine successive
+ * snapshots. intpol_met_4d_zeta() supports the native-coordinate path,
+ * and intpol_tropo_3d() samples tropopause information. The locate_*
+ * functions search regular, irregular, and vertical coordinate axes;
+ * spline() and the interpolation macros provide lower-level operations.
+ * Grid metadata and values come from @ref met_t in
+ * @ref mptrac_meteorology, while @ref mptrac_transport and other process
+ * modules request values at particle positions. Coordinate normalization,
+ * monotonicity, active grid extents, and the distinction between pressure
+ * and native levels determine which interpolation path is valid. These
+ * helpers do not own the meteorological snapshots.
  */
 /** @defgroup mptrac_io Data formats and input/output
  * @brief Parcel and observation files, compression, and format helpers.
+ * @details Format-specific readers and writers convert @ref atm_t parcel
+ * state to and from ASCII, binary, NetCDF, and CLaMS representations.
+ * Observation readers and read_kernel() supply external data used by
+ * verification and sampling diagnostics. Compression helpers encode or
+ * decode supported meteorological cache formats, while NetCDF and ecCodes
+ * macros centralize repetitive format operations and error checks.
+ * High-level entry points in @ref mptrac_interface choose formats and
+ * filenames; this group implements the lower-level file operations.
+ * Meteorological readers and writers remain together in
+ * @ref mptrac_meteorology because they also interpret field and grid
+ * conventions. Optional compression and GRIB paths depend on their build
+ * features. Particle files preserve configured quantities and coordinates,
+ * but are not complete checkpoints for random-generator, cache, or
+ * deposition-inventory state.
  */
 /** @defgroup mptrac_diagnostics Output and diagnostics
  * @brief Budgets, grids, statistics, profiles, and analysis output.
+ * @details These routines turn model state into products for analysis and
+ * verification. write_budget(), write_grid(), and write_ens() summarize
+ * parcels; write_csi() compares modeled and observed distributions, while
+ * write_prof(), write_sample(), and write_station() use configured
+ * observation or sampling locations. write_depo() exports accumulated
+ * @ref depo_t inventories, and write_vtk() provides a visualization format.
+ * Statistical and kernel-weight helpers support those calculations.
+ * mptrac_write_output() in @ref mptrac_interface determines which products
+ * are due and prepares host data when needed. Most diagnostics consume
+ * @ref atm_t, and some also sample @ref met_t through
+ * @ref mptrac_interpolation. With domain decomposition, output represents
+ * each rank's local parcels; combination rules depend on the statistic.
+ * Diagnostic output is distinct from a full model restart, particularly
+ * for stochastic or history-dependent processes.
  */
 /** @defgroup mptrac_parallel Parallel execution and domain decomposition
  * @brief MPI exchange, domain decomposition, sorting, and host/device transfers.
+ * @details @ref dd_t holds spatial subdomain geometry and MPI exchange
+ * buffers; @ref particle_t packages the state needed when an individual
+ * parcel moves between ranks. Assignment, packing, communication, and
+ * sorting routines keep @ref atm_t and @ref cache_t entries aligned.
+ * Domain-decomposed meteorological input also uses dd_t to redistribute
+ * local NetCDF slices, while local @ref met_t fields include the required
+ * halos. The main timestep calls module_dd() after particle movement;
+ * mptrac_update_host() and mptrac_update_device() in
+ * @ref mptrac_interface expose host/device transfers to callers.
+ * OpenMP operates within a rank, and optional OpenACC paths keep active
+ * particle state on the device where supported. Spatial decomposition
+ * requires the configured geographic grid and matching rank/subdomain
+ * layout. Sorting or migration can change which random draws a parcel
+ * receives, so identical trajectories across parallel configurations are
+ * not guaranteed.
  */
 /** @defgroup mptrac_utilities Physical constants and numerical utilities
  * @brief Coordinate and time conversions, thermodynamics, and numerical operations.
+ * @details This group contains shared constants and small calculations used
+ * across the model. Coordinate macros convert between angles, distance,
+ * pressure, and reference pressure altitude; thermodynamic macros evaluate
+ * quantities such as humidity, density, and potential temperature.
+ * cart2geo() and geo2cart() convert geographic and Cartesian positions,
+ * while jsec2time(), time2jsec(), day2doy(), and doy2day() connect model
+ * time to calendar values. Array indexing, vector, clamping, and other
+ * numerical macros support the grid and particle code. @ref mptrac_transport
+ * uses the coordinate conversions, @ref mptrac_meteorology uses the physical
+ * constants, and @ref mptrac_io uses time conversion for file naming.
+ * Units and coordinate conventions vary by operation and are specified on
+ * the individual API entries. Some macros evaluate arguments more than
+ * once; callers must follow their documented argument constraints.
  */
 
 /* ------------------------------------------------------------
