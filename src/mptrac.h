@@ -166,6 +166,9 @@
 #ifndef LIBTRAC_H
 #define LIBTRAC_H
 
+/** @defgroup mptrac_interface High-level interface
+ * @brief Model setup, data exchange, timestep execution, and output entry points.
+ */
 /** @defgroup mptrac_model Model configuration, state and execution
  * @brief Control settings, parcel and runtime state, lifecycle, timesteps, and logging.
  */
@@ -7702,7 +7705,7 @@ void module_wet_depo(
  *          build causes a fatal error.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_model
+  * @ingroup mptrac_interface
  */
 void mptrac_alloc(
   ctl_t ** ctl,
@@ -7747,7 +7750,7 @@ void mptrac_alloc(
  *          this function as they will be invalidated.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_model
+  * @ingroup mptrac_interface
  */
 void mptrac_free(
   ctl_t * ctl,
@@ -7801,7 +7804,7 @@ void mptrac_free(
  * @see WARN
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_meteorology
+  * @ingroup mptrac_interface
  */
 void mptrac_get_met(
   ctl_t * ctl,
@@ -7835,7 +7838,7 @@ void mptrac_get_met(
  * - Transfers control, cache, climatology, particles and ground inventories to the device.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_model
+  * @ingroup mptrac_interface
  */
 void mptrac_init(
   ctl_t * ctl,
@@ -7881,7 +7884,7 @@ void mptrac_init(
  * - `Z` for converting altitude.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_io
+  * @ingroup mptrac_interface
  */
 int mptrac_read_atm(
   const char *filename,
@@ -7922,7 +7925,7 @@ int mptrac_read_atm(
  *
  * @author Lars Hoffmann
  * @author Mingzhao Liu
-  * @ingroup mptrac_climatology
+  * @ingroup mptrac_interface
  */
 void mptrac_read_clim(
   const ctl_t * ctl,
@@ -7956,7 +7959,7 @@ void mptrac_read_clim(
  *   CSI data, ensemble data, grid data, profile data, sample data, station data, and VTK data.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_model
+  * @ingroup mptrac_interface
  */
 void mptrac_read_ctl(
   const char *filename,
@@ -8002,7 +8005,7 @@ void mptrac_read_ctl(
  * - If the `met_type` is not recognized, an error message is generated.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_meteorology
+  * @ingroup mptrac_interface
  */
 int mptrac_read_met(
   const char *filename,
@@ -8041,7 +8044,7 @@ int mptrac_read_met(
  *       builds; synchronize explicitly before direct host access.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_model
+  * @ingroup mptrac_interface
  */
 void mptrac_run_timestep(
   ctl_t * ctl,
@@ -8084,7 +8087,7 @@ void mptrac_run_timestep(
  * - Logs the range for each quantity specified in the `ctl` structure.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_io
+  * @ingroup mptrac_interface
  */
 void mptrac_write_atm(
   const char *filename,
@@ -8131,7 +8134,7 @@ void mptrac_write_atm(
  * - If `ctl->met_type` is not recognized, an error message is generated.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_meteorology
+  * @ingroup mptrac_interface
  */
 void mptrac_write_met(
   const char *filename,
@@ -8179,7 +8182,7 @@ void mptrac_write_met(
  *       based on control parameters and the current simulation time.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_io
+  * @ingroup mptrac_interface
  */
 void mptrac_write_output(
   const char *dirname,
@@ -8223,7 +8226,7 @@ void mptrac_write_output(
  *          pointers may lead to undefined behavior.
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_parallel
+  * @ingroup mptrac_interface
  */
 void mptrac_update_device(
   const ctl_t * ctl,
@@ -8265,7 +8268,7 @@ void mptrac_update_device(
  *          initialized before calling this function
  *
  * @author Lars Hoffmann
-  * @ingroup mptrac_parallel
+  * @ingroup mptrac_interface
  */
 void mptrac_update_host(
   const ctl_t * ctl,
