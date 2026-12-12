@@ -166,6 +166,40 @@
 #ifndef LIBTRAC_H
 #define LIBTRAC_H
 
+/** @defgroup mptrac_model Model configuration, state and execution
+ * @brief Control settings, parcel and runtime state, lifecycle, timesteps, and logging.
+ */
+/** @defgroup mptrac_transport Atmospheric transport
+ * @brief Advection, parcel positioning, boundary conditions, and vertical trajectories.
+ */
+/** @defgroup mptrac_mixing Convection and mixing
+ * @brief Convective transport, diffusion, boundary-layer processes, and mixing.
+ */
+/** @defgroup mptrac_chemistry Chemistry and deposition
+ * @brief Chemical transformations, decay, sedimentation, deposition, and process parameters.
+ */
+/** @defgroup mptrac_meteorology Meteorological data
+ * @brief Meteorological fields, input and output, preprocessing, and derived quantities.
+ */
+/** @defgroup mptrac_climatology Climatological data
+ * @brief Climatological fields, readers, and lookup calculations.
+ */
+/** @defgroup mptrac_interpolation Interpolation and grid lookup
+ * @brief Spatial and temporal interpolation, grid searches, and splines.
+ */
+/** @defgroup mptrac_io Data formats and input/output
+ * @brief Parcel and observation files, compression, and format helpers.
+ */
+/** @defgroup mptrac_diagnostics Output and diagnostics
+ * @brief Budgets, grids, statistics, profiles, and analysis output.
+ */
+/** @defgroup mptrac_parallel Parallel execution and domain decomposition
+ * @brief MPI exchange, domain decomposition, sorting, and host/device transfers.
+ */
+/** @defgroup mptrac_utilities Physical constants and numerical utilities
+ * @brief Coordinate and time conversions, thermodynamics, and numerical operations.
+ */
+
 /* ------------------------------------------------------------
    Includes...
    ------------------------------------------------------------ */
@@ -246,7 +280,7 @@
 #ifdef ECCODES
 #include "eccodes.h"
 #else
-/*! Placeholder when ECCODES is not available. */
+/*! Placeholder when ECCODES is not available.  @ingroup mptrac_io */
 #define codes_handle void*
 #endif
 
@@ -254,292 +288,292 @@
    Constants...
    ------------------------------------------------------------ */
 
-/*! Avogadro constant [1/mol]. */
+/*! Avogadro constant [1/mol].  @ingroup mptrac_utilities */
 #ifndef AVO
 #define AVO 6.02214076e23
 #endif
 
-/*! Specific heat of dry air at constant pressure [J/(kg K)]. */
+/*! Specific heat of dry air at constant pressure [J/(kg K)].  @ingroup mptrac_utilities */
 #ifndef CPD
 #define CPD 1003.5
 #endif
 
-/*! Ratio of dry-air to water-vapor specific gas constants (RA/Rv = MH2O/MA) [1]. */
+/*! Ratio of dry-air to water-vapor specific gas constants (RA/Rv = MH2O/MA) [1].  @ingroup mptrac_utilities */
 #ifndef EPS
 #define EPS (MH2O / MA)
 #endif
 
-/*! Standard gravity [m/s^2]. */
+/*! Standard gravity [m/s^2].  @ingroup mptrac_utilities */
 #ifndef G0
 #define G0 9.80665
 #endif
 
-/*! Constant reference scale height of the exponential pressure-altitude relation [km]. */
+/*! Constant reference scale height of the exponential pressure-altitude relation [km].  @ingroup mptrac_utilities */
 #ifndef H0
 #define H0 7.0
 #endif
 
-/*! Latent heat of vaporization of water [J/kg]. */
+/*! Latent heat of vaporization of water [J/kg].  @ingroup mptrac_utilities */
 #ifndef LV
 #define LV 2501000.
 #endif
 
-/*! Karman's constant. */
+/*! Karman's constant.  @ingroup mptrac_utilities */
 #ifndef KARMAN
 #define KARMAN 0.40
 #endif
 
-/*! Boltzmann constant [kg m^2/(K s^2)]. */
+/*! Boltzmann constant [kg m^2/(K s^2)].  @ingroup mptrac_utilities */
 #ifndef KB
 #define KB 1.3806504e-23
 #endif
 
-/*! Molar mass of dry air [g/mol]. */
+/*! Molar mass of dry air [g/mol].  @ingroup mptrac_utilities */
 #ifndef MA
 #define MA 28.9644
 #endif
 
-/*! Molar mass of water vapor [g/mol]. */
+/*! Molar mass of water vapor [g/mol].  @ingroup mptrac_utilities */
 #ifndef MH2O
 #define MH2O 18.01528
 #endif
 
-/*! Molar mass of ozone [g/mol]. */
+/*! Molar mass of ozone [g/mol].  @ingroup mptrac_chemistry */
 #ifndef MO3
 #define MO3 48.00
 #endif
 
-/*! Standard pressure [hPa]. */
+/*! Standard pressure [hPa].  @ingroup mptrac_utilities */
 #ifndef P0
 #define P0 1013.25
 #endif
 
-/*! Specific gas constant of dry air [J/(kg K)]. */
+/*! Specific gas constant of dry air [J/(kg K)].  @ingroup mptrac_utilities */
 #ifndef RA
 #define RA (1e3 * RI / MA)
 #endif
 
-/*! Mean radius of Earth [km]. */
+/*! Mean radius of Earth [km].  @ingroup mptrac_utilities */
 #ifndef RE
 #define RE 6367.421
 #endif
 
-/*! Ideal gas constant [J/(mol K)]. */
+/*! Ideal gas constant [J/(mol K)].  @ingroup mptrac_utilities */
 #ifndef RI
 #define RI 8.3144598
 #endif
 
-/*! Exponent used for potential-temperature calculations [1]. */
+/*! Exponent used for potential-temperature calculations [1].  @ingroup mptrac_utilities */
 #ifndef KAPPA
 #define KAPPA 0.286
 #endif
 
-/*! Angular velocity of Earth [s^-1]. */
+/*! Angular velocity of Earth [s^-1].  @ingroup mptrac_utilities */
 #ifndef OMEGA_EARTH
 #define OMEGA_EARTH 7.2921e-5
 #endif
 
-/*! Ozone column mass corresponding to one Dobson unit [kg/m^2]. */
+/*! Ozone column mass corresponding to one Dobson unit [kg/m^2].  @ingroup mptrac_chemistry */
 #ifndef DOBSON_UNIT
 #define DOBSON_UNIT 2.1415e-5
 #endif
 
-/*! Mean mass of an air molecule [kg]. */
+/*! Mean mass of an air molecule [kg].  @ingroup mptrac_utilities */
 #ifndef M_AIR_MOLECULE
 #define M_AIR_MOLECULE 4.8096e-26
 #endif
 
-/*! Reference temperature for chemical equilibrium constants [K]. */
+/*! Reference temperature for chemical equilibrium constants [K].  @ingroup mptrac_chemistry */
 #ifndef CHEM_REF_TEMP
 #define CHEM_REF_TEMP 298.15
 #endif
 
-/*! Reference rate for aqueous H2O2-SO2 chemistry [L^2/(mol^2 s)]. */
+/*! Reference rate for aqueous H2O2-SO2 chemistry [L^2/(mol^2 s)].  @ingroup mptrac_chemistry */
 #ifndef H2O2_SO2_RATE_REF
 #define H2O2_SO2_RATE_REF 9.1e7
 #endif
 
-/*! Activation energy of the aqueous H2O2-SO2 rate [J/mol]; divided by RI in the rate expression. */
+/*! Activation energy of the aqueous H2O2-SO2 rate [J/mol]; divided by RI in the rate expression.  @ingroup mptrac_chemistry */
 #ifndef H2O2_SO2_RATE_TEMP
 #define H2O2_SO2_RATE_TEMP 29700.
 #endif
 
-/*! SO2 Henry constant at CHEM_REF_TEMP [mol/(m^3 Pa)]. */
+/*! SO2 Henry constant at CHEM_REF_TEMP [mol/(m^3 Pa)].  @ingroup mptrac_chemistry */
 #ifndef SO2_HENRY_REF
 #define SO2_HENRY_REF 1.3e-2
 #endif
 
-/*! Temperature dependence of the SO2 Henry constant [K]. */
+/*! Temperature dependence of the SO2 Henry constant [K].  @ingroup mptrac_chemistry */
 #ifndef SO2_HENRY_TEMP
 #define SO2_HENRY_TEMP 2900.
 #endif
 
-/*! H2O2 Henry constant at CHEM_REF_TEMP [mol/(m^3 Pa)]. */
+/*! H2O2 Henry constant at CHEM_REF_TEMP [mol/(m^3 Pa)].  @ingroup mptrac_chemistry */
 #ifndef H2O2_HENRY_REF
 #define H2O2_HENRY_REF 8.3e2
 #endif
 
-/*! Temperature dependence of the H2O2 Henry constant [K]. */
+/*! Temperature dependence of the H2O2 Henry constant [K].  @ingroup mptrac_chemistry */
 #ifndef H2O2_HENRY_TEMP
 #define H2O2_HENRY_TEMP 7600.
 #endif
 
-/*! Scale factor of the high-SO2 correction for fractional SO2 mole fraction. */
+/*! Scale factor of the high-SO2 correction for fractional SO2 mole fraction.  @ingroup mptrac_chemistry */
 #ifndef SO2_CORR_A
 #define SO2_CORR_A 3.12541941e-06
 #endif
 
-/*! Exponent of the high-SO2 correction [1]. */
+/*! Exponent of the high-SO2 correction [1].  @ingroup mptrac_chemistry */
 #ifndef SO2_CORR_B
 #define SO2_CORR_B -5.72532259e-01
 #endif
 
-/*! O(1D) parent-destruction pre-factor for CCl4 [cm^3 molecule^-1 s^-1]. */
+/*! O(1D) parent-destruction pre-factor for CCl4 [cm^3 molecule^-1 s^-1].  @ingroup mptrac_chemistry */
 #ifndef O1D_RATE_CCL4_A
 #define O1D_RATE_CCL4_A 2.607e-10
 #endif
 
-/*! O(1D) reaction temperature parameter for CCl4 [K]. */
+/*! O(1D) reaction temperature parameter for CCl4 [K].  @ingroup mptrac_chemistry */
 #ifndef O1D_RATE_CCL4_B
 #define O1D_RATE_CCL4_B 0.
 #endif
 
-/*! O(1D) parent-destruction pre-factor for CFC-11 [cm^3 molecule^-1 s^-1]. */
+/*! O(1D) parent-destruction pre-factor for CFC-11 [cm^3 molecule^-1 s^-1].  @ingroup mptrac_chemistry */
 #ifndef O1D_RATE_CFC11_A
 #define O1D_RATE_CFC11_A 2.070e-10
 #endif
 
-/*! O(1D) reaction temperature parameter for CFC-11 [K]. */
+/*! O(1D) reaction temperature parameter for CFC-11 [K].  @ingroup mptrac_chemistry */
 #ifndef O1D_RATE_CFC11_B
 #define O1D_RATE_CFC11_B 0.
 #endif
 
-/*! O(1D) parent-destruction pre-factor for CFC-12 [cm^3 molecule^-1 s^-1]. */
+/*! O(1D) parent-destruction pre-factor for CFC-12 [cm^3 molecule^-1 s^-1].  @ingroup mptrac_chemistry */
 #ifndef O1D_RATE_CFC12_A
 #define O1D_RATE_CFC12_A 1.204e-10
 #endif
 
-/*! O(1D) reaction temperature parameter for CFC-12 [K]. */
+/*! O(1D) reaction temperature parameter for CFC-12 [K].  @ingroup mptrac_chemistry */
 #ifndef O1D_RATE_CFC12_B
 #define O1D_RATE_CFC12_B -25.
 #endif
 
-/*! O(1D) parent-destruction pre-factor for N2O [cm^3 molecule^-1 s^-1]. */
+/*! O(1D) parent-destruction pre-factor for N2O [cm^3 molecule^-1 s^-1].  @ingroup mptrac_chemistry */
 #ifndef O1D_RATE_N2O_A
 #define O1D_RATE_N2O_A 1.19e-10
 #endif
 
-/*! O(1D) reaction temperature parameter for N2O [K]. */
+/*! O(1D) reaction temperature parameter for N2O [K].  @ingroup mptrac_chemistry */
 #ifndef O1D_RATE_N2O_B
 #define O1D_RATE_N2O_B -20.
 #endif
 
-/*! First SO2 dissociation constant at CHEM_REF_TEMP [mol/L]. */
+/*! First SO2 dissociation constant at CHEM_REF_TEMP [mol/L].  @ingroup mptrac_chemistry */
 #ifndef SO2_DISS_K1_REF
 #define SO2_DISS_K1_REF 1.23e-2
 #endif
 
-/*! Temperature dependence of the first SO2 dissociation constant [K]. */
+/*! Temperature dependence of the first SO2 dissociation constant [K].  @ingroup mptrac_chemistry */
 #ifndef SO2_DISS_K1_TEMP
 #define SO2_DISS_K1_TEMP 2.01e3
 #endif
 
-/*! Second SO2 dissociation constant at CHEM_REF_TEMP [mol/L]. */
+/*! Second SO2 dissociation constant at CHEM_REF_TEMP [mol/L].  @ingroup mptrac_chemistry */
 #ifndef SO2_DISS_K2_REF
 #define SO2_DISS_K2_REF 6e-8
 #endif
 
-/*! Temperature dependence of the second SO2 dissociation constant [K]. */
+/*! Temperature dependence of the second SO2 dissociation constant [K].  @ingroup mptrac_chemistry */
 #ifndef SO2_DISS_K2_TEMP
 #define SO2_DISS_K2_TEMP 1.12e3
 #endif
 
-/*! Upper temperature of the ice-cloud retention transition [K]. */
+/*! Upper temperature of the ice-cloud retention transition [K].  @ingroup mptrac_chemistry */
 #ifndef WET_DEPO_T_LIQUID
 #define WET_DEPO_T_LIQUID T0
 #endif
 
-/*! Lower temperature of the ice-cloud retention transition [K]. */
+/*! Lower temperature of the ice-cloud retention transition [K].  @ingroup mptrac_chemistry */
 #ifndef WET_DEPO_T_ICE
 #define WET_DEPO_T_ICE 238.15
 #endif
 
-/*! Temperature threshold for below-cloud retention [K]. */
+/*! Temperature threshold for below-cloud retention [K].  @ingroup mptrac_chemistry */
 #ifndef WET_DEPO_T_LIQUID_BC
 #define WET_DEPO_T_LIQUID_BC 270.
 #endif
 
-/*! Half-life of Rn-222 [s]. */
+/*! Half-life of Rn-222 [s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_HALF_LIFE_RN222
 #define RADIO_HALF_LIFE_RN222 (3.8235 * 86400.0)
 #endif
 
-/*! Half-life of Pb-210 [s]. */
+/*! Half-life of Pb-210 [s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_HALF_LIFE_PB210
 #define RADIO_HALF_LIFE_PB210 (22.3 * 365.25 * 86400.0)
 #endif
 
-/*! Half-life of Be-7 [s]. */
+/*! Half-life of Be-7 [s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_HALF_LIFE_BE7
 #define RADIO_HALF_LIFE_BE7 (53.22 * 86400.0)
 #endif
 
-/*! Half-life of Cs-137 [s]. */
+/*! Half-life of Cs-137 [s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_HALF_LIFE_CS137
 #define RADIO_HALF_LIFE_CS137 (30.05 * 365.25 * 86400.0)
 #endif
 
-/*! Half-life of I-131 [s]. */
+/*! Half-life of I-131 [s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_HALF_LIFE_I131
 #define RADIO_HALF_LIFE_I131 (8.02 * 86400.0)
 #endif
 
-/*! Half-life of Xe-133 [s]. */
+/*! Half-life of Xe-133 [s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_HALF_LIFE_XE133
 #define RADIO_HALF_LIFE_XE133 (5.2474 * 86400.0)
 #endif
 
-/*! Dry deposition velocity of Pb-210 [m/s]. */
+/*! Dry deposition velocity of Pb-210 [m/s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_DRY_VDEP_PB210
 #define RADIO_DRY_VDEP_PB210 0.002
 #endif
 
-/*! Dry deposition velocity of Be-7 [m/s]. */
+/*! Dry deposition velocity of Be-7 [m/s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_DRY_VDEP_BE7
 #define RADIO_DRY_VDEP_BE7 0.001
 #endif
 
-/*! Dry deposition velocity of Cs-137 [m/s]. */
+/*! Dry deposition velocity of Cs-137 [m/s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_DRY_VDEP_CS137
 #define RADIO_DRY_VDEP_CS137 0.002
 #endif
 
-/*! Dry deposition velocity of aerosol-bound I-131 [m/s]. */
+/*! Dry deposition velocity of aerosol-bound I-131 [m/s].  @ingroup mptrac_chemistry */
 #ifndef RADIO_DRY_VDEP_I131
 #define RADIO_DRY_VDEP_I131 0.0005
 #endif
 
-/*! Wet deposition coefficient of Pb-210 [s^-1 (mm h^-1)^-1]. */
+/*! Wet deposition coefficient of Pb-210 [s^-1 (mm h^-1)^-1].  @ingroup mptrac_chemistry */
 #ifndef RADIO_WET_COEFF_PB210
 #define RADIO_WET_COEFF_PB210 1e-4
 #endif
 
-/*! Wet deposition coefficient of Be-7 [s^-1 (mm h^-1)^-1]. */
+/*! Wet deposition coefficient of Be-7 [s^-1 (mm h^-1)^-1].  @ingroup mptrac_chemistry */
 #ifndef RADIO_WET_COEFF_BE7
 #define RADIO_WET_COEFF_BE7 5e-5
 #endif
 
-/*! Wet deposition coefficient of Cs-137 [s^-1 (mm h^-1)^-1]. */
+/*! Wet deposition coefficient of Cs-137 [s^-1 (mm h^-1)^-1].  @ingroup mptrac_chemistry */
 #ifndef RADIO_WET_COEFF_CS137
 #define RADIO_WET_COEFF_CS137 1e-4
 #endif
 
-/*! Wet deposition coefficient of aerosol-bound I-131 [s^-1 (mm h^-1)^-1]. */
+/*! Wet deposition coefficient of aerosol-bound I-131 [s^-1 (mm h^-1)^-1].  @ingroup mptrac_chemistry */
 #ifndef RADIO_WET_COEFF_I131
 #define RADIO_WET_COEFF_I131 5e-5
 #endif
 
-/*! Standard temperature [K]. */
+/*! Standard temperature [K].  @ingroup mptrac_utilities */
 #ifndef T0
 #define T0 273.15
 #endif
@@ -548,97 +582,97 @@
    Dimensions...
    ------------------------------------------------------------ */
 
-/*! Compile-time capacity for pressure and native model levels. */
+/*! Compile-time capacity for pressure and native model levels.  @ingroup mptrac_model */
 #ifndef EP
 #define EP 140
 #endif
 
-/*! Compile-time x-axis capacity of a meteorological grid, including local halos with DD. */
+/*! Compile-time x-axis capacity of a meteorological grid, including local halos with DD.  @ingroup mptrac_model */
 #ifndef EX
 #define EX 1444
 #endif
 
-/*! Compile-time y-axis capacity of a meteorological grid, including local halos with DD. */
+/*! Compile-time y-axis capacity of a meteorological grid, including local halos with DD.  @ingroup mptrac_model */
 #ifndef EY
 #define EY 724
 #endif
 
-/*! Maximum length of ASCII data lines. */
+/*! Maximum length of ASCII data lines.  @ingroup mptrac_model */
 #ifndef LEN
 #define LEN 5000
 #endif
 
-/*! Number of pressure-level fields in the binary meteorological format and per-field compression settings (must be 13: z, t, u, v, w, pv, h2o, o3, lwc, rwc, iwc, swc, cc). */
+/*! Number of pressure-level fields in the binary meteorological format and per-field compression settings (must be 13: z, t, u, v, w, pv, h2o, o3, lwc, rwc, iwc, swc, cc).  @ingroup mptrac_model */
 #ifndef METVAR
 #define METVAR 13
 #endif
 
-/*! Compile-time air-parcel array capacity (per MPI rank). */
+/*! Compile-time air-parcel array capacity (per MPI rank).  @ingroup mptrac_model */
 #ifndef NP
 #define NP 10000000
 #endif
 
-/*! Compile-time capacity for quantities per air parcel. */
+/*! Compile-time capacity for quantities per air parcel.  @ingroup mptrac_model */
 #ifndef NQ
 #define NQ 15
 #endif
 
-/*! Maximum number of data points for CSI calculation. */
+/*! Maximum number of data points for CSI calculation.  @ingroup mptrac_model */
 #ifndef NCSI
 #define NCSI 1000000
 #endif
 
-/*! Maximum number of data points for ensemble analysis. */
+/*! Maximum number of data points for ensemble analysis.  @ingroup mptrac_model */
 #ifndef NENS
 #define NENS 2000
 #endif
 
-/*! Maximum number of observation data points. */
+/*! Maximum number of observation data points.  @ingroup mptrac_model */
 #ifndef NOBS
 #define NOBS 10000000
 #endif
 
-/*! Maximum number of OpenMP threads. */
+/*! Maximum number of OpenMP threads.  @ingroup mptrac_parallel */
 #ifndef NTHREADS
 #define NTHREADS 512
 #endif
 
-/*! Maximum number of latitudes for climatological data. */
+/*! Maximum number of latitudes for climatological data.  @ingroup mptrac_climatology */
 #ifndef CY
 #define CY 250
 #endif
 
-/*! Compile-time capacity of the total-column-ozone axis of photolysis climatologies. */
+/*! Compile-time capacity of the total-column-ozone axis of photolysis climatologies.  @ingroup mptrac_climatology */
 #ifndef CO3
 #define CO3 30
 #endif
 
-/*! Maximum number of pressure levels for climatological data. */
+/*! Maximum number of pressure levels for climatological data.  @ingroup mptrac_model */
 #ifndef CP
 #define CP 70
 #endif
 
-/*! Maximum number of solar zenith angles for climatological data. */
+/*! Maximum number of solar zenith angles for climatological data.  @ingroup mptrac_climatology */
 #ifndef CSZA
 #define CSZA 50
 #endif
 
-/*! Maximum number of time steps for climatological data. */
+/*! Maximum number of time steps for climatological data.  @ingroup mptrac_climatology */
 #ifndef CT
 #define CT 12
 #endif
 
-/*! Maximum number of data points of climatological time series. */
+/*! Maximum number of data points of climatological time series.  @ingroup mptrac_climatology */
 #ifndef CTS
 #define CTS 1000
 #endif
 
-/*! Compile-time x-axis capacity of the global meteorological grid in DD. */
+/*! Compile-time x-axis capacity of the global meteorological grid in DD.  @ingroup mptrac_parallel */
 #ifndef DD_EX_GLOB
 #define DD_EX_GLOB (EX * 16)
 #endif
 
-/*! Compile-time y-axis capacity of the global meteorological grid in DD. */
+/*! Compile-time y-axis capacity of the global meteorological grid in DD.  @ingroup mptrac_parallel */
 #ifndef DD_EY_GLOB
 #define DD_EY_GLOB (EY * 16)
 #endif
@@ -659,6 +693,7 @@
  * @param n Number of elements.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #ifdef _OPENACC
 #define ALLOC(ptr, type, n) do {					\
@@ -685,6 +720,7 @@
  * @return Linear index.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define ARRAY_2D(ix, iy, ny)			\
   ((ix) * (ny) + (iy))
@@ -702,6 +738,7 @@
  * @return Linear index.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define ARRAY_3D(ix, iy, ny, iz, nz)		\
   (((ix)*(ny) + (iy)) * (nz) + (iz))
@@ -727,6 +764,7 @@
  * @return Calculated rate constant based on the Arrhenius equation.
  *
  * @author Mingzhao Liu
+  * @ingroup mptrac_chemistry
  */
 #define ARRHENIUS(a, b, t)			\
   ((a) * exp( -(b) / (t)))
@@ -749,6 +787,7 @@
  * @return The clamped value between @p lo and @p hi.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define CLAMP(v, lo, hi)				\
   (((v) < (lo)) ? (lo) : (((v) > (hi)) ? (hi) : (v)))
@@ -764,6 +803,7 @@
  * @return Throughput in MiB/s, or @c NAN if @p dt is not positive.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define COMPRESS_SPEED(nbytes, dt) \
   ((dt) > 0 ? ((double)(nbytes)) / ((dt) * 1024. * 1024.) : NAN)
@@ -776,6 +816,7 @@
  * @return Compression ratio.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define COMPRESS_RATIO(raw_size, stored_size) \
   ((double) (raw_size) / (double) (stored_size))
@@ -788,6 +829,7 @@
  * @return Bits per stored value.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define COMPRESS_BPV(n, stored_size) \
   ((8.0 * (double) (stored_size)) / (double) (n))
@@ -802,6 +844,7 @@
  * @return Eastward distance [km].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DEG2DX(dlon, lat)			\
   (RE * DEG2RAD(dlon) * cos(DEG2RAD(lat)))
@@ -815,6 +858,7 @@
  * @return Northward distance [km].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DEG2DY(dlat)				\
   (RE * DEG2RAD(dlat))
@@ -828,6 +872,7 @@
  * @return Angle [rad].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DEG2RAD(deg)				\
   ((deg) * (M_PI / 180.0))
@@ -843,6 +888,7 @@
  * @warning The linear approximation is unsuitable for large pressure differences.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DP2DZ(dp, p)				\
   (- (dp) * H0 / (p))
@@ -857,6 +903,7 @@
  * @return Longitude difference [deg], or zero outside [-89.999, 89.999] degrees.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DX2DEG(dx, lat)						\
   (((lat) < -89.999 || (lat) > 89.999) ? 0			\
@@ -871,6 +918,7 @@
  * @return Latitude difference [deg].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DY2DEG(dy)				\
   ((dy) * 180. / (M_PI * RE))
@@ -887,6 +935,7 @@
  * @warning The linear approximation is unsuitable for large altitude differences.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DZ2DP(dz, p)				\
   (-(dz) * (p) / H0)
@@ -903,6 +952,7 @@
  * @return Longitude increment [deg] or UTM easting increment [m].
  *
  * @author Robin Brase
+  * @ingroup mptrac_utilities
  */
 #define DX2COORD(met, dx, lat)						\
   (((met)->coord_type == 0)? DX2DEG((dx) / 1000.0, (lat)) : ((dx) ))
@@ -918,6 +968,7 @@
  * @return Latitude increment [deg] or UTM northing increment [m].
  *
  * @author Robin Brase
+  * @ingroup mptrac_utilities
  */
 #define DY2COORD(met, dy) \
   (((met)->coord_type == 0)? DY2DEG((dy) / 1000.0) : ((dy) ))
@@ -934,6 +985,7 @@
  * @return The distance between the two points.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DIST(a, b)				\
   sqrt(DIST2(a, b))
@@ -950,6 +1002,7 @@
  * @return The squared distance between the two points.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DIST2(a, b)                                                     \
   ((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1])+(a[2]-b[2])*(a[2]-b[2]))
@@ -966,6 +1019,7 @@
  * @return The dot product of the two vectors.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define DOTP(a, b)				\
   (a[0]*b[0]+a[1]*b[1]+a[2]*b[2])
@@ -980,6 +1034,7 @@
  * @param cmd ECCODES command to execute.
  *
  * @author Nils Nobre Wittwer
+  * @ingroup mptrac_io
  */
 #define ECC(cmd) do {							\
     int ecc_result=(cmd);						\
@@ -999,6 +1054,7 @@
  * @param found_flag Flag to store, that the variable was found in the grib message.
  *
  * @author Nils Nobre Wittwer
+  * @ingroup mptrac_io
  */
 #define ECC_READ_2D(variable, target, scaling_factor, found_flag) do {	\
     if(strcmp(short_name, variable) == 0) {				\
@@ -1024,6 +1080,7 @@
  * @param found_flag Counter to store, how many messages containing data for this variable have been read.
  *
  * @author Nils Nobre Wittwer
+  * @ingroup mptrac_io
  */
 #define ECC_READ_3D(variable, level, target, scaling_factor, found_flag) do { \
     if(strcmp(short_name, variable) == 0) {				\
@@ -1052,6 +1109,7 @@
  * evaluated more than once.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define FMOD(x, y)				\
   ((x) - (int) ((x) / (y)) * (y))
@@ -1068,6 +1126,7 @@
  * @return Nonzero if the interval is finite and aligned, zero otherwise.
  *
  * @author OpenAI Codex
+  * @ingroup mptrac_model
  */
 #define DT_ALIGNED(dt, dt_mod)				 \
   (isfinite(dt) && isfinite(dt_mod) && (dt_mod) > 0 &&	 \
@@ -1091,6 +1150,7 @@
  * @param t1 Variable receiving the upper observation-time bound.
  *
  * @author OpenAI Codex
+  * @ingroup mptrac_model
  */
 #define OBS_TIME_WINDOW(ctl, t, t0, t1) do {				\
     (t0) = (t) - 0.5 * (ctl)->dt_mod;					\
@@ -1122,6 +1182,7 @@
  * @param in Input file stream.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define FREAD(ptr, type, size, in) do {					\
     if(fread(ptr, sizeof(type), size, in)!=size)			\
@@ -1139,6 +1200,7 @@
  * @param out Output file stream.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define FWRITE(ptr, type, size, out) do {				\
     if(fwrite(ptr, sizeof(type), size, out)!=size)			\
@@ -1149,6 +1211,7 @@
  * @brief Declare and zero-initialize interpolation weights cw[4] and indices ci[3].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 #define INTPOL_INIT						\
   double cw[4] = {0.0, 0.0, 0.0, 0.0}; int ci[3] = {0, 0, 0};
@@ -1164,6 +1227,7 @@
  *             them at the same interpolation point on compatible grids.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 #define INTPOL_2D(var, init) do {					\
     intpol_met_time_2d(met0, met0->var, met1, met1->var,		\
@@ -1182,6 +1246,7 @@
  *             them at the same interpolation point on compatible grids.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 #define INTPOL_3D(var, init) do {					\
     intpol_met_time_3d(met0, met0->var, met1, met1->var,		\
@@ -1203,6 +1268,7 @@
  * @param lat Latitude [deg] or UTM y [m].
  *
  * @author Lars Hofmann
+  * @ingroup mptrac_interpolation
  */
 #define INTPOL_SPACE_ALL(p, lon, lat) do {				\
     intpol_met_space_3d(met, met->z, p, lon, lat, &z, ci, cw, 1);	\
@@ -1258,6 +1324,7 @@
  * @param lat Latitude [deg] or UTM y [m].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 #define INTPOL_TIME_ALL(time, p, lon, lat) do {				\
     intpol_met_time_3d(met0, met0->z, met1, met1->z, time, p, lon, lat, &z, ci, cw, 1); \
@@ -1312,6 +1379,7 @@
  * @return The lapse rate (in K/km).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define LAPSE(p1, t1, p2, t2)						\
   (1e3 * G0 / RA * ((t2) - (t1)) / ((t2) + (t1))			\
@@ -1331,6 +1399,7 @@
  * @return The estimated y-value at the given x-coordinate.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 #define LIN(x0, y0, x1, y1, x)			\
   ((y0)+((y1)-(y0))/((x1)-(x0))*((x)-(x0)))
@@ -1347,6 +1416,7 @@
  * @return The larger value.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define MAX(a,b)				\
   (((a)>(b))?(a):(b))
@@ -1357,6 +1427,7 @@
  * Requires a writable FILE stream named out in the enclosing scope.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define MET_HEADER do {							\
     fprintf(out,							\
@@ -1434,6 +1505,7 @@
  * @return The smaller value.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define MIN(a,b)				\
   (((a)<(b))?(a):(b))
@@ -1448,6 +1520,7 @@
  * @return Air molecular number density in molecules/cm^3.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 #define MOLEC_DENS(p,t)				\
   (AVO * 1e-6 * ((p) * 100) / (RI * (t)))
@@ -1462,6 +1535,7 @@
  * @param cmd NetCDF command to execute.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define NC(cmd) do {				     \
     int nc_result=(cmd);			     \
@@ -1488,6 +1562,7 @@
  * @param quant Number of significant digits for quantization (nonpositive = off).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define NC_DEF_VAR(varname, type, ndims, dims, long_name, units, level, quant) do { \
     NC(nc_def_var(ncid, varname, type, ndims, dims, &varid));		\
@@ -1513,6 +1588,7 @@
  * @param force Boolean flag indicating whether to force retrieval (true) or not (false).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define NC_GET_DOUBLE(varname, ptr, force) do {			\
     if(force) {							\
@@ -1543,6 +1619,7 @@
  *
  * @author Lars Hoffmann
  * @author Jan Clemens
+  * @ingroup mptrac_io
  */
 #define NC_INQ_DIM(dimname, ptr, min, max, check) do {       \
     int dimid; size_t naux;				     \
@@ -1562,6 +1639,7 @@
  * @param hyperslab Nonzero for a hyperslab using start and count; zero for the entire variable.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define NC_PUT_DOUBLE(varname, ptr, hyperslab) do {		\
     NC(nc_inq_varid(ncid, varname, &varid));			\
@@ -1580,6 +1658,7 @@
  * @param hyperslab Nonzero for a hyperslab using start and count; zero for the entire variable.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define NC_PUT_FLOAT(varname, ptr, hyperslab) do {		\
     NC(nc_inq_varid(ncid, varname, &varid));			\
@@ -1598,6 +1677,7 @@
  * @param hyperslab Nonzero for a hyperslab using start and count; zero for the entire variable.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define NC_PUT_INT(varname, ptr, hyperslab) do {		\
     NC(nc_inq_varid(ncid, varname, &varid));			\
@@ -1616,6 +1696,7 @@
  * @param text Attribute value.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define NC_PUT_ATT(varname, attname, text) do {				\
     NC(nc_inq_varid(ncid, varname, &varid));				\
@@ -1629,6 +1710,7 @@
  * @param text Attribute value.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define NC_PUT_ATT_GLOBAL(attname, text) do {				\
     NC(nc_put_att_text(ncid, NC_GLOBAL, attname, strnlen(text, LEN), text)); \
@@ -1650,6 +1732,7 @@
  * @return The y-coordinate of the nearest neighbor (either y0 or y1).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 #define NN(x0, y0, x1, y1, x)				\
   (fabs((x) - (x0)) <= fabs((x) - (x1)) ? (y0) : (y1))
@@ -1671,6 +1754,7 @@
  *       ip0_const, ip1_const and loop index ip. The caller supplies the loop body.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 #ifdef _OPENACC
 #define PARTICLE_LOOP(ip0, ip1, check_dt, ...)			\
@@ -1710,6 +1794,7 @@
  * @note The constants \f$ P_0 \f$ and \f$ H_0 \f$ must be defined before using this macro.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define P(z)					\
   (P0 * exp(-(z) / H0))
@@ -1734,6 +1819,7 @@
  * @note The constants \f$ T_0 \f$ must be defined before using this macro.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define PSAT(t)							\
   (6.112 * exp(17.62 * ((t) - T0) / (243.12 + (t) - T0)))
@@ -1758,6 +1844,7 @@
  * @note The constant \f$ T_0 \f$ must be defined before using this macro.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define PSICE(t)						\
   (6.112 * exp(22.46 * ((t) - T0) / (272.62 + (t) - T0)))
@@ -1785,6 +1872,7 @@
  * @note The constant \f$ \epsilon \f$ must be defined before using this macro.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define PW(p, h2o)							\
   ((p) * MAX((h2o), 0.1e-6) / (1. + (1. - EPS) * MAX((h2o), 0.1e-6)))
@@ -1798,6 +1886,7 @@
  * @return Angle [deg].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define RAD2DEG(rad)				\
   ((rad) * (180.0 / M_PI))
@@ -1828,6 +1917,7 @@
  * @note The macros PW() and PSAT() must be defined before using this macro.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define RH(p, t, h2o)				\
   (PW(p, h2o) / PSAT(t) * 100.)
@@ -1858,6 +1948,7 @@
  * @note The macros PW() and PSICE() must be defined before using this macro.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define RHICE(p, t, h2o)			\
   (PW(p, h2o) / PSICE(t) * 100.)
@@ -1883,6 +1974,7 @@
  * - \f$ R_a \f$ is the specific gas constant for dry air (287.05 J/(kg·K)).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define RHO(p, t)				\
   (100. * (p) / (RA * (t)))
@@ -1902,6 +1994,7 @@
  *       and atmospheric data, respectively, and an index 'ip' representing the data point.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #define SET_ATM(qnt, val) do {			\
     if (ctl->qnt >= 0)				\
@@ -1926,6 +2019,7 @@
  *       It also assumes the presence of 'iq', representing the index of the atmospheric quantity.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #define SET_QNT(qnt, name, longname, unit)		\
   if (strcasecmp(ctl->qnt_name[iq], name) == 0) {	\
@@ -1947,6 +2041,7 @@
  * @note The macro assumes that 'EPS' is defined and represents the ratio of the molecular weight of water vapor to the molecular weight of dry air.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define SH(h2o)					\
   (EPS * MAX((h2o), 0.1e-6))
@@ -1959,6 +2054,7 @@
  * @warning The argument is evaluated twice; use a side-effect-free expression.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define SQR(x)					\
   ((x)*(x))
@@ -1971,6 +2067,7 @@
  * @param type The type of the variables.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define SWAP(x, y, type)			\
   do {type tmp = x; x = y; y = tmp;} while(0)
@@ -1995,6 +2092,7 @@
  * - \f$ P_W(p, h_{2}O) \f$ is the partial water vapor pressure.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define TDEW(p, h2o)				\
   (T0 + 243.12 * log(PW((p), (h2o)) / 6.112)	\
@@ -2020,6 +2118,7 @@
  * - \f$ P_W(p, h_{2}O) \f$ is the partial water vapor pressure.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define TICE(p, h2o)				\
   (T0 + 272.62 * log(PW((p), (h2o)) / 6.112)	\
@@ -2044,6 +2143,7 @@
  * - \f$ P \f$ is the atmospheric pressure in hPa.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define THETA(p, t)				\
   ((t) * pow(1000. / (p), KAPPA))
@@ -2073,6 +2173,7 @@
  * - \f$ \epsilon \f$ is the ratio of the molecular weight of water vapor to dry air.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define THETAVIRT(p, t, h2o)			\
   (TVIRT(THETA((p), (t)), MAX((h2o), 0.1e-6)))
@@ -2094,6 +2195,7 @@
  * variable.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 #define TOK(line, tok, format, var) {					\
     if(((tok)=strtok((line), " \t"))) {					\
@@ -2119,6 +2221,7 @@
  * @note EPS is typically defined as 0.622.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define TVIRT(t, h2o)					\
   ((t) * (1. + (1. - EPS) * MAX((h2o), 0.1e-6)))
@@ -2133,6 +2236,7 @@
  *       `usage()` function.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #define USAGE								\
   do {									\
@@ -2163,6 +2267,7 @@
  * @note H0 and P0 are typically defined as constants specific to the atmosphere.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define Z(p)					\
   (H0 * log(P0 / (p)))
@@ -2194,6 +2299,7 @@
  * typically defined as constants specific to the atmosphere.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define ZDIFF(lnp0, t0, h2o0, lnp1, t1, h2o1)				\
   (RI / MA / G0 * 0.5 * (TVIRT((t0), (h2o0)) + TVIRT((t1), (h2o1)))	\
@@ -2213,6 +2319,7 @@
  * @return Computed zeta vertical coordinate [K].
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 #define ZETA(ps, p, t)							\
   (((p) / (ps) <= 0.3 ? 1. :						\
@@ -2223,7 +2330,7 @@
    Log messages...
    ------------------------------------------------------------ */
 
-/*! Level of log messages (0=none, 1=basic, 2=detailed, 3=debug). */
+/*! Level of log messages (0=none, 1=basic, 2=detailed, 3=debug).  @ingroup mptrac_model */
 #ifndef LOGLEV
 #define LOGLEV 2
 #endif
@@ -2256,6 +2363,7 @@
  * before using the `LOG` macro.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #define LOG(level, ...) do {						\
     if(level >= 2)							\
@@ -2293,6 +2401,7 @@
  * The `LOG` macro must be defined before using the `WARN` macro.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #define WARN(...) do {							\
     printf("\nWarning (%s, %s, l%d): ", __FILE__, __func__, __LINE__);	\
@@ -2326,6 +2435,7 @@
  * The `LOG` macro must be defined before using the `ERRMSG` macro.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #define ERRMSG(...) do {							\
     printf("\nError (%s, %s, l%d): ", __FILE__, __func__, __LINE__);	\
@@ -2361,6 +2471,7 @@
  * The format string must be compatible with the type of the variable being printed.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #define PRINT(format, var)						do { \
   printf("Print (%s, %s, l%d): %s= "format"\n",				\
@@ -2371,7 +2482,7 @@
    Timers...
    ------------------------------------------------------------ */
 
-/*! Maximum number of timers. */
+/*! Maximum number of timers.  @ingroup mptrac_model */
 #define NTIMER 100
 
 /*!
@@ -2386,6 +2497,7 @@
  * macro to function correctly.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #define PRINT_TIMERS				do { \
   timer("END", "END", 1); \
@@ -2402,6 +2514,7 @@
  * \param group The group name associated with the timer.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 #define SELECT_TIMER(id, group)			do { \
   timer(id, group, 0); \
@@ -2419,6 +2532,7 @@
  * indices. Named qnt_* indices are zero-based indices into atm_t::q,
  * or -1 if the quantity is not configured. Only nq entries of the
  * quantity metadata arrays are active (capacity NQ).
+  * @ingroup mptrac_model
  */
 typedef struct {
 
@@ -3527,6 +3641,7 @@ typedef struct {
  * attributes. Arrays use structure-of-arrays storage with fixed capacity
  * NP; only indices below np and quantity indices below ctl_t::nq
  * are active.
+  * @ingroup mptrac_model
  */
 typedef struct {
 
@@ -3557,6 +3672,7 @@ typedef struct {
  * including time, pressure, position, quantities, and the turbulent
  * velocity state and individual time step needed when the particle migrates
  * between MPI ranks.
+  * @ingroup mptrac_parallel
  */
 typedef struct {
 
@@ -3592,6 +3708,7 @@ typedef struct {
  * This structure contains shared balloon data and runtime particle state.
  * Particle-indexed state follows the ordering of atm_t, including during
  * sorting and MPI migration. The random-number array is scratch storage.
+  * @ingroup mptrac_model
  */
 typedef struct {
 
@@ -3628,6 +3745,7 @@ typedef struct {
  * the active part of each array, as defined by GRID_NX and GRID_NY, is
  * used. Ground inventories are not stored in atmospheric restart files
  * and therefore start from zero when a simulation is restarted.
+  * @ingroup mptrac_chemistry
  */
 typedef struct {
 
@@ -3652,6 +3770,7 @@ typedef struct {
  * rates at various pressure levels, solar zenith angles, and total
  * ozone columns. Rate arrays are indexed [pressure][solar zenith angle][ozone column];
  * np, nsza and no3c give active extents, not allocated capacities.
+  * @ingroup mptrac_climatology
  */
 typedef struct {
 
@@ -3708,6 +3827,7 @@ typedef struct {
  * This structure contains climatological data in the form of time
  * series, representing the evolution of volume mixing ratio over
  * time.
+  * @ingroup mptrac_climatology
  */
 typedef struct {
 
@@ -3728,6 +3848,7 @@ typedef struct {
  * This structure contains climatological data organized as zonal
  * means, representing the distribution of volume mixing ratio over
  * latitudes and pressure levels across multiple timesteps.
+  * @ingroup mptrac_climatology
  */
 typedef struct {
 
@@ -3760,6 +3881,7 @@ typedef struct {
  * This structure represents climatological data containing various
  * atmospheric parameters organized in different formats such as zonal
  * means, time series, photolysis rates, and tropopause data.
+  * @ingroup mptrac_climatology
  */
 typedef struct {
 
@@ -3823,6 +3945,7 @@ typedef struct {
  * EX, EY and EP. nx, ny, np and npl describe the active extents.
  * With DD, the horizontal extents include local halos. Pressure levels
  * are strictly descending; native-level fields use npl rather than np.
+  * @ingroup mptrac_meteorology
  */
 typedef struct {
 
@@ -4002,6 +4125,7 @@ typedef struct {
  * This structure holds global grid coordinates, local netCDF hyperslab
  * descriptors and MPI particle-exchange state. Global coordinate capacities
  * are DD_EX_GLOB and DD_EY_GLOB; local fields reside in met_t.
+  * @ingroup mptrac_parallel
  */
 typedef struct {
 
@@ -4099,6 +4223,7 @@ typedef struct {
  * @param[in] N Number of bytes on rank zero; overwritten locally on other ranks.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void broadcast_large_data(
   void *data,
@@ -4117,6 +4242,7 @@ void broadcast_large_data(
  * @param lat Pointer to a double where the computed latitude (in degrees) will be stored.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 void cart2geo(
   const double *x,
@@ -4146,6 +4272,7 @@ void cart2geo(
  *
  * @author Lars Hoffmann
  * @author Mingzhao Liu
+  * @ingroup mptrac_climatology
  */
 double clim_oh(
   const ctl_t * ctl,
@@ -4175,6 +4302,7 @@ double clim_oh(
  *
  * @author Lars Hoffmann
  * @author Mingzhao Liu
+  * @ingroup mptrac_climatology
  */
 void clim_oh_diurnal_correction(
   const ctl_t * ctl,
@@ -4208,6 +4336,7 @@ void clim_oh_diurnal_correction(
  *
  * @author Lars Hoffmann
  * @author Mingzhao Liu
+  * @ingroup mptrac_climatology
  */
 double clim_photo(
   const double rate[CP][CSZA][CO3],
@@ -4240,6 +4369,7 @@ double clim_photo(
  *    based on latitude and time.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_climatology
  */
 double clim_tropo(
   const clim_t * clim,
@@ -4263,6 +4393,7 @@ double clim_tropo(
  * 5. Logs information about the initialization process.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_climatology
  */
 void clim_tropo_init(
   clim_t * clim);
@@ -4282,6 +4413,7 @@ void clim_tropo_init(
  * series, the value at the nearest boundary is returned.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_climatology
  */
 double clim_ts(
   const clim_ts_t * ts,
@@ -4306,6 +4438,7 @@ double clim_ts(
  * to the input grid bounds. Negative interpolated values are set to zero.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_climatology
  */
 double clim_zm(
   const clim_zm_t * zm,
@@ -4335,6 +4468,7 @@ double clim_zm(
  * @param[in]     cmp       Reconstructed level data.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_log_level(
   FILE * out,
@@ -4372,6 +4506,7 @@ void compress_log_level(
  * @param[in]     nbytes    Byte count used for throughput reporting.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_log_levels_3d(
   FILE * out,
@@ -4404,6 +4539,7 @@ void compress_log_levels_3d(
  * @param[in,out] inout Binary stream used for CMS I/O (decompress: read, compress: write).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_cms(
   const ctl_t * ctl,
@@ -4428,6 +4564,7 @@ void compress_cms(
  * @param[out]    scl   Per-level scales (ranges).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_scale_to_unit(
   float *array,
@@ -4450,6 +4587,7 @@ void compress_scale_to_unit(
  * @param[in]     scl   Per-level scales (ranges).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_unscale_from_unit(
   float *array,
@@ -4473,6 +4611,7 @@ void compress_unscale_from_unit(
  * @return Stored lossyscaling flag (`0` or `1`).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 int compress_read_lossy_scale(
   FILE * in,
@@ -4497,6 +4636,7 @@ int compress_read_lossy_scale(
  * @param[out]    scl      Returned per-level scales, or @c NULL if disabled.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_write_lossy_scale(
   FILE * out,
@@ -4535,6 +4675,7 @@ ZSTD_CCtx *compress_zstd_create_cctx(
  * @return Internal MPTRAC meteorological variable index.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 int compress_metvar_index(
   const char *varname);
@@ -4557,6 +4698,7 @@ int compress_metvar_index(
  * @param[in,out] inout File stream for reading/writing the PCK payload.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_pck(
   const ctl_t * ctl,
@@ -4593,6 +4735,7 @@ void compress_pck(
  * @see SZ_decompress
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_sz3(
   const ctl_t * ctl,
@@ -4638,6 +4781,7 @@ void compress_sz3(
  * @note Ensure that either the precision or tolerance parameter is set to a value greater than 0.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_zfp(
   const ctl_t * ctl,
@@ -4666,6 +4810,7 @@ void compress_zfp(
  * @note This function uses ZSTD's advanced compression API (ZSTD_compress2) and may use multiple workers as configured in @p ctl.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_zstd(
   const ctl_t * ctl,
@@ -4695,6 +4840,7 @@ void compress_zstd(
  * @note The default acceleration factor is 1 when @c ctl->met_lz4_accel is not positive.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void compress_lz4(
   const ctl_t * ctl,
@@ -4728,6 +4874,7 @@ void compress_lz4(
  * @see acos() — can be used to convert the returned value to the solar zenith angle in radians if needed.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 double cos_sza(
   const double sec,
@@ -4750,6 +4897,7 @@ double cos_sza(
  * @note The function assumes that the input date is valid.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 void day2doy(
   const int year,
@@ -4810,6 +4958,7 @@ void day2doy(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_assign_subdomains(
   const ctl_t * ctl,
@@ -4869,6 +5018,7 @@ void dd_assign_subdomains(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_atm2particles(
   const ctl_t * ctl,
@@ -4916,6 +5066,7 @@ void dd_atm2particles(
  *       particle order relative to the CPU implementation.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_pack_compact(
   const ctl_t * ctl,
@@ -4956,6 +5107,7 @@ void dd_pack_compact(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 int dd_calc_subdomain_from_coords(
   const ctl_t * ctl,
@@ -5020,6 +5172,7 @@ int dd_calc_subdomain_from_coords(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_communicate_particles(
   const ctl_t * ctl,
@@ -5071,6 +5224,7 @@ void dd_communicate_particles(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_init(
   const ctl_t * ctl,
@@ -5109,6 +5263,7 @@ void dd_init(
  *   called from within OpenACC parallel loops.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_normalize_lon_lat(
   const dd_t * dd,
@@ -5158,6 +5313,7 @@ void dd_normalize_lon_lat(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_particles2atm(
   const ctl_t * ctl,
@@ -5215,6 +5371,7 @@ void dd_particles2atm(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_push(
   const ctl_t * ctl,
@@ -5249,6 +5406,7 @@ void dd_push(
  *       of indices generated by atomic operations is not deterministic.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_count_outgoing(
   const ctl_t * ctl,
@@ -5303,6 +5461,7 @@ void dd_count_outgoing(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_read_met_nc_grid(
   dd_t * dd,
@@ -5371,6 +5530,7 @@ void dd_read_met_nc_grid(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void dd_sort(
   const ctl_t * ctl,
@@ -5395,6 +5555,7 @@ void dd_sort(
  * @note The function assumes that the input DOY is valid for the given year.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 void doy2day(
   const int year,
@@ -5427,6 +5588,7 @@ void doy2day(
  * @warning If `n` exceeds PMAX, the function will trigger an error message and terminate.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 void fft_help(
   double *fcReal,
@@ -5458,6 +5620,7 @@ void fft_help(
  * @see https://en.wikipedia.org/wiki/Geographic_coordinate_conversion
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 void geo2cart(
   const double z,
@@ -5488,6 +5651,7 @@ void geo2cart(
  * @warning Ensure that the filename buffer has sufficient size to accommodate the resulting string.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void get_met_filename(
   const ctl_t * ctl,
@@ -5519,6 +5683,7 @@ void get_met_filename(
  *       and have sufficient memory allocated before calling this function.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void get_met_replace(
   char *orig,
@@ -5560,6 +5725,7 @@ void get_met_replace(
  * @note The function uses the auxiliary functions `read_met_tropo`, `intpol_met_space_2d`, and `intpol_met_space_3d` for reading and interpolating the tropopause data.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void get_tropo(
   const int met_tropo,
@@ -5599,6 +5765,7 @@ void get_tropo(
  * @param[out] lat2 Pointer to the adjusted latitude.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 void intpol_check_lon_lat(
   const double *lons,
@@ -5628,6 +5795,7 @@ void intpol_check_lon_lat(
  * @param[out] lat2 Pointer to the adjusted y/northing coordinate.
  *
  * @author Robin Brase
+  * @ingroup mptrac_interpolation
  */
 void intpol_check_cartesian(
   const double *lons,
@@ -5685,6 +5853,7 @@ void intpol_check_cartesian(
  *       same vertical-coordinate fields and interpolation time.
  *
  * @author Jan Clemens
+  * @ingroup mptrac_interpolation
  */
 void intpol_met_4d_zeta(
   const met_t * met0,
@@ -5741,6 +5910,7 @@ void intpol_met_4d_zeta(
  *       before calling this function.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 void intpol_met_space_3d(
   const met_t * met,
@@ -5788,6 +5958,7 @@ void intpol_met_space_3d(
  *       before calling this function.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 void intpol_met_space_2d(
   const met_t * met,
@@ -5839,6 +6010,7 @@ void intpol_met_space_2d(
  *       before calling this function.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 void intpol_met_time_3d(
   const met_t * met0,
@@ -5895,6 +6067,7 @@ void intpol_met_time_3d(
  *       before calling this function.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 void intpol_met_time_2d(
   const met_t * met0,
@@ -5947,6 +6120,7 @@ void intpol_met_time_2d(
  * @warning Ensure that `EX` and `EY` are defined appropriately to match the dimensions of `array0` and `array1`.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 void intpol_tropo_3d(
   const double time0,
@@ -5989,6 +6163,7 @@ void intpol_tropo_3d(
  * stored in `remain`.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 void jsec2time(
   const double jsec,
@@ -6025,6 +6200,7 @@ void jsec2time(
  * kernel data to determine the weight at altitude `z`.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 double kernel_weight(
   const double kz[EP],
@@ -6069,6 +6245,7 @@ double kernel_weight(
  * @see [Wikipedia - Lapse rate](https://en.wikipedia.org/wiki/Lapse_rate)
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 double lapse_rate(
   const double t,
@@ -6099,6 +6276,7 @@ double lapse_rate(
  * an error message.
  *
  * @author Jan Clemens
+  * @ingroup mptrac_meteorology
  */
 void level_definitions(
   ctl_t * ctl);
@@ -6120,6 +6298,7 @@ void level_definitions(
  * function returns the index of the closest interval.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 int locate_irr(
   const double *xx,
@@ -6151,6 +6330,7 @@ int locate_irr(
  *          decreasing order, or if it contains less than two elements.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 int locate_irr_float(
   const float *xx,
@@ -6177,6 +6357,7 @@ int locate_irr_float(
  * grid, the function returns the index of the closest interval.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 int locate_reg(
   const double *xx,
@@ -6204,6 +6385,7 @@ int locate_reg(
  * on the specified longitude and latitude indices of the grid.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 void locate_vert(
   float profiles[EX][EY][EP],
@@ -6237,6 +6419,7 @@ void locate_vert(
  *
  * @author Lars Hoffmann
  * @author Jan Clemens
+  * @ingroup mptrac_transport
  */
 void module_advect(
   const ctl_t * ctl,
@@ -6267,6 +6450,7 @@ void module_advect(
  * - Initial particle times must be identical; `mptrac_init` checks this once.
  * 
  * @author Jan Clemens
+  * @ingroup mptrac_transport
  */
 void module_advect_init(
   const ctl_t * ctl,
@@ -6314,6 +6498,7 @@ void module_advect_init(
  *
  * @author Lars Hoffmann
  * @author Mingzhao Liu
+  * @ingroup mptrac_transport
  */
 void module_bound_cond(
   const ctl_t * ctl,
@@ -6367,6 +6552,7 @@ void module_bound_cond(
  *
  * @author Mingzhao Liu
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 void module_chem_grid(
   const ctl_t * ctl,
@@ -6402,6 +6588,7 @@ void module_chem_grid(
  *   climatological data if the respective quantity flags are set.
  *
  * @author Mingzhao Liu
+  * @ingroup mptrac_chemistry
  */
 void module_chem_init(
   const ctl_t * ctl,
@@ -6431,6 +6618,7 @@ void module_chem_init(
  * @param[in,out] atm  Pointer to the atmospheric data structure with particle properties.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_mixing
  */
 void module_convection(
   const ctl_t * ctl,
@@ -6482,6 +6670,7 @@ void module_convection(
  *
  * @author Jan Clemens
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void module_dd(
   double t,
@@ -6522,6 +6711,7 @@ void module_dd(
  * @param atm Pointer to the atmospheric data structure containing particle information.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 void module_decay(
   const ctl_t * ctl,
@@ -6568,6 +6758,7 @@ void module_decay(
  * simulation context and objectives.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_mixing
  */
 void module_diff_meso(
   const ctl_t * ctl,
@@ -6614,6 +6805,7 @@ void module_diff_meso(
  *          before calling this function.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_mixing
  */
 void module_diff_pbl(
   const ctl_t * ctl,
@@ -6679,6 +6871,7 @@ void module_diff_pbl(
  *       TURB_PBL_SCHEME = 1
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_mixing
  */
 void module_diff_turb(
   const ctl_t * ctl,
@@ -6710,6 +6903,7 @@ void module_diff_turb(
  * @param atm Pointer to the atmospheric data structure containing particle information.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 void module_dry_depo(
   const ctl_t * ctl,
@@ -6753,6 +6947,7 @@ void module_dry_depo(
  *       accumulates the reaction rate coefficient in the loss-rate diagnostic.
  *
  * @author Mingzhao Liu
+  * @ingroup mptrac_chemistry
  */
 void module_h2o2_chem(
   const ctl_t * ctl,
@@ -6783,6 +6978,7 @@ void module_h2o2_chem(
  * @param model_t Current model time [s].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_transport
  */
 void module_isosurf_init(
   const ctl_t * ctl,
@@ -6815,6 +7011,7 @@ void module_isosurf_init(
  * @param atm Pointer to the atmospheric data structure containing particle information.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_transport
  */
 void module_isosurf(
   const ctl_t * ctl,
@@ -6851,6 +7048,7 @@ void module_isosurf(
  *       integrated species.
  *
  * @author Mingzhao Liu
+  * @ingroup mptrac_chemistry
  */
 void module_kpp_chem(
   ctl_t * ctl,
@@ -6877,6 +7075,7 @@ void module_kpp_chem(
  * @param atm Pointer to the atmospheric data structure containing particle information.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void module_meteo(
   const ctl_t * ctl,
@@ -6910,6 +7109,7 @@ void module_meteo(
  *
  * @author Mingzhao Liu
  * @author Lars Hoffmann
+  * @ingroup mptrac_mixing
  */
 void module_mixing(
   const ctl_t * ctl,
@@ -6948,6 +7148,7 @@ void module_mixing(
  *
  * @author Mingzhao Liu
  * @author Lars Hoffmann
+  * @ingroup mptrac_mixing
  */
 void module_mixing_help(
   const ctl_t * ctl,
@@ -7002,6 +7203,7 @@ void module_mixing_help(
  *
  * @author Lars Hoffmann
  * @author Mingzhao Liu
+  * @ingroup mptrac_chemistry
  */
 void module_oh_chem(
   const ctl_t * ctl,
@@ -7038,6 +7240,7 @@ void module_oh_chem(
  * when the model-top correction was not applied.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_transport
  */
 void module_position(
   const cache_t * cache,
@@ -7066,6 +7269,7 @@ void module_position(
  * wraparound, or reuse of task identifiers.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 void module_rng_init(
   const int ntask);
@@ -7099,6 +7303,7 @@ void module_rng_init(
  * @note Requesting cuRAND without CURAND support causes a fatal error.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 void module_rng(
   const ctl_t * ctl,
@@ -7145,6 +7350,7 @@ void module_rng(
  *                    that are updated in place.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 void module_radio_decay(
   const ctl_t * ctl,
@@ -7178,6 +7384,7 @@ void module_radio_decay(
  * @param[in,out] depo Cumulative ground inventories [Bq per grid cell].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 void module_radio_depo(
   const ctl_t * ctl,
@@ -7209,6 +7416,7 @@ void module_radio_depo(
  * zero individual timestep are skipped.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 void module_sedi(
   const ctl_t * ctl,
@@ -7236,6 +7444,7 @@ void module_sedi(
  *       The two copy passes run on the device; CPU builds use OpenMP.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void sort_array(
   double *array,
@@ -7261,6 +7470,7 @@ void sort_array(
  *       present on the device. CPU builds use OpenMP.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void sort_uvwp(
   cache_t * cache,
@@ -7299,6 +7509,7 @@ void sort_uvwp(
  * data structure to maintain consistency.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void module_sort(
   const ctl_t * ctl,
@@ -7333,6 +7544,7 @@ void module_sort(
  * the time step accordingly if necessary.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_transport
  */
 void module_timesteps(
   const ctl_t * ctl,
@@ -7364,6 +7576,7 @@ void module_timesteps(
  * simulation and adjusts the start time for rounding purposes.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_transport
  */
 void module_timesteps_init(
   ctl_t * ctl,
@@ -7406,6 +7619,7 @@ void module_timesteps_init(
  *
  * @author Mingzhao Liu
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 void module_tracer_chem(
   const ctl_t * ctl,
@@ -7454,6 +7668,7 @@ void module_tracer_chem(
  *
  * @author Lars Hoffmann
  * @author Mingzhao Liu
+  * @ingroup mptrac_chemistry
  */
 void module_wet_depo(
   const ctl_t * ctl,
@@ -7487,6 +7702,7 @@ void module_wet_depo(
  *          build causes a fatal error.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 void mptrac_alloc(
   ctl_t ** ctl,
@@ -7531,6 +7747,7 @@ void mptrac_alloc(
  *          this function as they will be invalidated.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 void mptrac_free(
   ctl_t * ctl,
@@ -7584,6 +7801,7 @@ void mptrac_free(
  * @see WARN
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void mptrac_get_met(
   ctl_t * ctl,
@@ -7617,6 +7835,7 @@ void mptrac_get_met(
  * - Transfers control, cache, climatology, particles and ground inventories to the device.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 void mptrac_init(
   ctl_t * ctl,
@@ -7662,6 +7881,7 @@ void mptrac_init(
  * - `Z` for converting altitude.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 int mptrac_read_atm(
   const char *filename,
@@ -7702,6 +7922,7 @@ int mptrac_read_atm(
  *
  * @author Lars Hoffmann
  * @author Mingzhao Liu
+  * @ingroup mptrac_climatology
  */
 void mptrac_read_clim(
   const ctl_t * ctl,
@@ -7735,6 +7956,7 @@ void mptrac_read_clim(
  *   CSI data, ensemble data, grid data, profile data, sample data, station data, and VTK data.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 void mptrac_read_ctl(
   const char *filename,
@@ -7780,6 +8002,7 @@ void mptrac_read_ctl(
  * - If the `met_type` is not recognized, an error message is generated.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 int mptrac_read_met(
   const char *filename,
@@ -7818,6 +8041,7 @@ int mptrac_read_met(
  *       builds; synchronize explicitly before direct host access.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 void mptrac_run_timestep(
   ctl_t * ctl,
@@ -7860,6 +8084,7 @@ void mptrac_run_timestep(
  * - Logs the range for each quantity specified in the `ctl` structure.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void mptrac_write_atm(
   const char *filename,
@@ -7906,6 +8131,7 @@ void mptrac_write_atm(
  * - If `ctl->met_type` is not recognized, an error message is generated.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void mptrac_write_met(
   const char *filename,
@@ -7953,6 +8179,7 @@ void mptrac_write_met(
  *       based on control parameters and the current simulation time.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void mptrac_write_output(
   const char *dirname,
@@ -7996,6 +8223,7 @@ void mptrac_write_output(
  *          pointers may lead to undefined behavior.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void mptrac_update_device(
   const ctl_t * ctl,
@@ -8037,6 +8265,7 @@ void mptrac_update_device(
  *          initialized before calling this function
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_parallel
  */
 void mptrac_update_host(
   const ctl_t * ctl,
@@ -8072,6 +8301,7 @@ void mptrac_update_host(
  * chemistry and the formation of NAT.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 double nat_temperature(
   const double p,
@@ -8096,6 +8326,7 @@ double nat_temperature(
  * @param quant Number of significant decimal digits (nonpositive = off).
  *
  * @author OpenAI Codex
+  * @ingroup mptrac_io
  */
 void nc_set_compression(
   int ncid,
@@ -8124,6 +8355,7 @@ void nc_set_compression(
  *         - Returns a linearly interpolated value between 1.0 and 0.0 for pressures within the transition range.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_mixing
  */
 double pbl_weight(
   const ctl_t * ctl,
@@ -8166,6 +8398,7 @@ double pbl_weight(
  * - `P` for converting altitude to pressure.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 int read_atm_asc(
   const char *filename,
@@ -8203,6 +8436,7 @@ int read_atm_asc(
  * - `FREAD` for reading data from the binary file.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 int read_atm_bin(
   const char *filename,
@@ -8234,6 +8468,7 @@ int read_atm_bin(
  * - Closes the NetCDF file before returning.
  *
  * @author Jan Clemens
+  * @ingroup mptrac_io
  */
 int read_atm_clams(
   const char *filename,
@@ -8270,6 +8505,7 @@ int read_atm_clams(
  * - `NC` for checking netCDF function return values.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 int read_atm_nc(
   const char *filename,
@@ -8303,6 +8539,7 @@ int read_atm_nc(
  *   and photolysis rates.
  *
  * @author Mingzhao Liu
+  * @ingroup mptrac_climatology
  */
 void read_clim_photo(
   const char *filename,
@@ -8323,6 +8560,7 @@ void read_clim_photo(
  *       The memory is freed after the data is copied.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_climatology
  */
 void read_clim_photo_help(
   const int ncid,
@@ -8352,6 +8590,7 @@ void read_clim_photo_help(
  * - Logs detailed information about the loaded data, including the number of time steps and the range of VMR values.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_climatology
  */
 int read_clim_ts(
   const char *filename,
@@ -8382,6 +8621,7 @@ int read_clim_ts(
  *   latitude values, and the range of the variable's volume mixing ratios.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_climatology
  */
 void read_clim_zm(
   const char *filename,
@@ -8415,6 +8655,7 @@ void read_clim_zm(
  * - Normalizes the kernel function weights by dividing each weight by the maximum weight.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void read_kernel(
   const char *filename,
@@ -8451,6 +8692,7 @@ void read_kernel(
  * expected range, an error will be raised.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 int read_met_bin(
   const char *filename,
@@ -8481,6 +8723,7 @@ int read_met_bin(
  *       directly into the provided array without any additional processing.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_bin_2d(
   FILE * in,
@@ -8524,6 +8767,7 @@ void read_met_bin_2d(
  *       error message is generated.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_bin_3d(
   FILE * in,
@@ -8560,6 +8804,7 @@ void read_met_bin_3d(
  *       the computation across multiple threads.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_cape(
   const ctl_t * ctl,
@@ -8587,6 +8832,7 @@ void read_met_cape(
  *       the computation across multiple threads.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_cloud(
   met_t * met);
@@ -8615,6 +8861,7 @@ void read_met_cloud(
  * @note OpenMP is utilized for parallelization to enhance performance by distributing the computation across multiple threads.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_detrend(
   const ctl_t * ctl,
@@ -8633,6 +8880,7 @@ void read_met_detrend(
  * @pre The topmost level must contain finite temperature and winds.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_extrapolate(
   met_t * met);
@@ -8662,6 +8910,7 @@ void read_met_extrapolate(
  *       OpenMP is utilized for parallelization to enhance performance by distributing the computation across multiple threads.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_geopot(
   const ctl_t * ctl,
@@ -8691,6 +8940,7 @@ void read_met_geopot(
  * - If the file cannot be opened, the function logs a warning and returns 0.
  *
  * @author Nils Nobre Wittwer
+  * @ingroup mptrac_meteorology
  */
 int read_met_grib(
   const char *filename,
@@ -8716,6 +8966,7 @@ int read_met_grib(
  * - Logs the retrieved grid information for verification and debugging purposes.
  *
  * @author Nils Nobre Wittwer
+  * @ingroup mptrac_meteorology
  */
 void read_met_grib_grid(
   codes_handle ** handles,
@@ -8740,6 +8991,7 @@ void read_met_grib_grid(
  * - Checks the ordering of pressure levels to ensure they are in descending order.
  *
  * @author Nils Nobre Wittwer
+  * @ingroup mptrac_meteorology
  */
 void read_met_grib_levels(
   codes_handle ** handles,
@@ -8775,6 +9027,7 @@ void read_met_grib_levels(
  * - Reads sea surface temperature from "sstk" or "sst" variables.
  *
  * @author Nils Nobre Wittwer
+  * @ingroup mptrac_meteorology
  */
 void read_met_grib_surface(
   codes_handle ** handles,
@@ -8812,6 +9065,7 @@ void read_met_grib_surface(
  * The interpolation is performed in parallel using OpenMP.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_ml2pl(
   const ctl_t * ctl,
@@ -8841,6 +9095,7 @@ void read_met_ml2pl(
  * each inversion with a value that restores the expected ordering.
  *
  * @author Jan Clemens
+  * @ingroup mptrac_meteorology
  */
 void read_met_monotonize(
   const ctl_t * ctl,
@@ -8875,6 +9130,7 @@ void read_met_monotonize(
  * data (grid, levels, surface data).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 int read_met_nc(
   const char *filename,
@@ -8896,6 +9152,7 @@ int read_met_nc(
  * @param met Local meteorological grid dimensions including halos.
  *
  * @author OpenAI Codex
+  * @ingroup mptrac_parallel
  */
 void dd_met_nc_init(
   dd_t * dd,
@@ -8909,6 +9166,7 @@ void dd_met_nc_init(
  *
  * @param dd Domain decomposition state containing the buffers.
  * @author OpenAI Codex
+  * @ingroup mptrac_parallel
  */
 void dd_met_nc_free(
   dd_t * dd);
@@ -8924,6 +9182,7 @@ void dd_met_nc_free(
  * @param geometry Eight window geometry entries for the destination rank.
  * @param nx Number of longitudes in the global field.
  * @author OpenAI Codex
+  * @ingroup mptrac_parallel
  */
 void dd_met_nc_pack(
   const float *global,
@@ -8946,6 +9205,7 @@ void dd_met_nc_pack(
  * @return Rank-local raw float slice, overwritten by the next call and
  * invalidated by dd_met_nc_free().
  * @author OpenAI Codex
+  * @ingroup mptrac_parallel
  */
 const float *dd_met_nc_read(
   int ncid,
@@ -8967,6 +9227,7 @@ const float *dd_met_nc_read(
  * @param dd Domain decomposition state with global grid dimensions.
  * @param levels Expected level count for four-dimensional fields.
  * @author OpenAI Codex
+  * @ingroup mptrac_parallel
  */
 void dd_met_nc_check_var(
   int ncid,
@@ -9009,6 +9270,7 @@ void dd_met_nc_check_var(
  *
  * @author Lars Hoffmann
  * @author Jan Clemens
+  * @ingroup mptrac_meteorology
  */
 void read_met_nc_grid(
   const char *filename,
@@ -9049,6 +9311,7 @@ void read_met_nc_grid(
  *
  * @author Lars Hoffmann
  * @author Jan Clemens
+  * @ingroup mptrac_meteorology
  */
 int read_met_nc_levels(
   const int ncid,
@@ -9085,6 +9348,7 @@ int read_met_nc_levels(
  *
  * @author Lars Hoffmann
  * @author Jan Clemens
+  * @ingroup mptrac_meteorology
  */
 void read_met_nc_surface(
   const int ncid,
@@ -9121,6 +9385,7 @@ void read_met_nc_surface(
  * with init nonzero, the destination is reset before accumulation.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 int read_met_nc_2d(
   const int ncid,
@@ -9159,6 +9424,7 @@ int read_met_nc_2d(
  * at least 1e14 before the caller's scaling are mapped to NaN.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 int read_met_nc_3d(
   const int ncid,
@@ -9214,6 +9480,7 @@ int read_met_nc_3d(
  * data files, it is recommended to select Method 1.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_pbl(
   const ctl_t * ctl,
@@ -9248,6 +9515,7 @@ void read_met_pbl(
  * @note This function is useful for generating continuous meteorological fields over a periodic domain, which is common in atmospheric modeling, especially for global simulations.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_periodic(
   met_t * met);
@@ -9281,6 +9549,7 @@ void read_met_periodic(
  * @note Based on a Python code provided by Jens-Uwe Grooß.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_polar_winds(
   met_t * met);
@@ -9315,6 +9584,7 @@ void read_met_polar_winds(
  * @note Based on a Python code by Mathew Barlow (https://github.com/mathewbarlow/potential-vorticity).
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_pv(
   met_t * met);
@@ -9342,6 +9612,7 @@ void read_met_pv(
  * @note Total column ozone is a critical metric for understanding ozone distribution in the atmosphere, with implications for climate, air quality, and UV radiation.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_ozone(
   met_t * met);
@@ -9375,6 +9646,7 @@ void read_met_ozone(
  * @note Downsampling meteorological data can be useful for reducing computational cost while preserving essential features for modeling and analysis.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_sample(
   const ctl_t * ctl,
@@ -9407,6 +9679,7 @@ void read_met_sample(
  * @note The function supports parallelization using OpenMP directives to improve performance.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void read_met_tropo(
   const ctl_t * ctl,
@@ -9443,6 +9716,7 @@ void read_met_tropo(
  *
  * @author Lars Hoffmann
  * @author Mingzhao Liu
+  * @ingroup mptrac_io
  */
 void read_obs(
   const char *filename,
@@ -9480,6 +9754,7 @@ void read_obs(
  * @note The function assumes that the observation data file is properly formatted and that the arrays provided have sufficient memory allocated to store the data.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void read_obs_asc(
   const char *filename,
@@ -9515,6 +9790,7 @@ void read_obs_asc(
  * @note The function assumes that the NetCDF file contains the required variables ('time', 'alt', 'lon', 'lat', 'obs') and that the arrays provided have sufficient memory allocated to store the data.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void read_obs_nc(
   const char *filename,
@@ -9557,6 +9833,7 @@ void read_obs_nc(
  * @note This function assumes that the variable names and their values in the control file or command-line arguments are separated by whitespace.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 double scan_ctl(
   const char *filename,
@@ -9593,6 +9870,7 @@ double scan_ctl(
  * @note Nonpositive or nonfinite particle radius or density gives zero velocity.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_chemistry
  */
 double sedi(
   const double p,
@@ -9630,6 +9908,7 @@ double sedi(
  * be sorted. Both methods return the nearest endpoint value outside the grid.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_interpolation
  */
 void spline(
   const double *x,
@@ -9659,6 +9938,7 @@ void spline(
  * @param m2 Running weighted second central moment, updated in place.
  *
  * @author OpenAI Codex
+  * @ingroup mptrac_diagnostics
  */
 void stats_welford_update(
   const double x,
@@ -9688,6 +9968,7 @@ void stats_welford_update(
  * - \f$ n \f$ is the total number of data values.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 float stddev(
   const float *data,
@@ -9713,6 +9994,7 @@ float stddev(
  * @note The function uses the timegm function, which is similar to mktime but operates in UTC.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 void time2jsec(
   const int year,
@@ -9751,6 +10033,7 @@ void time2jsec(
  * @warning If the number of timers or groups exceeds `NTIMER`, the function will trigger an error message.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_model
  */
 void timer(
   const char *name,
@@ -9785,6 +10068,7 @@ void timer(
  * @warning If the extracted components do not represent a valid date and time, the function will trigger an error message.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_utilities
  */
 double time_from_filename(
   const char *filename,
@@ -9809,6 +10093,7 @@ double time_from_filename(
  * @return Weighting factor (double) in the range [0, 1].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_mixing
  */
 double tropo_weight(
   const ctl_t * ctl,
@@ -9841,6 +10126,7 @@ double tropo_weight(
  * - Closes the output file or gnuplot pipe.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void write_atm_asc(
   const char *filename,
@@ -9872,6 +10158,7 @@ void write_atm_asc(
  * - Closes the file.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void write_atm_bin(
   const char *filename,
@@ -9901,6 +10188,7 @@ void write_atm_bin(
  * - Closes the NetCDF file after writing.
  *
  * @author Jan Clemens
+  * @ingroup mptrac_io
  */
 void write_atm_clams(
   const char *filename,
@@ -9934,6 +10222,7 @@ void write_atm_clams(
  * - At the last time step, creates an initialization file with the final data.
  *
  * @author Jan Clemens
+  * @ingroup mptrac_io
  */
 void write_atm_clams_traj(
   const char *dirname,
@@ -9965,6 +10254,7 @@ void write_atm_clams_traj(
  * - Closes the NetCDF file after writing.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_io
  */
 void write_atm_nc(
   const char *filename,
@@ -9992,6 +10282,7 @@ void write_atm_nc(
  * @param t Current model time [s].
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_budget(
   const char *filename,
@@ -10032,54 +10323,9 @@ void write_budget(
  * - Frees allocated resources and closes the file when the processing is complete.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_csi(
-  const char *filename,
-  const ctl_t * ctl,
-  const atm_t * atm,
-  const double t);
-
-/**
- * @brief Writes ensemble-based Critical Success Index (CSI) and other
- *        verification statistics to an output file.
- *
- * This function computes and writes various statistical verification metrics
- * that assess the performance of ensemble forecasts compared to observations.
- * The output includes, for each ensemble member:
- * - Critical Success Index (CSI)
- * - Equitable Threat Score (ETS)
- * - Bias (forecast/observation ratio)
- * - Probability of Detection (POD)
- * - False Alarm Rate (FAR)
- * - Correlation coefficients (Pearson, Spearman)
- * - Error metrics (mean error, RMSE, mean absolute error)
- * - Log-likelihood of the normalized errors
- *
- * On the first invocation (when `t == ctl->t_start`), the function loads
- * observation data and kernel weights, allocates necessary arrays, and
- * creates a new output file with a descriptive header.
- * On the final call (when `t == ctl->t_stop`), the function closes the file
- * and frees all persistent memory.
- *
- * Output is written at time steps divisible by `ctl->csi_dt_out`.
- *
- * @param[in] filename  Path to the output file where statistics will be written.
- * @param[in] ctl       Pointer to control structure containing configuration,
- *                      ensemble settings, and spatial/time grid info.
- * @param[in] atm       Pointer to atmospheric data structure holding model output.
- * @param[in] t         Current simulation/model time.
- *
- * @note This function maintains internal static buffers and handles memory
- *       management across time steps. It validates input configuration and
- *       will terminate with an error message if required quantities are missing
- *       or if limits (e.g., number of ensembles or data points) are exceeded.
- *
- * @throws If required quantities (mass or ensemble IDs) are undefined,
- *         if ensemble IDs are out of bounds, or if the output file cannot be created.
- *
- * @author Mingzhao Liu
- */
-void write_csi_ens(
   const char *filename,
   const ctl_t * ctl,
   const atm_t * atm,
@@ -10119,6 +10365,7 @@ void write_csi_ens(
  * - Closes the output file.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_ens(
   const char *filename,
@@ -10137,6 +10384,7 @@ void write_ens(
  * @param[in] ctl Grid, format, compression, and decay settings.
  * @param[in] depo Cumulative radionuclide inventories.
  * @param[in] t Output validity time [s since 2000-01-01 00:00 UTC].
+  * @ingroup mptrac_diagnostics
  */
 void write_depo(
   const char *filename,
@@ -10154,6 +10402,7 @@ void write_depo(
  * @param[in] lon Grid-cell center longitudes [deg].
  * @param[in] lat Grid-cell center latitudes [deg].
  * @param[in] area Grid-cell areas by latitude [m^2].
+  * @ingroup mptrac_diagnostics
  */
 void write_depo_asc(
   const char *filename,
@@ -10174,6 +10423,7 @@ void write_depo_asc(
  * @param[in] lon Grid-cell center longitudes [deg].
  * @param[in] lat Grid-cell center latitudes [deg].
  * @param[in] area Grid-cell areas by latitude [m^2].
+  * @ingroup mptrac_diagnostics
  */
 void write_depo_nc(
   const char *filename,
@@ -10231,6 +10481,7 @@ void write_depo_nc(
  *       computational tasks to improve performance.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_grid(
   const char *filename,
@@ -10284,6 +10535,7 @@ void write_grid(
  *       standard deviation values for specified quantities if requested.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_grid_asc(
   const char *filename,
@@ -10341,6 +10593,7 @@ void write_grid_asc(
  *       deviation values for specified quantities if requested.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_grid_nc(
   const char *filename,
@@ -10386,6 +10639,7 @@ void write_grid_nc(
  * using the `write_met_bin_3d` function with the encoding selected by MET_TYPE.
  * 
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void write_met_bin(
   const char *filename,
@@ -10418,6 +10672,7 @@ void write_met_bin(
  *       2-dimensional meteorological variables to a binary file.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void write_met_bin_2d(
   FILE * out,
@@ -10463,6 +10718,7 @@ void write_met_bin_2d(
  *       is not supported, an error message is logged.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void write_met_bin_3d(
   FILE * out,
@@ -10503,6 +10759,7 @@ void write_met_bin_3d(
  *
  * @author
  * Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void write_met_nc(
   const char *filename,
@@ -10530,6 +10787,7 @@ void write_met_nc(
  * @param scl      A scaling factor applied to each element in the `var` array before writing to the NetCDF file.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void write_met_nc_2d(
   const int ncid,
@@ -10560,6 +10818,7 @@ void write_met_nc_2d(
  * @param scl      A scaling factor applied to each element in the `var` array before writing to the NetCDF file.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_meteorology
  */
 void write_met_nc_3d(
   const int ncid,
@@ -10603,6 +10862,7 @@ void write_met_nc_3d(
  *       atmospheric properties, observed data, and the number of observations.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_prof(
   const char *filename,
@@ -10650,6 +10910,7 @@ void write_prof(
  *       and observed data.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_sample(
   const char *filename,
@@ -10692,6 +10953,7 @@ void write_sample(
  *       and additional quantities specified in the control parameters.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_station(
   const char *filename,
@@ -10731,6 +10993,7 @@ void write_station(
  *       and associated scalar data for visualization purposes.
  *
  * @author Lars Hoffmann
+  * @ingroup mptrac_diagnostics
  */
 void write_vtk(
   const char *filename,

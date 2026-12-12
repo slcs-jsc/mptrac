@@ -30,14 +30,14 @@
 
 /*****************************************************************************/
 
-/*! State variables of GSL random number generators. */
+/*! State variables of GSL random number generators. @ingroup mptrac_model */
 static gsl_rng *rng[NTHREADS];
 
-/*! Counter variable of Squares random number generator. */
+/*! Counter variable of Squares random number generator. @ingroup mptrac_model */
 static uint64_t rng_ctr;
 
 #ifdef CURAND
-/*! State variables of cuRAND random number generator. */
+/*! State variables of cuRAND random number generator. @ingroup mptrac_model */
 static curandGenerator_t rng_curand;
 #endif
 
