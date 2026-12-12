@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['parallel_20execution_20and_20domain_20decomposition_0',['Parallel execution and domain decomposition',['../group__mptrac__parallel.html',1,'']]],
-  ['physical_20constants_20and_20numerical_20utilities_1',['Physical constants and numerical utilities',['../group__mptrac__utilities.html',1,'']]]
+  ['output_0',['Data formats and input/output',['../group__mptrac__io.html',1,'']]],
+  ['output_20and_20diagnostics_1',['Output and diagnostics',['../group__mptrac__diagnostics.html',1,'']]]
 ];

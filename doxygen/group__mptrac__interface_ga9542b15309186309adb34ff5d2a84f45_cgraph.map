@@ -4,6 +4,6 @@
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="100,52,173,32,175,37,101,57"/>
 <area shape="rect" id="Node000003" href="$group__mptrac__transport.html#ga3f42ca12ace33e1168edaaf4b96e5a60" title="Initialize start time and time interval for time&#45;stepping." alt="" coords="149,55,320,80"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="102,65,136,65,136,70,102,70"/>
-<area shape="rect" id="Node000004" href="$group__mptrac__parallel.html#ga55562b13a38a124b0abc09ce8511dde9" title="Updates device memory for specified data structures." alt="" coords="149,104,320,129"/>
+<area shape="rect" id="Node000004" href="$group__mptrac__interface.html#ga55562b13a38a124b0abc09ce8511dde9" title="Updates device memory for specified data structures." alt="" coords="149,104,320,129"/>
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="101,77,175,98,173,103,100,83"/>
 </map>

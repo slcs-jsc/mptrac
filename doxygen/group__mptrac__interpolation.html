@@ -171,8 +171,8 @@ Functions</h2></td></tr>
 <p>Declare and zero-initialize interpolation weights cw[4] and indices ci[3]. </p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01216">1216</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1217</span>                 {0.0, 0.0, 0.0, 0.0}; <span class="keywordtype">int</span> ci[3] = {0, 0, 0};</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01219">1219</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1220</span>                 {0.0, 0.0, 0.0, 0.0}; <span class="keywordtype">int</span> ci[3] = {0, 0, 0};</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -218,12 +218,12 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01232">1232</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1232</span>                                {                                       \</div>
-<div class="line"><span class="lineno"> 1233</span>    intpol_met_time_2d(met0, met0-&gt;var, met1, met1-&gt;var,                \</div>
-<div class="line"><span class="lineno"> 1234</span>                       atm-&gt;time[ip], atm-&gt;lon[ip], atm-&gt;lat[ip],       \</div>
-<div class="line"><span class="lineno"> 1235</span>                       &amp;var, ci, cw, init);                             \</div>
-<div class="line"><span class="lineno"> 1236</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01235">1235</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1235</span>                                {                                       \</div>
+<div class="line"><span class="lineno"> 1236</span>    intpol_met_time_2d(met0, met0-&gt;var, met1, met1-&gt;var,                \</div>
+<div class="line"><span class="lineno"> 1237</span>                       atm-&gt;time[ip], atm-&gt;lon[ip], atm-&gt;lat[ip],       \</div>
+<div class="line"><span class="lineno"> 1238</span>                       &amp;var, ci, cw, init);                             \</div>
+<div class="line"><span class="lineno"> 1239</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -270,13 +270,13 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01251">1251</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1251</span>                                {                                       \</div>
-<div class="line"><span class="lineno"> 1252</span>    intpol_met_time_3d(met0, met0-&gt;var, met1, met1-&gt;var,                \</div>
-<div class="line"><span class="lineno"> 1253</span>                       atm-&gt;time[ip], atm-&gt;p[ip],                       \</div>
-<div class="line"><span class="lineno"> 1254</span>                       atm-&gt;lon[ip], atm-&gt;lat[ip],                      \</div>
-<div class="line"><span class="lineno"> 1255</span>                       &amp;var, ci, cw, init);                             \</div>
-<div class="line"><span class="lineno"> 1256</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01254">1254</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1254</span>                                {                                       \</div>
+<div class="line"><span class="lineno"> 1255</span>    intpol_met_time_3d(met0, met0-&gt;var, met1, met1-&gt;var,                \</div>
+<div class="line"><span class="lineno"> 1256</span>                       atm-&gt;time[ip], atm-&gt;p[ip],                       \</div>
+<div class="line"><span class="lineno"> 1257</span>                       atm-&gt;lon[ip], atm-&gt;lat[ip],                      \</div>
+<div class="line"><span class="lineno"> 1258</span>                       &amp;var, ci, cw, init);                             \</div>
+<div class="line"><span class="lineno"> 1259</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -324,46 +324,46 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hofmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01273">1273</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1273</span>                                         {                              \</div>
-<div class="line"><span class="lineno"> 1274</span>    intpol_met_space_3d(met, met-&gt;z, p, lon, lat, &amp;z, ci, cw, 1);       \</div>
-<div class="line"><span class="lineno"> 1275</span>    intpol_met_space_3d(met, met-&gt;t, p, lon, lat, &amp;t, ci, cw, 0);       \</div>
-<div class="line"><span class="lineno"> 1276</span>    intpol_met_space_3d(met, met-&gt;u, p, lon, lat, &amp;u, ci, cw, 0);       \</div>
-<div class="line"><span class="lineno"> 1277</span>    intpol_met_space_3d(met, met-&gt;v, p, lon, lat, &amp;v, ci, cw, 0);       \</div>
-<div class="line"><span class="lineno"> 1278</span>    intpol_met_space_3d(met, met-&gt;w, p, lon, lat, &amp;w, ci, cw, 0);       \</div>
-<div class="line"><span class="lineno"> 1279</span>    intpol_met_space_3d(met, met-&gt;pv, p, lon, lat, &amp;pv, ci, cw, 0);     \</div>
-<div class="line"><span class="lineno"> 1280</span>    intpol_met_space_3d(met, met-&gt;h2o, p, lon, lat, &amp;h2o, ci, cw, 0);   \</div>
-<div class="line"><span class="lineno"> 1281</span>    intpol_met_space_3d(met, met-&gt;o3, p, lon, lat, &amp;o3, ci, cw, 0);     \</div>
-<div class="line"><span class="lineno"> 1282</span>    intpol_met_space_3d(met, met-&gt;lwc, p, lon, lat, &amp;lwc, ci, cw, 0);   \</div>
-<div class="line"><span class="lineno"> 1283</span>    intpol_met_space_3d(met, met-&gt;rwc, p, lon, lat, &amp;rwc, ci, cw, 0);   \</div>
-<div class="line"><span class="lineno"> 1284</span>    intpol_met_space_3d(met, met-&gt;iwc, p, lon, lat, &amp;iwc, ci, cw, 0);   \</div>
-<div class="line"><span class="lineno"> 1285</span>    intpol_met_space_3d(met, met-&gt;swc, p, lon, lat, &amp;swc, ci, cw, 0);   \</div>
-<div class="line"><span class="lineno"> 1286</span>    intpol_met_space_3d(met, met-&gt;cc, p, lon, lat, &amp;cc, ci, cw, 0);     \</div>
-<div class="line"><span class="lineno"> 1287</span>    intpol_met_space_2d(met, met-&gt;ps, lon, lat, &amp;ps, ci, cw, 0);        \</div>
-<div class="line"><span class="lineno"> 1288</span>    intpol_met_space_2d(met, met-&gt;ts, lon, lat, &amp;ts, ci, cw, 0);        \</div>
-<div class="line"><span class="lineno"> 1289</span>    intpol_met_space_2d(met, met-&gt;zs, lon, lat, &amp;zs, ci, cw, 0);        \</div>
-<div class="line"><span class="lineno"> 1290</span>    intpol_met_space_2d(met, met-&gt;us, lon, lat, &amp;us, ci, cw, 0);        \</div>
-<div class="line"><span class="lineno"> 1291</span>    intpol_met_space_2d(met, met-&gt;vs, lon, lat, &amp;vs, ci, cw, 0);        \</div>
-<div class="line"><span class="lineno"> 1292</span>    intpol_met_space_2d(met, met-&gt;ess, lon, lat, &amp;ess, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1293</span>    intpol_met_space_2d(met, met-&gt;nss, lon, lat, &amp;nss, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1294</span>    intpol_met_space_2d(met, met-&gt;shf, lon, lat, &amp;shf, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1295</span>    intpol_met_space_2d(met, met-&gt;lsm, lon, lat, &amp;lsm, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1296</span>    intpol_met_space_2d(met, met-&gt;sst, lon, lat, &amp;sst, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1297</span>    intpol_met_space_2d(met, met-&gt;pbl, lon, lat, &amp;pbl, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1298</span>    intpol_met_space_2d(met, met-&gt;pt, lon, lat, &amp;pt, ci, cw, 0);        \</div>
-<div class="line"><span class="lineno"> 1299</span>    intpol_met_space_2d(met, met-&gt;tt, lon, lat, &amp;tt, ci, cw, 0);        \</div>
-<div class="line"><span class="lineno"> 1300</span>    intpol_met_space_2d(met, met-&gt;zt, lon, lat, &amp;zt, ci, cw, 0);        \</div>
-<div class="line"><span class="lineno"> 1301</span>    intpol_met_space_2d(met, met-&gt;h2ot, lon, lat, &amp;h2ot, ci, cw, 0);    \</div>
-<div class="line"><span class="lineno"> 1302</span>    intpol_met_space_2d(met, met-&gt;pct, lon, lat, &amp;pct, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1303</span>    intpol_met_space_2d(met, met-&gt;pcb, lon, lat, &amp;pcb, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1304</span>    intpol_met_space_2d(met, met-&gt;cl, lon, lat, &amp;cl, ci, cw, 0);        \</div>
-<div class="line"><span class="lineno"> 1305</span>    intpol_met_space_2d(met, met-&gt;plcl, lon, lat, &amp;plcl, ci, cw, 0);    \</div>
-<div class="line"><span class="lineno"> 1306</span>    intpol_met_space_2d(met, met-&gt;plfc, lon, lat, &amp;plfc, ci, cw, 0);    \</div>
-<div class="line"><span class="lineno"> 1307</span>    intpol_met_space_2d(met, met-&gt;pel, lon, lat, &amp;pel, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1308</span>    intpol_met_space_2d(met, met-&gt;cape, lon, lat, &amp;cape, ci, cw, 0);    \</div>
-<div class="line"><span class="lineno"> 1309</span>    intpol_met_space_2d(met, met-&gt;cin, lon, lat, &amp;cin, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1310</span>    intpol_met_space_2d(met, met-&gt;o3c, lon, lat, &amp;o3c, ci, cw, 0);      \</div>
-<div class="line"><span class="lineno"> 1311</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01276">1276</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1276</span>                                         {                              \</div>
+<div class="line"><span class="lineno"> 1277</span>    intpol_met_space_3d(met, met-&gt;z, p, lon, lat, &amp;z, ci, cw, 1);       \</div>
+<div class="line"><span class="lineno"> 1278</span>    intpol_met_space_3d(met, met-&gt;t, p, lon, lat, &amp;t, ci, cw, 0);       \</div>
+<div class="line"><span class="lineno"> 1279</span>    intpol_met_space_3d(met, met-&gt;u, p, lon, lat, &amp;u, ci, cw, 0);       \</div>
+<div class="line"><span class="lineno"> 1280</span>    intpol_met_space_3d(met, met-&gt;v, p, lon, lat, &amp;v, ci, cw, 0);       \</div>
+<div class="line"><span class="lineno"> 1281</span>    intpol_met_space_3d(met, met-&gt;w, p, lon, lat, &amp;w, ci, cw, 0);       \</div>
+<div class="line"><span class="lineno"> 1282</span>    intpol_met_space_3d(met, met-&gt;pv, p, lon, lat, &amp;pv, ci, cw, 0);     \</div>
+<div class="line"><span class="lineno"> 1283</span>    intpol_met_space_3d(met, met-&gt;h2o, p, lon, lat, &amp;h2o, ci, cw, 0);   \</div>
+<div class="line"><span class="lineno"> 1284</span>    intpol_met_space_3d(met, met-&gt;o3, p, lon, lat, &amp;o3, ci, cw, 0);     \</div>
+<div class="line"><span class="lineno"> 1285</span>    intpol_met_space_3d(met, met-&gt;lwc, p, lon, lat, &amp;lwc, ci, cw, 0);   \</div>
+<div class="line"><span class="lineno"> 1286</span>    intpol_met_space_3d(met, met-&gt;rwc, p, lon, lat, &amp;rwc, ci, cw, 0);   \</div>
+<div class="line"><span class="lineno"> 1287</span>    intpol_met_space_3d(met, met-&gt;iwc, p, lon, lat, &amp;iwc, ci, cw, 0);   \</div>
+<div class="line"><span class="lineno"> 1288</span>    intpol_met_space_3d(met, met-&gt;swc, p, lon, lat, &amp;swc, ci, cw, 0);   \</div>
+<div class="line"><span class="lineno"> 1289</span>    intpol_met_space_3d(met, met-&gt;cc, p, lon, lat, &amp;cc, ci, cw, 0);     \</div>
+<div class="line"><span class="lineno"> 1290</span>    intpol_met_space_2d(met, met-&gt;ps, lon, lat, &amp;ps, ci, cw, 0);        \</div>
+<div class="line"><span class="lineno"> 1291</span>    intpol_met_space_2d(met, met-&gt;ts, lon, lat, &amp;ts, ci, cw, 0);        \</div>
+<div class="line"><span class="lineno"> 1292</span>    intpol_met_space_2d(met, met-&gt;zs, lon, lat, &amp;zs, ci, cw, 0);        \</div>
+<div class="line"><span class="lineno"> 1293</span>    intpol_met_space_2d(met, met-&gt;us, lon, lat, &amp;us, ci, cw, 0);        \</div>
+<div class="line"><span class="lineno"> 1294</span>    intpol_met_space_2d(met, met-&gt;vs, lon, lat, &amp;vs, ci, cw, 0);        \</div>
+<div class="line"><span class="lineno"> 1295</span>    intpol_met_space_2d(met, met-&gt;ess, lon, lat, &amp;ess, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1296</span>    intpol_met_space_2d(met, met-&gt;nss, lon, lat, &amp;nss, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1297</span>    intpol_met_space_2d(met, met-&gt;shf, lon, lat, &amp;shf, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1298</span>    intpol_met_space_2d(met, met-&gt;lsm, lon, lat, &amp;lsm, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1299</span>    intpol_met_space_2d(met, met-&gt;sst, lon, lat, &amp;sst, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1300</span>    intpol_met_space_2d(met, met-&gt;pbl, lon, lat, &amp;pbl, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1301</span>    intpol_met_space_2d(met, met-&gt;pt, lon, lat, &amp;pt, ci, cw, 0);        \</div>
+<div class="line"><span class="lineno"> 1302</span>    intpol_met_space_2d(met, met-&gt;tt, lon, lat, &amp;tt, ci, cw, 0);        \</div>
+<div class="line"><span class="lineno"> 1303</span>    intpol_met_space_2d(met, met-&gt;zt, lon, lat, &amp;zt, ci, cw, 0);        \</div>
+<div class="line"><span class="lineno"> 1304</span>    intpol_met_space_2d(met, met-&gt;h2ot, lon, lat, &amp;h2ot, ci, cw, 0);    \</div>
+<div class="line"><span class="lineno"> 1305</span>    intpol_met_space_2d(met, met-&gt;pct, lon, lat, &amp;pct, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1306</span>    intpol_met_space_2d(met, met-&gt;pcb, lon, lat, &amp;pcb, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1307</span>    intpol_met_space_2d(met, met-&gt;cl, lon, lat, &amp;cl, ci, cw, 0);        \</div>
+<div class="line"><span class="lineno"> 1308</span>    intpol_met_space_2d(met, met-&gt;plcl, lon, lat, &amp;plcl, ci, cw, 0);    \</div>
+<div class="line"><span class="lineno"> 1309</span>    intpol_met_space_2d(met, met-&gt;plfc, lon, lat, &amp;plfc, ci, cw, 0);    \</div>
+<div class="line"><span class="lineno"> 1310</span>    intpol_met_space_2d(met, met-&gt;pel, lon, lat, &amp;pel, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1311</span>    intpol_met_space_2d(met, met-&gt;cape, lon, lat, &amp;cape, ci, cw, 0);    \</div>
+<div class="line"><span class="lineno"> 1312</span>    intpol_met_space_2d(met, met-&gt;cin, lon, lat, &amp;cin, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1313</span>    intpol_met_space_2d(met, met-&gt;o3c, lon, lat, &amp;o3c, ci, cw, 0);      \</div>
+<div class="line"><span class="lineno"> 1314</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -418,46 +418,46 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01329">1329</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1329</span>                                              {                         \</div>
-<div class="line"><span class="lineno"> 1330</span>    intpol_met_time_3d(met0, met0-&gt;z, met1, met1-&gt;z, time, p, lon, lat, &amp;z, ci, cw, 1); \</div>
-<div class="line"><span class="lineno"> 1331</span>    intpol_met_time_3d(met0, met0-&gt;t, met1, met1-&gt;t, time, p, lon, lat, &amp;t, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1332</span>    intpol_met_time_3d(met0, met0-&gt;u, met1, met1-&gt;u, time, p, lon, lat, &amp;u, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1333</span>    intpol_met_time_3d(met0, met0-&gt;v, met1, met1-&gt;v, time, p, lon, lat, &amp;v, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1334</span>    intpol_met_time_3d(met0, met0-&gt;w, met1, met1-&gt;w, time, p, lon, lat, &amp;w, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1335</span>    intpol_met_time_3d(met0, met0-&gt;pv, met1, met1-&gt;pv, time, p, lon, lat, &amp;pv, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1336</span>    intpol_met_time_3d(met0, met0-&gt;h2o, met1, met1-&gt;h2o, time, p, lon, lat, &amp;h2o, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1337</span>    intpol_met_time_3d(met0, met0-&gt;o3, met1, met1-&gt;o3, time, p, lon, lat, &amp;o3, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1338</span>    intpol_met_time_3d(met0, met0-&gt;lwc, met1, met1-&gt;lwc, time, p, lon, lat, &amp;lwc, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1339</span>    intpol_met_time_3d(met0, met0-&gt;rwc, met1, met1-&gt;rwc, time, p, lon, lat, &amp;rwc, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1340</span>    intpol_met_time_3d(met0, met0-&gt;iwc, met1, met1-&gt;iwc, time, p, lon, lat, &amp;iwc, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1341</span>    intpol_met_time_3d(met0, met0-&gt;swc, met1, met1-&gt;swc, time, p, lon, lat, &amp;swc, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1342</span>    intpol_met_time_3d(met0, met0-&gt;cc, met1, met1-&gt;cc, time, p, lon, lat, &amp;cc, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1343</span>    intpol_met_time_2d(met0, met0-&gt;ps, met1, met1-&gt;ps, time, lon, lat, &amp;ps, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1344</span>    intpol_met_time_2d(met0, met0-&gt;ts, met1, met1-&gt;ts, time, lon, lat, &amp;ts, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1345</span>    intpol_met_time_2d(met0, met0-&gt;zs, met1, met1-&gt;zs, time, lon, lat, &amp;zs, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1346</span>    intpol_met_time_2d(met0, met0-&gt;us, met1, met1-&gt;us, time, lon, lat, &amp;us, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1347</span>    intpol_met_time_2d(met0, met0-&gt;vs, met1, met1-&gt;vs, time, lon, lat, &amp;vs, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1348</span>    intpol_met_time_2d(met0, met0-&gt;ess, met1, met1-&gt;ess, time, lon, lat, &amp;ess, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1349</span>    intpol_met_time_2d(met0, met0-&gt;nss, met1, met1-&gt;nss, time, lon, lat, &amp;nss, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1350</span>    intpol_met_time_2d(met0, met0-&gt;shf, met1, met1-&gt;shf, time, lon, lat, &amp;shf, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1351</span>    intpol_met_time_2d(met0, met0-&gt;lsm, met1, met1-&gt;lsm, time, lon, lat, &amp;lsm, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1352</span>    intpol_met_time_2d(met0, met0-&gt;sst, met1, met1-&gt;sst, time, lon, lat, &amp;sst, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1353</span>    intpol_met_time_2d(met0, met0-&gt;pbl, met1, met1-&gt;pbl, time, lon, lat, &amp;pbl, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1354</span>    intpol_met_time_2d(met0, met0-&gt;pt, met1, met1-&gt;pt, time, lon, lat, &amp;pt, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1355</span>    intpol_met_time_2d(met0, met0-&gt;tt, met1, met1-&gt;tt, time, lon, lat, &amp;tt, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1356</span>    intpol_met_time_2d(met0, met0-&gt;zt, met1, met1-&gt;zt, time, lon, lat, &amp;zt, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1357</span>    intpol_met_time_2d(met0, met0-&gt;h2ot, met1, met1-&gt;h2ot, time, lon, lat, &amp;h2ot, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1358</span>    intpol_met_time_2d(met0, met0-&gt;pct, met1, met1-&gt;pct, time, lon, lat, &amp;pct, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1359</span>    intpol_met_time_2d(met0, met0-&gt;pcb, met1, met1-&gt;pcb, time, lon, lat, &amp;pcb, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1360</span>    intpol_met_time_2d(met0, met0-&gt;cl, met1, met1-&gt;cl, time, lon, lat, &amp;cl, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1361</span>    intpol_met_time_2d(met0, met0-&gt;plcl, met1, met1-&gt;plcl, time, lon, lat, &amp;plcl, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1362</span>    intpol_met_time_2d(met0, met0-&gt;plfc, met1, met1-&gt;plfc, time, lon, lat, &amp;plfc, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1363</span>    intpol_met_time_2d(met0, met0-&gt;pel, met1, met1-&gt;pel, time, lon, lat, &amp;pel, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1364</span>    intpol_met_time_2d(met0, met0-&gt;cape, met1, met1-&gt;cape, time, lon, lat, &amp;cape, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1365</span>    intpol_met_time_2d(met0, met0-&gt;cin, met1, met1-&gt;cin, time, lon, lat, &amp;cin, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1366</span>    intpol_met_time_2d(met0, met0-&gt;o3c, met1, met1-&gt;o3c, time, lon, lat, &amp;o3c, ci, cw, 0); \</div>
-<div class="line"><span class="lineno"> 1367</span>  } <span class="keywordflow">while</span> (0)</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01332">1332</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1332</span>                                              {                         \</div>
+<div class="line"><span class="lineno"> 1333</span>    intpol_met_time_3d(met0, met0-&gt;z, met1, met1-&gt;z, time, p, lon, lat, &amp;z, ci, cw, 1); \</div>
+<div class="line"><span class="lineno"> 1334</span>    intpol_met_time_3d(met0, met0-&gt;t, met1, met1-&gt;t, time, p, lon, lat, &amp;t, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1335</span>    intpol_met_time_3d(met0, met0-&gt;u, met1, met1-&gt;u, time, p, lon, lat, &amp;u, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1336</span>    intpol_met_time_3d(met0, met0-&gt;v, met1, met1-&gt;v, time, p, lon, lat, &amp;v, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1337</span>    intpol_met_time_3d(met0, met0-&gt;w, met1, met1-&gt;w, time, p, lon, lat, &amp;w, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1338</span>    intpol_met_time_3d(met0, met0-&gt;pv, met1, met1-&gt;pv, time, p, lon, lat, &amp;pv, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1339</span>    intpol_met_time_3d(met0, met0-&gt;h2o, met1, met1-&gt;h2o, time, p, lon, lat, &amp;h2o, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1340</span>    intpol_met_time_3d(met0, met0-&gt;o3, met1, met1-&gt;o3, time, p, lon, lat, &amp;o3, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1341</span>    intpol_met_time_3d(met0, met0-&gt;lwc, met1, met1-&gt;lwc, time, p, lon, lat, &amp;lwc, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1342</span>    intpol_met_time_3d(met0, met0-&gt;rwc, met1, met1-&gt;rwc, time, p, lon, lat, &amp;rwc, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1343</span>    intpol_met_time_3d(met0, met0-&gt;iwc, met1, met1-&gt;iwc, time, p, lon, lat, &amp;iwc, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1344</span>    intpol_met_time_3d(met0, met0-&gt;swc, met1, met1-&gt;swc, time, p, lon, lat, &amp;swc, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1345</span>    intpol_met_time_3d(met0, met0-&gt;cc, met1, met1-&gt;cc, time, p, lon, lat, &amp;cc, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1346</span>    intpol_met_time_2d(met0, met0-&gt;ps, met1, met1-&gt;ps, time, lon, lat, &amp;ps, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1347</span>    intpol_met_time_2d(met0, met0-&gt;ts, met1, met1-&gt;ts, time, lon, lat, &amp;ts, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1348</span>    intpol_met_time_2d(met0, met0-&gt;zs, met1, met1-&gt;zs, time, lon, lat, &amp;zs, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1349</span>    intpol_met_time_2d(met0, met0-&gt;us, met1, met1-&gt;us, time, lon, lat, &amp;us, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1350</span>    intpol_met_time_2d(met0, met0-&gt;vs, met1, met1-&gt;vs, time, lon, lat, &amp;vs, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1351</span>    intpol_met_time_2d(met0, met0-&gt;ess, met1, met1-&gt;ess, time, lon, lat, &amp;ess, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1352</span>    intpol_met_time_2d(met0, met0-&gt;nss, met1, met1-&gt;nss, time, lon, lat, &amp;nss, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1353</span>    intpol_met_time_2d(met0, met0-&gt;shf, met1, met1-&gt;shf, time, lon, lat, &amp;shf, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1354</span>    intpol_met_time_2d(met0, met0-&gt;lsm, met1, met1-&gt;lsm, time, lon, lat, &amp;lsm, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1355</span>    intpol_met_time_2d(met0, met0-&gt;sst, met1, met1-&gt;sst, time, lon, lat, &amp;sst, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1356</span>    intpol_met_time_2d(met0, met0-&gt;pbl, met1, met1-&gt;pbl, time, lon, lat, &amp;pbl, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1357</span>    intpol_met_time_2d(met0, met0-&gt;pt, met1, met1-&gt;pt, time, lon, lat, &amp;pt, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1358</span>    intpol_met_time_2d(met0, met0-&gt;tt, met1, met1-&gt;tt, time, lon, lat, &amp;tt, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1359</span>    intpol_met_time_2d(met0, met0-&gt;zt, met1, met1-&gt;zt, time, lon, lat, &amp;zt, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1360</span>    intpol_met_time_2d(met0, met0-&gt;h2ot, met1, met1-&gt;h2ot, time, lon, lat, &amp;h2ot, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1361</span>    intpol_met_time_2d(met0, met0-&gt;pct, met1, met1-&gt;pct, time, lon, lat, &amp;pct, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1362</span>    intpol_met_time_2d(met0, met0-&gt;pcb, met1, met1-&gt;pcb, time, lon, lat, &amp;pcb, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1363</span>    intpol_met_time_2d(met0, met0-&gt;cl, met1, met1-&gt;cl, time, lon, lat, &amp;cl, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1364</span>    intpol_met_time_2d(met0, met0-&gt;plcl, met1, met1-&gt;plcl, time, lon, lat, &amp;plcl, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1365</span>    intpol_met_time_2d(met0, met0-&gt;plfc, met1, met1-&gt;plfc, time, lon, lat, &amp;plfc, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1366</span>    intpol_met_time_2d(met0, met0-&gt;pel, met1, met1-&gt;pel, time, lon, lat, &amp;pel, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1367</span>    intpol_met_time_2d(met0, met0-&gt;cape, met1, met1-&gt;cape, time, lon, lat, &amp;cape, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1368</span>    intpol_met_time_2d(met0, met0-&gt;cin, met1, met1-&gt;cin, time, lon, lat, &amp;cin, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1369</span>    intpol_met_time_2d(met0, met0-&gt;o3c, met1, met1-&gt;o3c, time, lon, lat, &amp;o3c, ci, cw, 0); \</div>
+<div class="line"><span class="lineno"> 1370</span>  } <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -520,7 +520,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The estimated y-value at the given x-coordinate.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01404">1404</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01407">1407</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
 
 </div>
 </div>
@@ -583,8 +583,8 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The y-coordinate of the nearest neighbor (either y0 or y1).</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01737">1737</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 1738</span>                                               : (y1))</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8h_source.html#l01740">1740</a> of file <a class="el" href="mptrac_8h_source.html">mptrac.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 1741</span>                                               : (y1))</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -685,9 +685,9 @@ Functions</h2></td></tr>
 <div class="line"><span class="lineno"> 3108</span>  <span class="keywordflow">else</span></div>
 <div class="line"><span class="lineno"> 3109</span>    *lat2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(*lat2, lats[nlat - 1]), lats[0]);</div>
 <div class="line"><span class="lineno"> 3110</span>}</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga3acffbd305ee72dcd4593c0d8af64a4f"><div class="ttname"><a href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a></div><div class="ttdeci">#define MIN(a, b)</div><div class="ttdoc">Return the smaller of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01510">mptrac.h:1510</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_gafa99ec4acc4ecb2dc3c2d05da15d0e3f"><div class="ttname"><a href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a></div><div class="ttdeci">#define MAX(a, b)</div><div class="ttdoc">Return the larger of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01421">mptrac.h:1421</a></div></div>
-<div class="ttc" id="agroup__mptrac__utilities_html_gaff4e721b49a057c4e4a3a6f56cc06469"><div class="ttname"><a href="group__mptrac__utilities.html#gaff4e721b49a057c4e4a3a6f56cc06469">FMOD</a></div><div class="ttdeci">#define FMOD(x, y)</div><div class="ttdoc">Calculate the floating-point remainder of dividing x by y.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01114">mptrac.h:1114</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga3acffbd305ee72dcd4593c0d8af64a4f"><div class="ttname"><a href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a></div><div class="ttdeci">#define MIN(a, b)</div><div class="ttdoc">Return the smaller of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01513">mptrac.h:1513</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_gafa99ec4acc4ecb2dc3c2d05da15d0e3f"><div class="ttname"><a href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a></div><div class="ttdeci">#define MAX(a, b)</div><div class="ttdoc">Return the larger of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01424">mptrac.h:1424</a></div></div>
+<div class="ttc" id="agroup__mptrac__utilities_html_gaff4e721b49a057c4e4a3a6f56cc06469"><div class="ttname"><a href="group__mptrac__utilities.html#gaff4e721b49a057c4e4a3a6f56cc06469">FMOD</a></div><div class="ttdeci">#define FMOD(x, y)</div><div class="ttdoc">Calculate the floating-point remainder of dividing x by y.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01117">mptrac.h:1117</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1080,13 +1080,13 @@ Functions</h2></td></tr>
 <div class="ttc" id="agroup__mptrac__interpolation_html_ga38e8eccda34d65d560604383c6e29672"><div class="ttname"><a href="group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a></div><div class="ttdeci">void intpol_check_cartesian(const double *lons, const int nlon, const double *lats, const int nlat, const double lon, const double lat, double *lon2, double *lat2)</div><div class="ttdoc">Clamps UTM coordinates to the valid bounds.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03114">mptrac.c:3114</a></div></div>
 <div class="ttc" id="agroup__mptrac__interpolation_html_ga4e1b87dc3c93a23c89f739adf10b60dc"><div class="ttname"><a href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a></div><div class="ttdeci">int locate_irr(const double *xx, const int n, const double x)</div><div class="ttdoc">Locate the index of the interval containing a given value in a sorted array.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03841">mptrac.c:3841</a></div></div>
 <div class="ttc" id="agroup__mptrac__interpolation_html_gaf0880745f22b8f99b19eeecf984df11d"><div class="ttname"><a href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a></div><div class="ttdeci">void intpol_check_lon_lat(const double *lons, const int nlon, const double *lats, const int nlat, const double lon, const double lat, double *lon2, double *lat2)</div><div class="ttdoc">Adjusts longitude and latitude to ensure they fall within valid bounds.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03087">mptrac.c:3087</a></div></div>
-<div class="ttc" id="astructmet__t_html_a209659368f29304e0bef0ca424046c88"><div class="ttname"><a href="structmet__t.html#a209659368f29304e0bef0ca424046c88">met_t::coord_type</a></div><div class="ttdeci">int coord_type</div><div class="ttdoc">Grid type: 0=lat/lon [deg], 1=UTM [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03956">mptrac.h:3956</a></div></div>
-<div class="ttc" id="astructmet__t_html_a2bbd96a0a7184bc730c14323a067a760"><div class="ttname"><a href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">met_t::nx</a></div><div class="ttdeci">int nx</div><div class="ttdoc">Number of active x coordinates (capacity EX).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03959">mptrac.h:3959</a></div></div>
-<div class="ttc" id="astructmet__t_html_a3a066580dfee9253cfe22b1e4ebf73b9"><div class="ttname"><a href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">met_t::ny</a></div><div class="ttdeci">int ny</div><div class="ttdoc">Number of active y coordinates (capacity EY).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03962">mptrac.h:3962</a></div></div>
-<div class="ttc" id="astructmet__t_html_a85df96bff71dfa55576a995234a87b8f"><div class="ttname"><a href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">met_t::lon</a></div><div class="ttdeci">double lon[EX]</div><div class="ttdoc">Longitude [deg] or UTM x [m], strictly ascending.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03971">mptrac.h:3971</a></div></div>
-<div class="ttc" id="astructmet__t_html_abe8b336b71924b14d2badd0d6c0f7c27"><div class="ttname"><a href="structmet__t.html#abe8b336b71924b14d2badd0d6c0f7c27">met_t::npl</a></div><div class="ttdeci">int npl</div><div class="ttdoc">Number of model levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03968">mptrac.h:3968</a></div></div>
-<div class="ttc" id="astructmet__t_html_acf9d509f67dbc7ad8119d40a2757285f"><div class="ttname"><a href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">met_t::time</a></div><div class="ttdeci">double time</div><div class="ttdoc">Time [s since 2000-01-01 UTC].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03953">mptrac.h:3953</a></div></div>
-<div class="ttc" id="astructmet__t_html_af7b2d03415a8164a3e0a29da55a9f371"><div class="ttname"><a href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">met_t::lat</a></div><div class="ttdeci">double lat[EY]</div><div class="ttdoc">Latitude [deg] or UTM y [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03974">mptrac.h:3974</a></div></div>
+<div class="ttc" id="astructmet__t_html_a209659368f29304e0bef0ca424046c88"><div class="ttname"><a href="structmet__t.html#a209659368f29304e0bef0ca424046c88">met_t::coord_type</a></div><div class="ttdeci">int coord_type</div><div class="ttdoc">Grid type: 0=lat/lon [deg], 1=UTM [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03959">mptrac.h:3959</a></div></div>
+<div class="ttc" id="astructmet__t_html_a2bbd96a0a7184bc730c14323a067a760"><div class="ttname"><a href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">met_t::nx</a></div><div class="ttdeci">int nx</div><div class="ttdoc">Number of active x coordinates (capacity EX).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03962">mptrac.h:3962</a></div></div>
+<div class="ttc" id="astructmet__t_html_a3a066580dfee9253cfe22b1e4ebf73b9"><div class="ttname"><a href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">met_t::ny</a></div><div class="ttdeci">int ny</div><div class="ttdoc">Number of active y coordinates (capacity EY).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03965">mptrac.h:3965</a></div></div>
+<div class="ttc" id="astructmet__t_html_a85df96bff71dfa55576a995234a87b8f"><div class="ttname"><a href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">met_t::lon</a></div><div class="ttdeci">double lon[EX]</div><div class="ttdoc">Longitude [deg] or UTM x [m], strictly ascending.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03974">mptrac.h:3974</a></div></div>
+<div class="ttc" id="astructmet__t_html_abe8b336b71924b14d2badd0d6c0f7c27"><div class="ttname"><a href="structmet__t.html#abe8b336b71924b14d2badd0d6c0f7c27">met_t::npl</a></div><div class="ttdeci">int npl</div><div class="ttdoc">Number of model levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03971">mptrac.h:3971</a></div></div>
+<div class="ttc" id="astructmet__t_html_acf9d509f67dbc7ad8119d40a2757285f"><div class="ttname"><a href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">met_t::time</a></div><div class="ttdeci">double time</div><div class="ttdoc">Time [s since 2000-01-01 UTC].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03956">mptrac.h:3956</a></div></div>
+<div class="ttc" id="astructmet__t_html_af7b2d03415a8164a3e0a29da55a9f371"><div class="ttname"><a href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">met_t::lat</a></div><div class="ttdeci">double lat[EY]</div><div class="ttdoc">Latitude [deg] or UTM y [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03977">mptrac.h:3977</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1256,8 +1256,8 @@ Ensure that the <code>array</code>, <code>ci</code>, and <code>cw</code> arrays 
 <div class="line"><span class="lineno"> 3375</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = cw[2] * (aux10 - aux11) + aux11;</div>
 <div class="line"><span class="lineno"> 3376</span>  *var = cw[1] * (aux0 - aux1) + aux1;</div>
 <div class="line"><span class="lineno"> 3377</span>}</div>
-<div class="ttc" id="astructmet__t_html_a5d4eb4cd28aa5db1ec672368921c0b8f"><div class="ttname"><a href="structmet__t.html#a5d4eb4cd28aa5db1ec672368921c0b8f">met_t::np</a></div><div class="ttdeci">int np</div><div class="ttdoc">Number of pressure levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03965">mptrac.h:3965</a></div></div>
-<div class="ttc" id="astructmet__t_html_affbacae5925ff68007396b525622ee34"><div class="ttname"><a href="structmet__t.html#affbacae5925ff68007396b525622ee34">met_t::p</a></div><div class="ttdeci">double p[EP]</div><div class="ttdoc">Pressure levels [hPa].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03977">mptrac.h:3977</a></div></div>
+<div class="ttc" id="astructmet__t_html_a5d4eb4cd28aa5db1ec672368921c0b8f"><div class="ttname"><a href="structmet__t.html#a5d4eb4cd28aa5db1ec672368921c0b8f">met_t::np</a></div><div class="ttdeci">int np</div><div class="ttdoc">Number of pressure levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03968">mptrac.h:3968</a></div></div>
+<div class="ttc" id="astructmet__t_html_affbacae5925ff68007396b525622ee34"><div class="ttname"><a href="structmet__t.html#affbacae5925ff68007396b525622ee34">met_t::p</a></div><div class="ttdeci">double p[EP]</div><div class="ttdoc">Pressure levels [hPa].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03980">mptrac.h:3980</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1955,8 +1955,8 @@ This function uses the auxiliary functions <code>locate_reg</code>, <code>LIN</c
 <div class="line"><span class="lineno"> 3605</span>    *var = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(time0, aux0, time1, aux1, time);</div>
 <div class="line"><span class="lineno"> 3606</span>  }</div>
 <div class="line"><span class="lineno"> 3607</span>}</div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_ga04481815cacab8fbbb9109b21b6f57ec"><div class="ttname"><a href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a></div><div class="ttdeci">#define NN(x0, y0, x1, y1, x)</div><div class="ttdoc">Perform nearest-neighbor interpolation.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01737">mptrac.h:1737</a></div></div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_gaebaef4a0f8136be064bf1d29ce1ced83"><div class="ttname"><a href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a></div><div class="ttdeci">#define LIN(x0, y0, x1, y1, x)</div><div class="ttdoc">Linear interpolation.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01404">mptrac.h:1404</a></div></div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_ga04481815cacab8fbbb9109b21b6f57ec"><div class="ttname"><a href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a></div><div class="ttdeci">#define NN(x0, y0, x1, y1, x)</div><div class="ttdoc">Perform nearest-neighbor interpolation.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01740">mptrac.h:1740</a></div></div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_gaebaef4a0f8136be064bf1d29ce1ced83"><div class="ttname"><a href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a></div><div class="ttdeci">#define LIN(x0, y0, x1, y1, x)</div><div class="ttdoc">Linear interpolation.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01407">mptrac.h:1407</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -2427,7 +2427,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 12 2026 14:31:54 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Sat Dec 12 2026 14:35:33 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>
