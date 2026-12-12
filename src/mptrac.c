@@ -9441,9 +9441,10 @@ void nc_set_compression(
 #ifdef NC4_FILTERS
     int has_filter = 0;
     int result = nc_def_var_zstandard(ncid, varid, -level);
-    if (result != NC_NOERR)
-      ERRMSG("NetCDF Zstandard compression is unavailable: %s",
-	     nc_strerror(result));
+    if (result == NC_ENOFILTER)
+      ERRMSG
+	("NetCDF Zstandard compression is unavailable in this netCDF library!");
+    NC(result);
     NC(nc_inq_var_zstandard(ncid, varid, &has_filter, NULL));
     if (!has_filter)
       ERRMSG
