@@ -72,6 +72,52 @@ Granular BitRound quantization independently of the compression setting.
 Requesting either optional feature without `NC4_FILTERS=1` stops with an
 error.
 
+
+### Choosing a compression setting
+
+For meteorological data, `MET_NC_LEVEL=-1 MET_NC_QUANT=0` is a useful
+starting point for fast, lossless netCDF compression when the Zstandard
+filter is available. If portability without an additional filter is more
+important, use `MET_NC_LEVEL=1 MET_NC_QUANT=0` (zlib with shuffle).
+Every reader of Zstandard-filtered files, including external analysis
+tools, must have access to a compatible HDF5 filter plugin. See
+[installation](installation.md) for `NC4_FILTERS` and `HDF5_PLUGIN_PATH`.
+The combination was tested with netCDF-C 4.9.2 and HDF5 1.10.10;
+the actual requirement is a compatible library providing the optional
+APIs and a working filter, not a version number alone.
+
+A local benchmark using one global 0.3-degree ERA5 model-level time step
+(1200 x 601 horizontal points, 137 input model levels, converted to MPTRAC
+pressure-level meteorology) gave the following results on an Intel
+Core i7-1365U notebook with four OpenMP threads:
+
+| netCDF setting | Size (GB) | Write (s) | Read (s) |
+| --- | ---: | ---: | ---: |
+| Uncompressed | 4.42 | 10.4 | 21.4 |
+| zlib 1 | 1.79 | 112.5 | 45.1 |
+| zlib 9 | 1.73 | 586.1 | 42.2 |
+| Zstandard 1 | 2.15 | 39.2 | 25.3 |
+| Zstandard 3 | 2.11 | 62.1 | 26.3 |
+| Zstandard 9 | 2.10 | 121.7 | 26.4 |
+| Zstandard 3 + quantization (5 digits) | 1.56 | 98.8 | 30.4 |
+
+Times are medians of three end-to-end `met_conv` conversions per
+direction with potentially warm filesystem caches, not isolated codec
+throughputs. The uncompressed binary reference was 5.21 GB. All tested
+lossless netCDF filter settings preserved stored fields exactly against
+the uncompressed netCDF reference. Higher Zstandard levels provided
+little additional size reduction in this case. Results depend on the
+dataset, hardware, software stack, and access pattern; see
+[issue #42](https://github.com/slcs-jsc/mptrac/issues/42) for details.
+
+Quantization is lossy and does not substantially reduce file size without
+a compression filter. Small changes in primary meteorological fields can
+also cause much larger differences in recomputed threshold-based
+diagnostics (e.g., tropopause and convection diagnostics), including
+changes in validity masks. Validate the precision for the intended
+scientific application before enabling quantization. The benchmark did
+not validate trajectory or dispersion accuracy. Defaults remain unchanged.
+
 ## Particle data
 
 Particle output records the time, position, and configured quantities of
