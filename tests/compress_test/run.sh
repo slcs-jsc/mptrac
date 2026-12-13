@@ -10,6 +10,35 @@ fi
 # Setup...
 trac=../../src
 error=0
+skipped_outputs=()
+
+# Skip a codec only when its requested support is absent from the build...
+convert_optional() {
+    local name=$1 type=$2 unavailable=$3
+    shift 3
+    local compressed="data/ei_2011_06_05_00.$name"
+    local output="data/${name}2bin_2011_06_05_00.bin"
+    local logfile="data/ei_2011_06_05_00.$name.log"
+    local status
+
+    if $trac/met_conv - data/ei_2011_06_05_00.bin 1 "$compressed" "$type" \
+	   MET_COMP_LOGFILE "$logfile" "$@" > "$logfile.output" 2>&1 ; then
+	cat "$logfile.output"
+	if ! $trac/met_conv - "$compressed" "$type" "$output" 1 "$@" ; then
+	    error=1
+	fi
+    else
+	status=$?
+	if [ "$status" -eq 1 ] && grep -Fq "$unavailable" "$logfile.output" ; then
+	    echo "Skipping unavailable compression codec: $name"
+	    skipped_outputs+=("$output")
+	    rm -f "$compressed"
+	else
+	    cat "$logfile.output"
+	    error=1
+	fi
+    fi
+}
 
 # Create directories...
 rm -rf data && mkdir -p data
@@ -35,51 +64,37 @@ for setting in 'zlib 3 0' 'zstd -3 0' 'quant 0 4' \
 	    cat "data/nc_${name}2bin.log"
 	    error=1
 	fi
-    elif grep -q 'requires MPTRAC compiled with NC4_FILTERS=1' "$logfile" ; then
-	echo "Skipping unavailable netCDF filter: $name"
-	rm -f "$ncfile"
-    elif [ "$level" -lt 0 ] && \
-	grep -Fq 'NetCDF Zstandard compression is unavailable in this netCDF library' "$logfile" ; then
-	echo "Skipping unavailable netCDF Zstandard compression: $name"
-	rm -f "$ncfile"
     else
-	cat "$logfile"
-	error=1
+	status=$?
+	if [ "$status" -eq 1 ] && \
+	    grep -Fq 'requires MPTRAC compiled with NC4_FILTERS=1' "$logfile" ; then
+	    echo "Skipping unavailable netCDF feature: $name"
+	    skipped_outputs+=("$binfile")
+	    rm -f "$ncfile"
+	elif [ "$status" -eq 1 ] && [ "$level" -lt 0 ] && \
+	    grep -Fq 'NetCDF Zstandard compression is unavailable in this netCDF library' "$logfile" ; then
+	    echo "Skipping unavailable netCDF Zstandard compression: $name"
+	    skipped_outputs+=("$binfile")
+	    rm -f "$ncfile"
+	else
+	    cat "$logfile"
+	    error=1
+	fi
     fi
 done
 $trac/met_conv - data/ei_2011_06_05_00.bin 1 data/ei_2011_06_05_00.pck 2 \
 	       MET_COMP_LOGFILE data/ei_2011_06_05_00.pck.log
-$trac/met_conv - data/ei_2011_06_05_00.bin 1 data/ei_2011_06_05_00.pckzstd 2 \
-	       MET_PCK_ZSTD 1 \
-	       MET_COMP_LOGFILE data/ei_2011_06_05_00.pckzstd.log
-$trac/met_conv - data/ei_2011_06_05_00.bin 1 data/ei_2011_06_05_00.zfp 3 \
-	       MET_COMP_LOGFILE data/ei_2011_06_05_00.zfp.log
-$trac/met_conv - data/ei_2011_06_05_00.bin 1 data/ei_2011_06_05_00.zstd 4 \
-	       MET_COMP_LOGFILE data/ei_2011_06_05_00.zstd.log
-$trac/met_conv - data/ei_2011_06_05_00.bin 1 data/ei_2011_06_05_00.sz3 7 \
-	       MET_COMP_LOGFILE data/ei_2011_06_05_00.sz3.log
-$trac/met_conv - data/ei_2011_06_05_00.bin 1 data/ei_2011_06_05_00.zfp_scaled 3 \
-	       MET_LOSSY_SCALE 1 \
-	       MET_COMP_LOGFILE data/ei_2011_06_05_00.zfp_scaled.log
-$trac/met_conv - data/ei_2011_06_05_00.bin 1 data/ei_2011_06_05_00.sz3_scaled 7 \
-	       MET_LOSSY_SCALE 1 \
-	       MET_COMP_LOGFILE data/ei_2011_06_05_00.sz3_scaled.log
-$trac/met_conv - data/ei_2011_06_05_00.bin 1 data/ei_2011_06_05_00.lz4 8 \
-	       MET_COMP_LOGFILE data/ei_2011_06_05_00.lz4.log
+convert_optional pckzstd 2 'MPTRAC was compiled without ZSTD compression!' MET_PCK_ZSTD 1
+convert_optional zfp 3 'MPTRAC was compiled without ZFP compression!'
+convert_optional zstd 4 'MPTRAC was compiled without ZSTD compression!'
+convert_optional sz3 7 'MPTRAC was compiled without SZ3 compression!'
+convert_optional zfp_scaled 3 'MPTRAC was compiled without ZFP compression!' MET_LOSSY_SCALE 1
+convert_optional sz3_scaled 7 'MPTRAC was compiled without SZ3 compression!' MET_LOSSY_SCALE 1
+convert_optional lz4 8 'MPTRAC was compiled without LZ4 compression!'
 
 # Convert from compressed to binary data...
 $trac/met_conv - data/ei_2011_06_05_00.nc 0 data/nc2bin_2011_06_05_00.bin 1
 $trac/met_conv - data/ei_2011_06_05_00.pck 2 data/pck2bin_2011_06_05_00.bin 1
-$trac/met_conv - data/ei_2011_06_05_00.pckzstd 2 data/pckzstd2bin_2011_06_05_00.bin 1 \
-	       MET_PCK_ZSTD 1
-$trac/met_conv - data/ei_2011_06_05_00.zfp 3 data/zfp2bin_2011_06_05_00.bin 1
-$trac/met_conv - data/ei_2011_06_05_00.zstd 4 data/zstd2bin_2011_06_05_00.bin 1
-$trac/met_conv - data/ei_2011_06_05_00.sz3 7 data/sz32bin_2011_06_05_00.bin 1
-$trac/met_conv - data/ei_2011_06_05_00.zfp_scaled 3 data/zfp_scaled2bin_2011_06_05_00.bin 1 \
-	       MET_LOSSY_SCALE 1
-$trac/met_conv - data/ei_2011_06_05_00.sz3_scaled 7 data/sz3_scaled2bin_2011_06_05_00.bin 1 \
-	       MET_LOSSY_SCALE 1
-$trac/met_conv - data/ei_2011_06_05_00.lz4 8 data/lz42bin_2011_06_05_00.bin 1
 
 # Inspect netCDF metadata when ncdump is available...
 if [ -x ../../libs/build/bin/ncdump ]; then
@@ -133,15 +148,15 @@ fi
 # Compare checksums...
 echo -e "\nCompare results..."
 while read -r expected file ; do
-    case "$file" in
-        ei_2011_06_05_00.bin|nc2bin_2011_06_05_00.bin|nc_zlib2bin_2011_06_05_00.bin|pck2bin_2011_06_05_00.bin) ;;
-        *)
-            if [ ! -s "data/$file" ] ; then
-                echo "Checksum skipped (optional output unavailable): data/$file"
-                continue
-            fi
-            ;;
-    esac
+    if [ ! -s "data/$file" ] ; then
+	if [[ " ${skipped_outputs[*]} " == *" data/$file "* ]] ; then
+	    echo "Checksum skipped (optional output unavailable): data/$file"
+	else
+	    echo "Missing checksum output: data/$file"
+	    error=1
+	fi
+	continue
+    fi
     actual=$(sha256sum "data/$file" | awk '{print $1}')
     if [ "$actual" = "$expected" ] ; then
         echo "Checksum matches: data/$file"

@@ -138,9 +138,10 @@ Pay special attention to the following settings:
   the `LD_LIBRARY_PATH` is properly configured to include the paths to
   the shared libraries. If you prefer static linking, you can enable
   it by setting the `STATIC` flag, which allows you to copy and use
-  the binaries on other machines. However, in some cases, either
-  static or dynamic linking may not be feasible or could cause
-  specific issues.
+  the binaries on other machines. Use `STATIC=1 NC4_FILTERS=0`: netCDF's
+  dynamically loaded Zstandard filter plugin links shared HDF5 and can
+  corrupt memory when the application links HDF5 statically. The Makefile
+  rejects `STATIC=1 NC4_FILTERS=1` explicitly.
 
 * Set `MPI=1` to run independent simulations across MPI ranks. Add
   `DD=1` to build spatial domain decomposition; both modes are
@@ -154,8 +155,10 @@ Pay special attention to the following settings:
   both APIs; Zstandard also needs a working filter plugin. Set
   `HDF5_PLUGIN_PATH` to its directory if HDF5 cannot find it. The default is
   `NC4_FILTERS=1`; use `NC4_FILTERS=0` with older or incompatible netCDF
-  libraries. This option is independent of `ZSTD=1`, which controls MPTRAC's
-  separate meteorological compression format.
+  libraries. Static builds require `NC4_FILTERS=0`, which also disables
+  netCDF quantization. Uncompressed netCDF and zlib with shuffle remain
+  available in static builds. This option is independent of `ZSTD=1`, which
+  controls MPTRAC's separate meteorological compression format.
 
 * Some options in the Makefile are labeled as experimental. These
   features are still under development and may not be fully functional

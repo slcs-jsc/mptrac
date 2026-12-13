@@ -281,6 +281,9 @@ endif
 
 # Static compilation...
 ifeq ($(STATIC),1)
+  ifeq ($(NC4_FILTERS),1)
+    $(error Static linking cannot be combined with NC4_FILTERS=1 because netCDF/HDF5 filter plugins load shared HDF5; use NC4_FILTERS=0)
+  endif
   ifeq ($(CMS),1)
     $(error Static compilation does not work for CMS)
   endif
