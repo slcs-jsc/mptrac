@@ -5,7 +5,54 @@ trajectories and drive its physical parameterizations. The usual input
 is a series of netCDF files on a rectilinear horizontal grid, with
 either pressure levels or native model levels.
 
+MPTRAC workflows distinguish source data from prepared input files and
+from the internal meteorological fields used during trajectory integration.
+The following sections describe these steps and optional storage optimizations.
+
+## Meteorological data sources
+
+MPTRAC has been used with ERA5, ERA-Interim, MERRA-2, JRA-3Q, JRA-55,
+NCEP/NCAR and NCEP/DOE reanalyses, and GFS, IFS and AIFS forecasts.
+Prepare the data according to the input conventions described below.
+
+### ERA5
+
+[ERA5](https://confluence.ecmwf.int/pages/viewpage.action?pageId=611555221)
+provides hourly global fields on 137 model levels. For trajectory
+calculations, model-level data are preferable where fine vertical
+sampling is important. Data can be obtained from the
+[Climate Data Store](https://cds.climate.copernicus.eu/).
+Choose horizontal resolution, temporal sampling and target pressure
+levels for the scientific application.
+
+### Other meteorological data sets
+
+- [ERA-Interim](https://confluence.ecmwf.int/spaces/CKB/pages/155337848/ERA-Interim+documentation)
+- [MERRA-2](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/)
+- [JRA-3Q and JRA-55](https://www.data.jma.go.jp/jra/html/)
+- [NCEP/NCAR Reanalysis 1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html)
+- [NCEP/DOE Reanalysis 2](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis2.html)
+- [GFS forecasts](https://nomads.ncep.noaa.gov/)
+- [IFS and AIFS forecasts (ECMWF Open Data)](https://www.ecmwf.int/en/forecasts/datasets/open-data)
+
+### Access to prepared data
+
+The repository's [projects/meteo](https://github.com/slcs-jsc/mptrac/tree/master/projects/meteo)
+directory contains example download and preprocessing scripts. Access
+to the data providers and external conversion tools such as CDO may
+be required.
+
+JSC users and collaboration partners can also access prepared MPTRAC
+input data through the [MeteoCloud data archive](https://datapub.fz-juelich.de/slcs/meteocloud)
+in Jülich, subject to access permissions.
+
+CLaMS input uses a different file naming and field convention.
+See [vertical transport coordinates](diabatic-transport.md#set-up-for-diabatic-transport-calculations)
+for the configuration.
+
 ## Input files and configuration
+
+### File naming and temporal coverage
 
 Specify the file prefix with `METBASE` and the interval between
 meteorological snapshots in seconds with `DT_MET` (default 3600 s).
@@ -23,6 +70,8 @@ The standard netCDF reader determines validity time from the file name.
 The naming convention has hourly resolution. Supply consecutive
 snapshots covering the simulation interval, including the surrounding
 meteorological times needed for interpolation.
+
+### Supported file formats
 
 `MET_TYPE` selects the input format:
 
@@ -46,70 +95,9 @@ pressure-level fields and derived diagnostics; retain original netCDF
 files when native model-level advection is needed. The generic netCDF
 writer also does not preserve the native-level fields.
 
-## Compression of meteorological data
-
-When preparing meteorological netCDF files with [met_conv](apps/met_conv.md),
-`MET_NC_LEVEL` selects compression for meteorological variables. The default `0` disables compression. Levels `1` through `9`
-use zlib with shuffle; levels `-1` through `-22` use netCDF Zstandard at
-the corresponding positive level. Out-of-range levels are rejected while
-reading the control settings. Zstandard and Granular BitRound quantization
-require the default `NC4_FILTERS=1` build and a compatible netCDF library.
-Build with `NC4_FILTERS=0` for older libraries and for `STATIC=1` builds:
-the dynamically loaded Zstandard filter links shared HDF5, which is
-incompatible with the statically linked HDF5 in these builds. Uncompressed
-output and zlib with shuffle remain available. MPTRAC's `ZSTD=1` build option
-controls a separate meteorological file format. Positive
-`MET_NC_QUANT` settings apply
-Granular BitRound quantization independently of the compression setting.
-Requesting either optional feature without `NC4_FILTERS=1` stops with an
-error.
-
-### Choosing a compression setting
-
-For meteorological data, `MET_NC_LEVEL=-1 MET_NC_QUANT=0` is a useful
-starting point for fast, lossless netCDF compression when the Zstandard
-filter is available. If portability without an additional filter is more
-important, use `MET_NC_LEVEL=1 MET_NC_QUANT=0` (zlib with shuffle).
-Every reader of Zstandard-filtered files, including external analysis
-tools, must have access to a compatible HDF5 filter plugin. See
-[installation](installation.md) for `NC4_FILTERS` and `HDF5_PLUGIN_PATH`.
-The combination was tested with netCDF-C 4.9.2 and HDF5 1.10.10;
-the actual requirement is a compatible library providing the optional
-APIs and a working filter, not a version number alone.
-
-A local benchmark using one global 0.3-degree ERA5 model-level time step
-(1200 x 601 horizontal points, 137 input model levels, converted to MPTRAC
-pressure-level meteorology) gave the following results on an Intel
-Core i7-1365U notebook with four OpenMP threads:
-
-| netCDF setting | Size (GB) | Write (s) | Read (s) |
-| --- | ---: | ---: | ---: |
-| Uncompressed | 4.42 | 10.4 | 21.4 |
-| zlib 1 | 1.79 | 112.5 | 45.1 |
-| zlib 9 | 1.73 | 586.1 | 42.2 |
-| Zstandard 1 | 2.15 | 39.2 | 25.3 |
-| Zstandard 3 | 2.11 | 62.1 | 26.3 |
-| Zstandard 9 | 2.10 | 121.7 | 26.4 |
-| Zstandard 3 + quantization (5 digits) | 1.56 | 98.8 | 30.4 |
-
-Times are medians of three end-to-end `met_conv` conversions per
-direction with potentially warm filesystem caches, not isolated codec
-throughputs. The uncompressed binary reference was 5.21 GB. All tested
-lossless netCDF filter settings preserved stored fields exactly against
-the uncompressed netCDF reference. Higher Zstandard levels provided
-little additional size reduction in this case. Results depend on the
-dataset, hardware, software stack, and access pattern; see
-[issue #42](https://github.com/slcs-jsc/mptrac/issues/42) for details.
-
-Quantization is lossy and does not substantially reduce file size without
-a compression filter. Small changes in primary meteorological fields can
-also cause much larger differences in recomputed threshold-based
-diagnostics (e.g., tropopause and convection diagnostics), including
-changes in validity masks. Validate the precision for the intended
-scientific application before enabling quantization. The benchmark did
-not validate trajectory or dispersion accuracy. Defaults remain unchanged.
-
 ## NetCDF grid and fields
+
+### Dimensions and coordinate variables
 
 For the default `MET_CONVENTION=0`, three-dimensional fields use
 dimensions `(level, lat, lon)`, optionally preceded by a singleton time
@@ -125,6 +113,8 @@ in each direction. Consecutive snapshots must have matching grid
 dimensions and coordinates, strictly increasing validity times, and
 matching native-level counts when native-level interpolation is used.
 
+### Horizontal grids
+
 Both common longitude conventions are supported for global meteorological
 input: −180° to 180° and 0° to 360°. Use a strictly increasing longitude
 axis and preferably omit the duplicate cyclic endpoint (e.g., use
@@ -133,6 +123,28 @@ MPTRAC adds the periodic endpoint as needed. Particle longitudes are
 normalized to the interval −180° inclusive to 180° exclusive during
 trajectory integration and mapped to the meteorological longitude grid
 for interpolation. Use the same input grid convention for all snapshots.
+
+### UTM-grid input data
+
+For special-purpose local applications, MPTRAC can also read meteo data on
+a regular UTM grid. This mode is enabled with `MET_COORD_TYPE = 1`. In this
+case, the horizontal coordinate variables in the netCDF files are expected
+to be `x` and `y`, given as UTM easting and northing in metres, instead of
+`lon` and `lat` in degrees. ASCII air parcel input and output files then use the
+same UTM coordinates in columns 3 and 4.
+
+The UTM-grid mode is intended for particle dispersion on high-resolution CFD
+model grids. Many diagnostics and physical parameterizations assume geographic
+coordinates. For UTM runs, `MET_UTM_REF_LAT` and `MET_UTM_REF_LON`
+provide representative geographic reference coordinates in degrees for
+climatological and solar-geometry calculations. MPI spatial domain
+decomposition is currently restricted to geographic grids.
+
+Supplied potential vorticity (PV) is retained on both geographic and UTM
+grids. Internal PV calculation is restricted to geographic grids; absent
+PV in UTM netCDF input is represented by `NaN`.
+
+### Meteorological variables and units
 
 The following table summarizes common input variable names (lowercase
 aliases are also accepted) and expected units:
@@ -156,6 +168,8 @@ aliases are also accepted) and expected units:
 | Land-sea mask and sea surface temperature | `LSM`, `SSTK` | fraction, K |
 | Surface stress and sensible heat flux | `IEWS`, `INSS`, `ISHF` | N/m², W/m² |
 
+### Required fields and input conventions
+
 Temperature and horizontal winds are mandatory in the netCDF reader.
 Other fields are needed depending on the selected physics and
 diagnostics. In particular, pressure-coordinate trajectories need a
@@ -178,26 +192,6 @@ See [model physics](model-physics.md) for process-specific requirements.
 Example netCDF files are available in the repository's
 [tests/data](https://github.com/slcs-jsc/mptrac/tree/master/tests/data).
 
-## UTM-grid input data
-
-For special-purpose local applications, MPTRAC can also read meteo data on
-a regular UTM grid. This mode is enabled with `MET_COORD_TYPE = 1`. In this
-case, the horizontal coordinate variables in the netCDF files are expected
-to be `x` and `y`, given as UTM easting and northing in metres, instead of
-`lon` and `lat` in degrees. ASCII air parcel input and output files then use the
-same UTM coordinates in columns 3 and 4.
-
-The UTM-grid mode is intended for particle dispersion on high-resolution CFD
-model grids. Many diagnostics and physical parameterizations assume geographic
-coordinates. For UTM runs, `MET_UTM_REF_LAT` and `MET_UTM_REF_LON`
-provide representative geographic reference coordinates in degrees for
-climatological and solar-geometry calculations. MPI spatial domain
-decomposition is currently restricted to geographic grids.
-
-Supplied potential vorticity (PV) is retained on both geographic and UTM
-grids. Internal PV calculation is restricted to geographic grids; absent
-PV in UTM netCDF input is represented by `NaN`.
-
 ## Pressure levels and native model levels
 
 `MET_VERT_COORD` describes the vertical structure of the meteorological
@@ -210,6 +204,8 @@ input, independently of the advection coordinate:
 | 2 | Native levels with full-level hybrid coefficients |
 | 3 | Native levels with full-level hybrid coefficients and eta-coordinate support |
 | 4 | Native levels with half-level hybrid coefficients |
+
+### Native-level pressure definitions
 
 For mode 1, use `PL` (or `pressure`) in Pa, or `PRESS` in hPa.
 Mode 2 reads full-level coefficients `hyam` and `hybm` from the netCDF
@@ -227,6 +223,8 @@ $$
 with all pressures expressed in Pa. Mode 4 calculates the full-level
 pressure as the logarithmic mean of adjacent half-level pressures.
 
+### Target pressure levels
+
 For native model-level input, select target pressure levels with
 `MET_PRESS_LEVEL_DEF` or provide
 `MET_NP` and `MET_P[i]` in hPa, ordered from highest to lowest
@@ -236,7 +234,7 @@ for the supported native-coordinate advection schemes. See
 [vertical transport coordinates](diabatic-transport.md) for selecting
 the advection mode.
 
-## Predefined pressure level sets
+### Predefined pressure level sets
 
 The `MET_PRESS_LEVEL_DEF` parameter allows selection from several
 predefined vertical pressure level sets, based on [ECMWF model level
@@ -272,49 +270,16 @@ Recommended settings for common meteorological data sources:
 | JRA-3Q      | 6                   | uses a 0.01 hPa top for the extended upper model domain |
 | JRA-55      | 7                   | closer to the 60-level, 0.1 hPa-top setup |
 
-## Interpolation and preprocessing
+## Meteorological data preprocessing
 
-For ordinary pressure-level fields, MPTRAC uses linear interpolation
-in pressure, longitude, latitude and time (bilinear in space for
-surface fields). Latitude is clipped to the input extent, and
-longitude is adjusted to the geographic grid convention. UTM
-horizontal interpolation is clipped to the grid extent. Geographic
-regional longitude coverage must be chosen carefully; adjusting
-longitude does not ensure that a parcel is inside a regional grid.
+### Data preparation and conversion
 
-Pressure and time interpolation can extrapolate when queried outside
-the sampled interval. In contrast, the initial conversion from native
-model levels to pressure levels clips the target pressure to the
-column endpoints before interpolation. NetCDF and GRIB preprocessing
-also fills below-surface fields and derives diagnostics where enabled.
-Choose input coverage and timestep to minimize extrapolation.
+Use [met_conv](apps/met_conv.md) to convert meteorological files between supported formats. Retain the original native-level data if native-coordinate advection is required.
 
-For 2-D fields, if a spatial interpolation stencil contains a
-nonfinite value, the nearest grid point is selected. If either of the
-two time-interpolated values is nonfinite, the nearer time is selected.
-This does not guarantee a finite result. The ordinary 3-D interpolator
-does not replace missing values in its stencil. Native-level
-interpolation first locates the vertical coordinate in the surrounding
-columns and interpolates the native-level surfaces in space and time.
-
-## Meteorological data sources
-
-MPTRAC has been used with ERA5, ERA-Interim, MERRA-2, JRA-3Q, JRA-55,
-NCEP/NCAR and NCEP/DOE reanalyses, and GFS, IFS and AIFS forecasts.
-Prepare the data according to the input conventions described above.
-
-### ERA5
-
-[ERA5](https://confluence.ecmwf.int/pages/viewpage.action?pageId=611555221)
-provides hourly global fields on 137 model levels. For trajectory
-calculations, model-level data are preferable where fine vertical
-sampling is important. Data can be obtained from the
-[Climate Data Store](https://cds.climate.copernicus.eu/).
-Choose horizontal resolution, temporal sampling and target pressure
-levels for the scientific application.
+### ERA5 model-level conversion
 
 For ERA5 model-level input, use MPTRAC's internal conversion described
-above (set 6 is a suitable target grid), or prepare pressure-level
+in the preceding section (set 6 is a suitable target grid), or prepare pressure-level
 files externally using [CDO](https://code.mpimet.mpg.de/projects/cdo).
 For external conversion, merge the surface and model-level data and
 use `ml2pl` with the desired target pressures in Pa. For example,
@@ -332,25 +297,111 @@ For production runs, select a sufficiently dense pressure grid
 covering the full vertical domain, including near-surface pressures
 above 1013.25 hPa where needed.
 
-### Other meteorological data sets
+### Derived meteorological fields
 
-- [ERA-Interim](https://confluence.ecmwf.int/spaces/CKB/pages/155337848/ERA-Interim+documentation)
-- [MERRA-2](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/)
-- [JRA-3Q and JRA-55](https://www.data.jma.go.jp/jra/html/)
-- [NCEP/NCAR Reanalysis 1](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html)
-- [NCEP/DOE Reanalysis 2](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis2.html)
-- [GFS forecasts](https://nomads.ncep.noaa.gov/)
-- [IFS and AIFS forecasts (ECMWF Open Data)](https://www.ecmwf.int/en/forecasts/datasets/open-data)
+NetCDF and GRIB preprocessing fills below-surface fields and derives diagnostics where enabled.
 
-The repository's [projects/meteo](https://github.com/slcs-jsc/mptrac/tree/master/projects/meteo)
-directory contains example download and preprocessing scripts. Access
-to the data providers and external conversion tools such as CDO may
-be required.
+## Interpolation and preprocessing
 
-JSC users and collaboration partners can also access prepared MPTRAC
-input data through the [MeteoCloud data archive](https://datapub.fz-juelich.de/slcs/meteocloud)
-in Jülich, subject to access permissions.
+### Spatial and temporal interpolation
 
-CLaMS input uses a different file naming and field convention.
-See [vertical transport coordinates](diabatic-transport.md#set-up-for-diabatic-transport-calculations)
-for the configuration.
+For ordinary pressure-level fields, MPTRAC uses linear interpolation
+in pressure, longitude, latitude and time (bilinear in space for
+surface fields). Latitude is clipped to the input extent, and
+longitude is adjusted to the geographic grid convention. UTM
+horizontal interpolation is clipped to the grid extent. Geographic
+regional longitude coverage must be chosen carefully; adjusting
+longitude does not ensure that a parcel is inside a regional grid.
+
+### Boundary and missing-value handling
+
+Pressure and time interpolation can extrapolate when queried outside
+the sampled interval. In contrast, the initial conversion from native
+model levels to pressure levels clips the target pressure to the
+column endpoints before interpolation. Choose input coverage and timestep to minimize extrapolation.
+
+For 2-D fields, if a spatial interpolation stencil contains a
+nonfinite value, the nearest grid point is selected. If either of the
+two time-interpolated values is nonfinite, the nearer time is selected.
+This does not guarantee a finite result. The ordinary 3-D interpolator
+does not replace missing values in its stencil. Native-level
+interpolation first locates the vertical coordinate in the surrounding
+columns and interpolates the native-level surfaces in space and time.
+
+## Compression of meteorological data
+
+### MPTRAC binary and compressed formats
+
+The supported native formats are listed under [input files and configuration](#input-files-and-configuration). The packed format (PCK) uses lossy integer packing and can be combined with Zstandard using `MET_PCK_ZSTD=1` on both writes and reads. Standalone Zstandard and LZ4 provide lossless compression; ZFP and SZ3 offer configurable lossy compression. Validate lossy settings for the intended application. These prepared files do not retain native-level fields.
+
+### NetCDF compression and quantization
+
+When preparing meteorological netCDF files with [met_conv](apps/met_conv.md),
+`MET_NC_LEVEL` selects compression for meteorological variables.
+The default `0` disables compression. Levels `1` through `9`
+use zlib with shuffle; levels `-1` through `-22` use netCDF Zstandard at
+the corresponding positive level. Out-of-range levels are rejected while
+reading the control settings. Zstandard and Granular BitRound quantization
+require the default `NC4_FILTERS=1` build and a compatible netCDF library.
+Build with `NC4_FILTERS=0` for older libraries and for `STATIC=1` builds:
+the dynamically loaded Zstandard filter links shared HDF5, which is
+incompatible with the statically linked HDF5 in these builds. Uncompressed
+output and zlib with shuffle remain available. MPTRAC's `ZSTD=1` build option
+controls a separate meteorological file format. Positive `MET_NC_QUANT` settings apply
+Granular BitRound quantization independently of the compression setting.
+Requesting either optional feature without `NC4_FILTERS=1` stops with an
+error.
+
+### Compression benchmark
+
+A local benchmark using one global 0.3-degree ERA5 model-level time step
+(1200 x 601 horizontal points, 137 input model levels, converted to MPTRAC
+pressure-level meteorology) gave the following results on an Intel
+Core i7-1365U notebook with four OpenMP threads:
+
+| netCDF setting | Size (GB) | Write (s) | Read (s) |
+| --- | ---: | ---: | ---: |
+| Uncompressed | 4.42 | 10.4 | 21.4 |
+| zlib 1 | 1.79 | 112.5 | 45.1 |
+| zlib 9 | 1.73 | 586.1 | 42.2 |
+| Zstandard 1 | 2.15 | 39.2 | 25.3 |
+| Zstandard 3 | 2.11 | 62.1 | 26.3 |
+| Zstandard 9 | 2.10 | 121.7 | 26.4 |
+| Zstandard 3 + quantization (5 digits) | 1.56 | 98.8 | 30.4 |
+
+Times are medians of three end-to-end `met_conv` conversions per
+direction with potentially warm filesystem caches, not isolated codec
+throughputs. The uncompressed binary reference was 5.21 GB. All tested
+lossless netCDF filter settings preserved stored fields exactly against
+the uncompressed netCDF reference. Higher Zstandard levels provided
+little additional size reduction in this case. Results depend on the
+dataset, hardware, software stack, and access pattern; see
+[issue #42](https://github.com/slcs-jsc/mptrac/issues/42) for details.
+
+Quantization is lossy and does not substantially reduce file size without
+a compression filter. Small changes in primary meteorological fields can
+also cause much larger differences in recomputed threshold-based
+diagnostics (e.g., tropopause and convection diagnostics), including
+changes in validity masks. Validate the precision for the intended
+scientific application before enabling quantization. The benchmark did
+not validate trajectory or dispersion accuracy. Defaults remain unchanged.
+
+### Choosing a compression setting
+
+For meteorological data, `MET_NC_LEVEL=-1 MET_NC_QUANT=0` is a useful
+starting point for fast, lossless netCDF compression when the Zstandard
+filter is available. If portability without an additional filter is more
+important, use `MET_NC_LEVEL=1 MET_NC_QUANT=0` (zlib with shuffle).
+Every reader of Zstandard-filtered files, including external analysis
+tools, must have access to a compatible HDF5 filter plugin. See
+[installation](installation.md) for `NC4_FILTERS` and `HDF5_PLUGIN_PATH`.
+The combination was tested with netCDF-C 4.9.2 and HDF5 1.10.10;
+the actual requirement is a compatible library providing the optional
+APIs and a working filter, not a version number alone.
+
+In the same benchmark, PCK with Zstandard achieved a file-size ratio of
+2.98 relative to the uncompressed MPTRAC binary, with substantially faster
+readback than compressed netCDF. Standalone ZFP and SZ3 achieved higher
+ratios (32.46 and 27.78) with the tested lossy precision settings; these
+are not equal-accuracy comparisons. Choose native formats for efficient
+MPTRAC workflows and netCDF where interoperability is important.
