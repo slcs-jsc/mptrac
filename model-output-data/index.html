@@ -1413,9 +1413,11 @@ use zlib with shuffle; levels <code>-1</code> through <code>-22</code> use netCD
 the corresponding positive level. Out-of-range levels are rejected while
 reading the control settings. Zstandard and Granular BitRound quantization
 require the default <code>NC4_FILTERS=1</code> build and a compatible netCDF library.
-Build with <code>NC4_FILTERS=0</code> for older libraries; uncompressed output and zlib
-remain available. MPTRAC's <code>ZSTD=1</code> build option controls a separate
-meteorological file format. Positive
+Build with <code>NC4_FILTERS=0</code> for older libraries and for <code>STATIC=1</code> builds:
+the dynamically loaded Zstandard filter links shared HDF5, which is
+incompatible with the statically linked HDF5 in these builds. Uncompressed
+output and zlib with shuffle remain available. MPTRAC's <code>ZSTD=1</code> build option
+controls a separate meteorological file format. Positive
 <code>MET_NC_QUANT</code>, <code>ATM_NC_QUANT</code>, and <code>GRID_NC_QUANT</code> settings apply
 Granular BitRound quantization independently of the compression setting.
 Requesting either optional feature without <code>NC4_FILTERS=1</code> stops with an
