@@ -2295,7 +2295,9 @@ the dynamically loaded Zstandard filter links shared HDF5, which is
 incompatible with the statically linked HDF5 in these builds. Uncompressed
 output and zlib with shuffle remain available. MPTRAC's <code>ZSTD=1</code> build option
 controls a separate meteorological file format. Positive <code>MET_NC_QUANT</code> settings apply
-Granular BitRound quantization independently of the compression setting.
+Granular BitRound quantization to 3-D meteorological fields independently of the
+compression setting. All 2-D meteorological fields remain unquantized; zlib and
+Zstandard still compress them losslessly.
 Requesting either optional feature without <code>NC4_FILTERS=1</code> stops with an
 error.</p>
 <h3 id="compression-benchmark">Compression benchmark</h3>
