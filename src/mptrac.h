@@ -3095,8 +3095,8 @@ typedef struct {
   /*! netCDF meteo compression level (0=off, 1..9=zlib, -1..-22=Zstandard). */
   int met_nc_level;
 
-  /*! Number of significant decimal digits for Granular BitRound quantization of netCDF meteorological fields (0=off). */
-  int met_nc_quant;
+  /*! Granular BitRound significant decimal digits per 3-D METVAR field (0=off). */
+  int met_nc_quant[METVAR];
 
   /*! ZSTD compression level (from -5 to 22, default=-3). */
   int met_zstd_level;

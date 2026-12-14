@@ -7727,8 +7727,6 @@ void mptrac_read_ctl(
     (int) scan_ctl(filename, argc, argv, "MET_NC_LEVEL", -1, "0", NULL);
   if (ctl->met_nc_level < -22 || ctl->met_nc_level > 9)
     ERRMSG("Invalid MET_NC_LEVEL (use 0, 1..9, or -1..-22)!");
-  ctl->met_nc_quant =
-    (int) scan_ctl(filename, argc, argv, "MET_NC_QUANT", -1, "0", NULL);
   ctl->met_zstd_level =
     (int) scan_ctl(filename, argc, argv, "MET_ZSTD_LEVEL", -1, "-3", NULL);
   ctl->met_zstd_nworkers =
@@ -7746,6 +7744,8 @@ void mptrac_read_ctl(
   const int def_lossy_scale =
     (int) scan_ctl(filename, argc, argv, "MET_LOSSY_SCALE", -1, "0", NULL);
   for (int i = 0; i < METVAR; i++) {
+    ctl->met_nc_quant[i] =
+      (int) scan_ctl(filename, argc, argv, "MET_NC_QUANT", i, "0", NULL);
     char defprec_zfp[LEN] = "7", deftol_zfp[LEN] = "0.0";
     char defprec_sz3[LEN] = "6", deftol_sz3[LEN] = "0.0";
     if (i == 0) {		/* geopotential height */
@@ -16166,27 +16166,27 @@ void write_met_nc(
   /* Define level data... */
   int dimid3[4] = { tid, levid, latid, lonid };
   NC_DEF_VAR("t", NC_FLOAT, 4, dimid3, "Temperature", "K",
-	     ctl->met_nc_level, ctl->met_nc_quant);
+	     ctl->met_nc_level, ctl->met_nc_quant[1]);
   NC_DEF_VAR("u", NC_FLOAT, 4, dimid3, "U velocity", "m s**-1",
-	     ctl->met_nc_level, ctl->met_nc_quant);
+	     ctl->met_nc_level, ctl->met_nc_quant[2]);
   NC_DEF_VAR("v", NC_FLOAT, 4, dimid3, "V velocity", "m s**-1",
-	     ctl->met_nc_level, ctl->met_nc_quant);
+	     ctl->met_nc_level, ctl->met_nc_quant[3]);
   NC_DEF_VAR("w", NC_FLOAT, 4, dimid3, "Vertical velocity", "Pa s**-1",
-	     ctl->met_nc_level, ctl->met_nc_quant);
+	     ctl->met_nc_level, ctl->met_nc_quant[4]);
   NC_DEF_VAR("q", NC_FLOAT, 4, dimid3, "Specific humidity", "kg kg**-1",
-	     ctl->met_nc_level, ctl->met_nc_quant);
+	     ctl->met_nc_level, ctl->met_nc_quant[6]);
   NC_DEF_VAR("o3", NC_FLOAT, 4, dimid3, "Ozone mass mixing ratio",
-	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant);
+	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant[7]);
   NC_DEF_VAR("clwc", NC_FLOAT, 4, dimid3, "Cloud liquid water content",
-	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant);
+	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant[8]);
   NC_DEF_VAR("crwc", NC_FLOAT, 4, dimid3, "Cloud rain water content",
-	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant);
+	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant[9]);
   NC_DEF_VAR("ciwc", NC_FLOAT, 4, dimid3, "Cloud ice water content",
-	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant);
+	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant[10]);
   NC_DEF_VAR("cswc", NC_FLOAT, 4, dimid3, "Cloud snow water content",
-	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant);
+	     "kg kg**-1", ctl->met_nc_level, ctl->met_nc_quant[11]);
   NC_DEF_VAR("cc", NC_FLOAT, 4, dimid3, "Cloud cover", "-",
-	     ctl->met_nc_level, ctl->met_nc_quant);
+	     ctl->met_nc_level, ctl->met_nc_quant[12]);
 
   /* End definitions... */
   NC(nc_enddef(ncid));

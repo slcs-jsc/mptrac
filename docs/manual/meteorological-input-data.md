@@ -347,10 +347,21 @@ Build with `NC4_FILTERS=0` for older libraries and for `STATIC=1` builds:
 the dynamically loaded Zstandard filter links shared HDF5, which is
 incompatible with the statically linked HDF5 in these builds. Uncompressed
 output and zlib with shuffle remain available. MPTRAC's `ZSTD=1` build option
-controls a separate meteorological file format. Positive `MET_NC_QUANT` settings apply
-Granular BitRound quantization to 3-D meteorological fields independently of the
-compression setting. All 2-D meteorological fields remain unquantized; zlib and
-Zstandard still compress them losslessly.
+controls a separate meteorological file format. `MET_NC_QUANT[i]` sets the number
+of significant decimal digits for Granular BitRound quantization of each 3-D
+meteorological field (0 disables it). Indices follow the ZFP/SZ3 `METVAR` order:
+0=Z, 1=T, 2=U, 3=V, 4=W, 5=PV, 6=H2O, 7=O3, 8=LWC, 9=RWC, 10=IWC, 11=SWC,
+12=CC. The netCDF writer does not output the 3-D Z or PV fields. Every index
+defaults to 0. Use `MET_NC_QUANT[*]` to set all indices; list individual
+`MET_NC_QUANT[i]` settings before `[*]` when combining them, because the first
+matching setting is used. Quantization is independent of the compression
+setting. All 2-D meteorological fields remain unquantized; zlib and Zstandard
+still compress them losslessly.
+
+Configuration compatibility: the former scalar `MET_NC_QUANT = N` setting is
+no longer read. Replace it with `MET_NC_QUANT[*] = N`; omit the setting to
+disable quantization for every field.
+
 Requesting either optional feature without `NC4_FILTERS=1` stops with an
 error.
 
@@ -390,10 +401,10 @@ not validate trajectory or dispersion accuracy. Defaults remain unchanged.
 
 ### Choosing a compression setting
 
-For meteorological data, `MET_NC_LEVEL=-1 MET_NC_QUANT=0` is a useful
+For meteorological data, `MET_NC_LEVEL=-1` is a useful
 starting point for fast, lossless netCDF compression when the Zstandard
 filter is available. If portability without an additional filter is more
-important, use `MET_NC_LEVEL=1 MET_NC_QUANT=0` (zlib with shuffle).
+important, use `MET_NC_LEVEL=1` (zlib with shuffle).
 Every reader of Zstandard-filtered files, including external analysis
 tools, must have access to a compatible HDF5 filter plugin. See
 [installation](installation.md) for `NC4_FILTERS` and `HDF5_PLUGIN_PATH`.

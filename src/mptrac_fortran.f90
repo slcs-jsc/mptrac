@@ -333,7 +333,7 @@ MODULE mptrac_struct
      INTEGER(c_int) :: met_nc_scale
      INTEGER(c_int) :: met_nc_read_mode
      INTEGER(c_int) :: met_nc_level
-     INTEGER(c_int) :: met_nc_quant
+     INTEGER(c_int), DIMENSION(metvar) :: met_nc_quant
      INTEGER(c_int) :: met_zstd_level
      INTEGER(c_int) :: met_zstd_nworkers
      INTEGER(c_int) :: met_lz4_accel

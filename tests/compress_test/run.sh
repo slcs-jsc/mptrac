@@ -49,17 +49,23 @@ $trac/met_conv - ../data/ei_2011_06_05_00.nc 0 data/ei_2011_06_05_00.bin 1 \
 
 # Convert from binary to compressed data...
 $trac/met_conv - data/ei_2011_06_05_00.bin 1 data/ei_2011_06_05_00.nc 0 \
-	       MET_NC_LEVEL 0 MET_NC_QUANT 0
+	       MET_NC_LEVEL 0
 
 # Test netCDF lossless filters and Granular BitRound independently and together...
 for setting in 'zlib 3 0' 'zstd -3 0' 'quant 0 4' \
-	       'zlib_quant 3 4' 'zstd_quant -3 4' ; do
+	       'zlib_quant 3 4' 'zstd_quant -3 4' 'mixed 0 4' ; do
     read -r name level quant <<< "$setting"
+    quant_args=()
+    if [ "$name" = mixed ]; then
+	quant_args+=('MET_NC_QUANT[1]' 3 'MET_NC_QUANT[2]' 0
+	             'MET_NC_QUANT[6]' 5)
+    fi
+    quant_args+=('MET_NC_QUANT[*]' "$quant")
     ncfile="data/ei_${name}_2011_06_05_00.nc"
     binfile="data/nc_${name}2bin_2011_06_05_00.bin"
     logfile="data/nc_${name}.log"
     if $trac/met_conv - data/ei_2011_06_05_00.bin 1 "$ncfile" 0 \
-	    MET_NC_LEVEL "$level" MET_NC_QUANT "$quant" > "$logfile" 2>&1 ; then
+	    MET_NC_LEVEL "$level" "${quant_args[@]}" > "$logfile" 2>&1 ; then
 	if ! $trac/met_conv - "$ncfile" 0 "$binfile" 1 > "data/nc_${name}2bin.log" 2>&1 ; then
 	    cat "data/nc_${name}2bin.log"
 	    error=1
@@ -103,9 +109,10 @@ else
     ncdump=$(command -v ncdump)
 fi
 if [ -n "$ncdump" ]; then
+    coord_vars=time,lon,lat,lev
     surface_vars=sp,z,t2m,u10m,v10m,iews,inss,ishf,lsm,sstk,blp,pt,tt,zt,h2ot,pct,pcb,cl,plcl,plfc,pel,cape,cin,o3c
     for setting in 'plain 0 0' 'zlib 3 0' 'zstd -3 0' 'quant 0 4' \
-	           'zlib_quant 3 4' 'zstd_quant -3 4' ; do
+	           'zlib_quant 3 4' 'zstd_quant -3 4' 'mixed 0 4' ; do
 	read -r name level quant <<< "$setting"
 	if [ "$name" = plain ]; then
 	    ncfile=data/ei_2011_06_05_00.nc
@@ -126,7 +133,14 @@ if [ -n "$ncdump" ]; then
 	       grep -q 't:_Shuffle = "true"' "$header" || metadata_error=1 ;;
 	   -3) grep -q 't:_Filter = "32015,3"' "$header" || metadata_error=1 ;;
 	esac
-	if [ "$quant" = 4 ]; then
+	if [ "$name" = mixed ]; then
+	    grep -q 't:_QuantizeGranularBitRoundNumberOfSignificantDigits = 3' "$header" && \
+	    grep -q 'q:_QuantizeGranularBitRoundNumberOfSignificantDigits = 5' "$header" && \
+	    grep -q 'v:_QuantizeGranularBitRoundNumberOfSignificantDigits = 4' "$header" || metadata_error=1
+	    if grep -q 'u:_QuantizeGranularBitRoundNumberOfSignificantDigits' "$header" ; then
+		metadata_error=1
+	    fi
+	elif [ "$quant" = 4 ]; then
 	    grep -q 't:_QuantizeGranularBitRoundNumberOfSignificantDigits = 4' "$header" || metadata_error=1
 	elif grep -q 't:_QuantizeGranularBitRoundNumberOfSignificantDigits' "$header" ; then
 	    metadata_error=1
@@ -142,19 +156,40 @@ if [ -n "$ncdump" ]; then
 	       -3) grep -q "$var:_Filter = \"32015,3\"" "$header" || metadata_error=1 ;;
 	    esac
 	done
+	for var in ${coord_vars//,/ } ; do
+	    if grep -q "$var:_QuantizeGranularBitRoundNumberOfSignificantDigits" "$header" ; then
+		metadata_error=1
+	    fi
+	done
 	if [ "$metadata_error" -ne 0 ]; then
 	    echo "Unexpected netCDF metadata: $ncfile"
 	    error=1
 	fi
 	"$ncdump" -v "$surface_vars" -p 9,17 "$ncfile" | sed -n '/^data:/,$p' > "data/nc_${name}.surface"
+	"$ncdump" -v "$coord_vars" -p 9,17 "$ncfile" | sed -n '/^data:/,$p' > "data/nc_${name}.coords"
 	if [ "$name" != plain ] && ! cmp -s data/nc_plain.surface "data/nc_${name}.surface" ; then
 	    echo "2-D netCDF values differ from unquantized output: $ncfile"
+	    error=1
+	fi
+	if [ "$name" != plain ] && ! cmp -s data/nc_plain.coords "data/nc_${name}.coords" ; then
+	    echo "NetCDF coordinates differ from unquantized output: $ncfile"
 	    error=1
 	fi
     done
     if ! grep -q 'NaNf' data/nc_plain.surface ; then
 	echo "No 2-D NaNs in netCDF compression test fixture!"
 	error=1
+    fi
+    if [ -s data/ei_mixed_2011_06_05_00.nc ]; then
+	for var in t u ; do
+	    "$ncdump" -v "$var" -p 9,17 data/ei_2011_06_05_00.nc | sed -n '/^data:/,$p' > "data/nc_plain_${var}.data"
+	    "$ncdump" -v "$var" -p 9,17 data/ei_mixed_2011_06_05_00.nc | sed -n '/^data:/,$p' > "data/nc_mixed_${var}.data"
+	done
+	if ! cmp -s data/nc_plain_u.data data/nc_mixed_u.data || \
+	   cmp -s data/nc_plain_t.data data/nc_mixed_t.data ; then
+	    echo "Unexpected 3-D values in mixed-quantization netCDF output!"
+	    error=1
+	fi
     fi
 fi
 
