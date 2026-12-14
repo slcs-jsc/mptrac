@@ -16105,7 +16105,7 @@ void write_met_nc(
 	     "seconds since 2000-01-01 00:00:00 UTC", 0, 0);
   NC_DEF_VAR("lev", NC_DOUBLE, 1, &levid, "pressure", "Pa", 0, 0);
 
-  /* Define surface variables... */
+  /* Define surface variables without lossy quantization... */
   int dimid2[3] = { tid, latid, lonid };
   NC_DEF_VAR("sp", NC_FLOAT, 3, dimid2, "Surface pressure", "Pa",
 	     ctl->met_nc_level, 0);

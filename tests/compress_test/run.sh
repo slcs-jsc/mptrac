@@ -103,6 +103,7 @@ else
     ncdump=$(command -v ncdump)
 fi
 if [ -n "$ncdump" ]; then
+    surface_vars=sp,z,t2m,u10m,v10m,iews,inss,ishf,lsm,sstk,blp,pt,tt,zt,h2ot,pct,pcb,cl,plcl,plfc,pel,cape,cin,o3c
     for setting in 'plain 0 0' 'zlib 3 0' 'zstd -3 0' 'quant 0 4' \
 	           'zlib_quant 3 4' 'zstd_quant -3 4' ; do
 	read -r name level quant <<< "$setting"
@@ -130,11 +131,31 @@ if [ -n "$ncdump" ]; then
 	elif grep -q 't:_QuantizeGranularBitRoundNumberOfSignificantDigits' "$header" ; then
 	    metadata_error=1
 	fi
+	for var in ${surface_vars//,/ } ; do
+	    if grep -q "$var:_QuantizeGranularBitRoundNumberOfSignificantDigits" "$header" ; then
+		metadata_error=1
+	    fi
+	    case "$level" in
+		0) if grep -Eq "^[[:space:]]*$var:(_DeflateLevel|_Filter)" "$header" ; then metadata_error=1; fi ;;
+		3) grep -q "$var:_DeflateLevel = 3" "$header" && \
+		   grep -q "$var:_Shuffle = \"true\"" "$header" || metadata_error=1 ;;
+	       -3) grep -q "$var:_Filter = \"32015,3\"" "$header" || metadata_error=1 ;;
+	    esac
+	done
 	if [ "$metadata_error" -ne 0 ]; then
 	    echo "Unexpected netCDF metadata: $ncfile"
 	    error=1
 	fi
+	"$ncdump" -v "$surface_vars" -p 9,17 "$ncfile" | sed -n '/^data:/,$p' > "data/nc_${name}.surface"
+	if [ "$name" != plain ] && ! cmp -s data/nc_plain.surface "data/nc_${name}.surface" ; then
+	    echo "2-D netCDF values differ from unquantized output: $ncfile"
+	    error=1
+	fi
     done
+    if ! grep -q 'NaNf' data/nc_plain.surface ; then
+	echo "No 2-D NaNs in netCDF compression test fixture!"
+	error=1
+    fi
 fi
 
 # Quantization must change the data independently of the lossless filter...
