@@ -2294,11 +2294,20 @@ Build with <code>NC4_FILTERS=0</code> for older libraries and for <code>STATIC=1
 the dynamically loaded Zstandard filter links shared HDF5, which is
 incompatible with the statically linked HDF5 in these builds. Uncompressed
 output and zlib with shuffle remain available. MPTRAC's <code>ZSTD=1</code> build option
-controls a separate meteorological file format. Positive <code>MET_NC_QUANT</code> settings apply
-Granular BitRound quantization to 3-D meteorological fields independently of the
-compression setting. All 2-D meteorological fields remain unquantized; zlib and
-Zstandard still compress them losslessly.
-Requesting either optional feature without <code>NC4_FILTERS=1</code> stops with an
+controls a separate meteorological file format. <code>MET_NC_QUANT[i]</code> sets the number
+of significant decimal digits for Granular BitRound quantization of each 3-D
+meteorological field (0 disables it). Indices follow the ZFP/SZ3 <code>METVAR</code> order:
+0=Z, 1=T, 2=U, 3=V, 4=W, 5=PV, 6=H2O, 7=O3, 8=LWC, 9=RWC, 10=IWC, 11=SWC,
+12=CC. The netCDF writer does not output the 3-D Z or PV fields. Every index
+defaults to 0. Use <code>MET_NC_QUANT[*]</code> to set all indices; list individual
+<code>MET_NC_QUANT[i]</code> settings before <code>[*]</code> when combining them, because the first
+matching setting is used. Quantization is independent of the compression
+setting. All 2-D meteorological fields remain unquantized; zlib and Zstandard
+still compress them losslessly.</p>
+<p>Configuration compatibility: the former scalar <code>MET_NC_QUANT = N</code> setting is
+no longer read. Replace it with <code>MET_NC_QUANT[*] = N</code>; omit the setting to
+disable quantization for every field.</p>
+<p>Requesting either optional feature without <code>NC4_FILTERS=1</code> stops with an
 error.</p>
 <h3 id="compression-benchmark">Compression benchmark</h3>
 <p>A local benchmark using one global 0.3-degree ERA5 model-level time step
@@ -2375,10 +2384,10 @@ changes in validity masks. Validate the precision for the intended
 scientific application before enabling quantization. The benchmark did
 not validate trajectory or dispersion accuracy. Defaults remain unchanged.</p>
 <h3 id="choosing-a-compression-setting">Choosing a compression setting</h3>
-<p>For meteorological data, <code>MET_NC_LEVEL=-1 MET_NC_QUANT=0</code> is a useful
+<p>For meteorological data, <code>MET_NC_LEVEL=-1</code> is a useful
 starting point for fast, lossless netCDF compression when the Zstandard
 filter is available. If portability without an additional filter is more
-important, use <code>MET_NC_LEVEL=1 MET_NC_QUANT=0</code> (zlib with shuffle).
+important, use <code>MET_NC_LEVEL=1</code> (zlib with shuffle).
 Every reader of Zstandard-filtered files, including external analysis
 tools, must have access to a compatible HDF5 filter plugin. See
 <a href="../installation/">installation</a> for <code>NC4_FILTERS</code> and <code>HDF5_PLUGIN_PATH</code>.
