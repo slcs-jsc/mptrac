@@ -669,23 +669,23 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03087">3087</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3095</span>                {</div>
-<div class="line"><span class="lineno"> 3096</span> </div>
-<div class="line"><span class="lineno"> 3097</span>  <span class="comment">/* Check longitude... */</span></div>
-<div class="line"><span class="lineno"> 3098</span>  *lon2 = <a class="code hl_define" href="group__mptrac__utilities.html#gaff4e721b49a057c4e4a3a6f56cc06469">FMOD</a>(lon, 360.);</div>
-<div class="line"><span class="lineno"> 3099</span>  <span class="keywordflow">if</span> (*lon2 &lt; lons[0])</div>
-<div class="line"><span class="lineno"> 3100</span>    *lon2 += 360;</div>
-<div class="line"><span class="lineno"> 3101</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (*lon2 &gt; lons[nlon - 1])</div>
-<div class="line"><span class="lineno"> 3102</span>    *lon2 -= 360;</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03094">3094</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3102</span>                {</div>
 <div class="line"><span class="lineno"> 3103</span> </div>
-<div class="line"><span class="lineno"> 3104</span>  <span class="comment">/* Check latitude... */</span></div>
-<div class="line"><span class="lineno"> 3105</span>  *lat2 = lat;</div>
-<div class="line"><span class="lineno"> 3106</span>  <span class="keywordflow">if</span> (lats[0] &lt; lats[nlat - 1])</div>
-<div class="line"><span class="lineno"> 3107</span>    *lat2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(*lat2, lats[0]), lats[nlat - 1]);</div>
-<div class="line"><span class="lineno"> 3108</span>  <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3109</span>    *lat2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(*lat2, lats[nlat - 1]), lats[0]);</div>
-<div class="line"><span class="lineno"> 3110</span>}</div>
+<div class="line"><span class="lineno"> 3104</span>  <span class="comment">/* Check longitude... */</span></div>
+<div class="line"><span class="lineno"> 3105</span>  *lon2 = <a class="code hl_define" href="group__mptrac__utilities.html#gaff4e721b49a057c4e4a3a6f56cc06469">FMOD</a>(lon, 360.);</div>
+<div class="line"><span class="lineno"> 3106</span>  <span class="keywordflow">if</span> (*lon2 &lt; lons[0])</div>
+<div class="line"><span class="lineno"> 3107</span>    *lon2 += 360;</div>
+<div class="line"><span class="lineno"> 3108</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (*lon2 &gt; lons[nlon - 1])</div>
+<div class="line"><span class="lineno"> 3109</span>    *lon2 -= 360;</div>
+<div class="line"><span class="lineno"> 3110</span> </div>
+<div class="line"><span class="lineno"> 3111</span>  <span class="comment">/* Check latitude... */</span></div>
+<div class="line"><span class="lineno"> 3112</span>  *lat2 = lat;</div>
+<div class="line"><span class="lineno"> 3113</span>  <span class="keywordflow">if</span> (lats[0] &lt; lats[nlat - 1])</div>
+<div class="line"><span class="lineno"> 3114</span>    *lat2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(*lat2, lats[0]), lats[nlat - 1]);</div>
+<div class="line"><span class="lineno"> 3115</span>  <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3116</span>    *lat2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(*lat2, lats[nlat - 1]), lats[0]);</div>
+<div class="line"><span class="lineno"> 3117</span>}</div>
 <div class="ttc" id="agroup__mptrac__utilities_html_ga3acffbd305ee72dcd4593c0d8af64a4f"><div class="ttname"><a href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a></div><div class="ttdeci">#define MIN(a, b)</div><div class="ttdoc">Return the smaller of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01680">mptrac.h:1680</a></div></div>
 <div class="ttc" id="agroup__mptrac__utilities_html_gafa99ec4acc4ecb2dc3c2d05da15d0e3f"><div class="ttname"><a href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a></div><div class="ttdeci">#define MAX(a, b)</div><div class="ttdoc">Return the larger of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01591">mptrac.h:1591</a></div></div>
 <div class="ttc" id="agroup__mptrac__utilities_html_gaff4e721b49a057c4e4a3a6f56cc06469"><div class="ttname"><a href="group__mptrac__utilities.html#gaff4e721b49a057c4e4a3a6f56cc06469">FMOD</a></div><div class="ttdeci">#define FMOD(x, y)</div><div class="ttdoc">Calculate the floating-point remainder of dividing x by y.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01284">mptrac.h:1284</a></div></div>
@@ -771,21 +771,21 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section author"><dt>Author</dt><dd>Robin Brase </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03114">3114</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3122</span>                {</div>
-<div class="line"><span class="lineno"> 3123</span> </div>
-<div class="line"><span class="lineno"> 3124</span>  *lon2 = lon;</div>
-<div class="line"><span class="lineno"> 3125</span>  <span class="keywordflow">if</span> (lons[0] &lt; lons[nlon - 1])</div>
-<div class="line"><span class="lineno"> 3126</span>    *lon2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(lon, lons[0]), lons[nlon - 1]);</div>
-<div class="line"><span class="lineno"> 3127</span>  <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3128</span>    *lon2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(lon, lons[nlon - 1]), lons[0]);</div>
-<div class="line"><span class="lineno"> 3129</span> </div>
-<div class="line"><span class="lineno"> 3130</span>  *lat2 = lat;</div>
-<div class="line"><span class="lineno"> 3131</span>  <span class="keywordflow">if</span> (lats[0] &lt; lats[nlat - 1])</div>
-<div class="line"><span class="lineno"> 3132</span>    *lat2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(lat, lats[0]), lats[nlat - 1]);</div>
-<div class="line"><span class="lineno"> 3133</span>  <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3134</span>    *lat2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(lat, lats[nlat - 1]), lats[0]);</div>
-<div class="line"><span class="lineno"> 3135</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03121">3121</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3129</span>                {</div>
+<div class="line"><span class="lineno"> 3130</span> </div>
+<div class="line"><span class="lineno"> 3131</span>  *lon2 = lon;</div>
+<div class="line"><span class="lineno"> 3132</span>  <span class="keywordflow">if</span> (lons[0] &lt; lons[nlon - 1])</div>
+<div class="line"><span class="lineno"> 3133</span>    *lon2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(lon, lons[0]), lons[nlon - 1]);</div>
+<div class="line"><span class="lineno"> 3134</span>  <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3135</span>    *lon2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(lon, lons[nlon - 1]), lons[0]);</div>
+<div class="line"><span class="lineno"> 3136</span> </div>
+<div class="line"><span class="lineno"> 3137</span>  *lat2 = lat;</div>
+<div class="line"><span class="lineno"> 3138</span>  <span class="keywordflow">if</span> (lats[0] &lt; lats[nlat - 1])</div>
+<div class="line"><span class="lineno"> 3139</span>    *lat2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(lat, lats[0]), lats[nlat - 1]);</div>
+<div class="line"><span class="lineno"> 3140</span>  <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3141</span>    *lat2 = <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(<a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(lat, lats[nlat - 1]), lats[0]);</div>
+<div class="line"><span class="lineno"> 3142</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -914,173 +914,173 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>Ensure that all arrays (<code>height0</code>, <code>array0</code>, <code>height1</code>, <code>array1</code>, <code>ci</code>, <code>cw</code>) have sufficient memory allocated before calling this function. At least three indices and four weights are required. Reuse requires the same vertical-coordinate fields and interpolation time.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Jan Clemens </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03140">3140</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3154</span>                  {</div>
-<div class="line"><span class="lineno"> 3155</span> </div>
-<div class="line"><span class="lineno"> 3156</span>  <span class="keywordflow">if</span> (init) {</div>
-<div class="line"><span class="lineno"> 3157</span> </div>
-<div class="line"><span class="lineno"> 3158</span>    <span class="comment">/* Check longitude and latitude... */</span></div>
-<div class="line"><span class="lineno"> 3159</span>    <span class="keywordtype">double</span> lon2, lat2;</div>
-<div class="line"><span class="lineno"> 3160</span> </div>
-<div class="line"><span class="lineno"> 3161</span>    <span class="keywordflow">if</span> (met0-&gt;<a class="code hl_variable" href="structmet__t.html#a209659368f29304e0bef0ca424046c88">coord_type</a> == 0)</div>
-<div class="line"><span class="lineno"> 3162</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a>(met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
-<div class="line"><span class="lineno"> 3163</span>                           &amp;lon2, &amp;lat2);</div>
-<div class="line"><span class="lineno"> 3164</span>    <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3165</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a>(met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon,</div>
-<div class="line"><span class="lineno"> 3166</span>                             lat, &amp;lon2, &amp;lat2);</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03147">3147</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3161</span>                  {</div>
+<div class="line"><span class="lineno"> 3162</span> </div>
+<div class="line"><span class="lineno"> 3163</span>  <span class="keywordflow">if</span> (init) {</div>
+<div class="line"><span class="lineno"> 3164</span> </div>
+<div class="line"><span class="lineno"> 3165</span>    <span class="comment">/* Check longitude and latitude... */</span></div>
+<div class="line"><span class="lineno"> 3166</span>    <span class="keywordtype">double</span> lon2, lat2;</div>
 <div class="line"><span class="lineno"> 3167</span> </div>
-<div class="line"><span class="lineno"> 3168</span>    <span class="comment">/* Get horizontal indizes... */</span></div>
-<div class="line"><span class="lineno"> 3169</span>    ci[0] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a>(met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, lon2);</div>
-<div class="line"><span class="lineno"> 3170</span>    ci[1] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lat2);</div>
-<div class="line"><span class="lineno"> 3171</span> </div>
-<div class="line"><span class="lineno"> 3172</span>    <span class="comment">/* Locate the vertical indizes for each edge of the column... */</span></div>
-<div class="line"><span class="lineno"> 3173</span>    <span class="keywordtype">int</span> ind[2][4];</div>
-<div class="line"><span class="lineno"> 3174</span>    <a class="code hl_function" href="group__mptrac__interpolation.html#ga2c56a2456275955981415456e631243f">locate_vert</a>(heights0, met0-&gt;<a class="code hl_variable" href="structmet__t.html#abe8b336b71924b14d2badd0d6c0f7c27">npl</a>, ci[0], ci[1], height, ind[0]);</div>
-<div class="line"><span class="lineno"> 3175</span>    <a class="code hl_function" href="group__mptrac__interpolation.html#ga2c56a2456275955981415456e631243f">locate_vert</a>(heights1, met1-&gt;<a class="code hl_variable" href="structmet__t.html#abe8b336b71924b14d2badd0d6c0f7c27">npl</a>, ci[0], ci[1], height, ind[1]);</div>
-<div class="line"><span class="lineno"> 3176</span> </div>
-<div class="line"><span class="lineno"> 3177</span>    <span class="comment">/* Find minimum and maximum indizes... */</span></div>
-<div class="line"><span class="lineno"> 3178</span>    ci[2] = ind[0][0];</div>
-<div class="line"><span class="lineno"> 3179</span>    <span class="keywordtype">int</span> k_max = ind[0][0];</div>
-<div class="line"><span class="lineno"> 3180</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 2; i++)</div>
-<div class="line"><span class="lineno"> 3181</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> j = 0; j &lt; 4; j++) {</div>
-<div class="line"><span class="lineno"> 3182</span>        <span class="keywordflow">if</span> (ci[2] &gt; ind[i][j])</div>
-<div class="line"><span class="lineno"> 3183</span>          ci[2] = ind[i][j];</div>
-<div class="line"><span class="lineno"> 3184</span>        <span class="keywordflow">if</span> (k_max &lt; ind[i][j])</div>
-<div class="line"><span class="lineno"> 3185</span>          k_max = ind[i][j];</div>
-<div class="line"><span class="lineno"> 3186</span>      }</div>
-<div class="line"><span class="lineno"> 3187</span> </div>
-<div class="line"><span class="lineno"> 3188</span>    <span class="comment">/* Get weighting factors for time, longitude and latitude... */</span></div>
-<div class="line"><span class="lineno"> 3189</span>    cw[3] = (ts - met0-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>) / (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - met0-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>);</div>
-<div class="line"><span class="lineno"> 3190</span>    cw[0] = (lon2 - met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[0]]) /</div>
-<div class="line"><span class="lineno"> 3191</span>      (met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[0] + 1] - met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[0]]);</div>
-<div class="line"><span class="lineno"> 3192</span>    cw[1] = (lat2 - met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[1]]) /</div>
-<div class="line"><span class="lineno"> 3193</span>      (met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[1] + 1] - met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[1]]);</div>
+<div class="line"><span class="lineno"> 3168</span>    <span class="keywordflow">if</span> (met0-&gt;<a class="code hl_variable" href="structmet__t.html#a209659368f29304e0bef0ca424046c88">coord_type</a> == 0)</div>
+<div class="line"><span class="lineno"> 3169</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a>(met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
+<div class="line"><span class="lineno"> 3170</span>                           &amp;lon2, &amp;lat2);</div>
+<div class="line"><span class="lineno"> 3171</span>    <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3172</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a>(met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon,</div>
+<div class="line"><span class="lineno"> 3173</span>                             lat, &amp;lon2, &amp;lat2);</div>
+<div class="line"><span class="lineno"> 3174</span> </div>
+<div class="line"><span class="lineno"> 3175</span>    <span class="comment">/* Get horizontal indizes... */</span></div>
+<div class="line"><span class="lineno"> 3176</span>    ci[0] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a>(met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, lon2);</div>
+<div class="line"><span class="lineno"> 3177</span>    ci[1] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met0-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lat2);</div>
+<div class="line"><span class="lineno"> 3178</span> </div>
+<div class="line"><span class="lineno"> 3179</span>    <span class="comment">/* Locate the vertical indizes for each edge of the column... */</span></div>
+<div class="line"><span class="lineno"> 3180</span>    <span class="keywordtype">int</span> ind[2][4];</div>
+<div class="line"><span class="lineno"> 3181</span>    <a class="code hl_function" href="group__mptrac__interpolation.html#ga2c56a2456275955981415456e631243f">locate_vert</a>(heights0, met0-&gt;<a class="code hl_variable" href="structmet__t.html#abe8b336b71924b14d2badd0d6c0f7c27">npl</a>, ci[0], ci[1], height, ind[0]);</div>
+<div class="line"><span class="lineno"> 3182</span>    <a class="code hl_function" href="group__mptrac__interpolation.html#ga2c56a2456275955981415456e631243f">locate_vert</a>(heights1, met1-&gt;<a class="code hl_variable" href="structmet__t.html#abe8b336b71924b14d2badd0d6c0f7c27">npl</a>, ci[0], ci[1], height, ind[1]);</div>
+<div class="line"><span class="lineno"> 3183</span> </div>
+<div class="line"><span class="lineno"> 3184</span>    <span class="comment">/* Find minimum and maximum indizes... */</span></div>
+<div class="line"><span class="lineno"> 3185</span>    ci[2] = ind[0][0];</div>
+<div class="line"><span class="lineno"> 3186</span>    <span class="keywordtype">int</span> k_max = ind[0][0];</div>
+<div class="line"><span class="lineno"> 3187</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 2; i++)</div>
+<div class="line"><span class="lineno"> 3188</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> j = 0; j &lt; 4; j++) {</div>
+<div class="line"><span class="lineno"> 3189</span>        <span class="keywordflow">if</span> (ci[2] &gt; ind[i][j])</div>
+<div class="line"><span class="lineno"> 3190</span>          ci[2] = ind[i][j];</div>
+<div class="line"><span class="lineno"> 3191</span>        <span class="keywordflow">if</span> (k_max &lt; ind[i][j])</div>
+<div class="line"><span class="lineno"> 3192</span>          k_max = ind[i][j];</div>
+<div class="line"><span class="lineno"> 3193</span>      }</div>
 <div class="line"><span class="lineno"> 3194</span> </div>
-<div class="line"><span class="lineno"> 3195</span>    <span class="comment">/* Interpolate in time at the lowest level... */</span></div>
-<div class="line"><span class="lineno"> 3196</span>    <span class="keywordtype">double</span> height00 = cw[3] * (heights1[ci[0]][ci[1]][ci[2]]</div>
-<div class="line"><span class="lineno"> 3197</span>                               - heights0[ci[0]][ci[1]][ci[2]])</div>
-<div class="line"><span class="lineno"> 3198</span>      + heights0[ci[0]][ci[1]][ci[2]];</div>
-<div class="line"><span class="lineno"> 3199</span>    <span class="keywordtype">double</span> height01 = cw[3] * (heights1[ci[0]][ci[1] + 1][ci[2]]</div>
-<div class="line"><span class="lineno"> 3200</span>                               - heights0[ci[0]][ci[1] + 1][ci[2]])</div>
-<div class="line"><span class="lineno"> 3201</span>      + heights0[ci[0]][ci[1] + 1][ci[2]];</div>
-<div class="line"><span class="lineno"> 3202</span>    <span class="keywordtype">double</span> height10 = cw[3] * (heights1[ci[0] + 1][ci[1]][ci[2]]</div>
-<div class="line"><span class="lineno"> 3203</span>                               - heights0[ci[0] + 1][ci[1]][ci[2]])</div>
-<div class="line"><span class="lineno"> 3204</span>      + heights0[ci[0] + 1][ci[1]][ci[2]];</div>
-<div class="line"><span class="lineno"> 3205</span>    <span class="keywordtype">double</span> height11 = cw[3] * (heights1[ci[0] + 1][ci[1] + 1][ci[2]]</div>
-<div class="line"><span class="lineno"> 3206</span>                               - heights0[ci[0] + 1][ci[1] + 1][ci[2]])</div>
-<div class="line"><span class="lineno"> 3207</span>      + heights0[ci[0] + 1][ci[1] + 1][ci[2]];</div>
-<div class="line"><span class="lineno"> 3208</span> </div>
-<div class="line"><span class="lineno"> 3209</span>    <span class="comment">/* Interpolate in latitude direction... */</span></div>
-<div class="line"><span class="lineno"> 3210</span>    <span class="keywordtype">double</span> height0 = cw[1] * (height01 - height00) + height00;</div>
-<div class="line"><span class="lineno"> 3211</span>    <span class="keywordtype">double</span> height1 = cw[1] * (height11 - height10) + height10;</div>
-<div class="line"><span class="lineno"> 3212</span> </div>
-<div class="line"><span class="lineno"> 3213</span>    <span class="comment">/* Interpolate in longitude direction... */</span></div>
-<div class="line"><span class="lineno"> 3214</span>    <span class="keywordtype">double</span> height_bot = cw[0] * (height1 - height0) + height0;</div>
+<div class="line"><span class="lineno"> 3195</span>    <span class="comment">/* Get weighting factors for time, longitude and latitude... */</span></div>
+<div class="line"><span class="lineno"> 3196</span>    cw[3] = (ts - met0-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>) / (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - met0-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>);</div>
+<div class="line"><span class="lineno"> 3197</span>    cw[0] = (lon2 - met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[0]]) /</div>
+<div class="line"><span class="lineno"> 3198</span>      (met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[0] + 1] - met0-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[0]]);</div>
+<div class="line"><span class="lineno"> 3199</span>    cw[1] = (lat2 - met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[1]]) /</div>
+<div class="line"><span class="lineno"> 3200</span>      (met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[1] + 1] - met0-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[1]]);</div>
+<div class="line"><span class="lineno"> 3201</span> </div>
+<div class="line"><span class="lineno"> 3202</span>    <span class="comment">/* Interpolate in time at the lowest level... */</span></div>
+<div class="line"><span class="lineno"> 3203</span>    <span class="keywordtype">double</span> height00 = cw[3] * (heights1[ci[0]][ci[1]][ci[2]]</div>
+<div class="line"><span class="lineno"> 3204</span>                               - heights0[ci[0]][ci[1]][ci[2]])</div>
+<div class="line"><span class="lineno"> 3205</span>      + heights0[ci[0]][ci[1]][ci[2]];</div>
+<div class="line"><span class="lineno"> 3206</span>    <span class="keywordtype">double</span> height01 = cw[3] * (heights1[ci[0]][ci[1] + 1][ci[2]]</div>
+<div class="line"><span class="lineno"> 3207</span>                               - heights0[ci[0]][ci[1] + 1][ci[2]])</div>
+<div class="line"><span class="lineno"> 3208</span>      + heights0[ci[0]][ci[1] + 1][ci[2]];</div>
+<div class="line"><span class="lineno"> 3209</span>    <span class="keywordtype">double</span> height10 = cw[3] * (heights1[ci[0] + 1][ci[1]][ci[2]]</div>
+<div class="line"><span class="lineno"> 3210</span>                               - heights0[ci[0] + 1][ci[1]][ci[2]])</div>
+<div class="line"><span class="lineno"> 3211</span>      + heights0[ci[0] + 1][ci[1]][ci[2]];</div>
+<div class="line"><span class="lineno"> 3212</span>    <span class="keywordtype">double</span> height11 = cw[3] * (heights1[ci[0] + 1][ci[1] + 1][ci[2]]</div>
+<div class="line"><span class="lineno"> 3213</span>                               - heights0[ci[0] + 1][ci[1] + 1][ci[2]])</div>
+<div class="line"><span class="lineno"> 3214</span>      + heights0[ci[0] + 1][ci[1] + 1][ci[2]];</div>
 <div class="line"><span class="lineno"> 3215</span> </div>
-<div class="line"><span class="lineno"> 3216</span>    <span class="comment">/* Interpolate in time at the upper level... */</span></div>
-<div class="line"><span class="lineno"> 3217</span>    height00 = cw[3] * (heights1[ci[0]][ci[1]][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3218</span>                        - heights0[ci[0]][ci[1]][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3219</span>      + heights0[ci[0]][ci[1]][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3220</span>    height01 = cw[3] * (heights1[ci[0]][ci[1] + 1][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3221</span>                        - heights0[ci[0]][ci[1] + 1][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3222</span>      + heights0[ci[0]][ci[1] + 1][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3223</span>    height10 = cw[3] * (heights1[ci[0] + 1][ci[1]][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3224</span>                        - heights0[ci[0] + 1][ci[1]][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3225</span>      + heights0[ci[0] + 1][ci[1]][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3226</span>    height11 = cw[3] * (heights1[ci[0] + 1][ci[1] + 1][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3227</span>                        - heights0[ci[0] + 1][ci[1] + 1][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3228</span>      + heights0[ci[0] + 1][ci[1] + 1][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3229</span> </div>
-<div class="line"><span class="lineno"> 3230</span>    <span class="comment">/* Interpolate in latitude direction... */</span></div>
-<div class="line"><span class="lineno"> 3231</span>    height0 = cw[1] * (height01 - height00) + height00;</div>
-<div class="line"><span class="lineno"> 3232</span>    height1 = cw[1] * (height11 - height10) + height10;</div>
-<div class="line"><span class="lineno"> 3233</span> </div>
-<div class="line"><span class="lineno"> 3234</span>    <span class="comment">/* Interpolate in longitude direction... */</span></div>
-<div class="line"><span class="lineno"> 3235</span>    <span class="keywordtype">double</span> height_top = cw[0] * (height1 - height0) + height0;</div>
+<div class="line"><span class="lineno"> 3216</span>    <span class="comment">/* Interpolate in latitude direction... */</span></div>
+<div class="line"><span class="lineno"> 3217</span>    <span class="keywordtype">double</span> height0 = cw[1] * (height01 - height00) + height00;</div>
+<div class="line"><span class="lineno"> 3218</span>    <span class="keywordtype">double</span> height1 = cw[1] * (height11 - height10) + height10;</div>
+<div class="line"><span class="lineno"> 3219</span> </div>
+<div class="line"><span class="lineno"> 3220</span>    <span class="comment">/* Interpolate in longitude direction... */</span></div>
+<div class="line"><span class="lineno"> 3221</span>    <span class="keywordtype">double</span> height_bot = cw[0] * (height1 - height0) + height0;</div>
+<div class="line"><span class="lineno"> 3222</span> </div>
+<div class="line"><span class="lineno"> 3223</span>    <span class="comment">/* Interpolate in time at the upper level... */</span></div>
+<div class="line"><span class="lineno"> 3224</span>    height00 = cw[3] * (heights1[ci[0]][ci[1]][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3225</span>                        - heights0[ci[0]][ci[1]][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3226</span>      + heights0[ci[0]][ci[1]][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3227</span>    height01 = cw[3] * (heights1[ci[0]][ci[1] + 1][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3228</span>                        - heights0[ci[0]][ci[1] + 1][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3229</span>      + heights0[ci[0]][ci[1] + 1][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3230</span>    height10 = cw[3] * (heights1[ci[0] + 1][ci[1]][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3231</span>                        - heights0[ci[0] + 1][ci[1]][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3232</span>      + heights0[ci[0] + 1][ci[1]][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3233</span>    height11 = cw[3] * (heights1[ci[0] + 1][ci[1] + 1][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3234</span>                        - heights0[ci[0] + 1][ci[1] + 1][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3235</span>      + heights0[ci[0] + 1][ci[1] + 1][ci[2] + 1];</div>
 <div class="line"><span class="lineno"> 3236</span> </div>
-<div class="line"><span class="lineno"> 3237</span>    <span class="comment">/* Search at higher levels if height is not in box... */</span></div>
-<div class="line"><span class="lineno"> 3238</span>    <span class="keywordflow">while</span> (((heights0[0][0][0] &gt; heights0[0][0][1]) &amp;&amp;</div>
-<div class="line"><span class="lineno"> 3239</span>            ((height_bot &lt;= height) || (height_top &gt; height))</div>
-<div class="line"><span class="lineno"> 3240</span>            &amp;&amp; (height_bot &gt;= height) &amp;&amp; (ci[2] &lt; k_max))</div>
-<div class="line"><span class="lineno"> 3241</span>           ||</div>
-<div class="line"><span class="lineno"> 3242</span>           ((heights0[0][0][0] &lt; heights0[0][0][1]) &amp;&amp;</div>
-<div class="line"><span class="lineno"> 3243</span>            ((height_bot &gt;= height) || (height_top &lt; height))</div>
-<div class="line"><span class="lineno"> 3244</span>            &amp;&amp; (height_bot &lt;= height) &amp;&amp; (ci[2] &lt; k_max))</div>
-<div class="line"><span class="lineno"> 3245</span>      ) {</div>
-<div class="line"><span class="lineno"> 3246</span> </div>
-<div class="line"><span class="lineno"> 3247</span>      ci[2]++;</div>
-<div class="line"><span class="lineno"> 3248</span>      height_bot = height_top;</div>
-<div class="line"><span class="lineno"> 3249</span> </div>
-<div class="line"><span class="lineno"> 3250</span>      <span class="comment">/* Interpolate in time at the next level... */</span></div>
-<div class="line"><span class="lineno"> 3251</span>      height00 = cw[3] * (heights1[ci[0]][ci[1]][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3252</span>                          - heights0[ci[0]][ci[1]][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3253</span>        + heights0[ci[0]][ci[1]][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3254</span>      height01 = cw[3] * (heights1[ci[0]][ci[1] + 1][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3255</span>                          - heights0[ci[0]][ci[1] + 1][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3256</span>        + heights0[ci[0]][ci[1] + 1][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3257</span>      height10 = cw[3] * (heights1[ci[0] + 1][ci[1]][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3258</span>                          - heights0[ci[0] + 1][ci[1]][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3259</span>        + heights0[ci[0] + 1][ci[1]][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3260</span>      height11 = cw[3] * (heights1[ci[0] + 1][ci[1] + 1][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3261</span>                          - heights0[ci[0] + 1][ci[1] + 1][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3262</span>        + heights0[ci[0] + 1][ci[1] + 1][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3263</span> </div>
-<div class="line"><span class="lineno"> 3264</span>      <span class="comment">/* Interpolate in latitude direction... */</span></div>
-<div class="line"><span class="lineno"> 3265</span>      height0 = cw[1] * (height01 - height00) + height00;</div>
-<div class="line"><span class="lineno"> 3266</span>      height1 = cw[1] * (height11 - height10) + height10;</div>
-<div class="line"><span class="lineno"> 3267</span> </div>
-<div class="line"><span class="lineno"> 3268</span>      <span class="comment">/* Interpolate in longitude direction... */</span></div>
-<div class="line"><span class="lineno"> 3269</span>      height_top = cw[0] * (height1 - height0) + height0;</div>
-<div class="line"><span class="lineno"> 3270</span>    }</div>
-<div class="line"><span class="lineno"> 3271</span> </div>
-<div class="line"><span class="lineno"> 3272</span>    <span class="comment">/* Get vertical weighting factors... */</span></div>
-<div class="line"><span class="lineno"> 3273</span>    cw[2] = (height - height_bot)</div>
-<div class="line"><span class="lineno"> 3274</span>      / (height_top - height_bot);</div>
-<div class="line"><span class="lineno"> 3275</span>  }</div>
-<div class="line"><span class="lineno"> 3276</span> </div>
-<div class="line"><span class="lineno"> 3277</span>  <span class="comment">/* Interpolate the eight surrounding model-level values in time... */</span></div>
-<div class="line"><span class="lineno"> 3278</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array000 = cw[3] * (array1[ci[0]][ci[1]][ci[2]]</div>
-<div class="line"><span class="lineno"> 3279</span>                                   - array0[ci[0]][ci[1]][ci[2]])</div>
-<div class="line"><span class="lineno"> 3280</span>    + array0[ci[0]][ci[1]][ci[2]];</div>
-<div class="line"><span class="lineno"> 3281</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array100 = cw[3] * (array1[ci[0] + 1][ci[1]][ci[2]]</div>
-<div class="line"><span class="lineno"> 3282</span>                                   - array0[ci[0] + 1][ci[1]][ci[2]])</div>
-<div class="line"><span class="lineno"> 3283</span>    + array0[ci[0] + 1][ci[1]][ci[2]];</div>
-<div class="line"><span class="lineno"> 3284</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array010 = cw[3] * (array1[ci[0]][ci[1] + 1][ci[2]]</div>
-<div class="line"><span class="lineno"> 3285</span>                                   - array0[ci[0]][ci[1] + 1][ci[2]])</div>
-<div class="line"><span class="lineno"> 3286</span>    + array0[ci[0]][ci[1] + 1][ci[2]];</div>
-<div class="line"><span class="lineno"> 3287</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array110 = cw[3] * (array1[ci[0] + 1][ci[1] + 1][ci[2]]</div>
-<div class="line"><span class="lineno"> 3288</span>                                   - array0[ci[0] + 1][ci[1] + 1][ci[2]])</div>
-<div class="line"><span class="lineno"> 3289</span>    + array0[ci[0] + 1][ci[1] + 1][ci[2]];</div>
-<div class="line"><span class="lineno"> 3290</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array001 = cw[3] * (array1[ci[0]][ci[1]][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3291</span>                                   - array0[ci[0]][ci[1]][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3292</span>    + array0[ci[0]][ci[1]][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3293</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array101 = cw[3] * (array1[ci[0] + 1][ci[1]][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3294</span>                                   - array0[ci[0] + 1][ci[1]][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3295</span>    + array0[ci[0] + 1][ci[1]][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3296</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array011 = cw[3] * (array1[ci[0]][ci[1] + 1][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3297</span>                                   - array0[ci[0]][ci[1] + 1][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3298</span>    + array0[ci[0]][ci[1] + 1][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3299</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array111 = cw[3] * (array1[ci[0] + 1][ci[1] + 1][ci[2] + 1]</div>
-<div class="line"><span class="lineno"> 3300</span>                                   - array0[ci[0] + 1][ci[1] + 1][ci[2] + 1])</div>
-<div class="line"><span class="lineno"> 3301</span>    + array0[ci[0] + 1][ci[1] + 1][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3302</span> </div>
-<div class="line"><span class="lineno"> 3303</span>  <span class="comment">/* Interpolate horizontally on the lower and upper levels... */</span></div>
-<div class="line"><span class="lineno"> 3304</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array00 = cw[0] * (array100 - array000) + array000;</div>
-<div class="line"><span class="lineno"> 3305</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array10 = cw[0] * (array110 - array010) + array010;</div>
-<div class="line"><span class="lineno"> 3306</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array01 = cw[0] * (array101 - array001) + array001;</div>
-<div class="line"><span class="lineno"> 3307</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array11 = cw[0] * (array111 - array011) + array011;</div>
-<div class="line"><span class="lineno"> 3308</span> </div>
-<div class="line"><span class="lineno"> 3309</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = cw[1] * (array10 - array00) + array00;</div>
-<div class="line"><span class="lineno"> 3310</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = cw[1] * (array11 - array01) + array01;</div>
-<div class="line"><span class="lineno"> 3311</span> </div>
-<div class="line"><span class="lineno"> 3312</span>  <span class="comment">/* Interpolate vertically... */</span></div>
-<div class="line"><span class="lineno"> 3313</span>  *var = cw[2] * (aux1 - aux0) + aux0;</div>
-<div class="line"><span class="lineno"> 3314</span>}</div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_ga2a3c8ab98f21179741b274439786726d"><div class="ttname"><a href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a></div><div class="ttdeci">int locate_reg(const double *xx, const int n, const double x)</div><div class="ttdoc">Locate the index of the interval containing a given value in a regular grid.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03905">mptrac.c:3905</a></div></div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_ga2c56a2456275955981415456e631243f"><div class="ttname"><a href="group__mptrac__interpolation.html#ga2c56a2456275955981415456e631243f">locate_vert</a></div><div class="ttdeci">void locate_vert(float profiles[EX][EY][EP], const int np, const int lon_ap_ind, const int lat_ap_ind, const double height_ap, int *ind)</div><div class="ttdoc">Locate the four vertical indices of a box for a given vertical coordinate value.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03924">mptrac.c:3924</a></div></div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_ga38e8eccda34d65d560604383c6e29672"><div class="ttname"><a href="group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a></div><div class="ttdeci">void intpol_check_cartesian(const double *lons, const int nlon, const double *lats, const int nlat, const double lon, const double lat, double *lon2, double *lat2)</div><div class="ttdoc">Clamps UTM coordinates to the valid bounds.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03114">mptrac.c:3114</a></div></div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_ga4e1b87dc3c93a23c89f739adf10b60dc"><div class="ttname"><a href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a></div><div class="ttdeci">int locate_irr(const double *xx, const int n, const double x)</div><div class="ttdoc">Locate the index of the interval containing a given value in a sorted array.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03841">mptrac.c:3841</a></div></div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_gaf0880745f22b8f99b19eeecf984df11d"><div class="ttname"><a href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a></div><div class="ttdeci">void intpol_check_lon_lat(const double *lons, const int nlon, const double *lats, const int nlat, const double lon, const double lat, double *lon2, double *lat2)</div><div class="ttdoc">Adjusts longitude and latitude to ensure they fall within valid bounds.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03087">mptrac.c:3087</a></div></div>
+<div class="line"><span class="lineno"> 3237</span>    <span class="comment">/* Interpolate in latitude direction... */</span></div>
+<div class="line"><span class="lineno"> 3238</span>    height0 = cw[1] * (height01 - height00) + height00;</div>
+<div class="line"><span class="lineno"> 3239</span>    height1 = cw[1] * (height11 - height10) + height10;</div>
+<div class="line"><span class="lineno"> 3240</span> </div>
+<div class="line"><span class="lineno"> 3241</span>    <span class="comment">/* Interpolate in longitude direction... */</span></div>
+<div class="line"><span class="lineno"> 3242</span>    <span class="keywordtype">double</span> height_top = cw[0] * (height1 - height0) + height0;</div>
+<div class="line"><span class="lineno"> 3243</span> </div>
+<div class="line"><span class="lineno"> 3244</span>    <span class="comment">/* Search at higher levels if height is not in box... */</span></div>
+<div class="line"><span class="lineno"> 3245</span>    <span class="keywordflow">while</span> (((heights0[0][0][0] &gt; heights0[0][0][1]) &amp;&amp;</div>
+<div class="line"><span class="lineno"> 3246</span>            ((height_bot &lt;= height) || (height_top &gt; height))</div>
+<div class="line"><span class="lineno"> 3247</span>            &amp;&amp; (height_bot &gt;= height) &amp;&amp; (ci[2] &lt; k_max))</div>
+<div class="line"><span class="lineno"> 3248</span>           ||</div>
+<div class="line"><span class="lineno"> 3249</span>           ((heights0[0][0][0] &lt; heights0[0][0][1]) &amp;&amp;</div>
+<div class="line"><span class="lineno"> 3250</span>            ((height_bot &gt;= height) || (height_top &lt; height))</div>
+<div class="line"><span class="lineno"> 3251</span>            &amp;&amp; (height_bot &lt;= height) &amp;&amp; (ci[2] &lt; k_max))</div>
+<div class="line"><span class="lineno"> 3252</span>      ) {</div>
+<div class="line"><span class="lineno"> 3253</span> </div>
+<div class="line"><span class="lineno"> 3254</span>      ci[2]++;</div>
+<div class="line"><span class="lineno"> 3255</span>      height_bot = height_top;</div>
+<div class="line"><span class="lineno"> 3256</span> </div>
+<div class="line"><span class="lineno"> 3257</span>      <span class="comment">/* Interpolate in time at the next level... */</span></div>
+<div class="line"><span class="lineno"> 3258</span>      height00 = cw[3] * (heights1[ci[0]][ci[1]][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3259</span>                          - heights0[ci[0]][ci[1]][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3260</span>        + heights0[ci[0]][ci[1]][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3261</span>      height01 = cw[3] * (heights1[ci[0]][ci[1] + 1][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3262</span>                          - heights0[ci[0]][ci[1] + 1][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3263</span>        + heights0[ci[0]][ci[1] + 1][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3264</span>      height10 = cw[3] * (heights1[ci[0] + 1][ci[1]][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3265</span>                          - heights0[ci[0] + 1][ci[1]][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3266</span>        + heights0[ci[0] + 1][ci[1]][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3267</span>      height11 = cw[3] * (heights1[ci[0] + 1][ci[1] + 1][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3268</span>                          - heights0[ci[0] + 1][ci[1] + 1][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3269</span>        + heights0[ci[0] + 1][ci[1] + 1][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3270</span> </div>
+<div class="line"><span class="lineno"> 3271</span>      <span class="comment">/* Interpolate in latitude direction... */</span></div>
+<div class="line"><span class="lineno"> 3272</span>      height0 = cw[1] * (height01 - height00) + height00;</div>
+<div class="line"><span class="lineno"> 3273</span>      height1 = cw[1] * (height11 - height10) + height10;</div>
+<div class="line"><span class="lineno"> 3274</span> </div>
+<div class="line"><span class="lineno"> 3275</span>      <span class="comment">/* Interpolate in longitude direction... */</span></div>
+<div class="line"><span class="lineno"> 3276</span>      height_top = cw[0] * (height1 - height0) + height0;</div>
+<div class="line"><span class="lineno"> 3277</span>    }</div>
+<div class="line"><span class="lineno"> 3278</span> </div>
+<div class="line"><span class="lineno"> 3279</span>    <span class="comment">/* Get vertical weighting factors... */</span></div>
+<div class="line"><span class="lineno"> 3280</span>    cw[2] = (height - height_bot)</div>
+<div class="line"><span class="lineno"> 3281</span>      / (height_top - height_bot);</div>
+<div class="line"><span class="lineno"> 3282</span>  }</div>
+<div class="line"><span class="lineno"> 3283</span> </div>
+<div class="line"><span class="lineno"> 3284</span>  <span class="comment">/* Interpolate the eight surrounding model-level values in time... */</span></div>
+<div class="line"><span class="lineno"> 3285</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array000 = cw[3] * (array1[ci[0]][ci[1]][ci[2]]</div>
+<div class="line"><span class="lineno"> 3286</span>                                   - array0[ci[0]][ci[1]][ci[2]])</div>
+<div class="line"><span class="lineno"> 3287</span>    + array0[ci[0]][ci[1]][ci[2]];</div>
+<div class="line"><span class="lineno"> 3288</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array100 = cw[3] * (array1[ci[0] + 1][ci[1]][ci[2]]</div>
+<div class="line"><span class="lineno"> 3289</span>                                   - array0[ci[0] + 1][ci[1]][ci[2]])</div>
+<div class="line"><span class="lineno"> 3290</span>    + array0[ci[0] + 1][ci[1]][ci[2]];</div>
+<div class="line"><span class="lineno"> 3291</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array010 = cw[3] * (array1[ci[0]][ci[1] + 1][ci[2]]</div>
+<div class="line"><span class="lineno"> 3292</span>                                   - array0[ci[0]][ci[1] + 1][ci[2]])</div>
+<div class="line"><span class="lineno"> 3293</span>    + array0[ci[0]][ci[1] + 1][ci[2]];</div>
+<div class="line"><span class="lineno"> 3294</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array110 = cw[3] * (array1[ci[0] + 1][ci[1] + 1][ci[2]]</div>
+<div class="line"><span class="lineno"> 3295</span>                                   - array0[ci[0] + 1][ci[1] + 1][ci[2]])</div>
+<div class="line"><span class="lineno"> 3296</span>    + array0[ci[0] + 1][ci[1] + 1][ci[2]];</div>
+<div class="line"><span class="lineno"> 3297</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array001 = cw[3] * (array1[ci[0]][ci[1]][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3298</span>                                   - array0[ci[0]][ci[1]][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3299</span>    + array0[ci[0]][ci[1]][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3300</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array101 = cw[3] * (array1[ci[0] + 1][ci[1]][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3301</span>                                   - array0[ci[0] + 1][ci[1]][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3302</span>    + array0[ci[0] + 1][ci[1]][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3303</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array011 = cw[3] * (array1[ci[0]][ci[1] + 1][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3304</span>                                   - array0[ci[0]][ci[1] + 1][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3305</span>    + array0[ci[0]][ci[1] + 1][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3306</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array111 = cw[3] * (array1[ci[0] + 1][ci[1] + 1][ci[2] + 1]</div>
+<div class="line"><span class="lineno"> 3307</span>                                   - array0[ci[0] + 1][ci[1] + 1][ci[2] + 1])</div>
+<div class="line"><span class="lineno"> 3308</span>    + array0[ci[0] + 1][ci[1] + 1][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3309</span> </div>
+<div class="line"><span class="lineno"> 3310</span>  <span class="comment">/* Interpolate horizontally on the lower and upper levels... */</span></div>
+<div class="line"><span class="lineno"> 3311</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array00 = cw[0] * (array100 - array000) + array000;</div>
+<div class="line"><span class="lineno"> 3312</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array10 = cw[0] * (array110 - array010) + array010;</div>
+<div class="line"><span class="lineno"> 3313</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array01 = cw[0] * (array101 - array001) + array001;</div>
+<div class="line"><span class="lineno"> 3314</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> array11 = cw[0] * (array111 - array011) + array011;</div>
+<div class="line"><span class="lineno"> 3315</span> </div>
+<div class="line"><span class="lineno"> 3316</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = cw[1] * (array10 - array00) + array00;</div>
+<div class="line"><span class="lineno"> 3317</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = cw[1] * (array11 - array01) + array01;</div>
+<div class="line"><span class="lineno"> 3318</span> </div>
+<div class="line"><span class="lineno"> 3319</span>  <span class="comment">/* Interpolate vertically... */</span></div>
+<div class="line"><span class="lineno"> 3320</span>  *var = cw[2] * (aux1 - aux0) + aux0;</div>
+<div class="line"><span class="lineno"> 3321</span>}</div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_ga2a3c8ab98f21179741b274439786726d"><div class="ttname"><a href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a></div><div class="ttdeci">int locate_reg(const double *xx, const int n, const double x)</div><div class="ttdoc">Locate the index of the interval containing a given value in a regular grid.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03912">mptrac.c:3912</a></div></div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_ga2c56a2456275955981415456e631243f"><div class="ttname"><a href="group__mptrac__interpolation.html#ga2c56a2456275955981415456e631243f">locate_vert</a></div><div class="ttdeci">void locate_vert(float profiles[EX][EY][EP], const int np, const int lon_ap_ind, const int lat_ap_ind, const double height_ap, int *ind)</div><div class="ttdoc">Locate the four vertical indices of a box for a given vertical coordinate value.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03931">mptrac.c:3931</a></div></div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_ga38e8eccda34d65d560604383c6e29672"><div class="ttname"><a href="group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a></div><div class="ttdeci">void intpol_check_cartesian(const double *lons, const int nlon, const double *lats, const int nlat, const double lon, const double lat, double *lon2, double *lat2)</div><div class="ttdoc">Clamps UTM coordinates to the valid bounds.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03121">mptrac.c:3121</a></div></div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_ga4e1b87dc3c93a23c89f739adf10b60dc"><div class="ttname"><a href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a></div><div class="ttdeci">int locate_irr(const double *xx, const int n, const double x)</div><div class="ttdoc">Locate the index of the interval containing a given value in a sorted array.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03848">mptrac.c:3848</a></div></div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_gaf0880745f22b8f99b19eeecf984df11d"><div class="ttname"><a href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a></div><div class="ttdeci">void intpol_check_lon_lat(const double *lons, const int nlon, const double *lats, const int nlat, const double lon, const double lat, double *lon2, double *lat2)</div><div class="ttdoc">Adjusts longitude and latitude to ensure they fall within valid bounds.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03094">mptrac.c:3094</a></div></div>
 <div class="ttc" id="astructmet__t_html_a209659368f29304e0bef0ca424046c88"><div class="ttname"><a href="structmet__t.html#a209659368f29304e0bef0ca424046c88">met_t::coord_type</a></div><div class="ttdeci">int coord_type</div><div class="ttdoc">Grid type: 0=lat/lon [deg], 1=UTM [m].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04126">mptrac.h:4126</a></div></div>
 <div class="ttc" id="astructmet__t_html_a2bbd96a0a7184bc730c14323a067a760"><div class="ttname"><a href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">met_t::nx</a></div><div class="ttdeci">int nx</div><div class="ttdoc">Number of active x coordinates (capacity EX).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04129">mptrac.h:4129</a></div></div>
 <div class="ttc" id="astructmet__t_html_a3a066580dfee9253cfe22b1e4ebf73b9"><div class="ttname"><a href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">met_t::ny</a></div><div class="ttdeci">int ny</div><div class="ttdoc">Number of active y coordinates (capacity EY).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04132">mptrac.h:4132</a></div></div>
@@ -1205,58 +1205,58 @@ The horizontal longitude/easting axis must be regular. Geographic latitude is cl
 Ensure that the <code>array</code>, <code>ci</code>, and <code>cw</code> arrays have sufficient memory allocated before calling this function.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03318">3318</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3327</span>                  {</div>
-<div class="line"><span class="lineno"> 3328</span> </div>
-<div class="line"><span class="lineno"> 3329</span>  <span class="comment">/* Initialize interpolation... */</span></div>
-<div class="line"><span class="lineno"> 3330</span>  <span class="keywordflow">if</span> (init) {</div>
-<div class="line"><span class="lineno"> 3331</span> </div>
-<div class="line"><span class="lineno"> 3332</span>    <span class="comment">/* Check longitude and latitude... */</span></div>
-<div class="line"><span class="lineno"> 3333</span>    <span class="keywordtype">double</span> lon2, lat2;</div>
-<div class="line"><span class="lineno"> 3334</span> </div>
-<div class="line"><span class="lineno"> 3335</span>    <span class="keywordflow">if</span> (met-&gt;<a class="code hl_variable" href="structmet__t.html#a209659368f29304e0bef0ca424046c88">coord_type</a> == 0)</div>
-<div class="line"><span class="lineno"> 3336</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
-<div class="line"><span class="lineno"> 3337</span>                           &amp;lon2, &amp;lat2);</div>
-<div class="line"><span class="lineno"> 3338</span>    <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3339</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
-<div class="line"><span class="lineno"> 3340</span>                             &amp;lon2, &amp;lat2);</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03325">3325</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3334</span>                  {</div>
+<div class="line"><span class="lineno"> 3335</span> </div>
+<div class="line"><span class="lineno"> 3336</span>  <span class="comment">/* Initialize interpolation... */</span></div>
+<div class="line"><span class="lineno"> 3337</span>  <span class="keywordflow">if</span> (init) {</div>
+<div class="line"><span class="lineno"> 3338</span> </div>
+<div class="line"><span class="lineno"> 3339</span>    <span class="comment">/* Check longitude and latitude... */</span></div>
+<div class="line"><span class="lineno"> 3340</span>    <span class="keywordtype">double</span> lon2, lat2;</div>
 <div class="line"><span class="lineno"> 3341</span> </div>
-<div class="line"><span class="lineno"> 3342</span>    <span class="comment">/* Get interpolation indices... */</span></div>
-<div class="line"><span class="lineno"> 3343</span>    ci[0] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#affbacae5925ff68007396b525622ee34">p</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a5d4eb4cd28aa5db1ec672368921c0b8f">np</a>, p);</div>
-<div class="line"><span class="lineno"> 3344</span>    ci[1] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, lon2);</div>
-<div class="line"><span class="lineno"> 3345</span>    ci[2] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lat2);</div>
-<div class="line"><span class="lineno"> 3346</span> </div>
-<div class="line"><span class="lineno"> 3347</span>    <span class="comment">/* Get interpolation weights... */</span></div>
-<div class="line"><span class="lineno"> 3348</span>    cw[0] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#affbacae5925ff68007396b525622ee34">p</a>[ci[0] + 1] - p)</div>
-<div class="line"><span class="lineno"> 3349</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#affbacae5925ff68007396b525622ee34">p</a>[ci[0] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#affbacae5925ff68007396b525622ee34">p</a>[ci[0]]);</div>
-<div class="line"><span class="lineno"> 3350</span>    cw[1] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1] + 1] - lon2)</div>
-<div class="line"><span class="lineno"> 3351</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1]]);</div>
-<div class="line"><span class="lineno"> 3352</span>    cw[2] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2] + 1] - lat2)</div>
-<div class="line"><span class="lineno"> 3353</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2]]);</div>
-<div class="line"><span class="lineno"> 3354</span>  }</div>
-<div class="line"><span class="lineno"> 3355</span> </div>
-<div class="line"><span class="lineno"> 3356</span>  <span class="comment">/* Interpolate vertically... */</span></div>
-<div class="line"><span class="lineno"> 3357</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux00 =</div>
-<div class="line"><span class="lineno"> 3358</span>    cw[0] * (array[ci[1]][ci[2]][ci[0]] - array[ci[1]][ci[2]][ci[0] + 1])</div>
-<div class="line"><span class="lineno"> 3359</span>    + array[ci[1]][ci[2]][ci[0] + 1];</div>
-<div class="line"><span class="lineno"> 3360</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux01 =</div>
-<div class="line"><span class="lineno"> 3361</span>    cw[0] * (array[ci[1]][ci[2] + 1][ci[0]] -</div>
-<div class="line"><span class="lineno"> 3362</span>             array[ci[1]][ci[2] + 1][ci[0] + 1])</div>
-<div class="line"><span class="lineno"> 3363</span>    + array[ci[1]][ci[2] + 1][ci[0] + 1];</div>
-<div class="line"><span class="lineno"> 3364</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux10 =</div>
-<div class="line"><span class="lineno"> 3365</span>    cw[0] * (array[ci[1] + 1][ci[2]][ci[0]] -</div>
-<div class="line"><span class="lineno"> 3366</span>             array[ci[1] + 1][ci[2]][ci[0] + 1])</div>
-<div class="line"><span class="lineno"> 3367</span>    + array[ci[1] + 1][ci[2]][ci[0] + 1];</div>
-<div class="line"><span class="lineno"> 3368</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux11 =</div>
-<div class="line"><span class="lineno"> 3369</span>    cw[0] * (array[ci[1] + 1][ci[2] + 1][ci[0]] -</div>
-<div class="line"><span class="lineno"> 3370</span>             array[ci[1] + 1][ci[2] + 1][ci[0] + 1])</div>
-<div class="line"><span class="lineno"> 3371</span>    + array[ci[1] + 1][ci[2] + 1][ci[0] + 1];</div>
-<div class="line"><span class="lineno"> 3372</span> </div>
-<div class="line"><span class="lineno"> 3373</span>  <span class="comment">/* Interpolate horizontally... */</span></div>
-<div class="line"><span class="lineno"> 3374</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = cw[2] * (aux00 - aux01) + aux01;</div>
-<div class="line"><span class="lineno"> 3375</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = cw[2] * (aux10 - aux11) + aux11;</div>
-<div class="line"><span class="lineno"> 3376</span>  *var = cw[1] * (aux0 - aux1) + aux1;</div>
-<div class="line"><span class="lineno"> 3377</span>}</div>
+<div class="line"><span class="lineno"> 3342</span>    <span class="keywordflow">if</span> (met-&gt;<a class="code hl_variable" href="structmet__t.html#a209659368f29304e0bef0ca424046c88">coord_type</a> == 0)</div>
+<div class="line"><span class="lineno"> 3343</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
+<div class="line"><span class="lineno"> 3344</span>                           &amp;lon2, &amp;lat2);</div>
+<div class="line"><span class="lineno"> 3345</span>    <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3346</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
+<div class="line"><span class="lineno"> 3347</span>                             &amp;lon2, &amp;lat2);</div>
+<div class="line"><span class="lineno"> 3348</span> </div>
+<div class="line"><span class="lineno"> 3349</span>    <span class="comment">/* Get interpolation indices... */</span></div>
+<div class="line"><span class="lineno"> 3350</span>    ci[0] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#affbacae5925ff68007396b525622ee34">p</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a5d4eb4cd28aa5db1ec672368921c0b8f">np</a>, p);</div>
+<div class="line"><span class="lineno"> 3351</span>    ci[1] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, lon2);</div>
+<div class="line"><span class="lineno"> 3352</span>    ci[2] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lat2);</div>
+<div class="line"><span class="lineno"> 3353</span> </div>
+<div class="line"><span class="lineno"> 3354</span>    <span class="comment">/* Get interpolation weights... */</span></div>
+<div class="line"><span class="lineno"> 3355</span>    cw[0] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#affbacae5925ff68007396b525622ee34">p</a>[ci[0] + 1] - p)</div>
+<div class="line"><span class="lineno"> 3356</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#affbacae5925ff68007396b525622ee34">p</a>[ci[0] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#affbacae5925ff68007396b525622ee34">p</a>[ci[0]]);</div>
+<div class="line"><span class="lineno"> 3357</span>    cw[1] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1] + 1] - lon2)</div>
+<div class="line"><span class="lineno"> 3358</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1]]);</div>
+<div class="line"><span class="lineno"> 3359</span>    cw[2] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2] + 1] - lat2)</div>
+<div class="line"><span class="lineno"> 3360</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2]]);</div>
+<div class="line"><span class="lineno"> 3361</span>  }</div>
+<div class="line"><span class="lineno"> 3362</span> </div>
+<div class="line"><span class="lineno"> 3363</span>  <span class="comment">/* Interpolate vertically... */</span></div>
+<div class="line"><span class="lineno"> 3364</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux00 =</div>
+<div class="line"><span class="lineno"> 3365</span>    cw[0] * (array[ci[1]][ci[2]][ci[0]] - array[ci[1]][ci[2]][ci[0] + 1])</div>
+<div class="line"><span class="lineno"> 3366</span>    + array[ci[1]][ci[2]][ci[0] + 1];</div>
+<div class="line"><span class="lineno"> 3367</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux01 =</div>
+<div class="line"><span class="lineno"> 3368</span>    cw[0] * (array[ci[1]][ci[2] + 1][ci[0]] -</div>
+<div class="line"><span class="lineno"> 3369</span>             array[ci[1]][ci[2] + 1][ci[0] + 1])</div>
+<div class="line"><span class="lineno"> 3370</span>    + array[ci[1]][ci[2] + 1][ci[0] + 1];</div>
+<div class="line"><span class="lineno"> 3371</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux10 =</div>
+<div class="line"><span class="lineno"> 3372</span>    cw[0] * (array[ci[1] + 1][ci[2]][ci[0]] -</div>
+<div class="line"><span class="lineno"> 3373</span>             array[ci[1] + 1][ci[2]][ci[0] + 1])</div>
+<div class="line"><span class="lineno"> 3374</span>    + array[ci[1] + 1][ci[2]][ci[0] + 1];</div>
+<div class="line"><span class="lineno"> 3375</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux11 =</div>
+<div class="line"><span class="lineno"> 3376</span>    cw[0] * (array[ci[1] + 1][ci[2] + 1][ci[0]] -</div>
+<div class="line"><span class="lineno"> 3377</span>             array[ci[1] + 1][ci[2] + 1][ci[0] + 1])</div>
+<div class="line"><span class="lineno"> 3378</span>    + array[ci[1] + 1][ci[2] + 1][ci[0] + 1];</div>
+<div class="line"><span class="lineno"> 3379</span> </div>
+<div class="line"><span class="lineno"> 3380</span>  <span class="comment">/* Interpolate horizontally... */</span></div>
+<div class="line"><span class="lineno"> 3381</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = cw[2] * (aux00 - aux01) + aux01;</div>
+<div class="line"><span class="lineno"> 3382</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = cw[2] * (aux10 - aux11) + aux11;</div>
+<div class="line"><span class="lineno"> 3383</span>  *var = cw[1] * (aux0 - aux1) + aux1;</div>
+<div class="line"><span class="lineno"> 3384</span>}</div>
 <div class="ttc" id="astructmet__t_html_a5d4eb4cd28aa5db1ec672368921c0b8f"><div class="ttname"><a href="structmet__t.html#a5d4eb4cd28aa5db1ec672368921c0b8f">met_t::np</a></div><div class="ttdeci">int np</div><div class="ttdoc">Number of pressure levels.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04135">mptrac.h:4135</a></div></div>
 <div class="ttc" id="astructmet__t_html_affbacae5925ff68007396b525622ee34"><div class="ttname"><a href="structmet__t.html#affbacae5925ff68007396b525622ee34">met_t::p</a></div><div class="ttdeci">double p[EP]</div><div class="ttdoc">Pressure levels [hPa].</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l04147">mptrac.h:4147</a></div></div>
 </div><!-- fragment --><div class="dynheader">
@@ -1362,60 +1362,60 @@ Here is the call graph for this function:</div>
 Ensure that the <code>array</code>, <code>ci</code>, and <code>cw</code> arrays have sufficient memory allocated before calling this function.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03381">3381</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3389</span>                  {</div>
-<div class="line"><span class="lineno"> 3390</span> </div>
-<div class="line"><span class="lineno"> 3391</span>  <span class="comment">/* Initialize interpolation... */</span></div>
-<div class="line"><span class="lineno"> 3392</span>  <span class="keywordflow">if</span> (init) {</div>
-<div class="line"><span class="lineno"> 3393</span> </div>
-<div class="line"><span class="lineno"> 3394</span>    <span class="comment">/* Check longitude and latitude... */</span></div>
-<div class="line"><span class="lineno"> 3395</span>    <span class="keywordtype">double</span> lon2, lat2;</div>
-<div class="line"><span class="lineno"> 3396</span> </div>
-<div class="line"><span class="lineno"> 3397</span>    <span class="keywordflow">if</span> (met-&gt;<a class="code hl_variable" href="structmet__t.html#a209659368f29304e0bef0ca424046c88">coord_type</a> == 0)</div>
-<div class="line"><span class="lineno"> 3398</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
-<div class="line"><span class="lineno"> 3399</span>                           &amp;lon2, &amp;lat2);</div>
-<div class="line"><span class="lineno"> 3400</span>    <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3401</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
-<div class="line"><span class="lineno"> 3402</span>                             &amp;lon2, &amp;lat2);</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03388">3388</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3396</span>                  {</div>
+<div class="line"><span class="lineno"> 3397</span> </div>
+<div class="line"><span class="lineno"> 3398</span>  <span class="comment">/* Initialize interpolation... */</span></div>
+<div class="line"><span class="lineno"> 3399</span>  <span class="keywordflow">if</span> (init) {</div>
+<div class="line"><span class="lineno"> 3400</span> </div>
+<div class="line"><span class="lineno"> 3401</span>    <span class="comment">/* Check longitude and latitude... */</span></div>
+<div class="line"><span class="lineno"> 3402</span>    <span class="keywordtype">double</span> lon2, lat2;</div>
 <div class="line"><span class="lineno"> 3403</span> </div>
-<div class="line"><span class="lineno"> 3404</span> </div>
-<div class="line"><span class="lineno"> 3405</span>    <span class="comment">/* Get interpolation indices... */</span></div>
-<div class="line"><span class="lineno"> 3406</span>    ci[1] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, lon2);</div>
-<div class="line"><span class="lineno"> 3407</span>    ci[2] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lat2);</div>
-<div class="line"><span class="lineno"> 3408</span> </div>
-<div class="line"><span class="lineno"> 3409</span>    <span class="comment">/* Get interpolation weights... */</span></div>
-<div class="line"><span class="lineno"> 3410</span>    cw[1] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1] + 1] - lon2)</div>
-<div class="line"><span class="lineno"> 3411</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1]]);</div>
-<div class="line"><span class="lineno"> 3412</span>    cw[2] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2] + 1] - lat2)</div>
-<div class="line"><span class="lineno"> 3413</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2]]);</div>
-<div class="line"><span class="lineno"> 3414</span>  }</div>
+<div class="line"><span class="lineno"> 3404</span>    <span class="keywordflow">if</span> (met-&gt;<a class="code hl_variable" href="structmet__t.html#a209659368f29304e0bef0ca424046c88">coord_type</a> == 0)</div>
+<div class="line"><span class="lineno"> 3405</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
+<div class="line"><span class="lineno"> 3406</span>                           &amp;lon2, &amp;lat2);</div>
+<div class="line"><span class="lineno"> 3407</span>    <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3408</span>      <a class="code hl_function" href="group__mptrac__interpolation.html#ga38e8eccda34d65d560604383c6e29672">intpol_check_cartesian</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lon, lat,</div>
+<div class="line"><span class="lineno"> 3409</span>                             &amp;lon2, &amp;lat2);</div>
+<div class="line"><span class="lineno"> 3410</span> </div>
+<div class="line"><span class="lineno"> 3411</span> </div>
+<div class="line"><span class="lineno"> 3412</span>    <span class="comment">/* Get interpolation indices... */</span></div>
+<div class="line"><span class="lineno"> 3413</span>    ci[1] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a2bbd96a0a7184bc730c14323a067a760">nx</a>, lon2);</div>
+<div class="line"><span class="lineno"> 3414</span>    ci[2] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>, met-&gt;<a class="code hl_variable" href="structmet__t.html#a3a066580dfee9253cfe22b1e4ebf73b9">ny</a>, lat2);</div>
 <div class="line"><span class="lineno"> 3415</span> </div>
-<div class="line"><span class="lineno"> 3416</span>  <span class="comment">/* Set variables... */</span></div>
-<div class="line"><span class="lineno"> 3417</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux00 = array[ci[1]][ci[2]];</div>
-<div class="line"><span class="lineno"> 3418</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux01 = array[ci[1]][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3419</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux10 = array[ci[1] + 1][ci[2]];</div>
-<div class="line"><span class="lineno"> 3420</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux11 = array[ci[1] + 1][ci[2] + 1];</div>
-<div class="line"><span class="lineno"> 3421</span> </div>
-<div class="line"><span class="lineno"> 3422</span>  <span class="comment">/* Interpolate horizontally... */</span></div>
-<div class="line"><span class="lineno"> 3423</span>  <span class="keywordflow">if</span> (isfinite(aux00) &amp;&amp; isfinite(aux01)</div>
-<div class="line"><span class="lineno"> 3424</span>      &amp;&amp; isfinite(aux10) &amp;&amp; isfinite(aux11)) {</div>
-<div class="line"><span class="lineno"> 3425</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = cw[2] * (aux00 - aux01) + aux01;</div>
-<div class="line"><span class="lineno"> 3426</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = cw[2] * (aux10 - aux11) + aux11;</div>
-<div class="line"><span class="lineno"> 3427</span>    *var = cw[1] * (aux0 - aux1) + aux1;</div>
-<div class="line"><span class="lineno"> 3428</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno"> 3429</span>    <span class="keywordflow">if</span> (cw[2] &lt; 0.5) {</div>
-<div class="line"><span class="lineno"> 3430</span>      <span class="keywordflow">if</span> (cw[1] &lt; 0.5)</div>
-<div class="line"><span class="lineno"> 3431</span>        *var = aux11;</div>
-<div class="line"><span class="lineno"> 3432</span>      <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3433</span>        *var = aux01;</div>
-<div class="line"><span class="lineno"> 3434</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno"> 3435</span>      <span class="keywordflow">if</span> (cw[1] &lt; 0.5)</div>
-<div class="line"><span class="lineno"> 3436</span>        *var = aux10;</div>
-<div class="line"><span class="lineno"> 3437</span>      <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3438</span>        *var = aux00;</div>
-<div class="line"><span class="lineno"> 3439</span>    }</div>
-<div class="line"><span class="lineno"> 3440</span>  }</div>
-<div class="line"><span class="lineno"> 3441</span>}</div>
+<div class="line"><span class="lineno"> 3416</span>    <span class="comment">/* Get interpolation weights... */</span></div>
+<div class="line"><span class="lineno"> 3417</span>    cw[1] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1] + 1] - lon2)</div>
+<div class="line"><span class="lineno"> 3418</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#a85df96bff71dfa55576a995234a87b8f">lon</a>[ci[1]]);</div>
+<div class="line"><span class="lineno"> 3419</span>    cw[2] = (met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2] + 1] - lat2)</div>
+<div class="line"><span class="lineno"> 3420</span>      / (met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2] + 1] - met-&gt;<a class="code hl_variable" href="structmet__t.html#af7b2d03415a8164a3e0a29da55a9f371">lat</a>[ci[2]]);</div>
+<div class="line"><span class="lineno"> 3421</span>  }</div>
+<div class="line"><span class="lineno"> 3422</span> </div>
+<div class="line"><span class="lineno"> 3423</span>  <span class="comment">/* Set variables... */</span></div>
+<div class="line"><span class="lineno"> 3424</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux00 = array[ci[1]][ci[2]];</div>
+<div class="line"><span class="lineno"> 3425</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux01 = array[ci[1]][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3426</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux10 = array[ci[1] + 1][ci[2]];</div>
+<div class="line"><span class="lineno"> 3427</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> aux11 = array[ci[1] + 1][ci[2] + 1];</div>
+<div class="line"><span class="lineno"> 3428</span> </div>
+<div class="line"><span class="lineno"> 3429</span>  <span class="comment">/* Interpolate horizontally... */</span></div>
+<div class="line"><span class="lineno"> 3430</span>  <span class="keywordflow">if</span> (isfinite(aux00) &amp;&amp; isfinite(aux01)</div>
+<div class="line"><span class="lineno"> 3431</span>      &amp;&amp; isfinite(aux10) &amp;&amp; isfinite(aux11)) {</div>
+<div class="line"><span class="lineno"> 3432</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = cw[2] * (aux00 - aux01) + aux01;</div>
+<div class="line"><span class="lineno"> 3433</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = cw[2] * (aux10 - aux11) + aux11;</div>
+<div class="line"><span class="lineno"> 3434</span>    *var = cw[1] * (aux0 - aux1) + aux1;</div>
+<div class="line"><span class="lineno"> 3435</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno"> 3436</span>    <span class="keywordflow">if</span> (cw[2] &lt; 0.5) {</div>
+<div class="line"><span class="lineno"> 3437</span>      <span class="keywordflow">if</span> (cw[1] &lt; 0.5)</div>
+<div class="line"><span class="lineno"> 3438</span>        *var = aux11;</div>
+<div class="line"><span class="lineno"> 3439</span>      <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3440</span>        *var = aux01;</div>
+<div class="line"><span class="lineno"> 3441</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno"> 3442</span>      <span class="keywordflow">if</span> (cw[1] &lt; 0.5)</div>
+<div class="line"><span class="lineno"> 3443</span>        *var = aux10;</div>
+<div class="line"><span class="lineno"> 3444</span>      <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3445</span>        *var = aux00;</div>
+<div class="line"><span class="lineno"> 3446</span>    }</div>
+<div class="line"><span class="lineno"> 3447</span>  }</div>
+<div class="line"><span class="lineno"> 3448</span>}</div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1551,22 +1551,22 @@ The horizontal longitude/easting axis must be regular. Geographic latitude is cl
 Ensure that the <code>ci</code> and <code>cw</code> arrays have sufficient memory allocated before calling this function.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03445">3445</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3457</span>                  {</div>
-<div class="line"><span class="lineno"> 3458</span> </div>
-<div class="line"><span class="lineno"> 3459</span>  <span class="keywordtype">double</span> var0, var1;</div>
-<div class="line"><span class="lineno"> 3460</span> </div>
-<div class="line"><span class="lineno"> 3461</span>  <span class="comment">/* Spatial interpolation... */</span></div>
-<div class="line"><span class="lineno"> 3462</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#ga72b3417d6665335c02591c365f88cad1">intpol_met_space_3d</a>(met0, array0, p, lon, lat, &amp;var0, ci, cw, init);</div>
-<div class="line"><span class="lineno"> 3463</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#ga72b3417d6665335c02591c365f88cad1">intpol_met_space_3d</a>(met1, array1, p, lon, lat, &amp;var1, ci, cw, 0);</div>
-<div class="line"><span class="lineno"> 3464</span> </div>
-<div class="line"><span class="lineno"> 3465</span>  <span class="comment">/* Get weighting factor... */</span></div>
-<div class="line"><span class="lineno"> 3466</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> wt = (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - ts) / (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - met0-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>);</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03452">3452</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3464</span>                  {</div>
+<div class="line"><span class="lineno"> 3465</span> </div>
+<div class="line"><span class="lineno"> 3466</span>  <span class="keywordtype">double</span> var0, var1;</div>
 <div class="line"><span class="lineno"> 3467</span> </div>
-<div class="line"><span class="lineno"> 3468</span>  <span class="comment">/* Interpolate... */</span></div>
-<div class="line"><span class="lineno"> 3469</span>  *var = wt * (var0 - var1) + var1;</div>
-<div class="line"><span class="lineno"> 3470</span>}</div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_ga72b3417d6665335c02591c365f88cad1"><div class="ttname"><a href="group__mptrac__interpolation.html#ga72b3417d6665335c02591c365f88cad1">intpol_met_space_3d</a></div><div class="ttdeci">void intpol_met_space_3d(const met_t *met, float array[EX][EY][EP], const double p, const double lon, const double lat, double *var, int *ci, double *cw, const int init)</div><div class="ttdoc">Interpolates meteorological variables in 3D space.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03318">mptrac.c:3318</a></div></div>
+<div class="line"><span class="lineno"> 3468</span>  <span class="comment">/* Spatial interpolation... */</span></div>
+<div class="line"><span class="lineno"> 3469</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#ga72b3417d6665335c02591c365f88cad1">intpol_met_space_3d</a>(met0, array0, p, lon, lat, &amp;var0, ci, cw, init);</div>
+<div class="line"><span class="lineno"> 3470</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#ga72b3417d6665335c02591c365f88cad1">intpol_met_space_3d</a>(met1, array1, p, lon, lat, &amp;var1, ci, cw, 0);</div>
+<div class="line"><span class="lineno"> 3471</span> </div>
+<div class="line"><span class="lineno"> 3472</span>  <span class="comment">/* Get weighting factor... */</span></div>
+<div class="line"><span class="lineno"> 3473</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> wt = (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - ts) / (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - met0-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>);</div>
+<div class="line"><span class="lineno"> 3474</span> </div>
+<div class="line"><span class="lineno"> 3475</span>  <span class="comment">/* Interpolate... */</span></div>
+<div class="line"><span class="lineno"> 3476</span>  *var = wt * (var0 - var1) + var1;</div>
+<div class="line"><span class="lineno"> 3477</span>}</div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_ga72b3417d6665335c02591c365f88cad1"><div class="ttname"><a href="group__mptrac__interpolation.html#ga72b3417d6665335c02591c365f88cad1">intpol_met_space_3d</a></div><div class="ttdeci">void intpol_met_space_3d(const met_t *met, float array[EX][EY][EP], const double p, const double lon, const double lat, double *var, int *ci, double *cw, const int init)</div><div class="ttdoc">Interpolates meteorological variables in 3D space.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03325">mptrac.c:3325</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1695,27 +1695,27 @@ The horizontal longitude/easting axis must be regular. Geographic latitude is cl
 Ensure that the <code>ci</code> and <code>cw</code> arrays have sufficient memory allocated before calling this function.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03474">3474</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3485</span>                  {</div>
-<div class="line"><span class="lineno"> 3486</span> </div>
-<div class="line"><span class="lineno"> 3487</span>  <span class="keywordtype">double</span> var0, var1;</div>
-<div class="line"><span class="lineno"> 3488</span> </div>
-<div class="line"><span class="lineno"> 3489</span>  <span class="comment">/* Spatial interpolation... */</span></div>
-<div class="line"><span class="lineno"> 3490</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#ga1d832e4cf4224c4166d2f083a7a02514">intpol_met_space_2d</a>(met0, array0, lon, lat, &amp;var0, ci, cw, init);</div>
-<div class="line"><span class="lineno"> 3491</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#ga1d832e4cf4224c4166d2f083a7a02514">intpol_met_space_2d</a>(met1, array1, lon, lat, &amp;var1, ci, cw, 0);</div>
-<div class="line"><span class="lineno"> 3492</span> </div>
-<div class="line"><span class="lineno"> 3493</span>  <span class="comment">/* Get weighting factor... */</span></div>
-<div class="line"><span class="lineno"> 3494</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> wt = (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - ts) / (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - met0-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>);</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03481">3481</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3492</span>                  {</div>
+<div class="line"><span class="lineno"> 3493</span> </div>
+<div class="line"><span class="lineno"> 3494</span>  <span class="keywordtype">double</span> var0, var1;</div>
 <div class="line"><span class="lineno"> 3495</span> </div>
-<div class="line"><span class="lineno"> 3496</span>  <span class="comment">/* Interpolate... */</span></div>
-<div class="line"><span class="lineno"> 3497</span>  <span class="keywordflow">if</span> (isfinite(var0) &amp;&amp; isfinite(var1))</div>
-<div class="line"><span class="lineno"> 3498</span>    *var = wt * (var0 - var1) + var1;</div>
-<div class="line"><span class="lineno"> 3499</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (wt &lt; 0.5)</div>
-<div class="line"><span class="lineno"> 3500</span>    *var = var1;</div>
-<div class="line"><span class="lineno"> 3501</span>  <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3502</span>    *var = var0;</div>
-<div class="line"><span class="lineno"> 3503</span>}</div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_ga1d832e4cf4224c4166d2f083a7a02514"><div class="ttname"><a href="group__mptrac__interpolation.html#ga1d832e4cf4224c4166d2f083a7a02514">intpol_met_space_2d</a></div><div class="ttdeci">void intpol_met_space_2d(const met_t *met, float array[EX][EY], const double lon, const double lat, double *var, int *ci, double *cw, const int init)</div><div class="ttdoc">Interpolates meteorological variables in 2D space.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03381">mptrac.c:3381</a></div></div>
+<div class="line"><span class="lineno"> 3496</span>  <span class="comment">/* Spatial interpolation... */</span></div>
+<div class="line"><span class="lineno"> 3497</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#ga1d832e4cf4224c4166d2f083a7a02514">intpol_met_space_2d</a>(met0, array0, lon, lat, &amp;var0, ci, cw, init);</div>
+<div class="line"><span class="lineno"> 3498</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#ga1d832e4cf4224c4166d2f083a7a02514">intpol_met_space_2d</a>(met1, array1, lon, lat, &amp;var1, ci, cw, 0);</div>
+<div class="line"><span class="lineno"> 3499</span> </div>
+<div class="line"><span class="lineno"> 3500</span>  <span class="comment">/* Get weighting factor... */</span></div>
+<div class="line"><span class="lineno"> 3501</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> wt = (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - ts) / (met1-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a> - met0-&gt;<a class="code hl_variable" href="structmet__t.html#acf9d509f67dbc7ad8119d40a2757285f">time</a>);</div>
+<div class="line"><span class="lineno"> 3502</span> </div>
+<div class="line"><span class="lineno"> 3503</span>  <span class="comment">/* Interpolate... */</span></div>
+<div class="line"><span class="lineno"> 3504</span>  <span class="keywordflow">if</span> (isfinite(var0) &amp;&amp; isfinite(var1))</div>
+<div class="line"><span class="lineno"> 3505</span>    *var = wt * (var0 - var1) + var1;</div>
+<div class="line"><span class="lineno"> 3506</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (wt &lt; 0.5)</div>
+<div class="line"><span class="lineno"> 3507</span>    *var = var1;</div>
+<div class="line"><span class="lineno"> 3508</span>  <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3509</span>    *var = var0;</div>
+<div class="line"><span class="lineno"> 3510</span>}</div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_ga1d832e4cf4224c4166d2f083a7a02514"><div class="ttname"><a href="group__mptrac__interpolation.html#ga1d832e4cf4224c4166d2f083a7a02514">intpol_met_space_2d</a></div><div class="ttdeci">void intpol_met_space_2d(const met_t *met, float array[EX][EY], const double lon, const double lat, double *var, int *ci, double *cw, const int init)</div><div class="ttdoc">Interpolates meteorological variables in 2D space.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03388">mptrac.c:3388</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -1868,94 +1868,94 @@ This function uses the auxiliary functions <code>locate_reg</code>, <code>LIN</c
 <dl class="section warning"><dt>Warning</dt><dd>Ensure that <code>EX</code> and <code>EY</code> are defined appropriately to match the dimensions of <code>array0</code> and <code>array1</code>.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03507">3507</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3521</span>                 {</div>
-<div class="line"><span class="lineno"> 3522</span> </div>
-<div class="line"><span class="lineno"> 3523</span>  <span class="keywordtype">double</span> mean = 0;</div>
-<div class="line"><span class="lineno"> 3524</span> </div>
-<div class="line"><span class="lineno"> 3525</span>  <span class="keywordtype">int</span> n = 0;</div>
-<div class="line"><span class="lineno"> 3526</span> </div>
-<div class="line"><span class="lineno"> 3527</span>  <span class="comment">/* Check longitude and latitude... */</span></div>
-<div class="line"><span class="lineno"> 3528</span>  <span class="keywordtype">double</span> lon2, lat2;</div>
-<div class="line"><span class="lineno"> 3529</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a>(lons, nlon, lats, nlat, lon, lat, &amp;lon2, &amp;lat2);</div>
-<div class="line"><span class="lineno"> 3530</span> </div>
-<div class="line"><span class="lineno"> 3531</span>  <span class="comment">/* Get indices... */</span></div>
-<div class="line"><span class="lineno"> 3532</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> ix = <a class="code hl_function" href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a>(lons, (<span class="keywordtype">int</span>) nlon, lon2);</div>
-<div class="line"><span class="lineno"> 3533</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> iy = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(lats, (<span class="keywordtype">int</span>) nlat, lat2);</div>
-<div class="line"><span class="lineno"> 3534</span> </div>
-<div class="line"><span class="lineno"> 3535</span>  <span class="comment">/* Calculate mean of finite neighboring values... */</span></div>
-<div class="line"><span class="lineno"> 3536</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> dx = 0; dx &lt; 2; dx++)</div>
-<div class="line"><span class="lineno"> 3537</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> dy = 0; dy &lt; 2; dy++) {</div>
-<div class="line"><span class="lineno"> 3538</span>      <span class="keywordflow">if</span> (isfinite(array0[ix + dx][iy + dy])) {</div>
-<div class="line"><span class="lineno"> 3539</span>        mean += array0[ix + dx][iy + dy];</div>
-<div class="line"><span class="lineno"> 3540</span>        n++;</div>
-<div class="line"><span class="lineno"> 3541</span>      }</div>
-<div class="line"><span class="lineno"> 3542</span>      <span class="keywordflow">if</span> (isfinite(array1[ix + dx][iy + dy])) {</div>
-<div class="line"><span class="lineno"> 3543</span>        mean += array1[ix + dx][iy + dy];</div>
-<div class="line"><span class="lineno"> 3544</span>        n++;</div>
-<div class="line"><span class="lineno"> 3545</span>      }</div>
-<div class="line"><span class="lineno"> 3546</span>    }</div>
-<div class="line"><span class="lineno"> 3547</span> </div>
-<div class="line"><span class="lineno"> 3548</span>  <span class="comment">/* Calculate population standard deviation in double precision... */</span></div>
-<div class="line"><span class="lineno"> 3549</span>  *sigma = 0;</div>
-<div class="line"><span class="lineno"> 3550</span>  <span class="keywordflow">if</span> (n &gt; 0) {</div>
-<div class="line"><span class="lineno"> 3551</span>    mean /= n;</div>
-<div class="line"><span class="lineno"> 3552</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> dx = 0; dx &lt; 2; dx++)</div>
-<div class="line"><span class="lineno"> 3553</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> dy = 0; dy &lt; 2; dy++) {</div>
-<div class="line"><span class="lineno"> 3554</span>        <span class="keywordflow">if</span> (isfinite(array0[ix + dx][iy + dy])) {</div>
-<div class="line"><span class="lineno"> 3555</span>          <span class="keyword">const</span> <span class="keywordtype">double</span> diff = (double) array0[ix + dx][iy + dy] - mean;</div>
-<div class="line"><span class="lineno"> 3556</span>          *sigma += diff * diff;</div>
-<div class="line"><span class="lineno"> 3557</span>        }</div>
-<div class="line"><span class="lineno"> 3558</span>        <span class="keywordflow">if</span> (isfinite(array1[ix + dx][iy + dy])) {</div>
-<div class="line"><span class="lineno"> 3559</span>          <span class="keyword">const</span> <span class="keywordtype">double</span> diff = (double) array1[ix + dx][iy + dy] - mean;</div>
-<div class="line"><span class="lineno"> 3560</span>          *sigma += diff * diff;</div>
-<div class="line"><span class="lineno"> 3561</span>        }</div>
-<div class="line"><span class="lineno"> 3562</span>      }</div>
-<div class="line"><span class="lineno"> 3563</span>    *sigma = sqrt(*sigma / n);</div>
-<div class="line"><span class="lineno"> 3564</span>  }</div>
-<div class="line"><span class="lineno"> 3565</span> </div>
-<div class="line"><span class="lineno"> 3566</span>  <span class="comment">/* Linear interpolation... */</span></div>
-<div class="line"><span class="lineno"> 3567</span>  <span class="keywordflow">if</span> (method == 1 &amp;&amp; isfinite(array0[ix][iy])</div>
-<div class="line"><span class="lineno"> 3568</span>      &amp;&amp; isfinite(array0[ix][iy + 1])</div>
-<div class="line"><span class="lineno"> 3569</span>      &amp;&amp; isfinite(array0[ix + 1][iy])</div>
-<div class="line"><span class="lineno"> 3570</span>      &amp;&amp; isfinite(array0[ix + 1][iy + 1])</div>
-<div class="line"><span class="lineno"> 3571</span>      &amp;&amp; isfinite(array1[ix][iy])</div>
-<div class="line"><span class="lineno"> 3572</span>      &amp;&amp; isfinite(array1[ix][iy + 1])</div>
-<div class="line"><span class="lineno"> 3573</span>      &amp;&amp; isfinite(array1[ix + 1][iy])</div>
-<div class="line"><span class="lineno"> 3574</span>      &amp;&amp; isfinite(array1[ix + 1][iy + 1])) {</div>
-<div class="line"><span class="lineno"> 3575</span> </div>
-<div class="line"><span class="lineno"> 3576</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux00 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lons[ix], array0[ix][iy],</div>
-<div class="line"><span class="lineno"> 3577</span>                             lons[ix + 1], array0[ix + 1][iy], lon2);</div>
-<div class="line"><span class="lineno"> 3578</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux01 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lons[ix], array0[ix][iy + 1],</div>
-<div class="line"><span class="lineno"> 3579</span>                             lons[ix + 1], array0[ix + 1][iy + 1], lon2);</div>
-<div class="line"><span class="lineno"> 3580</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lats[iy], aux00, lats[iy + 1], aux01, lat2);</div>
-<div class="line"><span class="lineno"> 3581</span> </div>
-<div class="line"><span class="lineno"> 3582</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux10 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lons[ix], array1[ix][iy],</div>
-<div class="line"><span class="lineno"> 3583</span>                             lons[ix + 1], array1[ix + 1][iy], lon2);</div>
-<div class="line"><span class="lineno"> 3584</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux11 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lons[ix], array1[ix][iy + 1],</div>
-<div class="line"><span class="lineno"> 3585</span>                             lons[ix + 1], array1[ix + 1][iy + 1], lon2);</div>
-<div class="line"><span class="lineno"> 3586</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lats[iy], aux10, lats[iy + 1], aux11, lat2);</div>
-<div class="line"><span class="lineno"> 3587</span> </div>
-<div class="line"><span class="lineno"> 3588</span>    *var = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(time0, aux0, time1, aux1, time);</div>
-<div class="line"><span class="lineno"> 3589</span>  }</div>
-<div class="line"><span class="lineno"> 3590</span> </div>
-<div class="line"><span class="lineno"> 3591</span>  <span class="comment">/* Nearest neighbor interpolation... */</span></div>
-<div class="line"><span class="lineno"> 3592</span>  <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno"> 3593</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux00 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lons[ix], array0[ix][iy],</div>
-<div class="line"><span class="lineno"> 3594</span>                            lons[ix + 1], array0[ix + 1][iy], lon2);</div>
-<div class="line"><span class="lineno"> 3595</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux01 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lons[ix], array0[ix][iy + 1],</div>
-<div class="line"><span class="lineno"> 3596</span>                            lons[ix + 1], array0[ix + 1][iy + 1], lon2);</div>
-<div class="line"><span class="lineno"> 3597</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lats[iy], aux00, lats[iy + 1], aux01, lat2);</div>
-<div class="line"><span class="lineno"> 3598</span> </div>
-<div class="line"><span class="lineno"> 3599</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux10 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lons[ix], array1[ix][iy],</div>
-<div class="line"><span class="lineno"> 3600</span>                            lons[ix + 1], array1[ix + 1][iy], lon2);</div>
-<div class="line"><span class="lineno"> 3601</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux11 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lons[ix], array1[ix][iy + 1],</div>
-<div class="line"><span class="lineno"> 3602</span>                            lons[ix + 1], array1[ix + 1][iy + 1], lon2);</div>
-<div class="line"><span class="lineno"> 3603</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lats[iy], aux10, lats[iy + 1], aux11, lat2);</div>
-<div class="line"><span class="lineno"> 3604</span> </div>
-<div class="line"><span class="lineno"> 3605</span>    *var = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(time0, aux0, time1, aux1, time);</div>
-<div class="line"><span class="lineno"> 3606</span>  }</div>
-<div class="line"><span class="lineno"> 3607</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03514">3514</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3528</span>                 {</div>
+<div class="line"><span class="lineno"> 3529</span> </div>
+<div class="line"><span class="lineno"> 3530</span>  <span class="keywordtype">double</span> mean = 0;</div>
+<div class="line"><span class="lineno"> 3531</span> </div>
+<div class="line"><span class="lineno"> 3532</span>  <span class="keywordtype">int</span> n = 0;</div>
+<div class="line"><span class="lineno"> 3533</span> </div>
+<div class="line"><span class="lineno"> 3534</span>  <span class="comment">/* Check longitude and latitude... */</span></div>
+<div class="line"><span class="lineno"> 3535</span>  <span class="keywordtype">double</span> lon2, lat2;</div>
+<div class="line"><span class="lineno"> 3536</span>  <a class="code hl_function" href="group__mptrac__interpolation.html#gaf0880745f22b8f99b19eeecf984df11d">intpol_check_lon_lat</a>(lons, nlon, lats, nlat, lon, lat, &amp;lon2, &amp;lat2);</div>
+<div class="line"><span class="lineno"> 3537</span> </div>
+<div class="line"><span class="lineno"> 3538</span>  <span class="comment">/* Get indices... */</span></div>
+<div class="line"><span class="lineno"> 3539</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> ix = <a class="code hl_function" href="group__mptrac__interpolation.html#ga2a3c8ab98f21179741b274439786726d">locate_reg</a>(lons, (<span class="keywordtype">int</span>) nlon, lon2);</div>
+<div class="line"><span class="lineno"> 3540</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> iy = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(lats, (<span class="keywordtype">int</span>) nlat, lat2);</div>
+<div class="line"><span class="lineno"> 3541</span> </div>
+<div class="line"><span class="lineno"> 3542</span>  <span class="comment">/* Calculate mean of finite neighboring values... */</span></div>
+<div class="line"><span class="lineno"> 3543</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> dx = 0; dx &lt; 2; dx++)</div>
+<div class="line"><span class="lineno"> 3544</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> dy = 0; dy &lt; 2; dy++) {</div>
+<div class="line"><span class="lineno"> 3545</span>      <span class="keywordflow">if</span> (isfinite(array0[ix + dx][iy + dy])) {</div>
+<div class="line"><span class="lineno"> 3546</span>        mean += array0[ix + dx][iy + dy];</div>
+<div class="line"><span class="lineno"> 3547</span>        n++;</div>
+<div class="line"><span class="lineno"> 3548</span>      }</div>
+<div class="line"><span class="lineno"> 3549</span>      <span class="keywordflow">if</span> (isfinite(array1[ix + dx][iy + dy])) {</div>
+<div class="line"><span class="lineno"> 3550</span>        mean += array1[ix + dx][iy + dy];</div>
+<div class="line"><span class="lineno"> 3551</span>        n++;</div>
+<div class="line"><span class="lineno"> 3552</span>      }</div>
+<div class="line"><span class="lineno"> 3553</span>    }</div>
+<div class="line"><span class="lineno"> 3554</span> </div>
+<div class="line"><span class="lineno"> 3555</span>  <span class="comment">/* Calculate population standard deviation in double precision... */</span></div>
+<div class="line"><span class="lineno"> 3556</span>  *sigma = 0;</div>
+<div class="line"><span class="lineno"> 3557</span>  <span class="keywordflow">if</span> (n &gt; 0) {</div>
+<div class="line"><span class="lineno"> 3558</span>    mean /= n;</div>
+<div class="line"><span class="lineno"> 3559</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> dx = 0; dx &lt; 2; dx++)</div>
+<div class="line"><span class="lineno"> 3560</span>      <span class="keywordflow">for</span> (<span class="keywordtype">int</span> dy = 0; dy &lt; 2; dy++) {</div>
+<div class="line"><span class="lineno"> 3561</span>        <span class="keywordflow">if</span> (isfinite(array0[ix + dx][iy + dy])) {</div>
+<div class="line"><span class="lineno"> 3562</span>          <span class="keyword">const</span> <span class="keywordtype">double</span> diff = (double) array0[ix + dx][iy + dy] - mean;</div>
+<div class="line"><span class="lineno"> 3563</span>          *sigma += diff * diff;</div>
+<div class="line"><span class="lineno"> 3564</span>        }</div>
+<div class="line"><span class="lineno"> 3565</span>        <span class="keywordflow">if</span> (isfinite(array1[ix + dx][iy + dy])) {</div>
+<div class="line"><span class="lineno"> 3566</span>          <span class="keyword">const</span> <span class="keywordtype">double</span> diff = (double) array1[ix + dx][iy + dy] - mean;</div>
+<div class="line"><span class="lineno"> 3567</span>          *sigma += diff * diff;</div>
+<div class="line"><span class="lineno"> 3568</span>        }</div>
+<div class="line"><span class="lineno"> 3569</span>      }</div>
+<div class="line"><span class="lineno"> 3570</span>    *sigma = sqrt(*sigma / n);</div>
+<div class="line"><span class="lineno"> 3571</span>  }</div>
+<div class="line"><span class="lineno"> 3572</span> </div>
+<div class="line"><span class="lineno"> 3573</span>  <span class="comment">/* Linear interpolation... */</span></div>
+<div class="line"><span class="lineno"> 3574</span>  <span class="keywordflow">if</span> (method == 1 &amp;&amp; isfinite(array0[ix][iy])</div>
+<div class="line"><span class="lineno"> 3575</span>      &amp;&amp; isfinite(array0[ix][iy + 1])</div>
+<div class="line"><span class="lineno"> 3576</span>      &amp;&amp; isfinite(array0[ix + 1][iy])</div>
+<div class="line"><span class="lineno"> 3577</span>      &amp;&amp; isfinite(array0[ix + 1][iy + 1])</div>
+<div class="line"><span class="lineno"> 3578</span>      &amp;&amp; isfinite(array1[ix][iy])</div>
+<div class="line"><span class="lineno"> 3579</span>      &amp;&amp; isfinite(array1[ix][iy + 1])</div>
+<div class="line"><span class="lineno"> 3580</span>      &amp;&amp; isfinite(array1[ix + 1][iy])</div>
+<div class="line"><span class="lineno"> 3581</span>      &amp;&amp; isfinite(array1[ix + 1][iy + 1])) {</div>
+<div class="line"><span class="lineno"> 3582</span> </div>
+<div class="line"><span class="lineno"> 3583</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux00 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lons[ix], array0[ix][iy],</div>
+<div class="line"><span class="lineno"> 3584</span>                             lons[ix + 1], array0[ix + 1][iy], lon2);</div>
+<div class="line"><span class="lineno"> 3585</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux01 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lons[ix], array0[ix][iy + 1],</div>
+<div class="line"><span class="lineno"> 3586</span>                             lons[ix + 1], array0[ix + 1][iy + 1], lon2);</div>
+<div class="line"><span class="lineno"> 3587</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lats[iy], aux00, lats[iy + 1], aux01, lat2);</div>
+<div class="line"><span class="lineno"> 3588</span> </div>
+<div class="line"><span class="lineno"> 3589</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux10 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lons[ix], array1[ix][iy],</div>
+<div class="line"><span class="lineno"> 3590</span>                             lons[ix + 1], array1[ix + 1][iy], lon2);</div>
+<div class="line"><span class="lineno"> 3591</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux11 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lons[ix], array1[ix][iy + 1],</div>
+<div class="line"><span class="lineno"> 3592</span>                             lons[ix + 1], array1[ix + 1][iy + 1], lon2);</div>
+<div class="line"><span class="lineno"> 3593</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(lats[iy], aux10, lats[iy + 1], aux11, lat2);</div>
+<div class="line"><span class="lineno"> 3594</span> </div>
+<div class="line"><span class="lineno"> 3595</span>    *var = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(time0, aux0, time1, aux1, time);</div>
+<div class="line"><span class="lineno"> 3596</span>  }</div>
+<div class="line"><span class="lineno"> 3597</span> </div>
+<div class="line"><span class="lineno"> 3598</span>  <span class="comment">/* Nearest neighbor interpolation... */</span></div>
+<div class="line"><span class="lineno"> 3599</span>  <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno"> 3600</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux00 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lons[ix], array0[ix][iy],</div>
+<div class="line"><span class="lineno"> 3601</span>                            lons[ix + 1], array0[ix + 1][iy], lon2);</div>
+<div class="line"><span class="lineno"> 3602</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux01 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lons[ix], array0[ix][iy + 1],</div>
+<div class="line"><span class="lineno"> 3603</span>                            lons[ix + 1], array0[ix + 1][iy + 1], lon2);</div>
+<div class="line"><span class="lineno"> 3604</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux0 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lats[iy], aux00, lats[iy + 1], aux01, lat2);</div>
+<div class="line"><span class="lineno"> 3605</span> </div>
+<div class="line"><span class="lineno"> 3606</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux10 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lons[ix], array1[ix][iy],</div>
+<div class="line"><span class="lineno"> 3607</span>                            lons[ix + 1], array1[ix + 1][iy], lon2);</div>
+<div class="line"><span class="lineno"> 3608</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux11 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lons[ix], array1[ix][iy + 1],</div>
+<div class="line"><span class="lineno"> 3609</span>                            lons[ix + 1], array1[ix + 1][iy + 1], lon2);</div>
+<div class="line"><span class="lineno"> 3610</span>    <span class="keyword">const</span> <span class="keywordtype">double</span> aux1 = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(lats[iy], aux10, lats[iy + 1], aux11, lat2);</div>
+<div class="line"><span class="lineno"> 3611</span> </div>
+<div class="line"><span class="lineno"> 3612</span>    *var = <a class="code hl_define" href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a>(time0, aux0, time1, aux1, time);</div>
+<div class="line"><span class="lineno"> 3613</span>  }</div>
+<div class="line"><span class="lineno"> 3614</span>}</div>
 <div class="ttc" id="agroup__mptrac__interpolation_html_ga04481815cacab8fbbb9109b21b6f57ec"><div class="ttname"><a href="group__mptrac__interpolation.html#ga04481815cacab8fbbb9109b21b6f57ec">NN</a></div><div class="ttdeci">#define NN(x0, y0, x1, y1, x)</div><div class="ttdoc">Perform nearest-neighbor interpolation.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01907">mptrac.h:1907</a></div></div>
 <div class="ttc" id="agroup__mptrac__interpolation_html_gaebaef4a0f8136be064bf1d29ce1ced83"><div class="ttname"><a href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a></div><div class="ttdeci">#define LIN(x0, y0, x1, y1, x)</div><div class="ttdoc">Linear interpolation.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01574">mptrac.h:1574</a></div></div>
 </div><!-- fragment --><div class="dynheader">
@@ -2021,31 +2021,31 @@ Here is the call graph for this function:</div>
 <p>The function assumes that the array <code>xx</code> is strictly monotonic (ascending or descending), with at least two elements. It returns the index of the interval where the value <code>x</code> is located. If the value <code>x</code> is outside the range of the array, the function returns the index of the closest interval.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03841">3841</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3844</span>                  {</div>
-<div class="line"><span class="lineno"> 3845</span> </div>
-<div class="line"><span class="lineno"> 3846</span>  <span class="keywordtype">int</span> ilo = 0;</div>
-<div class="line"><span class="lineno"> 3847</span>  <span class="keywordtype">int</span> ihi = n - 1;</div>
-<div class="line"><span class="lineno"> 3848</span>  <span class="keywordtype">int</span> i = (ihi + ilo) &gt;&gt; 1;</div>
-<div class="line"><span class="lineno"> 3849</span> </div>
-<div class="line"><span class="lineno"> 3850</span>  <span class="keywordflow">if</span> (xx[i] &lt; xx[i + 1])</div>
-<div class="line"><span class="lineno"> 3851</span>    <span class="keywordflow">while</span> (ihi &gt; ilo + 1) {</div>
-<div class="line"><span class="lineno"> 3852</span>      i = (ihi + ilo) &gt;&gt; 1;</div>
-<div class="line"><span class="lineno"> 3853</span>      <span class="keywordflow">if</span> (xx[i] &gt; x)</div>
-<div class="line"><span class="lineno"> 3854</span>        ihi = i;</div>
-<div class="line"><span class="lineno"> 3855</span>      <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3856</span>        ilo = i;</div>
-<div class="line"><span class="lineno"> 3857</span>  } <span class="keywordflow">else</span></div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03848">3848</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3851</span>                  {</div>
+<div class="line"><span class="lineno"> 3852</span> </div>
+<div class="line"><span class="lineno"> 3853</span>  <span class="keywordtype">int</span> ilo = 0;</div>
+<div class="line"><span class="lineno"> 3854</span>  <span class="keywordtype">int</span> ihi = n - 1;</div>
+<div class="line"><span class="lineno"> 3855</span>  <span class="keywordtype">int</span> i = (ihi + ilo) &gt;&gt; 1;</div>
+<div class="line"><span class="lineno"> 3856</span> </div>
+<div class="line"><span class="lineno"> 3857</span>  <span class="keywordflow">if</span> (xx[i] &lt; xx[i + 1])</div>
 <div class="line"><span class="lineno"> 3858</span>    <span class="keywordflow">while</span> (ihi &gt; ilo + 1) {</div>
 <div class="line"><span class="lineno"> 3859</span>      i = (ihi + ilo) &gt;&gt; 1;</div>
-<div class="line"><span class="lineno"> 3860</span>      <span class="keywordflow">if</span> (xx[i] &lt;= x)</div>
+<div class="line"><span class="lineno"> 3860</span>      <span class="keywordflow">if</span> (xx[i] &gt; x)</div>
 <div class="line"><span class="lineno"> 3861</span>        ihi = i;</div>
 <div class="line"><span class="lineno"> 3862</span>      <span class="keywordflow">else</span></div>
 <div class="line"><span class="lineno"> 3863</span>        ilo = i;</div>
-<div class="line"><span class="lineno"> 3864</span>    }</div>
-<div class="line"><span class="lineno"> 3865</span> </div>
-<div class="line"><span class="lineno"> 3866</span>  <span class="keywordflow">return</span> ilo;</div>
-<div class="line"><span class="lineno"> 3867</span>}</div>
+<div class="line"><span class="lineno"> 3864</span>  } <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3865</span>    <span class="keywordflow">while</span> (ihi &gt; ilo + 1) {</div>
+<div class="line"><span class="lineno"> 3866</span>      i = (ihi + ilo) &gt;&gt; 1;</div>
+<div class="line"><span class="lineno"> 3867</span>      <span class="keywordflow">if</span> (xx[i] &lt;= x)</div>
+<div class="line"><span class="lineno"> 3868</span>        ihi = i;</div>
+<div class="line"><span class="lineno"> 3869</span>      <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3870</span>        ilo = i;</div>
+<div class="line"><span class="lineno"> 3871</span>    }</div>
+<div class="line"><span class="lineno"> 3872</span> </div>
+<div class="line"><span class="lineno"> 3873</span>  <span class="keywordflow">return</span> ilo;</div>
+<div class="line"><span class="lineno"> 3874</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2105,34 +2105,34 @@ The function can handle both increasing and decreasing sequences in the array <c
 <dl class="section warning"><dt>Warning</dt><dd>The behavior is undefined if the array <code>xx</code> is not sorted in either increasing or decreasing order, or if it contains less than two elements.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03871">3871</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3875</span>                {</div>
-<div class="line"><span class="lineno"> 3876</span> </div>
-<div class="line"><span class="lineno"> 3877</span>  <span class="keywordtype">int</span> ilo = 0;</div>
-<div class="line"><span class="lineno"> 3878</span>  <span class="keywordtype">int</span> ihi = n - 1;</div>
-<div class="line"><span class="lineno"> 3879</span>  <span class="keywordtype">int</span> i = (ihi + ilo) &gt;&gt; 1;</div>
-<div class="line"><span class="lineno"> 3880</span> </div>
-<div class="line"><span class="lineno"> 3881</span>  <span class="keywordflow">if</span> ((xx[ig] &lt;= x &amp;&amp; x &lt; xx[ig + 1]) || (xx[ig] &gt;= x &amp;&amp; x &gt; xx[ig + 1]))</div>
-<div class="line"><span class="lineno"> 3882</span>    <span class="keywordflow">return</span> ig;</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03878">3878</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3882</span>                {</div>
 <div class="line"><span class="lineno"> 3883</span> </div>
-<div class="line"><span class="lineno"> 3884</span>  <span class="keywordflow">if</span> (xx[i] &lt; xx[i + 1])</div>
-<div class="line"><span class="lineno"> 3885</span>    <span class="keywordflow">while</span> (ihi &gt; ilo + 1) {</div>
-<div class="line"><span class="lineno"> 3886</span>      i = (ihi + ilo) &gt;&gt; 1;</div>
-<div class="line"><span class="lineno"> 3887</span>      <span class="keywordflow">if</span> (xx[i] &gt; x)</div>
-<div class="line"><span class="lineno"> 3888</span>        ihi = i;</div>
-<div class="line"><span class="lineno"> 3889</span>      <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3890</span>        ilo = i;</div>
-<div class="line"><span class="lineno"> 3891</span>  } <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3884</span>  <span class="keywordtype">int</span> ilo = 0;</div>
+<div class="line"><span class="lineno"> 3885</span>  <span class="keywordtype">int</span> ihi = n - 1;</div>
+<div class="line"><span class="lineno"> 3886</span>  <span class="keywordtype">int</span> i = (ihi + ilo) &gt;&gt; 1;</div>
+<div class="line"><span class="lineno"> 3887</span> </div>
+<div class="line"><span class="lineno"> 3888</span>  <span class="keywordflow">if</span> ((xx[ig] &lt;= x &amp;&amp; x &lt; xx[ig + 1]) || (xx[ig] &gt;= x &amp;&amp; x &gt; xx[ig + 1]))</div>
+<div class="line"><span class="lineno"> 3889</span>    <span class="keywordflow">return</span> ig;</div>
+<div class="line"><span class="lineno"> 3890</span> </div>
+<div class="line"><span class="lineno"> 3891</span>  <span class="keywordflow">if</span> (xx[i] &lt; xx[i + 1])</div>
 <div class="line"><span class="lineno"> 3892</span>    <span class="keywordflow">while</span> (ihi &gt; ilo + 1) {</div>
 <div class="line"><span class="lineno"> 3893</span>      i = (ihi + ilo) &gt;&gt; 1;</div>
-<div class="line"><span class="lineno"> 3894</span>      <span class="keywordflow">if</span> (xx[i] &lt;= x)</div>
+<div class="line"><span class="lineno"> 3894</span>      <span class="keywordflow">if</span> (xx[i] &gt; x)</div>
 <div class="line"><span class="lineno"> 3895</span>        ihi = i;</div>
 <div class="line"><span class="lineno"> 3896</span>      <span class="keywordflow">else</span></div>
 <div class="line"><span class="lineno"> 3897</span>        ilo = i;</div>
-<div class="line"><span class="lineno"> 3898</span>    }</div>
-<div class="line"><span class="lineno"> 3899</span> </div>
-<div class="line"><span class="lineno"> 3900</span>  <span class="keywordflow">return</span> ilo;</div>
-<div class="line"><span class="lineno"> 3901</span>}</div>
+<div class="line"><span class="lineno"> 3898</span>  } <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3899</span>    <span class="keywordflow">while</span> (ihi &gt; ilo + 1) {</div>
+<div class="line"><span class="lineno"> 3900</span>      i = (ihi + ilo) &gt;&gt; 1;</div>
+<div class="line"><span class="lineno"> 3901</span>      <span class="keywordflow">if</span> (xx[i] &lt;= x)</div>
+<div class="line"><span class="lineno"> 3902</span>        ihi = i;</div>
+<div class="line"><span class="lineno"> 3903</span>      <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3904</span>        ilo = i;</div>
+<div class="line"><span class="lineno"> 3905</span>    }</div>
+<div class="line"><span class="lineno"> 3906</span> </div>
+<div class="line"><span class="lineno"> 3907</span>  <span class="keywordflow">return</span> ilo;</div>
+<div class="line"><span class="lineno"> 3908</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2182,20 +2182,20 @@ The function can handle both increasing and decreasing sequences in the array <c
 <p>The function assumes that the array <code>xx</code> represents a regular grid with at least two equally spaced, strictly monotonic points. It calculates the index of the interval where the value <code>x</code> is located based on the spacing between grid points. If the value <code>x</code> is outside the range of the grid, the function returns the index of the closest interval.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03905">3905</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3908</span>                  {</div>
-<div class="line"><span class="lineno"> 3909</span> </div>
-<div class="line"><span class="lineno"> 3910</span>  <span class="comment">/* Calculate index... */</span></div>
-<div class="line"><span class="lineno"> 3911</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> i = (int) ((x - xx[0]) / (xx[1] - xx[0]));</div>
-<div class="line"><span class="lineno"> 3912</span> </div>
-<div class="line"><span class="lineno"> 3913</span>  <span class="comment">/* Check range... */</span></div>
-<div class="line"><span class="lineno"> 3914</span>  <span class="keywordflow">if</span> (i &lt; 0)</div>
-<div class="line"><span class="lineno"> 3915</span>    <span class="keywordflow">return</span> 0;</div>
-<div class="line"><span class="lineno"> 3916</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (i &gt; n - 2)</div>
-<div class="line"><span class="lineno"> 3917</span>    <span class="keywordflow">return</span> n - 2;</div>
-<div class="line"><span class="lineno"> 3918</span>  <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno"> 3919</span>    <span class="keywordflow">return</span> i;</div>
-<div class="line"><span class="lineno"> 3920</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03912">3912</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3915</span>                  {</div>
+<div class="line"><span class="lineno"> 3916</span> </div>
+<div class="line"><span class="lineno"> 3917</span>  <span class="comment">/* Calculate index... */</span></div>
+<div class="line"><span class="lineno"> 3918</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> i = (int) ((x - xx[0]) / (xx[1] - xx[0]));</div>
+<div class="line"><span class="lineno"> 3919</span> </div>
+<div class="line"><span class="lineno"> 3920</span>  <span class="comment">/* Check range... */</span></div>
+<div class="line"><span class="lineno"> 3921</span>  <span class="keywordflow">if</span> (i &lt; 0)</div>
+<div class="line"><span class="lineno"> 3922</span>    <span class="keywordflow">return</span> 0;</div>
+<div class="line"><span class="lineno"> 3923</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (i &gt; n - 2)</div>
+<div class="line"><span class="lineno"> 3924</span>    <span class="keywordflow">return</span> n - 2;</div>
+<div class="line"><span class="lineno"> 3925</span>  <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno"> 3926</span>    <span class="keywordflow">return</span> i;</div>
+<div class="line"><span class="lineno"> 3927</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2265,19 +2265,19 @@ The function can handle both increasing and decreasing sequences in the array <c
 <p>The function calculates the indices corresponding to the specified height in the 3D irregular grid. It stores the resulting indices in the array pointed to by <code>ind</code>. The indices are calculated based on the specified longitude and latitude indices of the grid.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03924">3924</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3930</span>            {</div>
-<div class="line"><span class="lineno"> 3931</span> </div>
-<div class="line"><span class="lineno"> 3932</span>  ind[0] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a>(profiles[lon_ap_ind][lat_ap_ind],</div>
-<div class="line"><span class="lineno"> 3933</span>                            np, height_ap, 0);</div>
-<div class="line"><span class="lineno"> 3934</span>  ind[1] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a>(profiles[lon_ap_ind + 1][lat_ap_ind],</div>
-<div class="line"><span class="lineno"> 3935</span>                            np, height_ap, ind[0]);</div>
-<div class="line"><span class="lineno"> 3936</span>  ind[2] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a>(profiles[lon_ap_ind][lat_ap_ind + 1],</div>
-<div class="line"><span class="lineno"> 3937</span>                            np, height_ap, ind[1]);</div>
-<div class="line"><span class="lineno"> 3938</span>  ind[3] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a>(profiles[lon_ap_ind + 1][lat_ap_ind + 1],</div>
-<div class="line"><span class="lineno"> 3939</span>                            np, height_ap, ind[2]);</div>
-<div class="line"><span class="lineno"> 3940</span>}</div>
-<div class="ttc" id="agroup__mptrac__interpolation_html_ga8b9ae6cda41f85d46c6333d039ee0861"><div class="ttname"><a href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a></div><div class="ttdeci">int locate_irr_float(const float *xx, const int n, const double x, const int ig)</div><div class="ttdoc">Locate the index of the interval containing a given value in an irregularly spaced array.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03871">mptrac.c:3871</a></div></div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03931">3931</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3937</span>            {</div>
+<div class="line"><span class="lineno"> 3938</span> </div>
+<div class="line"><span class="lineno"> 3939</span>  ind[0] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a>(profiles[lon_ap_ind][lat_ap_ind],</div>
+<div class="line"><span class="lineno"> 3940</span>                            np, height_ap, 0);</div>
+<div class="line"><span class="lineno"> 3941</span>  ind[1] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a>(profiles[lon_ap_ind + 1][lat_ap_ind],</div>
+<div class="line"><span class="lineno"> 3942</span>                            np, height_ap, ind[0]);</div>
+<div class="line"><span class="lineno"> 3943</span>  ind[2] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a>(profiles[lon_ap_ind][lat_ap_ind + 1],</div>
+<div class="line"><span class="lineno"> 3944</span>                            np, height_ap, ind[1]);</div>
+<div class="line"><span class="lineno"> 3945</span>  ind[3] = <a class="code hl_function" href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a>(profiles[lon_ap_ind + 1][lat_ap_ind + 1],</div>
+<div class="line"><span class="lineno"> 3946</span>                            np, height_ap, ind[2]);</div>
+<div class="line"><span class="lineno"> 3947</span>}</div>
+<div class="ttc" id="agroup__mptrac__interpolation_html_ga8b9ae6cda41f85d46c6333d039ee0861"><div class="ttname"><a href="group__mptrac__interpolation.html#ga8b9ae6cda41f85d46c6333d039ee0861">locate_irr_float</a></div><div class="ttdeci">int locate_irr_float(const float *xx, const int n, const double x, const int ig)</div><div class="ttdoc">Locate the index of the interval containing a given value in an irregularly spaced array.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l03878">mptrac.c:3878</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -2374,44 +2374,44 @@ Here is the call graph for this function:</div>
 <dl class="section note"><dt>Note</dt><dd>Input x must be strictly increasing (at least three points for cubic spline or two for linear interpolation). Evaluation points x2 need not be sorted. Both methods return the nearest endpoint value outside the grid.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l13998">13998</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">14005</span>                    {</div>
-<div class="line"><span class="lineno">14006</span> </div>
-<div class="line"><span class="lineno">14007</span>  <span class="comment">/* Cubic spline interpolation... */</span></div>
-<div class="line"><span class="lineno">14008</span>  <span class="keywordflow">if</span> (method == 1) {</div>
-<div class="line"><span class="lineno">14009</span> </div>
-<div class="line"><span class="lineno">14010</span>    <span class="comment">/* Allocate... */</span></div>
-<div class="line"><span class="lineno">14011</span>    gsl_interp_accel *acc = gsl_interp_accel_alloc();</div>
-<div class="line"><span class="lineno">14012</span>    gsl_spline *s = gsl_spline_alloc(gsl_interp_cspline, (<span class="keywordtype">size_t</span>) n);</div>
-<div class="line"><span class="lineno">14013</span> </div>
-<div class="line"><span class="lineno">14014</span>    <span class="comment">/* Interpolate profile... */</span></div>
-<div class="line"><span class="lineno">14015</span>    gsl_spline_init(s, x, y, (<span class="keywordtype">size_t</span>) n);</div>
-<div class="line"><span class="lineno">14016</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; n2; i++)</div>
-<div class="line"><span class="lineno">14017</span>      <span class="keywordflow">if</span> (x2[i] &lt;= x[0])</div>
-<div class="line"><span class="lineno">14018</span>        y2[i] = y[0];</div>
-<div class="line"><span class="lineno">14019</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (x2[i] &gt;= x[n - 1])</div>
-<div class="line"><span class="lineno">14020</span>        y2[i] = y[n - 1];</div>
-<div class="line"><span class="lineno">14021</span>      <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno">14022</span>        y2[i] = gsl_spline_eval(s, x2[i], acc);</div>
-<div class="line"><span class="lineno">14023</span> </div>
-<div class="line"><span class="lineno">14024</span>    <span class="comment">/* Free... */</span></div>
-<div class="line"><span class="lineno">14025</span>    gsl_spline_free(s);</div>
-<div class="line"><span class="lineno">14026</span>    gsl_interp_accel_free(acc);</div>
-<div class="line"><span class="lineno">14027</span>  }</div>
-<div class="line"><span class="lineno">14028</span> </div>
-<div class="line"><span class="lineno">14029</span>  <span class="comment">/* Linear interpolation... */</span></div>
-<div class="line"><span class="lineno">14030</span>  <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">14031</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; n2; i++)</div>
-<div class="line"><span class="lineno">14032</span>      <span class="keywordflow">if</span> (x2[i] &lt;= x[0])</div>
-<div class="line"><span class="lineno">14033</span>        y2[i] = y[0];</div>
-<div class="line"><span class="lineno">14034</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (x2[i] &gt;= x[n - 1])</div>
-<div class="line"><span class="lineno">14035</span>        y2[i] = y[n - 1];</div>
-<div class="line"><span class="lineno">14036</span>      <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">14037</span>        <span class="keyword">const</span> <span class="keywordtype">int</span> idx = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(x, n, x2[i]);</div>
-<div class="line"><span class="lineno">14038</span>        y2[i] = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(x[idx], y[idx], x[idx + 1], y[idx + 1], x2[i]);</div>
-<div class="line"><span class="lineno">14039</span>      }</div>
-<div class="line"><span class="lineno">14040</span>  }</div>
-<div class="line"><span class="lineno">14041</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l14021">14021</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">14028</span>                    {</div>
+<div class="line"><span class="lineno">14029</span> </div>
+<div class="line"><span class="lineno">14030</span>  <span class="comment">/* Cubic spline interpolation... */</span></div>
+<div class="line"><span class="lineno">14031</span>  <span class="keywordflow">if</span> (method == 1) {</div>
+<div class="line"><span class="lineno">14032</span> </div>
+<div class="line"><span class="lineno">14033</span>    <span class="comment">/* Allocate... */</span></div>
+<div class="line"><span class="lineno">14034</span>    gsl_interp_accel *acc = gsl_interp_accel_alloc();</div>
+<div class="line"><span class="lineno">14035</span>    gsl_spline *s = gsl_spline_alloc(gsl_interp_cspline, (<span class="keywordtype">size_t</span>) n);</div>
+<div class="line"><span class="lineno">14036</span> </div>
+<div class="line"><span class="lineno">14037</span>    <span class="comment">/* Interpolate profile... */</span></div>
+<div class="line"><span class="lineno">14038</span>    gsl_spline_init(s, x, y, (<span class="keywordtype">size_t</span>) n);</div>
+<div class="line"><span class="lineno">14039</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; n2; i++)</div>
+<div class="line"><span class="lineno">14040</span>      <span class="keywordflow">if</span> (x2[i] &lt;= x[0])</div>
+<div class="line"><span class="lineno">14041</span>        y2[i] = y[0];</div>
+<div class="line"><span class="lineno">14042</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (x2[i] &gt;= x[n - 1])</div>
+<div class="line"><span class="lineno">14043</span>        y2[i] = y[n - 1];</div>
+<div class="line"><span class="lineno">14044</span>      <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno">14045</span>        y2[i] = gsl_spline_eval(s, x2[i], acc);</div>
+<div class="line"><span class="lineno">14046</span> </div>
+<div class="line"><span class="lineno">14047</span>    <span class="comment">/* Free... */</span></div>
+<div class="line"><span class="lineno">14048</span>    gsl_spline_free(s);</div>
+<div class="line"><span class="lineno">14049</span>    gsl_interp_accel_free(acc);</div>
+<div class="line"><span class="lineno">14050</span>  }</div>
+<div class="line"><span class="lineno">14051</span> </div>
+<div class="line"><span class="lineno">14052</span>  <span class="comment">/* Linear interpolation... */</span></div>
+<div class="line"><span class="lineno">14053</span>  <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">14054</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; n2; i++)</div>
+<div class="line"><span class="lineno">14055</span>      <span class="keywordflow">if</span> (x2[i] &lt;= x[0])</div>
+<div class="line"><span class="lineno">14056</span>        y2[i] = y[0];</div>
+<div class="line"><span class="lineno">14057</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (x2[i] &gt;= x[n - 1])</div>
+<div class="line"><span class="lineno">14058</span>        y2[i] = y[n - 1];</div>
+<div class="line"><span class="lineno">14059</span>      <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">14060</span>        <span class="keyword">const</span> <span class="keywordtype">int</span> idx = <a class="code hl_function" href="group__mptrac__interpolation.html#ga4e1b87dc3c93a23c89f739adf10b60dc">locate_irr</a>(x, n, x2[i]);</div>
+<div class="line"><span class="lineno">14061</span>        y2[i] = <a class="code hl_define" href="group__mptrac__interpolation.html#gaebaef4a0f8136be064bf1d29ce1ced83">LIN</a>(x[idx], y[idx], x[idx + 1], y[idx + 1], x2[i]);</div>
+<div class="line"><span class="lineno">14062</span>      }</div>
+<div class="line"><span class="lineno">14063</span>  }</div>
+<div class="line"><span class="lineno">14064</span>}</div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -2428,7 +2428,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 13 2026 18:21:46 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Mon Dec 14 2026 10:28:51 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>

@@ -2667,30 +2667,30 @@ Functions</h2></td></tr>
 <dl class="section note"><dt>Note</dt><dd>The function assumes that the input DOY is valid for the given year.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l02864">2864</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2868</span>            {</div>
-<div class="line"><span class="lineno"> 2869</span> </div>
-<div class="line"><span class="lineno"> 2870</span>  <span class="keyword">const</span> <span class="keywordtype">int</span></div>
-<div class="line"><span class="lineno"> 2871</span>    d0[12] = { 1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335 },</div>
-<div class="line"><span class="lineno"> 2872</span>    d0l[12] = { 1, 32, 61, 92, 122, 153, 183, 214, 245, 275, 306, 336 };</div>
-<div class="line"><span class="lineno"> 2873</span> </div>
-<div class="line"><span class="lineno"> 2874</span>  <span class="keywordtype">int</span> i;</div>
-<div class="line"><span class="lineno"> 2875</span> </div>
-<div class="line"><span class="lineno"> 2876</span>  <span class="comment">/* Get month and day... */</span></div>
-<div class="line"><span class="lineno"> 2877</span>  <span class="keywordflow">if</span> (year % 400 == 0 || (year % 100 != 0 &amp;&amp; year % 4 == 0)) {</div>
-<div class="line"><span class="lineno"> 2878</span>    <span class="keywordflow">for</span> (i = 11; i &gt; 0; i--)</div>
-<div class="line"><span class="lineno"> 2879</span>      <span class="keywordflow">if</span> (d0l[i] &lt;= doy)</div>
-<div class="line"><span class="lineno"> 2880</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno"> 2881</span>    *mon = i + 1;</div>
-<div class="line"><span class="lineno"> 2882</span>    *day = doy - d0l[i] + 1;</div>
-<div class="line"><span class="lineno"> 2883</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno"> 2884</span>    <span class="keywordflow">for</span> (i = 11; i &gt; 0; i--)</div>
-<div class="line"><span class="lineno"> 2885</span>      <span class="keywordflow">if</span> (d0[i] &lt;= doy)</div>
-<div class="line"><span class="lineno"> 2886</span>        <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno"> 2887</span>    *mon = i + 1;</div>
-<div class="line"><span class="lineno"> 2888</span>    *day = doy - d0[i] + 1;</div>
-<div class="line"><span class="lineno"> 2889</span>  }</div>
-<div class="line"><span class="lineno"> 2890</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l02871">2871</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2875</span>            {</div>
+<div class="line"><span class="lineno"> 2876</span> </div>
+<div class="line"><span class="lineno"> 2877</span>  <span class="keyword">const</span> <span class="keywordtype">int</span></div>
+<div class="line"><span class="lineno"> 2878</span>    d0[12] = { 1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335 },</div>
+<div class="line"><span class="lineno"> 2879</span>    d0l[12] = { 1, 32, 61, 92, 122, 153, 183, 214, 245, 275, 306, 336 };</div>
+<div class="line"><span class="lineno"> 2880</span> </div>
+<div class="line"><span class="lineno"> 2881</span>  <span class="keywordtype">int</span> i;</div>
+<div class="line"><span class="lineno"> 2882</span> </div>
+<div class="line"><span class="lineno"> 2883</span>  <span class="comment">/* Get month and day... */</span></div>
+<div class="line"><span class="lineno"> 2884</span>  <span class="keywordflow">if</span> (year % 400 == 0 || (year % 100 != 0 &amp;&amp; year % 4 == 0)) {</div>
+<div class="line"><span class="lineno"> 2885</span>    <span class="keywordflow">for</span> (i = 11; i &gt; 0; i--)</div>
+<div class="line"><span class="lineno"> 2886</span>      <span class="keywordflow">if</span> (d0l[i] &lt;= doy)</div>
+<div class="line"><span class="lineno"> 2887</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno"> 2888</span>    *mon = i + 1;</div>
+<div class="line"><span class="lineno"> 2889</span>    *day = doy - d0l[i] + 1;</div>
+<div class="line"><span class="lineno"> 2890</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno"> 2891</span>    <span class="keywordflow">for</span> (i = 11; i &gt; 0; i--)</div>
+<div class="line"><span class="lineno"> 2892</span>      <span class="keywordflow">if</span> (d0[i] &lt;= doy)</div>
+<div class="line"><span class="lineno"> 2893</span>        <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno"> 2894</span>    *mon = i + 1;</div>
+<div class="line"><span class="lineno"> 2895</span>    *day = doy - d0[i] + 1;</div>
+<div class="line"><span class="lineno"> 2896</span>  }</div>
+<div class="line"><span class="lineno"> 2897</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2744,40 +2744,40 @@ Functions</h2></td></tr>
 <dl class="section warning"><dt>Warning</dt><dd>If <code>n</code> exceeds PMAX, the function will trigger an error message and terminate.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l02894">2894</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2897</span>               {</div>
-<div class="line"><span class="lineno"> 2898</span> </div>
-<div class="line"><span class="lineno"> 2899</span>  <span class="keywordtype">double</span> data[2 * <a class="code hl_define" href="group__mptrac__model.html#ga6c2e35fdcd9091ccada629895fa1d034">EX</a>];</div>
-<div class="line"><span class="lineno"> 2900</span> </div>
-<div class="line"><span class="lineno"> 2901</span>  <span class="comment">/* Check size... */</span></div>
-<div class="line"><span class="lineno"> 2902</span>  <span class="keywordflow">if</span> (n &gt; <a class="code hl_define" href="group__mptrac__model.html#ga6c2e35fdcd9091ccada629895fa1d034">EX</a>)</div>
-<div class="line"><span class="lineno"> 2903</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many data points!&quot;</span>);</div>
-<div class="line"><span class="lineno"> 2904</span> </div>
-<div class="line"><span class="lineno"> 2905</span>  <span class="comment">/* Allocate... */</span></div>
-<div class="line"><span class="lineno"> 2906</span>  gsl_fft_complex_wavetable *wavetable =</div>
-<div class="line"><span class="lineno"> 2907</span>    gsl_fft_complex_wavetable_alloc((<span class="keywordtype">size_t</span>) n);</div>
-<div class="line"><span class="lineno"> 2908</span>  gsl_fft_complex_workspace *workspace =</div>
-<div class="line"><span class="lineno"> 2909</span>    gsl_fft_complex_workspace_alloc((<span class="keywordtype">size_t</span>) n);</div>
-<div class="line"><span class="lineno"> 2910</span> </div>
-<div class="line"><span class="lineno"> 2911</span>  <span class="comment">/* Set data (real, complex)... */</span></div>
-<div class="line"><span class="lineno"> 2912</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; n; i++) {</div>
-<div class="line"><span class="lineno"> 2913</span>    data[2 * i] = fcReal[i];</div>
-<div class="line"><span class="lineno"> 2914</span>    data[2 * i + 1] = fcImag[i];</div>
-<div class="line"><span class="lineno"> 2915</span>  }</div>
-<div class="line"><span class="lineno"> 2916</span> </div>
-<div class="line"><span class="lineno"> 2917</span>  <span class="comment">/* Calculate FFT... */</span></div>
-<div class="line"><span class="lineno"> 2918</span>  gsl_fft_complex_forward(data, 1, (<span class="keywordtype">size_t</span>) n, wavetable, workspace);</div>
-<div class="line"><span class="lineno"> 2919</span> </div>
-<div class="line"><span class="lineno"> 2920</span>  <span class="comment">/* Copy data... */</span></div>
-<div class="line"><span class="lineno"> 2921</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; n; i++) {</div>
-<div class="line"><span class="lineno"> 2922</span>    fcReal[i] = data[2 * i];</div>
-<div class="line"><span class="lineno"> 2923</span>    fcImag[i] = data[2 * i + 1];</div>
-<div class="line"><span class="lineno"> 2924</span>  }</div>
-<div class="line"><span class="lineno"> 2925</span> </div>
-<div class="line"><span class="lineno"> 2926</span>  <span class="comment">/* Free... */</span></div>
-<div class="line"><span class="lineno"> 2927</span>  gsl_fft_complex_wavetable_free(wavetable);</div>
-<div class="line"><span class="lineno"> 2928</span>  gsl_fft_complex_workspace_free(workspace);</div>
-<div class="line"><span class="lineno"> 2929</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l02901">2901</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2904</span>               {</div>
+<div class="line"><span class="lineno"> 2905</span> </div>
+<div class="line"><span class="lineno"> 2906</span>  <span class="keywordtype">double</span> data[2 * <a class="code hl_define" href="group__mptrac__model.html#ga6c2e35fdcd9091ccada629895fa1d034">EX</a>];</div>
+<div class="line"><span class="lineno"> 2907</span> </div>
+<div class="line"><span class="lineno"> 2908</span>  <span class="comment">/* Check size... */</span></div>
+<div class="line"><span class="lineno"> 2909</span>  <span class="keywordflow">if</span> (n &gt; <a class="code hl_define" href="group__mptrac__model.html#ga6c2e35fdcd9091ccada629895fa1d034">EX</a>)</div>
+<div class="line"><span class="lineno"> 2910</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many data points!&quot;</span>);</div>
+<div class="line"><span class="lineno"> 2911</span> </div>
+<div class="line"><span class="lineno"> 2912</span>  <span class="comment">/* Allocate... */</span></div>
+<div class="line"><span class="lineno"> 2913</span>  gsl_fft_complex_wavetable *wavetable =</div>
+<div class="line"><span class="lineno"> 2914</span>    gsl_fft_complex_wavetable_alloc((<span class="keywordtype">size_t</span>) n);</div>
+<div class="line"><span class="lineno"> 2915</span>  gsl_fft_complex_workspace *workspace =</div>
+<div class="line"><span class="lineno"> 2916</span>    gsl_fft_complex_workspace_alloc((<span class="keywordtype">size_t</span>) n);</div>
+<div class="line"><span class="lineno"> 2917</span> </div>
+<div class="line"><span class="lineno"> 2918</span>  <span class="comment">/* Set data (real, complex)... */</span></div>
+<div class="line"><span class="lineno"> 2919</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; n; i++) {</div>
+<div class="line"><span class="lineno"> 2920</span>    data[2 * i] = fcReal[i];</div>
+<div class="line"><span class="lineno"> 2921</span>    data[2 * i + 1] = fcImag[i];</div>
+<div class="line"><span class="lineno"> 2922</span>  }</div>
+<div class="line"><span class="lineno"> 2923</span> </div>
+<div class="line"><span class="lineno"> 2924</span>  <span class="comment">/* Calculate FFT... */</span></div>
+<div class="line"><span class="lineno"> 2925</span>  gsl_fft_complex_forward(data, 1, (<span class="keywordtype">size_t</span>) n, wavetable, workspace);</div>
+<div class="line"><span class="lineno"> 2926</span> </div>
+<div class="line"><span class="lineno"> 2927</span>  <span class="comment">/* Copy data... */</span></div>
+<div class="line"><span class="lineno"> 2928</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; n; i++) {</div>
+<div class="line"><span class="lineno"> 2929</span>    fcReal[i] = data[2 * i];</div>
+<div class="line"><span class="lineno"> 2930</span>    fcImag[i] = data[2 * i + 1];</div>
+<div class="line"><span class="lineno"> 2931</span>  }</div>
+<div class="line"><span class="lineno"> 2932</span> </div>
+<div class="line"><span class="lineno"> 2933</span>  <span class="comment">/* Free... */</span></div>
+<div class="line"><span class="lineno"> 2934</span>  gsl_fft_complex_wavetable_free(wavetable);</div>
+<div class="line"><span class="lineno"> 2935</span>  gsl_fft_complex_workspace_free(workspace);</div>
+<div class="line"><span class="lineno"> 2936</span>}</div>
 <div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02610">mptrac.h:2610</a></div></div>
 <div class="ttc" id="agroup__mptrac__model_html_ga6c2e35fdcd9091ccada629895fa1d034"><div class="ttname"><a href="group__mptrac__model.html#ga6c2e35fdcd9091ccada629895fa1d034">EX</a></div><div class="ttdeci">#define EX</div><div class="ttdoc">Compile-time x-axis capacity of a meteorological grid, including local halos with DD.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00762">mptrac.h:762</a></div></div>
 </div><!-- fragment -->
@@ -2843,18 +2843,18 @@ Longitude and latitude should be in degrees.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a href="https://en.wikipedia.org/wiki/Geographic_coordinate_conversion">https://en.wikipedia.org/wiki/Geographic_coordinate_conversion</a></dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l02933">2933</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 2937</span>             {</div>
-<div class="line"><span class="lineno"> 2938</span> </div>
-<div class="line"><span class="lineno"> 2939</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> radius = z + <a class="code hl_define" href="group__mptrac__utilities.html#ga0600e3f227b6e9a3ae26f4d6e2a0581e">RE</a>;</div>
-<div class="line"><span class="lineno"> 2940</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> latrad = <a class="code hl_define" href="group__mptrac__utilities.html#gaa3616a5af1a14b0a5a1b2f542066ae45">DEG2RAD</a>(lat);</div>
-<div class="line"><span class="lineno"> 2941</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> lonrad = <a class="code hl_define" href="group__mptrac__utilities.html#gaa3616a5af1a14b0a5a1b2f542066ae45">DEG2RAD</a>(lon);</div>
-<div class="line"><span class="lineno"> 2942</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> coslat = cos(latrad);</div>
-<div class="line"><span class="lineno"> 2943</span> </div>
-<div class="line"><span class="lineno"> 2944</span>  x[0] = radius * coslat * cos(lonrad);</div>
-<div class="line"><span class="lineno"> 2945</span>  x[1] = radius * coslat * sin(lonrad);</div>
-<div class="line"><span class="lineno"> 2946</span>  x[2] = radius * sin(latrad);</div>
-<div class="line"><span class="lineno"> 2947</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l02940">2940</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 2944</span>             {</div>
+<div class="line"><span class="lineno"> 2945</span> </div>
+<div class="line"><span class="lineno"> 2946</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> radius = z + <a class="code hl_define" href="group__mptrac__utilities.html#ga0600e3f227b6e9a3ae26f4d6e2a0581e">RE</a>;</div>
+<div class="line"><span class="lineno"> 2947</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> latrad = <a class="code hl_define" href="group__mptrac__utilities.html#gaa3616a5af1a14b0a5a1b2f542066ae45">DEG2RAD</a>(lat);</div>
+<div class="line"><span class="lineno"> 2948</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> lonrad = <a class="code hl_define" href="group__mptrac__utilities.html#gaa3616a5af1a14b0a5a1b2f542066ae45">DEG2RAD</a>(lon);</div>
+<div class="line"><span class="lineno"> 2949</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> coslat = cos(latrad);</div>
+<div class="line"><span class="lineno"> 2950</span> </div>
+<div class="line"><span class="lineno"> 2951</span>  x[0] = radius * coslat * cos(lonrad);</div>
+<div class="line"><span class="lineno"> 2952</span>  x[1] = radius * coslat * sin(lonrad);</div>
+<div class="line"><span class="lineno"> 2953</span>  x[2] = radius * sin(latrad);</div>
+<div class="line"><span class="lineno"> 2954</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2938,29 +2938,29 @@ Longitude and latitude should be in degrees.</dd></dl>
 <p>The function initializes a time structure <code>t0</code> with a fixed starting date and time. It then converts the Julian seconds to a time_t type by adding the seconds to the epoch time. Next, it converts the time_t value to a UTC time structure <code>t1</code>. Finally, it extracts the year, month, day, hour, minute, and second components from <code>t1</code> and calculates the fractional part of seconds, which is stored in <code>remain</code>.</p>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03611">3611</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 3619</span>                  {</div>
-<div class="line"><span class="lineno"> 3620</span> </div>
-<div class="line"><span class="lineno"> 3621</span>  <span class="keyword">struct </span>tm t0, *t1;</div>
-<div class="line"><span class="lineno"> 3622</span> </div>
-<div class="line"><span class="lineno"> 3623</span>  t0.tm_year = 100;</div>
-<div class="line"><span class="lineno"> 3624</span>  t0.tm_mon = 0;</div>
-<div class="line"><span class="lineno"> 3625</span>  t0.tm_mday = 1;</div>
-<div class="line"><span class="lineno"> 3626</span>  t0.tm_hour = 0;</div>
-<div class="line"><span class="lineno"> 3627</span>  t0.tm_min = 0;</div>
-<div class="line"><span class="lineno"> 3628</span>  t0.tm_sec = 0;</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l03618">3618</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 3626</span>                  {</div>
+<div class="line"><span class="lineno"> 3627</span> </div>
+<div class="line"><span class="lineno"> 3628</span>  <span class="keyword">struct </span>tm t0, *t1;</div>
 <div class="line"><span class="lineno"> 3629</span> </div>
-<div class="line"><span class="lineno"> 3630</span>  <span class="keyword">const</span> time_t jsec0 = (time_t) jsec + timegm(&amp;t0);</div>
-<div class="line"><span class="lineno"> 3631</span>  t1 = gmtime(&amp;jsec0);</div>
-<div class="line"><span class="lineno"> 3632</span> </div>
-<div class="line"><span class="lineno"> 3633</span>  *year = t1-&gt;tm_year + 1900;</div>
-<div class="line"><span class="lineno"> 3634</span>  *mon = t1-&gt;tm_mon + 1;</div>
-<div class="line"><span class="lineno"> 3635</span>  *day = t1-&gt;tm_mday;</div>
-<div class="line"><span class="lineno"> 3636</span>  *hour = t1-&gt;tm_hour;</div>
-<div class="line"><span class="lineno"> 3637</span>  *min = t1-&gt;tm_min;</div>
-<div class="line"><span class="lineno"> 3638</span>  *sec = t1-&gt;tm_sec;</div>
-<div class="line"><span class="lineno"> 3639</span>  *remain = jsec - floor(jsec);</div>
-<div class="line"><span class="lineno"> 3640</span>}</div>
+<div class="line"><span class="lineno"> 3630</span>  t0.tm_year = 100;</div>
+<div class="line"><span class="lineno"> 3631</span>  t0.tm_mon = 0;</div>
+<div class="line"><span class="lineno"> 3632</span>  t0.tm_mday = 1;</div>
+<div class="line"><span class="lineno"> 3633</span>  t0.tm_hour = 0;</div>
+<div class="line"><span class="lineno"> 3634</span>  t0.tm_min = 0;</div>
+<div class="line"><span class="lineno"> 3635</span>  t0.tm_sec = 0;</div>
+<div class="line"><span class="lineno"> 3636</span> </div>
+<div class="line"><span class="lineno"> 3637</span>  <span class="keyword">const</span> time_t jsec0 = (time_t) jsec + timegm(&amp;t0);</div>
+<div class="line"><span class="lineno"> 3638</span>  t1 = gmtime(&amp;jsec0);</div>
+<div class="line"><span class="lineno"> 3639</span> </div>
+<div class="line"><span class="lineno"> 3640</span>  *year = t1-&gt;tm_year + 1900;</div>
+<div class="line"><span class="lineno"> 3641</span>  *mon = t1-&gt;tm_mon + 1;</div>
+<div class="line"><span class="lineno"> 3642</span>  *day = t1-&gt;tm_mday;</div>
+<div class="line"><span class="lineno"> 3643</span>  *hour = t1-&gt;tm_hour;</div>
+<div class="line"><span class="lineno"> 3644</span>  *min = t1-&gt;tm_min;</div>
+<div class="line"><span class="lineno"> 3645</span>  *sec = t1-&gt;tm_sec;</div>
+<div class="line"><span class="lineno"> 3646</span>  *remain = jsec - floor(jsec);</div>
+<div class="line"><span class="lineno"> 3647</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -3044,27 +3044,27 @@ Longitude and latitude should be in degrees.</dd></dl>
 <dl class="section note"><dt>Note</dt><dd>The function uses the timegm function, which is similar to mktime but operates in UTC.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l14091">14091</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">14099</span>                {</div>
-<div class="line"><span class="lineno">14100</span> </div>
-<div class="line"><span class="lineno">14101</span>  <span class="keyword">struct </span>tm t0, t1;</div>
-<div class="line"><span class="lineno">14102</span> </div>
-<div class="line"><span class="lineno">14103</span>  t0.tm_year = 100;</div>
-<div class="line"><span class="lineno">14104</span>  t0.tm_mon = 0;</div>
-<div class="line"><span class="lineno">14105</span>  t0.tm_mday = 1;</div>
-<div class="line"><span class="lineno">14106</span>  t0.tm_hour = 0;</div>
-<div class="line"><span class="lineno">14107</span>  t0.tm_min = 0;</div>
-<div class="line"><span class="lineno">14108</span>  t0.tm_sec = 0;</div>
-<div class="line"><span class="lineno">14109</span> </div>
-<div class="line"><span class="lineno">14110</span>  t1.tm_year = year - 1900;</div>
-<div class="line"><span class="lineno">14111</span>  t1.tm_mon = mon - 1;</div>
-<div class="line"><span class="lineno">14112</span>  t1.tm_mday = day;</div>
-<div class="line"><span class="lineno">14113</span>  t1.tm_hour = hour;</div>
-<div class="line"><span class="lineno">14114</span>  t1.tm_min = min;</div>
-<div class="line"><span class="lineno">14115</span>  t1.tm_sec = sec;</div>
-<div class="line"><span class="lineno">14116</span> </div>
-<div class="line"><span class="lineno">14117</span>  *jsec = (double) timegm(&amp;t1) - (double) timegm(&amp;t0) + remain;</div>
-<div class="line"><span class="lineno">14118</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l14114">14114</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">14122</span>                {</div>
+<div class="line"><span class="lineno">14123</span> </div>
+<div class="line"><span class="lineno">14124</span>  <span class="keyword">struct </span>tm t0, t1;</div>
+<div class="line"><span class="lineno">14125</span> </div>
+<div class="line"><span class="lineno">14126</span>  t0.tm_year = 100;</div>
+<div class="line"><span class="lineno">14127</span>  t0.tm_mon = 0;</div>
+<div class="line"><span class="lineno">14128</span>  t0.tm_mday = 1;</div>
+<div class="line"><span class="lineno">14129</span>  t0.tm_hour = 0;</div>
+<div class="line"><span class="lineno">14130</span>  t0.tm_min = 0;</div>
+<div class="line"><span class="lineno">14131</span>  t0.tm_sec = 0;</div>
+<div class="line"><span class="lineno">14132</span> </div>
+<div class="line"><span class="lineno">14133</span>  t1.tm_year = year - 1900;</div>
+<div class="line"><span class="lineno">14134</span>  t1.tm_mon = mon - 1;</div>
+<div class="line"><span class="lineno">14135</span>  t1.tm_mday = day;</div>
+<div class="line"><span class="lineno">14136</span>  t1.tm_hour = hour;</div>
+<div class="line"><span class="lineno">14137</span>  t1.tm_min = min;</div>
+<div class="line"><span class="lineno">14138</span>  t1.tm_sec = sec;</div>
+<div class="line"><span class="lineno">14139</span> </div>
+<div class="line"><span class="lineno">14140</span>  *jsec = (double) timegm(&amp;t1) - (double) timegm(&amp;t0) + remain;</div>
+<div class="line"><span class="lineno">14141</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -3125,44 +3125,44 @@ Longitude and latitude should be in degrees.</dd></dl>
 <dl class="section warning"><dt>Warning</dt><dd>If the extracted components do not represent a valid date and time, the function will trigger an error message.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l14190">14190</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">14193</span>                          {</div>
-<div class="line"><span class="lineno">14194</span> </div>
-<div class="line"><span class="lineno">14195</span>  <span class="keywordtype">char</span> tstr[10];</div>
-<div class="line"><span class="lineno">14196</span> </div>
-<div class="line"><span class="lineno">14197</span>  <span class="keywordtype">double</span> t;</div>
-<div class="line"><span class="lineno">14198</span> </div>
-<div class="line"><span class="lineno">14199</span>  <span class="comment">/* Get time from filename... */</span></div>
-<div class="line"><span class="lineno">14200</span>  <span class="keywordtype">int</span> len = (int) strlen(filename);</div>
-<div class="line"><span class="lineno">14201</span>  sprintf(tstr, <span class="stringliteral">&quot;%.4s&quot;</span>, &amp;filename[len - offset]);</div>
-<div class="line"><span class="lineno">14202</span>  <span class="keywordtype">int</span> year = atoi(tstr);</div>
-<div class="line"><span class="lineno">14203</span>  sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 5]);</div>
-<div class="line"><span class="lineno">14204</span>  <span class="keywordtype">int</span> mon = atoi(tstr);</div>
-<div class="line"><span class="lineno">14205</span>  sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 8]);</div>
-<div class="line"><span class="lineno">14206</span>  <span class="keywordtype">int</span> day = atoi(tstr);</div>
-<div class="line"><span class="lineno">14207</span>  sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 11]);</div>
-<div class="line"><span class="lineno">14208</span>  <span class="keywordtype">int</span> hour = atoi(tstr);</div>
-<div class="line"><span class="lineno">14209</span>  sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 14]);</div>
-<div class="line"><span class="lineno">14210</span>  <span class="keywordtype">int</span> min = atoi(tstr);</div>
-<div class="line"><span class="lineno">14211</span> </div>
-<div class="line"><span class="lineno">14212</span>  <span class="keywordtype">int</span> sec = 0;</div>
-<div class="line"><span class="lineno">14213</span>  <span class="keywordflow">if</span> (with_seconds) {</div>
-<div class="line"><span class="lineno">14214</span>    sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 17]);</div>
-<div class="line"><span class="lineno">14215</span>    sec = atoi(tstr);</div>
-<div class="line"><span class="lineno">14216</span>  }</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l14213">14213</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">14216</span>                          {</div>
 <div class="line"><span class="lineno">14217</span> </div>
-<div class="line"><span class="lineno">14218</span>  <span class="comment">/* Check time... */</span></div>
-<div class="line"><span class="lineno">14219</span>  <span class="keywordflow">if</span> (year &lt; 1900 || year &gt; 2100 || mon &lt; 1 || mon &gt; 12 || day &lt; 1</div>
-<div class="line"><span class="lineno">14220</span>      || day &gt; 31 || hour &lt; 0 || hour &gt; 23 || min &lt; 0 || min &gt; 59)</div>
-<div class="line"><span class="lineno">14221</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot read time from filename!&quot;</span>);</div>
-<div class="line"><span class="lineno">14222</span> </div>
-<div class="line"><span class="lineno">14223</span>  <span class="comment">/* Convert time to Julian seconds... */</span></div>
-<div class="line"><span class="lineno">14224</span>  <a class="code hl_function" href="group__mptrac__utilities.html#ga578e7ebaa62304182de8fe7ddf144b8f">time2jsec</a>(year, mon, day, hour, min, sec, 0.0, &amp;t);</div>
-<div class="line"><span class="lineno">14225</span> </div>
-<div class="line"><span class="lineno">14226</span>  <span class="comment">/* Return time... */</span></div>
-<div class="line"><span class="lineno">14227</span>  <span class="keywordflow">return</span> t;</div>
-<div class="line"><span class="lineno">14228</span>}</div>
-<div class="ttc" id="agroup__mptrac__utilities_html_ga578e7ebaa62304182de8fe7ddf144b8f"><div class="ttname"><a href="group__mptrac__utilities.html#ga578e7ebaa62304182de8fe7ddf144b8f">time2jsec</a></div><div class="ttdeci">void time2jsec(const int year, const int mon, const int day, const int hour, const int min, const int sec, const double remain, double *jsec)</div><div class="ttdoc">Converts time components to seconds since January 1, 2000, 00:00:00 UTC.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l14091">mptrac.c:14091</a></div></div>
+<div class="line"><span class="lineno">14218</span>  <span class="keywordtype">char</span> tstr[10];</div>
+<div class="line"><span class="lineno">14219</span> </div>
+<div class="line"><span class="lineno">14220</span>  <span class="keywordtype">double</span> t;</div>
+<div class="line"><span class="lineno">14221</span> </div>
+<div class="line"><span class="lineno">14222</span>  <span class="comment">/* Get time from filename... */</span></div>
+<div class="line"><span class="lineno">14223</span>  <span class="keywordtype">int</span> len = (int) strlen(filename);</div>
+<div class="line"><span class="lineno">14224</span>  sprintf(tstr, <span class="stringliteral">&quot;%.4s&quot;</span>, &amp;filename[len - offset]);</div>
+<div class="line"><span class="lineno">14225</span>  <span class="keywordtype">int</span> year = atoi(tstr);</div>
+<div class="line"><span class="lineno">14226</span>  sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 5]);</div>
+<div class="line"><span class="lineno">14227</span>  <span class="keywordtype">int</span> mon = atoi(tstr);</div>
+<div class="line"><span class="lineno">14228</span>  sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 8]);</div>
+<div class="line"><span class="lineno">14229</span>  <span class="keywordtype">int</span> day = atoi(tstr);</div>
+<div class="line"><span class="lineno">14230</span>  sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 11]);</div>
+<div class="line"><span class="lineno">14231</span>  <span class="keywordtype">int</span> hour = atoi(tstr);</div>
+<div class="line"><span class="lineno">14232</span>  sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 14]);</div>
+<div class="line"><span class="lineno">14233</span>  <span class="keywordtype">int</span> min = atoi(tstr);</div>
+<div class="line"><span class="lineno">14234</span> </div>
+<div class="line"><span class="lineno">14235</span>  <span class="keywordtype">int</span> sec = 0;</div>
+<div class="line"><span class="lineno">14236</span>  <span class="keywordflow">if</span> (with_seconds) {</div>
+<div class="line"><span class="lineno">14237</span>    sprintf(tstr, <span class="stringliteral">&quot;%.2s&quot;</span>, &amp;filename[len - offset + 17]);</div>
+<div class="line"><span class="lineno">14238</span>    sec = atoi(tstr);</div>
+<div class="line"><span class="lineno">14239</span>  }</div>
+<div class="line"><span class="lineno">14240</span> </div>
+<div class="line"><span class="lineno">14241</span>  <span class="comment">/* Check time... */</span></div>
+<div class="line"><span class="lineno">14242</span>  <span class="keywordflow">if</span> (year &lt; 1900 || year &gt; 2100 || mon &lt; 1 || mon &gt; 12 || day &lt; 1</div>
+<div class="line"><span class="lineno">14243</span>      || day &gt; 31 || hour &lt; 0 || hour &gt; 23 || min &lt; 0 || min &gt; 59)</div>
+<div class="line"><span class="lineno">14244</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot read time from filename!&quot;</span>);</div>
+<div class="line"><span class="lineno">14245</span> </div>
+<div class="line"><span class="lineno">14246</span>  <span class="comment">/* Convert time to Julian seconds... */</span></div>
+<div class="line"><span class="lineno">14247</span>  <a class="code hl_function" href="group__mptrac__utilities.html#ga578e7ebaa62304182de8fe7ddf144b8f">time2jsec</a>(year, mon, day, hour, min, sec, 0.0, &amp;t);</div>
+<div class="line"><span class="lineno">14248</span> </div>
+<div class="line"><span class="lineno">14249</span>  <span class="comment">/* Return time... */</span></div>
+<div class="line"><span class="lineno">14250</span>  <span class="keywordflow">return</span> t;</div>
+<div class="line"><span class="lineno">14251</span>}</div>
+<div class="ttc" id="agroup__mptrac__utilities_html_ga578e7ebaa62304182de8fe7ddf144b8f"><div class="ttname"><a href="group__mptrac__utilities.html#ga578e7ebaa62304182de8fe7ddf144b8f">time2jsec</a></div><div class="ttdeci">void time2jsec(const int year, const int mon, const int day, const int hour, const int min, const int sec, const double remain, double *jsec)</div><div class="ttdoc">Converts time components to seconds since January 1, 2000, 00:00:00 UTC.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l14114">mptrac.c:14114</a></div></div>
 </div><!-- fragment --><div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
@@ -3179,7 +3179,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 13 2026 18:21:46 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Mon Dec 14 2026 10:28:51 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>

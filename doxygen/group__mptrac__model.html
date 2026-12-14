@@ -1111,37 +1111,37 @@ If cuRAND is not available (CURAND macro not defined), the cuRAND initialization
 Squares spaces initial counters by 2^48 values; task 0 retains the original sequence. Streams can overlap after that many draws, counter wraparound, or reuse of task identifiers.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l06308">6308</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 6309</span>                   {</div>
-<div class="line"><span class="lineno"> 6310</span> </div>
-<div class="line"><span class="lineno"> 6311</span>  <span class="comment">/* Separate Squares counter ranges by task (task 0 keeps its sequence)... */</span></div>
-<div class="line"><span class="lineno"> 6312</span>  <a class="code hl_variable" href="group__mptrac__model.html#ga5dfbf21215aec08a87ff487de877a044">rng_ctr</a> = (uint64_t) (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span>) ntask &lt;&lt; 48;</div>
-<div class="line"><span class="lineno"> 6313</span> </div>
-<div class="line"><span class="lineno"> 6314</span>  <span class="comment">/* Initialize GSL random number generators... */</span></div>
-<div class="line"><span class="lineno"> 6315</span>  gsl_rng_env_setup();</div>
-<div class="line"><span class="lineno"> 6316</span>  <span class="keywordflow">if</span> (omp_get_max_threads() &gt; <a class="code hl_define" href="group__mptrac__parallel.html#ga51ca9914034cd3e92903476fd4eebbd6">NTHREADS</a>)</div>
-<div class="line"><span class="lineno"> 6317</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many threads!&quot;</span>);</div>
-<div class="line"><span class="lineno"> 6318</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; <a class="code hl_define" href="group__mptrac__parallel.html#ga51ca9914034cd3e92903476fd4eebbd6">NTHREADS</a>; i++) {</div>
-<div class="line"><span class="lineno"> 6319</span>    <a class="code hl_variable" href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a>[i] = gsl_rng_alloc(gsl_rng_default);</div>
-<div class="line"><span class="lineno"> 6320</span>    gsl_rng_set(<a class="code hl_variable" href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a>[i], gsl_rng_default_seed</div>
-<div class="line"><span class="lineno"> 6321</span>                + (<span class="keywordtype">long</span> <span class="keywordtype">unsigned</span>) (ntask * <a class="code hl_define" href="group__mptrac__parallel.html#ga51ca9914034cd3e92903476fd4eebbd6">NTHREADS</a> + i));</div>
-<div class="line"><span class="lineno"> 6322</span>  }</div>
-<div class="line"><span class="lineno"> 6323</span> </div>
-<div class="line"><span class="lineno"> 6324</span>  <span class="comment">/* Initialize cuRAND random number generators... */</span></div>
-<div class="line"><span class="lineno"> 6325</span><span class="preprocessor">#ifdef CURAND</span></div>
-<div class="line"><span class="lineno"> 6326</span>  <span class="keywordflow">if</span> (curandCreateGenerator(&amp;rng_curand, CURAND_RNG_PSEUDO_DEFAULT) !=</div>
-<div class="line"><span class="lineno"> 6327</span>      CURAND_STATUS_SUCCESS)</div>
-<div class="line"><span class="lineno"> 6328</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot create random number generator!&quot;</span>);</div>
-<div class="line"><span class="lineno"> 6329</span>  <span class="keywordflow">if</span> (curandSetPseudoRandomGeneratorSeed(rng_curand, ntask) !=</div>
-<div class="line"><span class="lineno"> 6330</span>      CURAND_STATUS_SUCCESS)</div>
-<div class="line"><span class="lineno"> 6331</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot set seed for random number generator!&quot;</span>);</div>
-<div class="line"><span class="lineno"> 6332</span>  <span class="keywordflow">if</span> (curandSetStream</div>
-<div class="line"><span class="lineno"> 6333</span>      (rng_curand,</div>
-<div class="line"><span class="lineno"> 6334</span>       (cudaStream_t) acc_get_cuda_stream(acc_async_sync)) !=</div>
-<div class="line"><span class="lineno"> 6335</span>      CURAND_STATUS_SUCCESS)</div>
-<div class="line"><span class="lineno"> 6336</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot set stream for random number generator!&quot;</span>);</div>
-<div class="line"><span class="lineno"> 6337</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno"> 6338</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l06324">6324</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 6325</span>                   {</div>
+<div class="line"><span class="lineno"> 6326</span> </div>
+<div class="line"><span class="lineno"> 6327</span>  <span class="comment">/* Separate Squares counter ranges by task (task 0 keeps its sequence)... */</span></div>
+<div class="line"><span class="lineno"> 6328</span>  <a class="code hl_variable" href="group__mptrac__model.html#ga5dfbf21215aec08a87ff487de877a044">rng_ctr</a> = (uint64_t) (<span class="keywordtype">unsigned</span> <span class="keywordtype">int</span>) ntask &lt;&lt; 48;</div>
+<div class="line"><span class="lineno"> 6329</span> </div>
+<div class="line"><span class="lineno"> 6330</span>  <span class="comment">/* Initialize GSL random number generators... */</span></div>
+<div class="line"><span class="lineno"> 6331</span>  gsl_rng_env_setup();</div>
+<div class="line"><span class="lineno"> 6332</span>  <span class="keywordflow">if</span> (omp_get_max_threads() &gt; <a class="code hl_define" href="group__mptrac__parallel.html#ga51ca9914034cd3e92903476fd4eebbd6">NTHREADS</a>)</div>
+<div class="line"><span class="lineno"> 6333</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many threads!&quot;</span>);</div>
+<div class="line"><span class="lineno"> 6334</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; <a class="code hl_define" href="group__mptrac__parallel.html#ga51ca9914034cd3e92903476fd4eebbd6">NTHREADS</a>; i++) {</div>
+<div class="line"><span class="lineno"> 6335</span>    <a class="code hl_variable" href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a>[i] = gsl_rng_alloc(gsl_rng_default);</div>
+<div class="line"><span class="lineno"> 6336</span>    gsl_rng_set(<a class="code hl_variable" href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a>[i], gsl_rng_default_seed</div>
+<div class="line"><span class="lineno"> 6337</span>                + (<span class="keywordtype">long</span> <span class="keywordtype">unsigned</span>) (ntask * <a class="code hl_define" href="group__mptrac__parallel.html#ga51ca9914034cd3e92903476fd4eebbd6">NTHREADS</a> + i));</div>
+<div class="line"><span class="lineno"> 6338</span>  }</div>
+<div class="line"><span class="lineno"> 6339</span> </div>
+<div class="line"><span class="lineno"> 6340</span>  <span class="comment">/* Initialize cuRAND random number generators... */</span></div>
+<div class="line"><span class="lineno"> 6341</span><span class="preprocessor">#ifdef CURAND</span></div>
+<div class="line"><span class="lineno"> 6342</span>  <span class="keywordflow">if</span> (curandCreateGenerator(&amp;rng_curand, CURAND_RNG_PSEUDO_DEFAULT) !=</div>
+<div class="line"><span class="lineno"> 6343</span>      CURAND_STATUS_SUCCESS)</div>
+<div class="line"><span class="lineno"> 6344</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot create random number generator!&quot;</span>);</div>
+<div class="line"><span class="lineno"> 6345</span>  <span class="keywordflow">if</span> (curandSetPseudoRandomGeneratorSeed(rng_curand, ntask) !=</div>
+<div class="line"><span class="lineno"> 6346</span>      CURAND_STATUS_SUCCESS)</div>
+<div class="line"><span class="lineno"> 6347</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot set seed for random number generator!&quot;</span>);</div>
+<div class="line"><span class="lineno"> 6348</span>  <span class="keywordflow">if</span> (curandSetStream</div>
+<div class="line"><span class="lineno"> 6349</span>      (rng_curand,</div>
+<div class="line"><span class="lineno"> 6350</span>       (cudaStream_t) acc_get_cuda_stream(acc_async_sync)) !=</div>
+<div class="line"><span class="lineno"> 6351</span>      CURAND_STATUS_SUCCESS)</div>
+<div class="line"><span class="lineno"> 6352</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot set stream for random number generator!&quot;</span>);</div>
+<div class="line"><span class="lineno"> 6353</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno"> 6354</span>}</div>
 <div class="ttc" id="agroup__mptrac__model_html_ga3e0ae69dee4a8bb2e616526b5ebe6875"><div class="ttname"><a href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a></div><div class="ttdeci">#define ERRMSG(...)</div><div class="ttdoc">Print an error message with contextual information and terminate the program.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02610">mptrac.h:2610</a></div></div>
 <div class="ttc" id="agroup__mptrac__model_html_ga5dfbf21215aec08a87ff487de877a044"><div class="ttname"><a href="group__mptrac__model.html#ga5dfbf21215aec08a87ff487de877a044">rng_ctr</a></div><div class="ttdeci">static uint64_t rng_ctr</div><div class="ttdoc">Counter variable of Squares random number generator.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00037">mptrac.c:37</a></div></div>
 <div class="ttc" id="agroup__mptrac__model_html_gaf6b2f6063804a9b7b72712e4471c58d8"><div class="ttname"><a href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a></div><div class="ttdeci">static gsl_rng * rng[NTHREADS]</div><div class="ttdoc">State variables of GSL random number generators.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8c_source.html#l00034">mptrac.c:34</a></div></div>
@@ -1211,107 +1211,107 @@ The output buffer must accommodate backend padding: Squares writes n+1 values; c
 Requesting cuRAND without CURAND support causes a fatal error.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l06342">6342</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno"> 6346</span>                    {</div>
-<div class="line"><span class="lineno"> 6347</span> </div>
-<div class="line"><span class="lineno"> 6348</span>  <span class="comment">/* Use GSL random number generators... */</span></div>
-<div class="line"><span class="lineno"> 6349</span>  <span class="keywordflow">if</span> (ctl-&gt;<a class="code hl_variable" href="structctl__t.html#a42c9413e93cc78f0e6ad427693a4e796">rng_type</a> == 0) {</div>
-<div class="line"><span class="lineno"> 6350</span> </div>
-<div class="line"><span class="lineno"> 6351</span>    <span class="comment">/* Uniform distribution... */</span></div>
-<div class="line"><span class="lineno"> 6352</span>    <span class="keywordflow">if</span> (method == 0) {</div>
-<div class="line"><span class="lineno"> 6353</span><span class="preprocessor">#pragma omp parallel for default(shared)</span></div>
-<div class="line"><span class="lineno"> 6354</span>      <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; n; ++i)</div>
-<div class="line"><span class="lineno"> 6355</span>        rs[i] = gsl_rng_uniform(<a class="code hl_variable" href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a>[omp_get_thread_num()]);</div>
-<div class="line"><span class="lineno"> 6356</span>    }</div>
-<div class="line"><span class="lineno"> 6357</span> </div>
-<div class="line"><span class="lineno"> 6358</span>    <span class="comment">/* Normal distribution... */</span></div>
-<div class="line"><span class="lineno"> 6359</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (method == 1) {</div>
-<div class="line"><span class="lineno"> 6360</span><span class="preprocessor">#pragma omp parallel for default(shared)</span></div>
-<div class="line"><span class="lineno"> 6361</span>      <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; n; ++i)</div>
-<div class="line"><span class="lineno"> 6362</span>        rs[i] = gsl_ran_gaussian_ziggurat(<a class="code hl_variable" href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a>[omp_get_thread_num()], 1.0);</div>
-<div class="line"><span class="lineno"> 6363</span>    }</div>
-<div class="line"><span class="lineno"> 6364</span> </div>
-<div class="line"><span class="lineno"> 6365</span>    <span class="comment">/* Update of random numbers on device... */</span></div>
-<div class="line"><span class="lineno"> 6366</span><span class="preprocessor">#ifdef _OPENACC</span></div>
-<div class="line"><span class="lineno"> 6367</span>    <a class="code hl_define" href="group__mptrac__model.html#ga2b61365bd73a3cf3c059940b7e008749">SELECT_TIMER</a>(<span class="stringliteral">&quot;UPDATE_DEVICE&quot;</span>, <span class="stringliteral">&quot;MEMORY&quot;</span>);</div>
-<div class="line"><span class="lineno"> 6368</span><span class="preprocessor">#pragma acc update device(rs[:n])</span></div>
-<div class="line"><span class="lineno"> 6369</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno"> 6370</span>  }</div>
-<div class="line"><span class="lineno"> 6371</span> </div>
-<div class="line"><span class="lineno"> 6372</span>  <span class="comment">/* Use Squares random number generator (Widynski, 2022)... */</span></div>
-<div class="line"><span class="lineno"> 6373</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ctl-&gt;<a class="code hl_variable" href="structctl__t.html#a42c9413e93cc78f0e6ad427693a4e796">rng_type</a> == 1) {</div>
-<div class="line"><span class="lineno"> 6374</span> </div>
-<div class="line"><span class="lineno"> 6375</span>    <span class="comment">/* Set key (don&#39;t change this!)... */</span></div>
-<div class="line"><span class="lineno"> 6376</span>    <span class="keyword">const</span> uint64_t key = 0xc8e4fd154ce32f6d;</div>
-<div class="line"><span class="lineno"> 6377</span> </div>
-<div class="line"><span class="lineno"> 6378</span>    <span class="comment">/* Uniform distribution... */</span></div>
-<div class="line"><span class="lineno"> 6379</span><span class="preprocessor">#ifdef _OPENACC</span></div>
-<div class="line"><span class="lineno"> 6380</span><span class="preprocessor">#pragma acc data present(rs)</span></div>
-<div class="line"><span class="lineno"> 6381</span><span class="preprocessor">#pragma acc parallel loop independent gang vector</span></div>
-<div class="line"><span class="lineno"> 6382</span><span class="preprocessor">#else</span></div>
-<div class="line"><span class="lineno"> 6383</span><span class="preprocessor">#pragma omp parallel for default(shared)</span></div>
-<div class="line"><span class="lineno"> 6384</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno"> 6385</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; n + 1; ++i) {</div>
-<div class="line"><span class="lineno"> 6386</span>      uint64_t r, t, x, y, z;</div>
-<div class="line"><span class="lineno"> 6387</span>      y = x = (<a class="code hl_variable" href="group__mptrac__model.html#ga5dfbf21215aec08a87ff487de877a044">rng_ctr</a> + i) * key;</div>
-<div class="line"><span class="lineno"> 6388</span>      z = y + key;</div>
-<div class="line"><span class="lineno"> 6389</span>      x = x * x + y;</div>
-<div class="line"><span class="lineno"> 6390</span>      x = (x &gt;&gt; 32) | (x &lt;&lt; 32);</div>
-<div class="line"><span class="lineno"> 6391</span>      x = x * x + z;</div>
-<div class="line"><span class="lineno"> 6392</span>      x = (x &gt;&gt; 32) | (x &lt;&lt; 32);</div>
-<div class="line"><span class="lineno"> 6393</span>      x = x * x + y;</div>
-<div class="line"><span class="lineno"> 6394</span>      x = (x &gt;&gt; 32) | (x &lt;&lt; 32);</div>
-<div class="line"><span class="lineno"> 6395</span>      t = x = x * x + z;</div>
-<div class="line"><span class="lineno"> 6396</span>      x = (x &gt;&gt; 32) | (x &lt;&lt; 32);</div>
-<div class="line"><span class="lineno"> 6397</span>      r = t ^ ((x * x + y) &gt;&gt; 32);</div>
-<div class="line"><span class="lineno"> 6398</span>      rs[i] = (double) r / (<span class="keywordtype">double</span>) UINT64_MAX;</div>
-<div class="line"><span class="lineno"> 6399</span>    }</div>
-<div class="line"><span class="lineno"> 6400</span>    <a class="code hl_variable" href="group__mptrac__model.html#ga5dfbf21215aec08a87ff487de877a044">rng_ctr</a> += n + 1;</div>
-<div class="line"><span class="lineno"> 6401</span> </div>
-<div class="line"><span class="lineno"> 6402</span>    <span class="comment">/* Normal distribution... */</span></div>
-<div class="line"><span class="lineno"> 6403</span>    <span class="keywordflow">if</span> (method == 1) {</div>
-<div class="line"><span class="lineno"> 6404</span><span class="preprocessor">#ifdef _OPENACC</span></div>
-<div class="line"><span class="lineno"> 6405</span><span class="preprocessor">#pragma acc parallel loop independent gang vector</span></div>
-<div class="line"><span class="lineno"> 6406</span><span class="preprocessor">#else</span></div>
-<div class="line"><span class="lineno"> 6407</span><span class="preprocessor">#pragma omp parallel for default(shared)</span></div>
-<div class="line"><span class="lineno"> 6408</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno"> 6409</span>      <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; n; i += 2) {</div>
-<div class="line"><span class="lineno"> 6410</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> r = sqrt(-2.0 * log(rs[i]));</div>
-<div class="line"><span class="lineno"> 6411</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> phi = 2.0 * M_PI * rs[i + 1];</div>
-<div class="line"><span class="lineno"> 6412</span>        rs[i] = r * cosf((<span class="keywordtype">float</span>) phi);</div>
-<div class="line"><span class="lineno"> 6413</span>        rs[i + 1] = r * sinf((<span class="keywordtype">float</span>) phi);</div>
-<div class="line"><span class="lineno"> 6414</span>      }</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l06358">6358</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno"> 6362</span>                    {</div>
+<div class="line"><span class="lineno"> 6363</span> </div>
+<div class="line"><span class="lineno"> 6364</span>  <span class="comment">/* Use GSL random number generators... */</span></div>
+<div class="line"><span class="lineno"> 6365</span>  <span class="keywordflow">if</span> (ctl-&gt;<a class="code hl_variable" href="structctl__t.html#a42c9413e93cc78f0e6ad427693a4e796">rng_type</a> == 0) {</div>
+<div class="line"><span class="lineno"> 6366</span> </div>
+<div class="line"><span class="lineno"> 6367</span>    <span class="comment">/* Uniform distribution... */</span></div>
+<div class="line"><span class="lineno"> 6368</span>    <span class="keywordflow">if</span> (method == 0) {</div>
+<div class="line"><span class="lineno"> 6369</span><span class="preprocessor">#pragma omp parallel for default(shared)</span></div>
+<div class="line"><span class="lineno"> 6370</span>      <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; n; ++i)</div>
+<div class="line"><span class="lineno"> 6371</span>        rs[i] = gsl_rng_uniform(<a class="code hl_variable" href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a>[omp_get_thread_num()]);</div>
+<div class="line"><span class="lineno"> 6372</span>    }</div>
+<div class="line"><span class="lineno"> 6373</span> </div>
+<div class="line"><span class="lineno"> 6374</span>    <span class="comment">/* Normal distribution... */</span></div>
+<div class="line"><span class="lineno"> 6375</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (method == 1) {</div>
+<div class="line"><span class="lineno"> 6376</span><span class="preprocessor">#pragma omp parallel for default(shared)</span></div>
+<div class="line"><span class="lineno"> 6377</span>      <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; n; ++i)</div>
+<div class="line"><span class="lineno"> 6378</span>        rs[i] = gsl_ran_gaussian_ziggurat(<a class="code hl_variable" href="group__mptrac__model.html#gaf6b2f6063804a9b7b72712e4471c58d8">rng</a>[omp_get_thread_num()], 1.0);</div>
+<div class="line"><span class="lineno"> 6379</span>    }</div>
+<div class="line"><span class="lineno"> 6380</span> </div>
+<div class="line"><span class="lineno"> 6381</span>    <span class="comment">/* Update of random numbers on device... */</span></div>
+<div class="line"><span class="lineno"> 6382</span><span class="preprocessor">#ifdef _OPENACC</span></div>
+<div class="line"><span class="lineno"> 6383</span>    <a class="code hl_define" href="group__mptrac__model.html#ga2b61365bd73a3cf3c059940b7e008749">SELECT_TIMER</a>(<span class="stringliteral">&quot;UPDATE_DEVICE&quot;</span>, <span class="stringliteral">&quot;MEMORY&quot;</span>);</div>
+<div class="line"><span class="lineno"> 6384</span><span class="preprocessor">#pragma acc update device(rs[:n])</span></div>
+<div class="line"><span class="lineno"> 6385</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno"> 6386</span>  }</div>
+<div class="line"><span class="lineno"> 6387</span> </div>
+<div class="line"><span class="lineno"> 6388</span>  <span class="comment">/* Use Squares random number generator (Widynski, 2022)... */</span></div>
+<div class="line"><span class="lineno"> 6389</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ctl-&gt;<a class="code hl_variable" href="structctl__t.html#a42c9413e93cc78f0e6ad427693a4e796">rng_type</a> == 1) {</div>
+<div class="line"><span class="lineno"> 6390</span> </div>
+<div class="line"><span class="lineno"> 6391</span>    <span class="comment">/* Set key (don&#39;t change this!)... */</span></div>
+<div class="line"><span class="lineno"> 6392</span>    <span class="keyword">const</span> uint64_t key = 0xc8e4fd154ce32f6d;</div>
+<div class="line"><span class="lineno"> 6393</span> </div>
+<div class="line"><span class="lineno"> 6394</span>    <span class="comment">/* Uniform distribution... */</span></div>
+<div class="line"><span class="lineno"> 6395</span><span class="preprocessor">#ifdef _OPENACC</span></div>
+<div class="line"><span class="lineno"> 6396</span><span class="preprocessor">#pragma acc data present(rs)</span></div>
+<div class="line"><span class="lineno"> 6397</span><span class="preprocessor">#pragma acc parallel loop independent gang vector</span></div>
+<div class="line"><span class="lineno"> 6398</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno"> 6399</span><span class="preprocessor">#pragma omp parallel for default(shared)</span></div>
+<div class="line"><span class="lineno"> 6400</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno"> 6401</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; n + 1; ++i) {</div>
+<div class="line"><span class="lineno"> 6402</span>      uint64_t r, t, x, y, z;</div>
+<div class="line"><span class="lineno"> 6403</span>      y = x = (<a class="code hl_variable" href="group__mptrac__model.html#ga5dfbf21215aec08a87ff487de877a044">rng_ctr</a> + i) * key;</div>
+<div class="line"><span class="lineno"> 6404</span>      z = y + key;</div>
+<div class="line"><span class="lineno"> 6405</span>      x = x * x + y;</div>
+<div class="line"><span class="lineno"> 6406</span>      x = (x &gt;&gt; 32) | (x &lt;&lt; 32);</div>
+<div class="line"><span class="lineno"> 6407</span>      x = x * x + z;</div>
+<div class="line"><span class="lineno"> 6408</span>      x = (x &gt;&gt; 32) | (x &lt;&lt; 32);</div>
+<div class="line"><span class="lineno"> 6409</span>      x = x * x + y;</div>
+<div class="line"><span class="lineno"> 6410</span>      x = (x &gt;&gt; 32) | (x &lt;&lt; 32);</div>
+<div class="line"><span class="lineno"> 6411</span>      t = x = x * x + z;</div>
+<div class="line"><span class="lineno"> 6412</span>      x = (x &gt;&gt; 32) | (x &lt;&lt; 32);</div>
+<div class="line"><span class="lineno"> 6413</span>      r = t ^ ((x * x + y) &gt;&gt; 32);</div>
+<div class="line"><span class="lineno"> 6414</span>      rs[i] = (double) r / (<span class="keywordtype">double</span>) UINT64_MAX;</div>
 <div class="line"><span class="lineno"> 6415</span>    }</div>
-<div class="line"><span class="lineno"> 6416</span>  }</div>
+<div class="line"><span class="lineno"> 6416</span>    <a class="code hl_variable" href="group__mptrac__model.html#ga5dfbf21215aec08a87ff487de877a044">rng_ctr</a> += n + 1;</div>
 <div class="line"><span class="lineno"> 6417</span> </div>
-<div class="line"><span class="lineno"> 6418</span>  <span class="comment">/* Use cuRAND random number generators... */</span></div>
-<div class="line"><span class="lineno"> 6419</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ctl-&gt;<a class="code hl_variable" href="structctl__t.html#a42c9413e93cc78f0e6ad427693a4e796">rng_type</a> == 2) {</div>
-<div class="line"><span class="lineno"> 6420</span><span class="preprocessor">#ifdef CURAND</span></div>
-<div class="line"><span class="lineno"> 6421</span><span class="preprocessor">#pragma acc host_data use_device(rs)</span></div>
-<div class="line"><span class="lineno"> 6422</span>    {</div>
-<div class="line"><span class="lineno"> 6423</span> </div>
-<div class="line"><span class="lineno"> 6424</span>      <span class="comment">/* Uniform distribution... */</span></div>
-<div class="line"><span class="lineno"> 6425</span>      <span class="keywordflow">if</span> (method == 0) {</div>
-<div class="line"><span class="lineno"> 6426</span>        <span class="keywordflow">if</span> (curandGenerateUniformDouble(rng_curand, rs, (n &lt; 4 ? 4 : n)) !=</div>
-<div class="line"><span class="lineno"> 6427</span>            CURAND_STATUS_SUCCESS)</div>
-<div class="line"><span class="lineno"> 6428</span>          <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot create random numbers!&quot;</span>);</div>
-<div class="line"><span class="lineno"> 6429</span>      }</div>
-<div class="line"><span class="lineno"> 6430</span> </div>
-<div class="line"><span class="lineno"> 6431</span>      <span class="comment">/* Normal distribution... */</span></div>
-<div class="line"><span class="lineno"> 6432</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (method == 1 &amp;&amp; n &gt; 0) {</div>
-<div class="line"><span class="lineno"> 6433</span>        <span class="keywordflow">if</span> (n &gt; 3 * (<span class="keywordtype">size_t</span>) <a class="code hl_define" href="group__mptrac__model.html#gab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>)</div>
-<div class="line"><span class="lineno"> 6434</span>          <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many random numbers requested!&quot;</span>);</div>
-<div class="line"><span class="lineno"> 6435</span>        <span class="keyword">const</span> <span class="keywordtype">size_t</span> n_generate = (n &lt; 4 ? 4 : n + (n &amp; 1));</div>
-<div class="line"><span class="lineno"> 6436</span>        <span class="keywordflow">if</span> (curandGenerateNormalDouble</div>
-<div class="line"><span class="lineno"> 6437</span>            (rng_curand, rs, n_generate, 0.0, 1.0) != CURAND_STATUS_SUCCESS)</div>
-<div class="line"><span class="lineno"> 6438</span>          <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot create random numbers!&quot;</span>);</div>
-<div class="line"><span class="lineno"> 6439</span>      }</div>
-<div class="line"><span class="lineno"> 6440</span>    }</div>
-<div class="line"><span class="lineno"> 6441</span><span class="preprocessor">#else</span></div>
-<div class="line"><span class="lineno"> 6442</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;MPTRAC was compiled without cuRAND!&quot;</span>);</div>
-<div class="line"><span class="lineno"> 6443</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno"> 6444</span>  }</div>
-<div class="line"><span class="lineno"> 6445</span>}</div>
+<div class="line"><span class="lineno"> 6418</span>    <span class="comment">/* Normal distribution... */</span></div>
+<div class="line"><span class="lineno"> 6419</span>    <span class="keywordflow">if</span> (method == 1) {</div>
+<div class="line"><span class="lineno"> 6420</span><span class="preprocessor">#ifdef _OPENACC</span></div>
+<div class="line"><span class="lineno"> 6421</span><span class="preprocessor">#pragma acc parallel loop independent gang vector</span></div>
+<div class="line"><span class="lineno"> 6422</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno"> 6423</span><span class="preprocessor">#pragma omp parallel for default(shared)</span></div>
+<div class="line"><span class="lineno"> 6424</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno"> 6425</span>      <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; n; i += 2) {</div>
+<div class="line"><span class="lineno"> 6426</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> r = sqrt(-2.0 * log(rs[i]));</div>
+<div class="line"><span class="lineno"> 6427</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> phi = 2.0 * M_PI * rs[i + 1];</div>
+<div class="line"><span class="lineno"> 6428</span>        rs[i] = r * cosf((<span class="keywordtype">float</span>) phi);</div>
+<div class="line"><span class="lineno"> 6429</span>        rs[i + 1] = r * sinf((<span class="keywordtype">float</span>) phi);</div>
+<div class="line"><span class="lineno"> 6430</span>      }</div>
+<div class="line"><span class="lineno"> 6431</span>    }</div>
+<div class="line"><span class="lineno"> 6432</span>  }</div>
+<div class="line"><span class="lineno"> 6433</span> </div>
+<div class="line"><span class="lineno"> 6434</span>  <span class="comment">/* Use cuRAND random number generators... */</span></div>
+<div class="line"><span class="lineno"> 6435</span>  <span class="keywordflow">else</span> <span class="keywordflow">if</span> (ctl-&gt;<a class="code hl_variable" href="structctl__t.html#a42c9413e93cc78f0e6ad427693a4e796">rng_type</a> == 2) {</div>
+<div class="line"><span class="lineno"> 6436</span><span class="preprocessor">#ifdef CURAND</span></div>
+<div class="line"><span class="lineno"> 6437</span><span class="preprocessor">#pragma acc host_data use_device(rs)</span></div>
+<div class="line"><span class="lineno"> 6438</span>    {</div>
+<div class="line"><span class="lineno"> 6439</span> </div>
+<div class="line"><span class="lineno"> 6440</span>      <span class="comment">/* Uniform distribution... */</span></div>
+<div class="line"><span class="lineno"> 6441</span>      <span class="keywordflow">if</span> (method == 0) {</div>
+<div class="line"><span class="lineno"> 6442</span>        <span class="keywordflow">if</span> (curandGenerateUniformDouble(rng_curand, rs, (n &lt; 4 ? 4 : n)) !=</div>
+<div class="line"><span class="lineno"> 6443</span>            CURAND_STATUS_SUCCESS)</div>
+<div class="line"><span class="lineno"> 6444</span>          <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot create random numbers!&quot;</span>);</div>
+<div class="line"><span class="lineno"> 6445</span>      }</div>
+<div class="line"><span class="lineno"> 6446</span> </div>
+<div class="line"><span class="lineno"> 6447</span>      <span class="comment">/* Normal distribution... */</span></div>
+<div class="line"><span class="lineno"> 6448</span>      <span class="keywordflow">else</span> <span class="keywordflow">if</span> (method == 1 &amp;&amp; n &gt; 0) {</div>
+<div class="line"><span class="lineno"> 6449</span>        <span class="keywordflow">if</span> (n &gt; 3 * (<span class="keywordtype">size_t</span>) <a class="code hl_define" href="group__mptrac__model.html#gab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>)</div>
+<div class="line"><span class="lineno"> 6450</span>          <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many random numbers requested!&quot;</span>);</div>
+<div class="line"><span class="lineno"> 6451</span>        <span class="keyword">const</span> <span class="keywordtype">size_t</span> n_generate = (n &lt; 4 ? 4 : n + (n &amp; 1));</div>
+<div class="line"><span class="lineno"> 6452</span>        <span class="keywordflow">if</span> (curandGenerateNormalDouble</div>
+<div class="line"><span class="lineno"> 6453</span>            (rng_curand, rs, n_generate, 0.0, 1.0) != CURAND_STATUS_SUCCESS)</div>
+<div class="line"><span class="lineno"> 6454</span>          <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot create random numbers!&quot;</span>);</div>
+<div class="line"><span class="lineno"> 6455</span>      }</div>
+<div class="line"><span class="lineno"> 6456</span>    }</div>
+<div class="line"><span class="lineno"> 6457</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno"> 6458</span>    <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;MPTRAC was compiled without cuRAND!&quot;</span>);</div>
+<div class="line"><span class="lineno"> 6459</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno"> 6460</span>  }</div>
+<div class="line"><span class="lineno"> 6461</span>}</div>
 <div class="ttc" id="agroup__mptrac__model_html_ga2b61365bd73a3cf3c059940b7e008749"><div class="ttname"><a href="group__mptrac__model.html#ga2b61365bd73a3cf3c059940b7e008749">SELECT_TIMER</a></div><div class="ttdeci">#define SELECT_TIMER(id, group)</div><div class="ttdoc">Select and start a timer with specific attributes.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02689">mptrac.h:2689</a></div></div>
 <div class="ttc" id="agroup__mptrac__model_html_gab04c88bedc6b2be8ddfe7aa8d3e93f06"><div class="ttname"><a href="group__mptrac__model.html#gab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a></div><div class="ttdeci">#define NP</div><div class="ttdoc">Compile-time air-parcel array capacity (per MPI rank).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00782">mptrac.h:782</a></div></div>
 <div class="ttc" id="astructctl__t_html_a42c9413e93cc78f0e6ad427693a4e796"><div class="ttname"><a href="structctl__t.html#a42c9413e93cc78f0e6ad427693a4e796">ctl_t::rng_type</a></div><div class="ttdeci">int rng_type</div><div class="ttdoc">Random number generator (0=GSL, 1=Squares, default, 2=cuRAND with CURAND support).</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l03254">mptrac.h:3254</a></div></div>
@@ -1403,69 +1403,69 @@ Requesting cuRAND without CURAND support causes a fatal error.</dd></dl>
 <dl class="section note"><dt>Note</dt><dd>This function assumes that the variable names and their values in the control file or command-line arguments are separated by whitespace.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l13890">13890</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">13897</span>               {</div>
-<div class="line"><span class="lineno">13898</span> </div>
-<div class="line"><span class="lineno">13899</span>  FILE *in = NULL;</div>
-<div class="line"><span class="lineno">13900</span> </div>
-<div class="line"><span class="lineno">13901</span>  <span class="keywordtype">char</span> fullname1[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>], fullname2[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>], rval[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>];</div>
-<div class="line"><span class="lineno">13902</span> </div>
-<div class="line"><span class="lineno">13903</span>  <span class="keywordtype">int</span> contain = 0, i;</div>
-<div class="line"><span class="lineno">13904</span> </div>
-<div class="line"><span class="lineno">13905</span>  <span class="comment">/* Open file... */</span></div>
-<div class="line"><span class="lineno">13906</span>  <span class="keywordflow">if</span> (filename[strlen(filename) - 1] != <span class="charliteral">&#39;-&#39;</span>)</div>
-<div class="line"><span class="lineno">13907</span>    <span class="keywordflow">if</span> (!(in = fopen(filename, <span class="stringliteral">&quot;r&quot;</span>)))</div>
-<div class="line"><span class="lineno">13908</span>      <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot open file!&quot;</span>);</div>
-<div class="line"><span class="lineno">13909</span> </div>
-<div class="line"><span class="lineno">13910</span>  <span class="comment">/* Set full variable name... */</span></div>
-<div class="line"><span class="lineno">13911</span>  <span class="keywordflow">if</span> (arridx &gt;= 0) {</div>
-<div class="line"><span class="lineno">13912</span>    sprintf(fullname1, <span class="stringliteral">&quot;%s[%d]&quot;</span>, varname, arridx);</div>
-<div class="line"><span class="lineno">13913</span>    sprintf(fullname2, <span class="stringliteral">&quot;%s[*]&quot;</span>, varname);</div>
-<div class="line"><span class="lineno">13914</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">13915</span>    sprintf(fullname1, <span class="stringliteral">&quot;%s&quot;</span>, varname);</div>
-<div class="line"><span class="lineno">13916</span>    sprintf(fullname2, <span class="stringliteral">&quot;%s&quot;</span>, varname);</div>
-<div class="line"><span class="lineno">13917</span>  }</div>
-<div class="line"><span class="lineno">13918</span> </div>
-<div class="line"><span class="lineno">13919</span>  <span class="comment">/* Read data... */</span></div>
-<div class="line"><span class="lineno">13920</span>  <span class="keywordflow">if</span> (in != NULL) {</div>
-<div class="line"><span class="lineno">13921</span>    <span class="keywordtype">char</span> dummy[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>], line[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>], rvarname[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>];</div>
-<div class="line"><span class="lineno">13922</span>    <span class="keywordflow">while</span> (fgets(line, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>, in)) {</div>
-<div class="line"><span class="lineno">13923</span>      <span class="keywordflow">if</span> (sscanf(line, <span class="stringliteral">&quot;%4999s %4999s %4999s&quot;</span>, rvarname, dummy, rval) == 3)</div>
-<div class="line"><span class="lineno">13924</span>        <span class="keywordflow">if</span> (strcasecmp(rvarname, fullname1) == 0 ||</div>
-<div class="line"><span class="lineno">13925</span>            strcasecmp(rvarname, fullname2) == 0) {</div>
-<div class="line"><span class="lineno">13926</span>          contain = 1;</div>
-<div class="line"><span class="lineno">13927</span>          <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">13928</span>        }</div>
-<div class="line"><span class="lineno">13929</span>    }</div>
-<div class="line"><span class="lineno">13930</span>  }</div>
-<div class="line"><span class="lineno">13931</span>  <span class="keywordflow">for</span> (i = 1; i &lt; argc - 1; i++)</div>
-<div class="line"><span class="lineno">13932</span>    <span class="keywordflow">if</span> (strcasecmp(argv[i], fullname1) == 0 ||</div>
-<div class="line"><span class="lineno">13933</span>        strcasecmp(argv[i], fullname2) == 0) {</div>
-<div class="line"><span class="lineno">13934</span>      sprintf(rval, <span class="stringliteral">&quot;%s&quot;</span>, argv[i + 1]);</div>
-<div class="line"><span class="lineno">13935</span>      contain = 1;</div>
-<div class="line"><span class="lineno">13936</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">13937</span>    }</div>
-<div class="line"><span class="lineno">13938</span> </div>
-<div class="line"><span class="lineno">13939</span>  <span class="comment">/* Close file... */</span></div>
-<div class="line"><span class="lineno">13940</span>  <span class="keywordflow">if</span> (in != NULL)</div>
-<div class="line"><span class="lineno">13941</span>    fclose(in);</div>
-<div class="line"><span class="lineno">13942</span> </div>
-<div class="line"><span class="lineno">13943</span>  <span class="comment">/* Check for missing variables... */</span></div>
-<div class="line"><span class="lineno">13944</span>  <span class="keywordflow">if</span> (!contain) {</div>
-<div class="line"><span class="lineno">13945</span>    <span class="keywordflow">if</span> (strlen(defvalue) &gt; 0)</div>
-<div class="line"><span class="lineno">13946</span>      sprintf(rval, <span class="stringliteral">&quot;%s&quot;</span>, defvalue);</div>
-<div class="line"><span class="lineno">13947</span>    <span class="keywordflow">else</span></div>
-<div class="line"><span class="lineno">13948</span>      <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Missing variable %s!\n&quot;</span>, fullname1);</div>
-<div class="line"><span class="lineno">13949</span>  }</div>
-<div class="line"><span class="lineno">13950</span> </div>
-<div class="line"><span class="lineno">13951</span>  <span class="comment">/* Write info... */</span></div>
-<div class="line"><span class="lineno">13952</span>  <a class="code hl_define" href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;%s = %s&quot;</span>, fullname1, rval);</div>
-<div class="line"><span class="lineno">13953</span> </div>
-<div class="line"><span class="lineno">13954</span>  <span class="comment">/* Return values... */</span></div>
-<div class="line"><span class="lineno">13955</span>  <span class="keywordflow">if</span> (value != NULL)</div>
-<div class="line"><span class="lineno">13956</span>    sprintf(value, <span class="stringliteral">&quot;%s&quot;</span>, rval);</div>
-<div class="line"><span class="lineno">13957</span>  <span class="keywordflow">return</span> atof(rval);</div>
-<div class="line"><span class="lineno">13958</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l13913">13913</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">13920</span>               {</div>
+<div class="line"><span class="lineno">13921</span> </div>
+<div class="line"><span class="lineno">13922</span>  FILE *in = NULL;</div>
+<div class="line"><span class="lineno">13923</span> </div>
+<div class="line"><span class="lineno">13924</span>  <span class="keywordtype">char</span> fullname1[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>], fullname2[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>], rval[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>];</div>
+<div class="line"><span class="lineno">13925</span> </div>
+<div class="line"><span class="lineno">13926</span>  <span class="keywordtype">int</span> contain = 0, i;</div>
+<div class="line"><span class="lineno">13927</span> </div>
+<div class="line"><span class="lineno">13928</span>  <span class="comment">/* Open file... */</span></div>
+<div class="line"><span class="lineno">13929</span>  <span class="keywordflow">if</span> (filename[strlen(filename) - 1] != <span class="charliteral">&#39;-&#39;</span>)</div>
+<div class="line"><span class="lineno">13930</span>    <span class="keywordflow">if</span> (!(in = fopen(filename, <span class="stringliteral">&quot;r&quot;</span>)))</div>
+<div class="line"><span class="lineno">13931</span>      <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Cannot open file!&quot;</span>);</div>
+<div class="line"><span class="lineno">13932</span> </div>
+<div class="line"><span class="lineno">13933</span>  <span class="comment">/* Set full variable name... */</span></div>
+<div class="line"><span class="lineno">13934</span>  <span class="keywordflow">if</span> (arridx &gt;= 0) {</div>
+<div class="line"><span class="lineno">13935</span>    sprintf(fullname1, <span class="stringliteral">&quot;%s[%d]&quot;</span>, varname, arridx);</div>
+<div class="line"><span class="lineno">13936</span>    sprintf(fullname2, <span class="stringliteral">&quot;%s[*]&quot;</span>, varname);</div>
+<div class="line"><span class="lineno">13937</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">13938</span>    sprintf(fullname1, <span class="stringliteral">&quot;%s&quot;</span>, varname);</div>
+<div class="line"><span class="lineno">13939</span>    sprintf(fullname2, <span class="stringliteral">&quot;%s&quot;</span>, varname);</div>
+<div class="line"><span class="lineno">13940</span>  }</div>
+<div class="line"><span class="lineno">13941</span> </div>
+<div class="line"><span class="lineno">13942</span>  <span class="comment">/* Read data... */</span></div>
+<div class="line"><span class="lineno">13943</span>  <span class="keywordflow">if</span> (in != NULL) {</div>
+<div class="line"><span class="lineno">13944</span>    <span class="keywordtype">char</span> dummy[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>], line[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>], rvarname[<a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>];</div>
+<div class="line"><span class="lineno">13945</span>    <span class="keywordflow">while</span> (fgets(line, <a class="code hl_define" href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a>, in)) {</div>
+<div class="line"><span class="lineno">13946</span>      <span class="keywordflow">if</span> (sscanf(line, <span class="stringliteral">&quot;%4999s %4999s %4999s&quot;</span>, rvarname, dummy, rval) == 3)</div>
+<div class="line"><span class="lineno">13947</span>        <span class="keywordflow">if</span> (strcasecmp(rvarname, fullname1) == 0 ||</div>
+<div class="line"><span class="lineno">13948</span>            strcasecmp(rvarname, fullname2) == 0) {</div>
+<div class="line"><span class="lineno">13949</span>          contain = 1;</div>
+<div class="line"><span class="lineno">13950</span>          <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">13951</span>        }</div>
+<div class="line"><span class="lineno">13952</span>    }</div>
+<div class="line"><span class="lineno">13953</span>  }</div>
+<div class="line"><span class="lineno">13954</span>  <span class="keywordflow">for</span> (i = 1; i &lt; argc - 1; i++)</div>
+<div class="line"><span class="lineno">13955</span>    <span class="keywordflow">if</span> (strcasecmp(argv[i], fullname1) == 0 ||</div>
+<div class="line"><span class="lineno">13956</span>        strcasecmp(argv[i], fullname2) == 0) {</div>
+<div class="line"><span class="lineno">13957</span>      sprintf(rval, <span class="stringliteral">&quot;%s&quot;</span>, argv[i + 1]);</div>
+<div class="line"><span class="lineno">13958</span>      contain = 1;</div>
+<div class="line"><span class="lineno">13959</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">13960</span>    }</div>
+<div class="line"><span class="lineno">13961</span> </div>
+<div class="line"><span class="lineno">13962</span>  <span class="comment">/* Close file... */</span></div>
+<div class="line"><span class="lineno">13963</span>  <span class="keywordflow">if</span> (in != NULL)</div>
+<div class="line"><span class="lineno">13964</span>    fclose(in);</div>
+<div class="line"><span class="lineno">13965</span> </div>
+<div class="line"><span class="lineno">13966</span>  <span class="comment">/* Check for missing variables... */</span></div>
+<div class="line"><span class="lineno">13967</span>  <span class="keywordflow">if</span> (!contain) {</div>
+<div class="line"><span class="lineno">13968</span>    <span class="keywordflow">if</span> (strlen(defvalue) &gt; 0)</div>
+<div class="line"><span class="lineno">13969</span>      sprintf(rval, <span class="stringliteral">&quot;%s&quot;</span>, defvalue);</div>
+<div class="line"><span class="lineno">13970</span>    <span class="keywordflow">else</span></div>
+<div class="line"><span class="lineno">13971</span>      <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Missing variable %s!\n&quot;</span>, fullname1);</div>
+<div class="line"><span class="lineno">13972</span>  }</div>
+<div class="line"><span class="lineno">13973</span> </div>
+<div class="line"><span class="lineno">13974</span>  <span class="comment">/* Write info... */</span></div>
+<div class="line"><span class="lineno">13975</span>  <a class="code hl_define" href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;%s = %s&quot;</span>, fullname1, rval);</div>
+<div class="line"><span class="lineno">13976</span> </div>
+<div class="line"><span class="lineno">13977</span>  <span class="comment">/* Return values... */</span></div>
+<div class="line"><span class="lineno">13978</span>  <span class="keywordflow">if</span> (value != NULL)</div>
+<div class="line"><span class="lineno">13979</span>    sprintf(value, <span class="stringliteral">&quot;%s&quot;</span>, rval);</div>
+<div class="line"><span class="lineno">13980</span>  <span class="keywordflow">return</span> atof(rval);</div>
+<div class="line"><span class="lineno">13981</span>}</div>
 <div class="ttc" id="agroup__mptrac__model_html_ga05b49c662c073f89e86804f7856622a0"><div class="ttname"><a href="group__mptrac__model.html#ga05b49c662c073f89e86804f7856622a0">LEN</a></div><div class="ttdeci">#define LEN</div><div class="ttdoc">Maximum length of ASCII data lines.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l00772">mptrac.h:772</a></div></div>
 <div class="ttc" id="agroup__mptrac__model_html_gacaa1c3fa56061380a29889d703236251"><div class="ttname"><a href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a></div><div class="ttdeci">#define LOG(level,...)</div><div class="ttdoc">Print a log message with a specified logging level.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02538">mptrac.h:2538</a></div></div>
 </div><!-- fragment -->
@@ -1529,69 +1529,69 @@ The maximum number of timers and groups is defined by the <code>NTIMER</code> ma
 <dl class="section warning"><dt>Warning</dt><dd>If the number of timers or groups exceeds <code>NTIMER</code>, the function will trigger an error message.</dd></dl>
 <dl class="section author"><dt>Author</dt><dd>Lars Hoffmann </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l14122">14122</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">14125</span>                    {</div>
-<div class="line"><span class="lineno">14126</span> </div>
-<div class="line"><span class="lineno">14127</span>  <span class="keyword">static</span> <span class="keywordtype">char</span> names[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>][100], groups[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>][100];</div>
-<div class="line"><span class="lineno">14128</span> </div>
-<div class="line"><span class="lineno">14129</span>  <span class="keyword">static</span> <span class="keywordtype">double</span> rt_name[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>], rt_group[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>],</div>
-<div class="line"><span class="lineno">14130</span>    rt_min[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>], rt_max[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>], dt, t0, t1;</div>
-<div class="line"><span class="lineno">14131</span> </div>
-<div class="line"><span class="lineno">14132</span>  <span class="keyword">static</span> <span class="keywordtype">int</span> iname = -1, igroup = -1, nname, ngroup, ct_name[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>];</div>
-<div class="line"><span class="lineno">14133</span> </div>
-<div class="line"><span class="lineno">14134</span>  <span class="comment">/* Get time... */</span></div>
-<div class="line"><span class="lineno">14135</span>  t1 = omp_get_wtime();</div>
-<div class="line"><span class="lineno">14136</span>  dt = t1 - t0;</div>
-<div class="line"><span class="lineno">14137</span> </div>
-<div class="line"><span class="lineno">14138</span>  <span class="comment">/* Add elapsed time to current timers... */</span></div>
-<div class="line"><span class="lineno">14139</span>  <span class="keywordflow">if</span> (iname &gt;= 0) {</div>
-<div class="line"><span class="lineno">14140</span>    rt_name[iname] += dt;</div>
-<div class="line"><span class="lineno">14141</span>    rt_min[iname] = (ct_name[iname] &lt;= 0 ? dt : <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(rt_min[iname], dt));</div>
-<div class="line"><span class="lineno">14142</span>    rt_max[iname] = (ct_name[iname] &lt;= 0 ? dt : <a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(rt_max[iname], dt));</div>
-<div class="line"><span class="lineno">14143</span>    ct_name[iname]++;</div>
-<div class="line"><span class="lineno">14144</span>  }</div>
-<div class="line"><span class="lineno">14145</span>  <span class="keywordflow">if</span> (igroup &gt;= 0)</div>
-<div class="line"><span class="lineno">14146</span>    rt_group[igroup] += t1 - t0;</div>
-<div class="line"><span class="lineno">14147</span> </div>
-<div class="line"><span class="lineno">14148</span>  <span class="comment">/* Report timers... */</span></div>
-<div class="line"><span class="lineno">14149</span>  <span class="keywordflow">if</span> (output) {</div>
-<div class="line"><span class="lineno">14150</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; nname; i++)</div>
-<div class="line"><span class="lineno">14151</span>      <a class="code hl_define" href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;TIMER_%s = %.3f s    (min= %g s, mean= %g s,&quot;</span></div>
-<div class="line"><span class="lineno">14152</span>          <span class="stringliteral">&quot; max= %g s, n= %d)&quot;</span>, names[i], rt_name[i], rt_min[i],</div>
-<div class="line"><span class="lineno">14153</span>          rt_name[i] / ct_name[i], rt_max[i], ct_name[i]);</div>
-<div class="line"><span class="lineno">14154</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; ngroup; i++)</div>
-<div class="line"><span class="lineno">14155</span>      <a class="code hl_define" href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;TIMER_GROUP_%s = %.3f s&quot;</span>, groups[i], rt_group[i]);</div>
-<div class="line"><span class="lineno">14156</span>    <span class="keywordtype">double</span> total = 0.0;</div>
-<div class="line"><span class="lineno">14157</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; nname; i++)</div>
-<div class="line"><span class="lineno">14158</span>      total += rt_name[i];</div>
-<div class="line"><span class="lineno">14159</span>    <a class="code hl_define" href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;TIMER_TOTAL = %.3f s&quot;</span>, total);</div>
-<div class="line"><span class="lineno">14160</span>  }</div>
-<div class="line"><span class="lineno">14161</span> </div>
-<div class="line"><span class="lineno">14162</span>  <span class="comment">/* Identify IDs of next timer... */</span></div>
-<div class="line"><span class="lineno">14163</span>  <span class="keywordflow">for</span> (iname = 0; iname &lt; nname; iname++)</div>
-<div class="line"><span class="lineno">14164</span>    <span class="keywordflow">if</span> (strcasecmp(name, names[iname]) == 0)</div>
-<div class="line"><span class="lineno">14165</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">14166</span>  <span class="keywordflow">for</span> (igroup = 0; igroup &lt; ngroup; igroup++)</div>
-<div class="line"><span class="lineno">14167</span>    <span class="keywordflow">if</span> (strcasecmp(group, groups[igroup]) == 0)</div>
-<div class="line"><span class="lineno">14168</span>      <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">14169</span> </div>
-<div class="line"><span class="lineno">14170</span>  <span class="comment">/* Check whether this is a new timer... */</span></div>
-<div class="line"><span class="lineno">14171</span>  <span class="keywordflow">if</span> (iname &gt;= nname) {</div>
-<div class="line"><span class="lineno">14172</span>    sprintf(names[iname], <span class="stringliteral">&quot;%s&quot;</span>, name);</div>
-<div class="line"><span class="lineno">14173</span>    <span class="keywordflow">if</span> ((++nname) &gt;= <a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>)</div>
-<div class="line"><span class="lineno">14174</span>      <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many timers!&quot;</span>);</div>
-<div class="line"><span class="lineno">14175</span>  }</div>
-<div class="line"><span class="lineno">14176</span> </div>
-<div class="line"><span class="lineno">14177</span>  <span class="comment">/* Check whether this is a new group... */</span></div>
-<div class="line"><span class="lineno">14178</span>  <span class="keywordflow">if</span> (igroup &gt;= ngroup) {</div>
-<div class="line"><span class="lineno">14179</span>    sprintf(groups[igroup], <span class="stringliteral">&quot;%s&quot;</span>, group);</div>
-<div class="line"><span class="lineno">14180</span>    <span class="keywordflow">if</span> ((++ngroup) &gt;= <a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>)</div>
-<div class="line"><span class="lineno">14181</span>      <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many groups!&quot;</span>);</div>
-<div class="line"><span class="lineno">14182</span>  }</div>
-<div class="line"><span class="lineno">14183</span> </div>
-<div class="line"><span class="lineno">14184</span>  <span class="comment">/* Save starting time... */</span></div>
-<div class="line"><span class="lineno">14185</span>  t0 = t1;</div>
-<div class="line"><span class="lineno">14186</span>}</div>
+<p class="definition">Definition at line <a class="el" href="mptrac_8c_source.html#l14145">14145</a> of file <a class="el" href="mptrac_8c_source.html">mptrac.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">14148</span>                    {</div>
+<div class="line"><span class="lineno">14149</span> </div>
+<div class="line"><span class="lineno">14150</span>  <span class="keyword">static</span> <span class="keywordtype">char</span> names[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>][100], groups[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>][100];</div>
+<div class="line"><span class="lineno">14151</span> </div>
+<div class="line"><span class="lineno">14152</span>  <span class="keyword">static</span> <span class="keywordtype">double</span> rt_name[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>], rt_group[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>],</div>
+<div class="line"><span class="lineno">14153</span>    rt_min[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>], rt_max[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>], dt, t0, t1;</div>
+<div class="line"><span class="lineno">14154</span> </div>
+<div class="line"><span class="lineno">14155</span>  <span class="keyword">static</span> <span class="keywordtype">int</span> iname = -1, igroup = -1, nname, ngroup, ct_name[<a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>];</div>
+<div class="line"><span class="lineno">14156</span> </div>
+<div class="line"><span class="lineno">14157</span>  <span class="comment">/* Get time... */</span></div>
+<div class="line"><span class="lineno">14158</span>  t1 = omp_get_wtime();</div>
+<div class="line"><span class="lineno">14159</span>  dt = t1 - t0;</div>
+<div class="line"><span class="lineno">14160</span> </div>
+<div class="line"><span class="lineno">14161</span>  <span class="comment">/* Add elapsed time to current timers... */</span></div>
+<div class="line"><span class="lineno">14162</span>  <span class="keywordflow">if</span> (iname &gt;= 0) {</div>
+<div class="line"><span class="lineno">14163</span>    rt_name[iname] += dt;</div>
+<div class="line"><span class="lineno">14164</span>    rt_min[iname] = (ct_name[iname] &lt;= 0 ? dt : <a class="code hl_define" href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a>(rt_min[iname], dt));</div>
+<div class="line"><span class="lineno">14165</span>    rt_max[iname] = (ct_name[iname] &lt;= 0 ? dt : <a class="code hl_define" href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a>(rt_max[iname], dt));</div>
+<div class="line"><span class="lineno">14166</span>    ct_name[iname]++;</div>
+<div class="line"><span class="lineno">14167</span>  }</div>
+<div class="line"><span class="lineno">14168</span>  <span class="keywordflow">if</span> (igroup &gt;= 0)</div>
+<div class="line"><span class="lineno">14169</span>    rt_group[igroup] += t1 - t0;</div>
+<div class="line"><span class="lineno">14170</span> </div>
+<div class="line"><span class="lineno">14171</span>  <span class="comment">/* Report timers... */</span></div>
+<div class="line"><span class="lineno">14172</span>  <span class="keywordflow">if</span> (output) {</div>
+<div class="line"><span class="lineno">14173</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; nname; i++)</div>
+<div class="line"><span class="lineno">14174</span>      <a class="code hl_define" href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;TIMER_%s = %.3f s    (min= %g s, mean= %g s,&quot;</span></div>
+<div class="line"><span class="lineno">14175</span>          <span class="stringliteral">&quot; max= %g s, n= %d)&quot;</span>, names[i], rt_name[i], rt_min[i],</div>
+<div class="line"><span class="lineno">14176</span>          rt_name[i] / ct_name[i], rt_max[i], ct_name[i]);</div>
+<div class="line"><span class="lineno">14177</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; ngroup; i++)</div>
+<div class="line"><span class="lineno">14178</span>      <a class="code hl_define" href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;TIMER_GROUP_%s = %.3f s&quot;</span>, groups[i], rt_group[i]);</div>
+<div class="line"><span class="lineno">14179</span>    <span class="keywordtype">double</span> total = 0.0;</div>
+<div class="line"><span class="lineno">14180</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; nname; i++)</div>
+<div class="line"><span class="lineno">14181</span>      total += rt_name[i];</div>
+<div class="line"><span class="lineno">14182</span>    <a class="code hl_define" href="group__mptrac__model.html#gacaa1c3fa56061380a29889d703236251">LOG</a>(1, <span class="stringliteral">&quot;TIMER_TOTAL = %.3f s&quot;</span>, total);</div>
+<div class="line"><span class="lineno">14183</span>  }</div>
+<div class="line"><span class="lineno">14184</span> </div>
+<div class="line"><span class="lineno">14185</span>  <span class="comment">/* Identify IDs of next timer... */</span></div>
+<div class="line"><span class="lineno">14186</span>  <span class="keywordflow">for</span> (iname = 0; iname &lt; nname; iname++)</div>
+<div class="line"><span class="lineno">14187</span>    <span class="keywordflow">if</span> (strcasecmp(name, names[iname]) == 0)</div>
+<div class="line"><span class="lineno">14188</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">14189</span>  <span class="keywordflow">for</span> (igroup = 0; igroup &lt; ngroup; igroup++)</div>
+<div class="line"><span class="lineno">14190</span>    <span class="keywordflow">if</span> (strcasecmp(group, groups[igroup]) == 0)</div>
+<div class="line"><span class="lineno">14191</span>      <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">14192</span> </div>
+<div class="line"><span class="lineno">14193</span>  <span class="comment">/* Check whether this is a new timer... */</span></div>
+<div class="line"><span class="lineno">14194</span>  <span class="keywordflow">if</span> (iname &gt;= nname) {</div>
+<div class="line"><span class="lineno">14195</span>    sprintf(names[iname], <span class="stringliteral">&quot;%s&quot;</span>, name);</div>
+<div class="line"><span class="lineno">14196</span>    <span class="keywordflow">if</span> ((++nname) &gt;= <a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>)</div>
+<div class="line"><span class="lineno">14197</span>      <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many timers!&quot;</span>);</div>
+<div class="line"><span class="lineno">14198</span>  }</div>
+<div class="line"><span class="lineno">14199</span> </div>
+<div class="line"><span class="lineno">14200</span>  <span class="comment">/* Check whether this is a new group... */</span></div>
+<div class="line"><span class="lineno">14201</span>  <span class="keywordflow">if</span> (igroup &gt;= ngroup) {</div>
+<div class="line"><span class="lineno">14202</span>    sprintf(groups[igroup], <span class="stringliteral">&quot;%s&quot;</span>, group);</div>
+<div class="line"><span class="lineno">14203</span>    <span class="keywordflow">if</span> ((++ngroup) &gt;= <a class="code hl_define" href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a>)</div>
+<div class="line"><span class="lineno">14204</span>      <a class="code hl_define" href="group__mptrac__model.html#ga3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many groups!&quot;</span>);</div>
+<div class="line"><span class="lineno">14205</span>  }</div>
+<div class="line"><span class="lineno">14206</span> </div>
+<div class="line"><span class="lineno">14207</span>  <span class="comment">/* Save starting time... */</span></div>
+<div class="line"><span class="lineno">14208</span>  t0 = t1;</div>
+<div class="line"><span class="lineno">14209</span>}</div>
 <div class="ttc" id="agroup__mptrac__model_html_gab14495ae1f9667df5d198613bcc8d092"><div class="ttname"><a href="group__mptrac__model.html#gab14495ae1f9667df5d198613bcc8d092">NTIMER</a></div><div class="ttdeci">#define NTIMER</div><div class="ttdoc">Maximum number of timers.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l02656">mptrac.h:2656</a></div></div>
 <div class="ttc" id="agroup__mptrac__utilities_html_ga3acffbd305ee72dcd4593c0d8af64a4f"><div class="ttname"><a href="group__mptrac__utilities.html#ga3acffbd305ee72dcd4593c0d8af64a4f">MIN</a></div><div class="ttdeci">#define MIN(a, b)</div><div class="ttdoc">Return the smaller of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01680">mptrac.h:1680</a></div></div>
 <div class="ttc" id="agroup__mptrac__utilities_html_gafa99ec4acc4ecb2dc3c2d05da15d0e3f"><div class="ttname"><a href="group__mptrac__utilities.html#gafa99ec4acc4ecb2dc3c2d05da15d0e3f">MAX</a></div><div class="ttdeci">#define MAX(a, b)</div><div class="ttdoc">Return the larger of two values.</div><div class="ttdef"><b>Definition</b> <a href="mptrac_8h_source.html#l01591">mptrac.h:1591</a></div></div>
@@ -1654,7 +1654,7 @@ The maximum number of timers and groups is defined by the <code>NTIMER</code> ma
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 13 2026 18:21:46 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Mon Dec 14 2026 10:28:51 for MPTRAC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>
