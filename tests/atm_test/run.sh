@@ -88,8 +88,12 @@ $trac/atm2grid - data/atm_2000_01_01_00_00_00.tab \
 
 # Compare files...
 echo -e "\nCompare results..."
+refdir=data.ref
+if [ "$(uname -m)" = aarch64 ]; then
+    refdir=data.ref.arm
+fi
 error=0
-for f in $(ls data.ref/*.tab) ; do
+for f in "$refdir"/*.tab ; do
     diff -q -s data/"$(basename "$f")" "$f" || error=1
 done
 

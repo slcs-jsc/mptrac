@@ -31,6 +31,13 @@ for the numerical change. Where feasible, verify affected results
 independently rather than accepting new output as its own reference.
 Regression agreement is not a substitute for scientific validation.
 
+Eight CPU suites (`atm_test`, `compress_test`, `coord_test`, `depo_test`,
+`dt_test`, `met_test`, `trac_test`, and `tropo_test`) use complete
+`data.ref.arm/` references on `aarch64` and `data.ref/` elsewhere. Maintain
+both sets after verified code changes; comparisons remain exact. Four
+optional ARM64 netCDF filter checksums in `compress_test` remain unverified
+and require validation before those filter cases can pass.
+
 ## Static code analysis
 
 You can use static code analysis to automatically detect potential

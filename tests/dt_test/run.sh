@@ -60,8 +60,12 @@ $trac/atm_dist data/trac.ctl data/dist_mean.tab mean \
 
 # Compare files...
 echo -e "\nCompare results..."
+refdir=data.ref
+if [ "$(uname -m)" = aarch64 ]; then
+    refdir=data.ref.arm
+fi
 error=0
-for f in $(ls data.ref/*.tab) ; do
+for f in "$refdir"/*.tab ; do
     diff -q -s data/"$(basename "$f")" "$f" || error=1
 done
 

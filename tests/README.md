@@ -88,6 +88,16 @@ stored SHA-256 checksums. CLI and other focused assertions inspect program
 exit status, diagnostics, or properties of generated output instead of
 requiring an external baseline.
 
+On `aarch64`, `atm_test`, `compress_test`, `coord_test`, `depo_test`,
+`dt_test`, `met_test`, `trac_test`, and `tropo_test` select their complete
+`data.ref.arm/` directories. Other architectures use `data.ref/`. Both
+variants retain exact file or checksum comparisons. After an intentional
+code change, compare results on both architectures and update each complete
+reference set only after verifying the affected outputs. The ARM64
+`compress_test` checksum list marks four optional netCDF filter cases
+`UNVERIFIED_ARM64`: they are skipped with `NC4_FILTERS=0`, and a produced
+output fails until its ARM64 checksum is verified and recorded.
+
 The individual `run.sh` files are the authoritative description of the
 commands, input parameters, generated files, and comparison procedures.
 Checked-in references preserve expected results for regression detection;

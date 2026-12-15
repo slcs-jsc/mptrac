@@ -203,6 +203,10 @@ fi
 
 # Compare checksums...
 echo -e "\nCompare results..."
+refdir=data.ref
+if [ "$(uname -m)" = aarch64 ]; then
+    refdir=data.ref.arm
+fi
 while read -r expected file ; do
     if [ ! -s "data/$file" ] ; then
 	if [[ " ${skipped_outputs[*]} " == *" data/$file "* ]] ; then
@@ -211,6 +215,11 @@ while read -r expected file ; do
 	    echo "Missing checksum output: data/$file"
 	    error=1
 	fi
+	continue
+    fi
+    if [ "$expected" = UNVERIFIED_ARM64 ] ; then
+	echo "Unverified ARM64 checksum: data/$file"
+	error=1
 	continue
     fi
     actual=$(sha256sum "data/$file" | awk '{print $1}')
@@ -222,5 +231,5 @@ while read -r expected file ; do
         echo "  actual:   $actual"
         error=1
     fi
-done < data.ref/sha256sums
+done < "$refdir/sha256sums"
 exit $error
