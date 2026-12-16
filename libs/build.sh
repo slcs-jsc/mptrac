@@ -227,7 +227,9 @@ if ${build[all]} || ${build[hdf5]} ; then
     else
 	./configure $cfg_opt || exit
     fi
-    make -j $nprocs && make check || true && make install && make clean || exit
+    make -j $nprocs || exit
+    make check || true
+    make install && make clean || exit
 fi
 
 # Build netCDF...
@@ -240,7 +242,9 @@ if ${build[all]} || ${build[netcdf]} ; then
     else
         CPPFLAGS="-I$build_dir/include" LDFLAGS="-L$build_dir/lib" ./configure $cfg_opt || exit
     fi
-    make -j $nprocs && make check || true && make install && make clean || exit
+    make -j $nprocs || exit
+    make check || true
+    make install && make clean || exit
 fi
 
 # Build KPP...
