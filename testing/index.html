@@ -1160,6 +1160,13 @@ for the test inventory, execution instructions and validation scope.</p>
 <p>To run an individual suite:</p>
 <pre><code class="language-bash">make trac_test
 </code></pre>
+<p>For the local MPI domain-decomposition regression, build and run its target
+from <code>src/</code>:</p>
+<pre><code class="language-bash">make MPI=1 DD=1 MPICC=mpicc.openmpi dd_test
+</code></pre>
+<p>This target is separate from <code>make check</code>. See the
+<a href="https://github.com/slcs-jsc/mptrac/blob/master/tests/dd_test/README.md">DD test guide</a>
+for direct script and HPC use.</p>
 <p>If a test fails, please carefully compare the test results with the
 reference data. The Linux tool <code>xxdiff</code> can be used to compare test
 data and reference data number by number. The graphing utility
