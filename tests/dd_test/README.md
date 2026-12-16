@@ -6,23 +6,43 @@ measurements. Commands below assume the repository root as the working directory
 ## DD regression test
 
 The direct test uses a 360 × 181 × 60 synthetic meteorological grid and a
-3 × 3 decomposition. Its local build uses `EX=130`, `EY=70`, `EP=90`,
-`NP=32`, and `NQ=5`. By default, with `compile`, `run.sh` first saves a
-wind generator built with `EX=364`, `EY=186`, and `EP=90`, then builds the DD
-tools with local dimensions.
-The normal run generates wind data and compares particle snapshots with
-`data.ref/`:
+3 × 3 decomposition with nine MPI ranks. Its test build uses `EX=130`,
+`EY=70`, `EP=90`, `NP=32`, and `NQ=5`. With `compile`, `run.sh` first saves a
+global-grid wind generator, then builds the DD tools. The normal run generates
+wind and particle inputs, runs MPTRAC, and compares snapshots exactly after
+sorting by particle ID against `data.ref/`:
 
 ```bash
 cd tests/dd_test
-./run.sh compile
-DD_MET_NC_READ_MODE=1 ./run.sh skip_wind
+DD_MPICC=mpicc DD_MPI_LAUNCH='mpirun --oversubscribe -np 9' ./run.sh compile
+DD_MET_NC_READ_MODE=1 DD_MPI_LAUNCH='mpirun --oversubscribe -np 9' ./run.sh skip_wind
 ```
 
 The first run uses meteorological reader mode 0; the second reuses its wind
-data and checks reader mode 1 against the same references. Set `DD_MPICC`
-and `DD_MPIRUN` together if the MPI commands in `PATH` use a different
-compiler or MPI installation.
+data and checks reader mode 1 against the same references. Use the MPI wrapper
+installed on your machine for `DD_MPICC` (for example `mpicc.openmp` where
+available), paired with a launcher from the same MPI installation.
+`DD_MPI_LAUNCH` accepts a whitespace-separated launcher command
+and its arguments; its default is `mpirun --oversubscribe -np 9`. For a
+previously compiled DD-enabled executable, omit `compile` and supply a
+global-grid wind generator through `WIND_EXEC`, or reuse generated wind with
+`skip_wind`. For example:
+
+```bash
+cd src
+make clean
+make DD=1 MPI=1 MPICC=mpicc.openmp \
+  DEFINES='-DNP=32 -DNQ=5 -DEX_GLOB=364 -DEY_GLOB=186 -DEP=90 -DEX=130 -DEY=70'
+cd ../tests/dd_test
+WIND_EXEC=/path/to/global-grid/wind ./run.sh
+```
+
+The plain `make DD=1 MPI=1 MPICC=mpicc.openmp` build remains supported; the
+smaller capacities above are recommended when running this regression on a
+workstation. A Slurm job can set `DD_MPI_LAUNCH='srun --ntasks=9'` and select
+its own modules, allocation, and compiler. `DD_ATM_TYPE=2 DD_ATM_TYPE_OUT=2`
+selects the NetCDF format used by the JURECA nightly test; the local defaults
+remain 3 and 4.
 
 ## DD performance benchmark
 

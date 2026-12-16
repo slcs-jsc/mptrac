@@ -26,7 +26,7 @@ for mode in 0 1; do
     run_wind_arg=("${wind_arg[@]}")
     if [[ $mode -eq 1 ]]; then run_wind_arg=(skip_wind); fi
     DD_MPICC=${DD_MPICC:-/usr/bin/mpicc} \
-    DD_MPIRUN=${DD_MPIRUN:-/usr/bin/mpirun} \
+    DD_MPI_LAUNCH=${DD_MPI_LAUNCH:-"/usr/bin/mpirun --oversubscribe -np 2"} \
     WIND_EXEC="$work_dir/wind" \
     DD_WIND_DIR="$wind_dir" \
     DD_DOMAINS_LON=2 DD_DOMAINS_LAT=1 \

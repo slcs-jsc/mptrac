@@ -1,13 +1,17 @@
 #! /bin/bash
 set -e
 
-# Usage: ./run.sh [compile] [hpc] [skip_wind] [skip_run] [skip_compare]
+# Usage: ./run.sh [compile] [skip_wind] [skip_run] [skip_compare]
 # Arguments:
 #   compile: Enable compilation step (default is to skip compilation)
-#   hpc: Optional. Run in HPC mode (uses module and srun); default is local mode via mpirun
 #   skip_wind: Skip wind data generation
 #   skip_run: Skip MPTRAC simulation run
 #   skip_compare: Skip result comparison
+# DD_MPI_LAUNCH is a whitespace-separated launcher command and arguments;
+# default: mpirun --oversubscribe -np <number of domains>.
+# For a Slurm allocation use e.g. DD_MPI_LAUNCH="srun --ntasks=9".
+# DD_ATM_TYPE and DD_ATM_TYPE_OUT override regression input/output formats
+# (defaults: 3 and 4). Scheduler and module setup belong to the caller.
 # Set DD_EXCHANGE_MODE=0 or 1 to select the exchange path (default: 0).
 # Set DD_USE_GPU=1 for an OpenACC build on a GPU node (default: 0).
 # DD_DOMAINS_LON/LAT, DD_PARTICLES_LON_STRIDE/LAT_STRIDE, and DD_NP_MAX
@@ -27,7 +31,6 @@ set -e
 # From tests/dd_test, for example:
 #   DD_EXCHANGE_MODE=1 DD_SAVE_DIR=data.cpu ./run.sh compile skip_wind
 #   DD_EXCHANGE_MODE=1 DD_USE_GPU=1 DD_COMPARE_DIR=data.cpu ./run.sh compile skip_wind
-# Add "hpc" on a GPU node using the configured Slurm launcher.
 # Arguments can be provided in any order
 
 #################################################################################################################
@@ -47,7 +50,6 @@ cd "$work_dir"
 
 # Parse arguments - check all arguments for keywords
 compile=""
-hpc_mode="local"
 skip_wind=""
 skip_run=""
 skip_compare=""
@@ -61,9 +63,6 @@ for arg in "$@"; do
         "compile")
             compile="compile"
             ;;
-        "hpc")
-            hpc_mode="hpc"
-            ;;
         "skip_wind")
             skip_wind="skip_wind"
             ;;
@@ -74,11 +73,16 @@ for arg in "$@"; do
             skip_compare="skip_compare"
             ;;
         *)
-            echo "[WARNING] Unknown argument: $arg"
+            echo "[ERROR] Unknown argument: $arg" >&2
+            exit 1
             ;;
     esac
 done
 if [[ $benchmark == 1 ]]; then skip_compare=skip_compare; fi
+if [[ "$skip_run" == "skip_run" && "$skip_compare" != "skip_compare" ]]; then
+    echo "[ERROR] skip_run requires skip_compare" >&2
+    exit 1
+fi
 
 # Keep generated wind fields when skip_wind is requested. This lets a CPU
 # baseline and a GPU run use the same meteorological input without rebuilding it.
@@ -87,28 +91,12 @@ if [[ "$skip_wind" != "skip_wind" ]]; then
 fi
 mkdir -p data "$meteo_data_dir"
 
-# Check if running on HPC system
-if [[ "$hpc_mode" == "hpc" ]]; then
-    echo "[INFO] Running in HPC mode"
-    module purge
-    module load Stages/2026
-    module load GCC/14.3.0 ParaStationMPI/5.13.0-1
-    module load GSL
-    module load netCDF/4.9.3
-else
-    echo "[INFO] Running in non-HPC mode"
-fi
-
 #################################################################################################################
 # Define simulation parameters
 #################################################################################################################
 
-ntasks_per_node=${DD_TASKS_PER_NODE:-9}
-
 use_gpu=${DD_USE_GPU:-0}            # enable GPU support in MPTRAC compilation (0=off, 1=on)
-cpus_per_task=1                     # number of CPUs per task
 mpi_cc=${DD_MPICC:-mpicc}
-mpi_run=${DD_MPIRUN:-mpirun}
 
 if [[ $benchmark == 1 ]]; then
     domains_lon=${DD_DOMAINS_LON:-2}
@@ -164,8 +152,8 @@ if [[ $benchmark == 1 ]]; then
     atm_type_out_rank=1
     init_ext=bin
 else
-    atm_type=3
-    atm_type_out_global=4
+    atm_type=${DD_ATM_TYPE:-3}
+    atm_type_out_global=${DD_ATM_TYPE_OUT:-4}
     atm_type_out_rank=0
     init_ext=nc
 fi
@@ -207,10 +195,11 @@ if [[ $benchmark == 1 ]]; then
     fi
 fi
 ntasks=$((domains_lon * domains_lat))
-if (( ntasks_per_node > ntasks )); then
-    ntasks_per_node=$ntasks
+read -r -a mpi_launch <<< "${DD_MPI_LAUNCH:-mpirun --oversubscribe -np $ntasks}"
+if (( ${#mpi_launch[@]} == 0 )); then
+    echo "[ERROR] DD_MPI_LAUNCH is empty" >&2
+    exit 1
 fi
-nnodes=$(( (ntasks + ntasks_per_node - 1) / ntasks_per_node ))
 particles_num_subdomain=$((particles_subdomain_lon_stride * particles_subdomain_lat_stride))
 particle_id_stride=${DD_INIT_IDX_STRIDE:-$particles_num_subdomain}
 if [[ $benchmark == 1 ]]; then
@@ -241,10 +230,7 @@ grid_nx=$dex
 grid_ny=$dey
 
 #print parameters
-echo "[INFO] ntasks_per_node: $ntasks_per_node"
-echo "[INFO] cpus_per_task: $cpus_per_task"
 echo "[INFO] ntasks: $ntasks"
-echo "[INFO] nnodes: $nnodes"
 echo "[INFO] use_evenly_distributed: $use_evenly_distributed"
 echo "[INFO] use_gpu: $use_gpu"
 echo "[INFO] simulation_hours: $simulation_hours"
@@ -279,14 +265,8 @@ trac_defs=$defs
 echo "[INFO] defs: $defs"
 echo "[INFO] LD_LIBRARY_PATH: $LD_LIBRARY_PATH"
 
-# Set compiler based on mode
-if [[ "$hpc_mode" == "hpc" ]]; then
-    compiler=${DD_COMPILER:-nvc}
-    echo "[INFO] Using $compiler compiler (HPC mode)"
-else
-    compiler=${DD_COMPILER:-gcc}
-    echo "[INFO] Using $compiler compiler (non-HPC mode)"
-fi
+compiler=${DD_COMPILER:-gcc}
+echo "[INFO] Using $compiler compiler"
 
 # Check if compilation should be skipped
 if [[ "$compile" != "compile" ]]; then
@@ -560,25 +540,8 @@ if [[ "$skip_run" == "skip_run" ]]; then
 else
     echo "[INFO] Running MPTRAC with domain decomposition with $ntasks tasks"
     cd "$work_dir"/data
-    if [[ "$hpc_mode" == "hpc" ]]; then
-        if [[ $use_gpu -eq 1 ]]; then
-            echo "[INFO] Running with GPU support on HPC (partition=booster, gres=gpu:$ntasks_per_node, cpus-per-task=$cpus_per_task)"
-            srun --partition=booster --gres=gpu:$ntasks_per_node --nodes $nnodes --ntasks $ntasks --account=gsp25 --time=00:59:00 \
-                --ntasks-per-node $ntasks_per_node --cpus-per-task $cpus_per_task \
-                --output="$work_dir"/data/mptrac_gpu_${domains_lon}x${domains_lat}_n${nnodes}_t${ntasks}.out \
-                --error="$work_dir"/data/mptrac_gpu_${domains_lon}x${domains_lat}_n${nnodes}_t${ntasks}.err \
-                "$mptrac_dir"/src/trac dirlist.tab config.ctl "init.$init_ext" ATM_BASENAME atm
-        else
-            echo "[INFO] Running with CPU-only on HPC (cpus-per-task=$cpus_per_task)"
-            srun --nodes $nnodes --ntasks $ntasks --account=clams-esm --time=00:59:00 \
-                --ntasks-per-node $ntasks_per_node --cpus-per-task $cpus_per_task \
-                --output="$work_dir"/data/mptrac_cpu_${domains_lon}x${domains_lat}_n${nnodes}_t${ntasks}.out \
-                --error="$work_dir"/data/mptrac_cpu_${domains_lon}x${domains_lat}_n${nnodes}_t${ntasks}.err \
-                "$mptrac_dir"/src/trac dirlist.tab config.ctl "init.$init_ext" ATM_BASENAME atm
-        fi
-    else
-        "$mpi_run" --oversubscribe -np $ntasks "$mptrac_dir"/src/trac dirlist.tab config.ctl "init.$init_ext" ATM_BASENAME atm > "$work_dir"/data/mpirun_output.log 2>&1
-    fi
+    find . -type f -name 'atm_*.tab' -delete
+    "${mpi_launch[@]}" "$mptrac_dir"/src/trac dirlist.tab config.ctl "init.$init_ext" ATM_BASENAME atm > "$work_dir"/data/mpirun_output.log 2>&1
 fi
 
 #################################################################################################################
@@ -603,7 +566,7 @@ if [[ "$skip_compare" == "skip_compare" ]]; then
     exit 0
 fi
 
-compare_dir=${DD_COMPARE_DIR:-data.ref}
+compare_dir=${DD_COMPARE_DIR:-$script_dir/data.ref}
 if [ -d "$compare_dir" ]; then
     bash "$script_dir/check.sh" data "$compare_dir"
 else
