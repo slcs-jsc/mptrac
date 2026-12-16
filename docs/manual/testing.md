@@ -23,6 +23,17 @@ To run an individual suite:
 make trac_test
 ```
 
+For the local MPI domain-decomposition regression, build and run its target
+from `src/`:
+
+```bash
+make MPI=1 DD=1 MPICC=mpicc.openmpi dd_test
+```
+
+This target is separate from `make check`. See the
+[DD test guide](https://github.com/slcs-jsc/mptrac/blob/master/tests/dd_test/README.md)
+for direct script and HPC use.
+
 If a test fails, please carefully compare the test results with the
 reference data. The Linux tool `xxdiff` can be used to compare test
 data and reference data number by number. The graphing utility
