@@ -6,9 +6,10 @@ processes. Most suites generate results in a local `data/` directory and
 compare them with checked-in references in `data.ref/`. Other suites check
 diagnostics, round trips, hashes, or agreement between two executions.
 
-These are regression and consistency checks for specific configurations.
-Passing them does not by itself validate the scientific accuracy of MPTRAC
-for other applications, meteorological data sets, or computing platforms.
+The test suite is part of MPTRAC's software quality assurance. Regression
+and consistency checks for specific configurations are not a substitute for
+independent verification of numerical methods, comparisons with
+observations, or application-specific scientific validation.
 
 ## Test catalog
 
@@ -112,28 +113,6 @@ compiler, library, floating-point, and platform differences; specialized
 GPU and HPC tests should therefore be interpreted in their intended
 environment.
 
-### Documented reference checks
-
-The [systematic scientific and numerical review](https://github.com/slcs-jsc/mptrac/issues/87)
-records targeted checks of selected regression references, including:
-
-| Suite | Documented checks |
-| --- | --- |
-| `depo_test` | Dry-deposition modes and mass budgets, wet scavenging, and analytically checked radioactive deposition/decay cases (Reviews #8–10). |
-| `trac_test` | CFC-11 chemistry references (Review #11) and eight initial-time references associated with the SO₂ chemistry corrections (Review #13). |
-| `kpp_test` | Four revised references reviewed with the KPP interface changes (Review #14). |
-| Sample and CSI output references | Two Sample references checked analytically for the VMR correction and two CSI likelihood references independently verified (Reviews #16B and #16D). |
-| `met_test` | Subgrid statistics checked against input pressure, surface pressure, and representative independent two-pass wind statistics ([accumulation fix](https://github.com/slcs-jsc/mptrac/commit/fc2194175fe1d3b992b68a44f794b4fa4a0c1b96), [precision fix](https://github.com/slcs-jsc/mptrac/commit/bd00f520edb61b6afd5fbe42bd4ae013ae008600)). |
-| `tropo_test` | Four revised sample references checked for the two-pass tropopause standard-deviation calculation ([commit](https://github.com/slcs-jsc/mptrac/commit/51c111c63b50e16b0339073fbfeb9578efdfde56)). |
-
-These checks apply to the documented cases and changes only. They do not
-establish independent scientific provenance for every historical reference.
-Backend runtime agreement (GPU/OpenACC and MPI/DD) remains a separate
-validation task. Compilation alone does not demonstrate numerical agreement.
-
-## Regression testing and scientific validation
-
-The test suite is part of MPTRAC's software quality assurance. Its limited
-input cases and reference comparisons are not a substitute for independent
-verification of numerical methods, comparisons with observations, or
-application-specific scientific validation.
+Numerical agreement across CPU, GPU/OpenACC, and MPI/DD execution paths
+requires runtime validation. Compilation alone does not demonstrate
+numerical agreement.
