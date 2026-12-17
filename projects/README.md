@@ -28,6 +28,9 @@ Each project has its own README with instructions, dependencies, and
 configuration details. Projects may require a compiled MPTRAC installation,
 additional software, or external data.
 
+Users can create their own project directories under `projects/`;
+new project directories are ignored by Git by default.
+
 For general model documentation, see the
 [MPTRAC user manual](https://slcs-jsc.github.io/mptrac/).
 For library builds and regression testing, see the
