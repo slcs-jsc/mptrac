@@ -1,7 +1,8 @@
 #! /bin/bash
+set -o pipefail
 
 # Set environment...
-export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=../../libs/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export OMP_NUM_THREADS=4
 if [ -d ../../libs/build/share/netcdf-plugins ]; then
     export HDF5_PLUGIN_PATH=../../libs/build/share/netcdf-plugins${HDF5_PLUGIN_PATH:+:$HDF5_PLUGIN_PATH}
@@ -165,8 +166,16 @@ if [ -n "$ncdump" ]; then
 	    echo "Unexpected netCDF metadata: $ncfile"
 	    error=1
 	fi
-	"$ncdump" -v "$surface_vars" -p 9,17 "$ncfile" | sed -n '/^data:/,$p' > "data/nc_${name}.surface"
-	"$ncdump" -v "$coord_vars" -p 9,17 "$ncfile" | sed -n '/^data:/,$p' > "data/nc_${name}.coords"
+	if ! "$ncdump" -v "$surface_vars" -p 9,17 "$ncfile" | sed -n '/^data:/,$p' > "data/nc_${name}.surface" ||
+	   [ ! -s "data/nc_${name}.surface" ]; then
+	    echo "Failed to extract netCDF surface data: $ncfile"
+	    error=1
+	fi
+	if ! "$ncdump" -v "$coord_vars" -p 9,17 "$ncfile" | sed -n '/^data:/,$p' > "data/nc_${name}.coords" ||
+	   [ ! -s "data/nc_${name}.coords" ]; then
+	    echo "Failed to extract netCDF coordinates: $ncfile"
+	    error=1
+	fi
 	if [ "$name" != plain ] && ! cmp -s data/nc_plain.surface "data/nc_${name}.surface" ; then
 	    echo "2-D netCDF values differ from unquantized output: $ncfile"
 	    error=1
@@ -182,8 +191,16 @@ if [ -n "$ncdump" ]; then
     fi
     if [ -s data/ei_mixed_2011_06_05_00.nc ]; then
 	for var in t u ; do
-	    "$ncdump" -v "$var" -p 9,17 data/ei_2011_06_05_00.nc | sed -n '/^data:/,$p' > "data/nc_plain_${var}.data"
-	    "$ncdump" -v "$var" -p 9,17 data/ei_mixed_2011_06_05_00.nc | sed -n '/^data:/,$p' > "data/nc_mixed_${var}.data"
+	    if ! "$ncdump" -v "$var" -p 9,17 data/ei_2011_06_05_00.nc | sed -n '/^data:/,$p' > "data/nc_plain_${var}.data" ||
+	       [ ! -s "data/nc_plain_${var}.data" ]; then
+		echo "Failed to extract plain netCDF $var data"
+		error=1
+	    fi
+	    if ! "$ncdump" -v "$var" -p 9,17 data/ei_mixed_2011_06_05_00.nc | sed -n '/^data:/,$p' > "data/nc_mixed_${var}.data" ||
+	       [ ! -s "data/nc_mixed_${var}.data" ]; then
+		echo "Failed to extract mixed netCDF $var data"
+		error=1
+	    fi
 	done
 	if ! cmp -s data/nc_plain_u.data data/nc_mixed_u.data || \
 	   cmp -s data/nc_plain_t.data data/nc_mixed_t.data ; then
@@ -206,6 +223,10 @@ echo -e "\nCompare results..."
 refdir=data.ref
 if [ "$(uname -m)" = aarch64 ]; then
     refdir=data.ref.arm
+fi
+if [ ! -s "$refdir/sha256sums" ]; then
+    echo "Missing or empty checksum manifest: $refdir/sha256sums" >&2
+    exit 1
 fi
 while read -r expected file ; do
     if [ ! -s "data/$file" ] ; then

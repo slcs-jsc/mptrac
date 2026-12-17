@@ -1,7 +1,7 @@
 #! /bin/bash
 
 # Set environment...
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:../../libs/build/lib:../../../cmultiscale/cmultiscale/builddir/
+export LD_LIBRARY_PATH=${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}../../libs/build/lib:../../../cmultiscale/cmultiscale/builddir/
 export OMP_NUM_THREADS=4
 
 # Setup...
@@ -20,6 +20,10 @@ $trac/met_map - data/map.tab data/ei_2011_06_05_00.cms MET_TYPE 5 MAP_DLON 3 MAP
 echo -e "\nCompare results..."
 error=0
 diff -q -s data/map.tab data.ref/map.tab || error=1
+if [ ! -s data.ref/sha256sums ]; then
+    echo "Missing or empty checksum manifest: data.ref/sha256sums" >&2
+    exit 1
+fi
 while read -r expected file ; do
     actual=$(sha256sum "data/$file" | awk '{print $1}')
     if [ "$actual" = "$expected" ] ; then

@@ -2,7 +2,7 @@
 set -e
 
 # Set environment...
-export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=../../libs/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export OMP_NUM_THREADS=4
 export LANG=C
 export LC_ALL=C
@@ -89,8 +89,13 @@ $trac/trac data/dirlist trac.ctl atm_split.tab \
 # Compare files...
 echo -e "\nCompare results..."
 error=0
-for f in $(ls data.ref/*.tab) ; do
-    diff -q -s data/$(basename "$f") "$f"
-    [ $? -ne 0 ] && error=1
+shopt -s nullglob
+references=(data.ref/*.tab)
+if (( ${#references[@]} == 0 )); then
+    echo "No reference tables in data.ref" >&2
+    exit 1
+fi
+for f in "${references[@]}" ; do
+    diff -q -s data/"$(basename "$f")" "$f" || error=1
 done
 exit $error

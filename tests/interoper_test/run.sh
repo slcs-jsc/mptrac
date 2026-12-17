@@ -1,4 +1,5 @@
 #! /bin/bash
+set -euo pipefail
 
 # Testing components for interoperable use between CLaMS and MPTRAC...
 
@@ -13,7 +14,7 @@ trac=../../src
 rm -rf data && mkdir -p data
 
 # Set environment...
-export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=../../libs/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 
 # Run the application...
 cat > ./data/conv.ctl <<EOF
@@ -43,7 +44,7 @@ QNT_NAME[0] = zeta
 EOF
 $trac/atm_conv ./data/zeta.ctl ./data/zeta_input.tab 0 ./data/zeta.nc 4
 $trac/atm_conv ./data/zeta.ctl ./data/zeta.nc 4 ./data/zeta_output.tab 0
-awk '!/^#/ { if ($5 != 315) exit 1; found = 1 } END { if (!found) exit 1 }' \
+awk 'NF && !/^#/ { if ($5 != 315) exit 1; found = 1 } END { if (!found) exit 1 }' \
   ./data/zeta_output.tab
 
 # Reject native-coordinate quantities outside their advection mode.
@@ -142,8 +143,6 @@ diff -q -s ./data.ref/atm_2016_07_01_06_00_00.tab ./data/atm_2016_07_01_06_00_00
 # ------------------------------------------------------------
 # (3) Check output isolation across independent directory-list tasks...
 # ------------------------------------------------------------
-
-set -euo pipefail
 
 # Requesting zeta_d must leave real-data diabatic trajectories unchanged.
 sed -e 's/^NQ = 7$/NQ = 6/' \

@@ -16,7 +16,13 @@ rm -rf data && mkdir -p data
 # Test common CLI behavior for every executable listed in src/Makefile.
 # Keeping the binary list in the Makefile avoids a second list here that
 # would need manual updates whenever a tool is added or removed.
+# Read the executable list from the Makefile and require at least one entry.
 error=0
+tools=$(make --no-print-directory -C ../../src print-exc)
+if [ -z "${tools//[[:space:]]/}" ]; then
+    echo "No executables listed by src/Makefile" >&2
+    exit 1
+fi
 while IFS= read -r tool ; do
     [ -n "$tool" ] || continue
     echo "checking $tool..."
@@ -62,8 +68,6 @@ while IFS= read -r tool ; do
         fi
     done
 
-# Read the executable list from the Makefile so this test follows the same
-# source of truth as the build and installation rules.
-done < <(make --no-print-directory -C ../../src print-exc)
+done <<< "$tools"
 
 exit $error
