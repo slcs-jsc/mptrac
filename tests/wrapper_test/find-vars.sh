@@ -1,278 +1,156 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
-########## Compare Structures
+# Check that the C structures and Fortran bind(c) types used by the wrapper
+# have the same member names and order, that all 15 shared compile-time
+# dimensions have the same values, and that cache_t has the same binary layout.
+# Run from tests/wrapper_test with a C compiler, a Fortran compiler, and AWK;
+# DEFINES and FPPFLAGS may supply the build's preprocessing options. Generated
+# source files, objects, executables, and comparison reports stay in data/.
+# Any missing declaration, mismatch, or failed compiler command stops the test.
 
-# remove variable files if exist
-rm -f data/var_*
+cc=${CC:-gcc}
+fc=${FC:-gfortran}
+defines=${DEFINES:-}
+fppflags=${FPPFLAGS:--cpp -E -P}
+mkdir -p data
 
-# Preprocess sources with the same user-defined macros used for the build.
+# Preprocess the Fortran module with the same dimension overrides as C.
 fortran_src=data/mptrac_fortran.pp.f90
-${FC:-gfortran} ${FPPFLAGS:--cpp -E -P} ../../src/mptrac_fortran.f90 > "$fortran_src"
+$fc $fppflags $defines ../../src/mptrac_fortran.f90 > "$fortran_src"
 
-# extract structures
-awk '/TYPE, bind\(c\) :: ctl_t/{f=1;next} /END TYPE ctl_t/{f=0} f' < "$fortran_src" > data/test_ctl_f.asc
-awk '/TYPE, bind\(c\) :: met_t/{f=1;next} /END TYPE met_t/{f=0} f' < "$fortran_src" > data/test_met_f.asc
-awk '$0=="  TYPE, bind(c) :: clim_t"{f=1;next} /END TYPE clim_t/{f=0} f' < "$fortran_src" > data/test_clim_f.asc
-awk '/TYPE, bind\(c\) :: clim_zm_t/{f=1;next} /END TYPE clim_zm_t/{f=0} f' < "$fortran_src" > data/test_clim_zm_f.asc
-awk '/TYPE, bind\(c\) :: clim_ts_t/{f=1;next} /END TYPE clim_ts_t/{f=0} f' < "$fortran_src" > data/test_clim_ts_f.asc
-awk '/TYPE, bind\(c\) :: clim_photo_t/{f=1;next} /END TYPE clim_photo_t/{f=0} f' < "$fortran_src" > data/test_clim_photo_f.asc
-awk '/TYPE, bind\(c\) :: atm_t/{f=1;next} /END TYPE atm_t/{f=0} f' < "$fortran_src" > data/test_atm_f.asc
-awk '/TYPE, bind\(c\) :: cache_t/{f=1;next} /END TYPE cache_t/{f=0} f' < "$fortran_src" > data/test_cache_f.asc
-awk '/TYPE, bind\(c\) :: dd_t/{f=1;next} /END TYPE dd_t/{f=0} f' < "$fortran_src" > data/test_dd_f.asc
+compare_structure() {
+    local name=$1
+    local c_body="data/test_${name}_c.asc"
+    local f_body="data/test_${name}_f.asc"
+    local c_members="data/var_${name}_c.asc"
+    local f_members="data/var_${name}_f.asc"
 
-awk '/brief Control parameters/{f=1;next} /\} ctl_t;/{f=0} f' < ../../src/mptrac.h > data/test_ctl_c.asc
-awk '/Meteo data structure/{f=1;next} /\} met_t;/{f=0} f' < ../../src/mptrac.h > data/test_met_c.asc
-awk '/climatological data containing/{f=1;next} /\} clim_t;/{f=0} f' < ../../src/mptrac.h > data/test_clim_c.asc
-awk '/Climatological data in the form of zonal means./{f=1;next} /\} clim_zm_t;/{f=0} f' < ../../src/mptrac.h > data/test_clim_zm_c.asc
-awk '/Climatological data in the form of time series./{f=1;next} /\} clim_ts_t;/{f=0} f' < ../../src/mptrac.h > data/test_clim_ts_c.asc
-awk '/Climatological data in the form of photolysis rates./{f=1;next} /\} clim_photo_t;/{f=0} f' < ../../src/mptrac.h > data/test_clim_photo_c.asc
-awk '/Air parcel data./{f=1;next} /\} atm_t;/{f=0} f' < ../../src/mptrac.h > data/test_atm_c.asc
-awk '/Cache data structure./{f=1;next} /\} cache_t;/{f=0} f' < ../../src/mptrac.h > data/test_cache_c.asc
-awk '/Domain decomposition data structure./{f=1;skip=0;next} /\} dd_t;/{f=0} f {if ($0 ~ /#ifdef DD/) {skip=1; next}; if ($0 ~ /#endif/) {skip=0; next}; if (!skip) print}' < ../../src/mptrac.h > data/test_dd_c.asc
+    # Locate a complete C typedef by its declaration and closing type name.
+    # For dd_t, compare only the common prefix before the DD-only fields.
+    awk -v name="$name" '
+        /^[[:space:]]*typedef[[:space:]]+struct[[:space:]]*\{/ {
+            inside=1; count=0; prefix=1; next
+        }
+        inside && $0 ~ "^[[:space:]]*}[[:space:]]*" name "[[:space:]]*;" {
+            found=1
+            for (i=1; i<=count; i++) print body[i]
+            exit
+        }
+        inside && /^[[:space:]]*}[[:space:]]*[[:alnum:]_]+[[:space:]]*;/ {
+            inside=0; next
+        }
+        inside && name == "dd_t" && /^[[:space:]]*#ifdef[[:space:]]+DD([[:space:]]|$)/ {
+            prefix=0
+        }
+        inside && prefix {body[++count]=$0}
+        END {if (!found) {print "Missing C structure: " name > "/dev/stderr"; exit 1}}
+    ' ../../src/mptrac.h > "$c_body"
 
-# Start at the declaration and ignore semicolons in member comments.
-for c_struct in data/test_*_c.asc; do
-    awk '/typedef struct/ {structure=1}
-         !structure {next}
-         /\/\*/ {comment=1}
-         !comment {print}
-         /\*\// {comment=0}' \
-        "$c_struct" > "$c_struct.tmp"
-    mv "$c_struct.tmp" "$c_struct"
+    # Extract the matching Fortran bind(c) declaration after preprocessing.
+    awk -v name="$name" '
+        $0 ~ "^[[:space:]]*TYPE,[[:space:]]*bind\(c\)[[:space:]]*::[[:space:]]*" name "[[:space:]]*$" {
+            inside=1; found=1; next
+        }
+        inside && $0 ~ "^[[:space:]]*END TYPE[[:space:]]+" name "[[:space:]]*$" {
+            closed=1; exit
+        }
+        inside {print}
+        END {if (!found || !closed) {print "Missing or incomplete Fortran structure: " name > "/dev/stderr"; exit 1}}
+    ' "$fortran_src" > "$f_body"
+
+    # Compare member identifiers in declaration order. This does not check
+    # types, dimensions, or padding; cache_t gets a separate layout check.
+    awk '
+        {line=$0
+         while (1) {
+             if (comment) {
+                 end=index(line,"*/")
+                 if (!end) next
+                 line=substr(line,end+2); comment=0
+             }
+             start=index(line,"/*")
+             if (!start) break
+             end=index(substr(line,start+2),"*/")
+             if (!end) {line=substr(line,1,start-1); comment=1; break}
+             line=substr(line,1,start-1) substr(line,start+end+3)
+         }
+         if (line !~ /;/) next
+         sub(/;.*/, "", line)
+         sub(/\[.*/, "", line)
+         n=split(line, words, /[[:space:]]+/)
+         if (words[n] != "") print words[n]
+        }
+    ' "$c_body" > "$c_members"
+    awk '/::/ {print $NF}' "$f_body" > "$f_members"
+
+    if [[ ! -s $c_members ]]; then
+        echo "Empty C structure definition: $name" >&2
+        return 1
+    fi
+    if [[ ! -s $f_members ]]; then
+        echo "Empty Fortran structure definition: $name" >&2
+        return 1
+    fi
+    if ! cmp -s "$c_members" "$f_members"; then
+        echo "C/Fortran member names or order differ in $name:" >&2
+        diff -u "$c_members" "$f_members" >&2 || true
+        return 1
+    fi
+    echo "C/Fortran $name members match ($(wc -l < "$c_members"))"
+}
+
+# Check every mirrored type, including deposited inventories.
+for name in ctl_t met_t clim_t clim_zm_t clim_ts_t clim_photo_t atm_t cache_t depo_t dd_t; do
+    compare_structure "$name"
 done
 
-# compare number of structure entries and variables inside 
-grep ";" data/test_ctl_c.asc | wc -l > x
-wc -l < data/test_ctl_f.asc > y
-for varc in $(grep ";" data/test_ctl_c.asc| awk '{print $2}') ; do
-    echo "$varc" | awk -F'[;[]' '{print $1}' >> data/var_ctl_c.asc
-done
-
-for varf in $(grep "::" data/test_ctl_f.asc|awk '{print $NF}') ; do
-    echo "$varf" >> data/var_ctl_f.asc
-done
-if cmp -s x y && cmp -s data/var_ctl_c.asc data/var_ctl_f.asc; then
-    echo "Number of control parameters are equal:"
-    cat x
-    rm x y
-else
-    echo "Number of control parameters are not equal. C has: "
-    cat x
-    echo "and Fortran has: "
-    cat y
-    echo "Difference between var_ctl_c.asc and var_ctl_f.asc"
-    diff data/var_ctl_c.asc data/var_ctl_f.asc
-    rm x y
-    exit_code=99
-    exit $exit_code
+# Compile both sides to evaluate macro expressions numerically, including
+# the derived global DD dimensions. Each output row names its dimension.
+cat > data/dimensions.c <<'EOF'
+#include "mptrac.h"
+#include <stdio.h>
+int main(void) {
+EOF
+cat > data/dimensions.f90 <<'EOF'
+program dimensions
+  use mptrac_struct
+  implicit none
+EOF
+while read -r macro parameter; do
+    printf '  printf("%%s %%lld\\n", "%s", (long long) (%s));\n' "$macro" "$macro" >> data/dimensions.c
+    printf "  print '(a,1x,i0)', '%s', %s\n" "$macro" "$parameter" >> data/dimensions.f90
+done <<'EOF'
+EX ex
+EY ey
+EP ep
+METVAR metvar
+NP npp
+NQ nqq
+LEN length
+CY cyy
+CO3 co3
+CP cp
+CSZA csza
+CT ct
+CTS cts
+DD_EX_GLOB ex_glob
+DD_EY_GLOB ey_glob
+EOF
+printf '  return 0;\n}\n' >> data/dimensions.c
+printf 'end program dimensions\n' >> data/dimensions.f90
+$cc $defines -I ../../src data/dimensions.c -o data/dimensions_c
+(cd data && $fc -c mptrac_fortran.pp.f90 -o cache_layout_module.o)
+(cd data && $fc dimensions.f90 cache_layout_module.o -o dimensions_f)
+data/dimensions_c > data/dimensions_c.asc
+data/dimensions_f > data/dimensions_f.asc
+if ! diff -u data/dimensions_c.asc data/dimensions_f.asc; then
+    echo "C/Fortran compile-time dimensions differ" >&2
+    exit 1
 fi
+echo "All 15 C/Fortran compile-time dimensions match"
 
-grep ";" data/test_met_c.asc | wc -l > x
-wc -l < data/test_met_f.asc > y
-for varc in $(grep ";" data/test_met_c.asc| awk '{print $2}') ; do
-    echo "$varc" |awk -F'[;[]' '{print $1}' >> data/var_met_c.asc
-done
-
-for varf in $(grep "::" data/test_met_f.asc|awk '{print $NF}') ; do
-    echo "$varf" >> data/var_met_f.asc
-done
-
-if cmp -s x y && cmp -s data/var_met_c.asc data/var_met_f.asc; then
-    echo "Number of meteo data structures are equal:"
-    cat x
-    rm x y
-else
-    echo "Number of meteo data structures are not equal. C has: "
-    cat x
-    echo "and Fortran has: "
-    cat y
-    echo "Difference between var_met_c.asc and var_met_f.asc"
-    diff data/var_met_c.asc data/var_met_f.asc
-    rm x y
-    exit_code=99
-    exit $exit_code
-fi
-
-grep ";" data/test_clim_c.asc | wc -l > x
-wc -l < data/test_clim_f.asc > y
-for varc in $(grep ";" data/test_clim_c.asc| awk '{print $2}') ; do
-    echo "$varc" | awk -F'[;[]' '{print $1}' >> data/var_clim_c.asc
-done
-
-for varf in $(grep "::" data/test_clim_f.asc|awk '{print $NF}') ; do
-    echo "$varf" >> data/var_clim_f.asc
-done
-if cmp -s x y && cmp -s data/var_clim_c.asc data/var_clim_f.asc; then
-    echo "Number of climatological data structures are equal:"
-    cat x
-    rm x y
-else
-    echo "Number of climatological data structures are not equal. C has: "
-    cat x
-    echo "and Fortran has: "
-    cat y
-    echo "Difference between var_clim_c.asc and var_clim_f.asc"
-    diff data/var_clim_c.asc data/var_clim_f.asc
-    rm x y
-    exit_code=99
-    exit $exit_code
-fi
-
-grep ";" data/test_clim_zm_c.asc | wc -l > x
-wc -l < data/test_clim_zm_f.asc > y
-for varc in $(grep ";" data/test_clim_zm_c.asc| awk '{print $2}') ; do
-    echo "$varc" | awk -F'[;[]' '{print $1}' >> data/var_clim_zm_c.asc
-done
-
-for varf in $(grep "::" data/test_clim_zm_f.asc|awk '{print $NF}') ; do
-    echo "$varf" >> data/var_clim_zm_f.asc
-done
-if cmp -s x y && cmp -s data/var_clim_zm_c.asc data/var_clim_zm_f.asc; then
-    echo "Number of climatological data in the form of zonal means are equal:"
-    cat x
-    rm x y
-else
-    echo "Number of climatological datain the form of zonal means are not equal. C has: "
-    cat x
-    echo "and Fortran has: "
-    cat y
-    echo "Difference between var_clim_zm_c.asc and var_clim_zm_f.asc"
-    diff data/var_clim_zm_c.asc data/var_clim_zm_f.asc
-    rm x y
-    exit_code=99
-    exit $exit_code
-fi
-
-grep ";" data/test_clim_ts_c.asc | wc -l > x
-wc -l < data/test_clim_ts_f.asc > y
-for varc in $(grep ";" data/test_clim_ts_c.asc| awk '{print $2}') ; do
-    echo "$varc" | awk -F'[;[]' '{print $1}' >> data/var_clim_ts_c.asc
-done
-
-for varf in $(grep "::" data/test_clim_ts_f.asc|awk '{print $NF}') ; do
-    echo "$varf" >> data/var_clim_ts_f.asc
-done
-
-if cmp -s x y && cmp -s data/var_clim_ts_c.asc data/var_clim_ts_f.asc; then
-    echo "Number of climatological data in the form of time series are equal:"
-    cat x
-    rm x y
-else
-    echo "Number of climatological datain the form of time series are not equal. C has: "
-    cat x
-    echo "and Fortran has: "
-    cat y
-    echo "Difference between var_clim_ts_c.asc and var_clim_ts_f.asc"
-    diff data/var_clim_ts_c.asc data/var_clim_ts_f.asc
-    rm x y    
-    exit_code=99
-    exit $exit_code
-fi
-
-grep ";" data/test_clim_photo_c.asc | wc -l > x
-wc -l < data/test_clim_photo_f.asc > y
-for varc in $(grep ";" data/test_clim_photo_c.asc| awk '{print $2}') ; do
-    echo "$varc" | awk -F'[;[]' '{print $1}' >> data/var_clim_photo_c.asc
-done
-
-for varf in $(grep "::" data/test_clim_photo_f.asc|awk '{print $NF}') ; do
-    echo "$varf" >> data/var_clim_photo_f.asc
-done
-if cmp -s x y && cmp -s data/var_clim_photo_c.asc data/var_clim_photo_f.asc ; then
-    echo "Number of climatological data in the form of photolysis rates are equal:"
-    cat x
-    rm x y
-else
-    echo "Number of climatological data in the form of photolysis rates are not equal. C has: "
-    cat x
-    echo "and Fortran has: "
-    cat y
-    echo "Difference between var_clim_photo_c.asc and var_clim_photo_f.asc"
-    diff data/var_clim_photo_c.asc data/var_clim_photo_f.asc
-    rm x y
-    exit_code=99
-    exit $exit_code
-fi
-
-grep ";" data/test_atm_c.asc | wc -l > x
-wc -l < data/test_atm_f.asc > y
-for varc in $(grep ";" data/test_atm_c.asc| awk '{print $2}') ; do
-    echo "$varc" |awk -F'[;[]' '{print $1}' >> data/var_atm_c.asc
-done
-
-for varf in $(grep "::" data/test_atm_f.asc|awk '{print $NF}') ; do
-    echo "$varf" >> data/var_atm_f.asc
-done
-if cmp -s x y && cmp -s data/var_atm_c.asc data/var_atm_f.asc ; then
-    echo "Number of air parcel data are equal:"
-    cat x
-    rm x y
-else
-    echo "Number of air parcel data are not equal. C has: "
-    cat x
-    echo "and Fortran has: "
-    cat y
-    echo "Difference between var_atm_c.asc and var_atm_f.asc"
-    diff data/var_atm_c.asc data/var_atm_f.asc
-    rm x y
-    exit_code=99
-    exit $exit_code
-fi
-
-grep ";" data/test_cache_c.asc | wc -l > x
-wc -l < data/test_cache_f.asc > y
-for varc in $(grep ";" data/test_cache_c.asc| awk '{print $2}') ; do
-    echo "$varc" | awk -F'[;[]' '{print $1}' >> data/var_cache_c.asc
-done
-
-for varf in $(grep "::" data/test_cache_f.asc|awk '{print $NF}') ; do
-    echo "$varf" >> data/var_cache_f.asc
-done
-if cmp -s x y && cmp -s data/var_cache_c.asc data/var_cache_f.asc ; then
-    echo "Number of cache data are equal:"
-    cat x
-    rm x y
-else
-    echo "Number of cache data are not equal. C has: "
-    cat x
-    echo "and Fortran has: "
-    cat y
-    echo "Difference between var_cache_c.asc and var_cache_f.asc"
-    diff data/var_cache_c.asc data/var_cache_f.asc
-    rm x y
-    exit_code=99
-    exit $exit_code
-fi
-
-grep ";" data/test_dd_c.asc | wc -l > x
-wc -l < data/test_dd_f.asc > y
-for varc in $(grep ";" data/test_dd_c.asc | awk '{print $2}') ; do
-    echo "$varc" | awk -F'[;[]' '{print $1}' >> data/var_dd_c.asc
-done
-
-for varf in $(grep "::" data/test_dd_f.asc|awk '{print $NF}') ; do
-    echo "$varf" >> data/var_dd_f.asc
-done
-if cmp -s x y && cmp -s data/var_dd_c.asc data/var_dd_f.asc ; then
-    echo "Number of domain decomposition data are equal:"
-    cat x
-    rm x y
-else
-    echo "Number of domain decomposition data are not equal. C has: "
-    cat x
-    echo "and Fortran has: "
-    cat y
-    echo "Difference between var_dd_c.asc and var_dd_f.asc"
-    diff data/var_dd_c.asc data/var_dd_f.asc
-    rm x y
-    exit_code=99
-    exit $exit_code
-fi
-
-
-# Compare evaluated dimension constants and the binary layout of cache_t.
-# Compiling both probes catches missing definitions and evaluates expressions.
+# Compare the binary layout of cache_t, including field sizes and array shape.
 # The name/order checks above remain in place for the other mirrored structures.
 cat > data/cache_layout.c <<'EOF'
 #include "mptrac.h"
@@ -288,21 +166,6 @@ size_t cache_offset(const void *base, const void *field) {
   printf("%zu %zu %zu %zu\n", offsetof(cache_t, name), \
          sizeof(((cache_t *) 0)->name), (size_t) (n1), (size_t) (n2))
 int main(void) {
-  printf("EX %zu\n", (size_t) (EX));
-  printf("EY %zu\n", (size_t) (EY));
-  printf("EP %zu\n", (size_t) (EP));
-  printf("METVAR %zu\n", (size_t) (METVAR));
-  printf("NP %zu\n", (size_t) (NP));
-  printf("NQ %zu\n", (size_t) (NQ));
-  printf("LEN %zu\n", (size_t) (LEN));
-  printf("CY %zu\n", (size_t) (CY));
-  printf("CO3 %zu\n", (size_t) (CO3));
-  printf("CP %zu\n", (size_t) (CP));
-  printf("CSZA %zu\n", (size_t) (CSZA));
-  printf("CT %zu\n", (size_t) (CT));
-  printf("CTS %zu\n", (size_t) (CTS));
-  printf("DD_EX_GLOB %zu\n", (size_t) (DD_EX_GLOB));
-  printf("DD_EY_GLOB %zu\n", (size_t) (DD_EY_GLOB));
   printf("%zu\n", sizeof(cache_t));
   FIELD(iso_ps, NP, 0);
   FIELD(iso_ts, NP, 0);
@@ -319,9 +182,7 @@ EOF
 cat > data/cache_layout.f90 <<'EOF'
 program cache_layout
   use iso_c_binding
-  use mptrac_struct, only: cache_t, &
-       ex, ey, ep, metvar, npp, nqq, length, cyy, co3, cp, csza, ct, cts, &
-       ex_glob, ey_glob
+  use mptrac_struct, only: cache_t
   implicit none
   type(cache_t), target, save :: cache
   interface
@@ -332,22 +193,6 @@ program cache_layout
     end function
   end interface
   type(c_ptr) :: base
-
-  print '(a,1x,i0)', 'EX', ex
-  print '(a,1x,i0)', 'EY', ey
-  print '(a,1x,i0)', 'EP', ep
-  print '(a,1x,i0)', 'METVAR', metvar
-  print '(a,1x,i0)', 'NP', npp
-  print '(a,1x,i0)', 'NQ', nqq
-  print '(a,1x,i0)', 'LEN', length
-  print '(a,1x,i0)', 'CY', cyy
-  print '(a,1x,i0)', 'CO3', co3
-  print '(a,1x,i0)', 'CP', cp
-  print '(a,1x,i0)', 'CSZA', csza
-  print '(a,1x,i0)', 'CT', ct
-  print '(a,1x,i0)', 'CTS', cts
-  print '(a,1x,i0)', 'DD_EX_GLOB', ex_glob
-  print '(a,1x,i0)', 'DD_EY_GLOB', ey_glob
 
   base = c_loc(cache)
   print '(i0)', c_sizeof(cache)
@@ -368,17 +213,16 @@ program cache_layout
 end program
 EOF
 
-${CC:-gcc} ${DEFINES} -I ../../src -DCACHE_LAYOUT_MAIN \
+$cc $defines -I ../../src -DCACHE_LAYOUT_MAIN \
     data/cache_layout.c -o data/cache_layout_c
-${CC:-gcc} ${DEFINES} -I ../../src -c \
+$cc $defines -I ../../src -c \
     data/cache_layout.c -o data/cache_layout.o
-(cd data && ${FC:-gfortran} -c mptrac_fortran.pp.f90 -o cache_layout_module.o)
-(cd data && ${FC:-gfortran} cache_layout.f90 cache_layout.o \
+(cd data && $fc cache_layout.f90 cache_layout.o \
     cache_layout_module.o -o cache_layout_f)
 data/cache_layout_c > data/cache_layout_c.asc
 data/cache_layout_f > data/cache_layout_f.asc
 if ! diff -w -u data/cache_layout_c.asc data/cache_layout_f.asc; then
-    echo "C/Fortran dimensions or cache_t layout differ" >&2
+    echo "C/Fortran cache_t layout differs" >&2
     exit 1
 fi
-echo "C/Fortran dimensions and cache_t sizes, offsets, and array shapes are equal"
+echo "C/Fortran cache_t sizes, offsets, and array shapes are equal"
