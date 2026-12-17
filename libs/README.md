@@ -27,6 +27,25 @@ the corresponding source files accessible without downloading them during
 the build; a working compiler and any build-time tools are still required.
 See `build.sh` for the exact configuration commands and build options.
 
+## Build prerequisites
+
+- Bash, GNU Make, standard Unix build utilities (including `tar` with
+  bzip2 support), and a C compiler are needed for the mandatory stack.
+- CMake is required for ecCodes and SZ3 (and therefore for `-a`, but
+  not for `-m`). ecCodes also uses CTest. Provide a C++ compiler for
+  the optional C++ components, including SZ3 and Thrust.
+- KPP requires its code-generation toolchain; have Flex and Bison
+  available when building KPP. The MPTRAC KPP build generates and
+  compiles C solver code; the separate MPTRAC Fortran wrapper requires
+  a Fortran compiler. See [`projects/kpp/`](../projects/kpp/) for details.
+- Parallel HDF5/netCDF builds require a compatible MPI toolchain
+  (`mpicc` and `mpicxx`). The optional GPU Thrust wrapper requires
+  the CUDA toolkit (`nvcc`); both Thrust wrappers need Thrust headers.
+
+The optional cmultiscale (CMS) library is external, is not bundled or
+built by this script, and must be provided separately via `CMSDIR`
+when building MPTRAC with `CMS=1`.
+
 ## Building
 
 Run the script **from this directory** so that its relative paths resolve
@@ -59,16 +78,24 @@ options such as:
 
 The first command builds GSL with eight make jobs. The second builds both
 CPU and GPU Thrust wrappers, requiring the corresponding Thrust headers
-and, for the GPU variant, `nvcc`. The last command displays the complete
-option list. Additional selections include `-e` for ecCodes, `-k` for
+and, for the GPU variant, `nvcc`. Either `-t` or `-u` removes both
+previously installed Thrust archives before building the selected variant;
+use `-tu` to install both in one invocation. The last command displays the
+complete option list. Compilation uses all available CPU cores by default;
+use `-p` to limit the number of make jobs where supported. Additional selections include `-e` for ecCodes, `-k` for
 KPP, `-f` for ZFP, `-s` for Zstandard, `-x` for LZ4, and `-j`
 for SZ3. The `-l` option enables an MPI-based parallel HDF5/netCDF build
-and requires `mpicc`.
+and requires the MPI compiler wrappers.
 
 The script builds from the bundled source archives. For components that
 depend on each other, build their prerequisites first or select the
 mandatory stack. Compiler, MPI, and GPU toolchain compatibility depend
 on the selected options and target platform.
+
+The script runs library tests where configured. HDF5 and netCDF-C test
+failures are explicitly tolerated (`make check || true`), so successful
+completion of the build script does not establish that all library tests
+passed. Review their test output when validating a new installation.
 
 ## Build output
 
@@ -77,6 +104,11 @@ such as `bin/`, `include/`, `lib/`, and `src/`. The script adds
 `libs/build/lib` to `LD_LIBRARY_PATH` for its own execution; users may
 also need to configure library search paths when running the resulting
 MPTRAC executables.
+
+The netCDF-C build configures `libs/build/share/netcdf-plugins` as the
+plugin directory. External HDF5 filter plugins, if needed, must be
+available at runtime; setting `HDF5_PLUGIN_PATH` may be necessary. The
+build script does not itself install a separate HDF5 plugin package.
 
 `./build.sh -c` removes the build directory without compiling libraries.
 `./build.sh -a` also cleans it first. Both discard previously built
