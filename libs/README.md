@@ -85,7 +85,12 @@ complete option list. Compilation uses all available CPU cores by default;
 use `-p` to limit the number of make jobs where supported. Additional selections include `-e` for ecCodes, `-k` for
 KPP, `-f` for ZFP, `-s` for Zstandard, `-x` for LZ4, and `-j`
 for SZ3. The `-l` option enables an MPI-based parallel HDF5/netCDF build
-and requires the MPI compiler wrappers.
+and requires MPI compiler wrappers. Parallel netCDF support is required
+for MPTRAC's domain decomposition (`MPI=1 DD=1`), but not for ordinary
+MPI task parallelism. Use `./build.sh -ml` for the mandatory parallel
+library stack or `./build.sh -al` to include the optional libraries
+built by `-a`. An existing compatible parallel HDF5/netCDF installation
+can also be used.
 
 The script builds from the bundled source archives. For components that
 depend on each other, build their prerequisites first or select the
