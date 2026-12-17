@@ -26,10 +26,11 @@ for metfile in ../data/ei_2011_06_05_00.nc ../data/era5ml_2011_06_05_00.nc ; do
 		  MAP_THETA 380 TROPO 3 \
 		  OH_CHEM_BETA 0.6
     
+    # Use the meteorological grid's latitude spacing for profiles.
     $trac/met_prof - data/prof_${base}.tab $metfile $metparam \
 		   PROF_Z0 0 PROF_Z1 60 PROF_DZ 0.1 \
 		   PROF_LON0 20 PROF_LON1 30 PROF_DLON 1 \
-		   PROF_LAT0 40 PROF_LAT1 50 PROD_DLAT 1 \
+		   PROF_LAT0 40 PROF_LAT1 50 \
 		   TROPO 4
     
     $trac/met_zm - data/zm_${base}.tab $metfile $metparam \
