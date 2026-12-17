@@ -15,6 +15,15 @@
 ! 
 ! Copyright (C) 2013-2026 Forschungszentrum Juelich GmbH
 
+! This file provides the Fortran interface to MPTRAC using
+! ISO_C_BINDING and BIND(C).
+!
+! mptrac_struct defines the interoperable data structures.
+! mptrac_func declares the interfaces to the C functions.
+!
+! The authoritative API documentation is provided in mptrac.h.
+! See trac_fortran.f90 for a complete example of using the interface.
+
 ! ------------------------------------------------------------
 ! MPTRAC data structures
 ! ------------------------------------------------------------
@@ -648,7 +657,8 @@ MODULE mptrac_func
   ! or updates pointer associations.
   INTERFACE
      
-     ! Allocate data structures...
+     ! Allocate model data structures on the C side and associate
+     ! the corresponding Fortran pointers.
      SUBROUTINE mptrac_alloc(ctl, cache, clim, met0, met1, atm, depo, dd) &
           bind(c,name='mptrac_alloc')
        USE iso_c_binding
@@ -663,7 +673,9 @@ MODULE mptrac_func
        TYPE(dd_t), INTENT(inout), POINTER :: dd
      END SUBROUTINE mptrac_alloc
 
-     ! Free data structures...
+     ! Free model data structures on the C side.
+     ! The caller's Fortran pointers are not nullified and must not
+     ! be used until reassociated with valid objects.
      SUBROUTINE mptrac_free(ctl, cache, clim, met0, met1, atm, depo, dd) &
           bind(c,name='mptrac_free')
        USE iso_c_binding
@@ -678,7 +690,9 @@ MODULE mptrac_func
        TYPE(dd_t), INTENT(inout), TARGET :: dd
      END SUBROUTINE mptrac_free
 
-     ! Get meteorological data...
+     ! Provide the meteorological data for the requested model time.
+     ! The C function may swap the met0 and met1 pointers when
+     ! moving to a new meteorological interval in either direction.
      SUBROUTINE mptrac_get_met(ctl, clim, t, met0, met1, dd) &
           bind(c,name='mptrac_get_met')
        USE iso_c_binding
@@ -691,7 +705,7 @@ MODULE mptrac_func
        TYPE(dd_t), INTENT(inout), TARGET :: dd
      END SUBROUTINE mptrac_get_met
 
-     ! Initialize model run...
+     ! Initialize the model state before the time-stepping loop.
      SUBROUTINE mptrac_init(ctl, cache, clim, atm, depo, ntask) &
           bind(c,name='mptrac_init')
        USE iso_c_binding
@@ -762,7 +776,8 @@ MODULE mptrac_func
        TYPE(dd_t), INTENT(inout), TARGET :: dd
      END FUNCTION mptrac_read_met
 
-     ! Run model time step...
+     ! Advance the model state by one time step using the high-level
+     ! C interface.
      SUBROUTINE mptrac_run_timestep(ctl, cache, clim, met0, met1, atm, depo, t, dd) &
           bind(c,name='mptrac_run_timestep')
        USE iso_c_binding
@@ -814,7 +829,8 @@ MODULE mptrac_func
        REAL(c_double), INTENT(in), VALUE :: t
      END SUBROUTINE mptrac_write_output
 
-     ! Update device memory...
+     ! Update device copies of the supplied model structures in OpenACC
+     ! builds, for example after modifications by a coupled application.
      SUBROUTINE mptrac_update_device(ctl, cache, clim, met0, met1, atm) &
           bind(c,name='mptrac_update_device')
        USE iso_c_binding
@@ -826,7 +842,8 @@ MODULE mptrac_func
        TYPE(atm_t), INTENT(inout), TARGET :: atm
      END SUBROUTINE mptrac_update_device
 
-     ! Update host memory...
+     ! Update host copies of the supplied model structures in OpenACC
+     ! builds before accessing data modified on the device.
      SUBROUTINE mptrac_update_host(ctl, cache, clim, met0, met1, atm) &
           bind(c,name='mptrac_update_host')
        USE iso_c_binding
