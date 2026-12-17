@@ -64,8 +64,8 @@ netCDF-C. The script builds these in dependency order. A larger build is:
 ```
 
 `-a` removes the existing `libs/build/` directory and builds all supported
-components **except the optional Thrust wrappers**. This may also build KPP
-chemistry and libraries not required by a particular MPTRAC configuration.
+components **except the optional Thrust wrappers**, including KPP chemistry
+and libraries that may not be required by a particular MPTRAC configuration.
 
 To select individual components, or limit compilation parallelism, use
 options such as:
@@ -81,10 +81,14 @@ CPU and GPU Thrust wrappers, requiring the corresponding Thrust headers
 and, for the GPU variant, `nvcc`. Either `-t` or `-u` removes both
 previously installed Thrust archives before building the selected variant;
 use `-tu` to install both in one invocation. The last command displays the
-complete option list. Compilation uses all available CPU cores by default;
-use `-p` to limit the number of make jobs where supported. Additional selections include `-e` for ecCodes, `-k` for
-KPP, `-f` for ZFP, `-s` for Zstandard, `-x` for LZ4, and `-j`
-for SZ3. The `-l` option enables an MPI-based parallel HDF5/netCDF build
+complete option list.
+
+Compilation uses all available CPU cores by default; use `-p` to limit
+the number of make jobs where supported. Additional selections include
+`-e` for ecCodes, `-k` for KPP, `-f` for ZFP, `-s` for Zstandard,
+`-x` for LZ4, and `-j` for SZ3.
+
+The `-l` option enables an MPI-based parallel HDF5/netCDF build
 and requires MPI compiler wrappers. Parallel netCDF support is required
 for MPTRAC's domain decomposition (`MPI=1 DD=1`), but not for ordinary
 MPI task parallelism. Use `./build.sh -ml` for the mandatory parallel
@@ -115,9 +119,10 @@ plugin directory. External HDF5 filter plugins, if needed, must be
 available at runtime; setting `HDF5_PLUGIN_PATH` may be necessary. The
 build script does not itself install a separate HDF5 plugin package.
 
-`./build.sh -c` removes the build directory without compiling libraries.
-`./build.sh -a` also cleans it first. Both discard previously built
-artifacts in `libs/build/`.
+`./build.sh -c` removes the existing build directory and recreates its
+empty directory structure without compiling libraries. `./build.sh -a`
+also cleans it before building. Both discard previously built artifacts
+in `libs/build/`.
 
 To build MPTRAC itself after installing the required dependencies, follow
 the repository's main build documentation and [`src/Makefile`](../src/Makefile).
