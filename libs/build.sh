@@ -57,6 +57,9 @@ Options:
   -d           Build HDF5 (requires ZLIB and SZIP)
   -n           Build NETCDF (requires HDF5)
   -l           Enable parallel build of HDF5 and NETCDF
+               Required for domain decomposition (MPI=1 DD=1),
+               but not for ordinary MPI task parallelism.
+               Combine with -m or -a for a parallel library stack.
   -k           Build KPP chemistry
   -e           Build ECCODES
   -p [cores]   Number of CPU cores to use for compilation with make -j [cores]
