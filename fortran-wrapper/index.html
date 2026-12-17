@@ -1317,10 +1317,9 @@ passes its pointer to C and does not access those fields.</p>
 The <code>find-vars.sh</code> script in <code>tests/wrapper_test/</code> runs during
 <code>make wrapper_test</code>. It compares member names and order for all ten mirrored
 structures and evaluates all 15 shared compile-time dimensions numerically.
-It also compares total C and Fortran sizes for the nine fully mirrored
-structures. The Fortran <code>dd_t</code> contains only the common prefix, so its total
-size is not compared. The member checks do not verify individual types,
-offsets, or array shapes; equal total sizes do not prove an identical layout.
+The Fortran <code>dd_t</code> contains only the common prefix, so only that prefix is
+compared. These checks do not verify member types, total sizes, offsets,
+or array shapes.
 The wrapper test also compares C and Fortran simulation output. With
 <code>DD=1 MPI=1</code>, it runs a separate DD comparison using meteorological
 reader mode 1; this does not compare
