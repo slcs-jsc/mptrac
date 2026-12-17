@@ -8,9 +8,7 @@ rm -f data/var_*
 
 # Preprocess sources with the same user-defined macros used for the build.
 fortran_src=data/mptrac_fortran.pp.f90
-c_defines=data/mptrac_defines_c.asc
 ${FC:-gfortran} ${FPPFLAGS:--cpp -E -P} ../../src/mptrac_fortran.f90 > "$fortran_src"
-${CC:-gcc} -E -dM ${DEFINES} ../../src/mptrac.h > "$c_defines"
 
 # extract structures
 awk '/TYPE, bind\(c\) :: ctl_t/{f=1;next} /END TYPE ctl_t/{f=0} f' < "$fortran_src" > data/test_ctl_f.asc
@@ -273,44 +271,8 @@ else
 fi
 
 
-########## Compare Dimensions 
-
-check_dimension() {
-    macro=$1
-    fvar=$2
-    grep "^#define $macro " "$c_defines" | awk '{print $3}' > xx
-    grep -i "^[[:space:]]*INTEGER, PARAMETER :: $fvar =" "$fortran_src" | awk '{print $6}' > yy
-
-    if cmp -s xx yy; then
-	echo "Dimension $macro (C) and $fvar (Fortran) are equal"
-	rm xx yy
-    else
-	echo "Dimension $macro (C) and $fvar (Fortran) are not equal. $macro is:"
-	cat xx
-	echo "and $fvar is:"
-	cat yy
-	rm xx yy
-	exit_code=99
-	exit $exit_code
-    fi
-}
-
-check_dimension EX ex
-check_dimension EY ey
-check_dimension EP ep
-check_dimension METVAR metvar
-check_dimension NP npp
-check_dimension NQ nqq
-check_dimension LEN length
-check_dimension CY cyy
-check_dimension CO3 co3
-check_dimension CP cp
-check_dimension CSZA csza
-check_dimension CT ct
-check_dimension CTS cts
-check_dimension DD_NNMAX dd_nnmax
-
-# Compare the binary layout of cache_t, including field sizes and array shape.
+# Compare evaluated dimension constants and the binary layout of cache_t.
+# Compiling both probes catches missing definitions and evaluates expressions.
 # The name/order checks above remain in place for the other mirrored structures.
 cat > data/cache_layout.c <<'EOF'
 #include "mptrac.h"
@@ -326,6 +288,21 @@ size_t cache_offset(const void *base, const void *field) {
   printf("%zu %zu %zu %zu\n", offsetof(cache_t, name), \
          sizeof(((cache_t *) 0)->name), (size_t) (n1), (size_t) (n2))
 int main(void) {
+  printf("EX %zu\n", (size_t) (EX));
+  printf("EY %zu\n", (size_t) (EY));
+  printf("EP %zu\n", (size_t) (EP));
+  printf("METVAR %zu\n", (size_t) (METVAR));
+  printf("NP %zu\n", (size_t) (NP));
+  printf("NQ %zu\n", (size_t) (NQ));
+  printf("LEN %zu\n", (size_t) (LEN));
+  printf("CY %zu\n", (size_t) (CY));
+  printf("CO3 %zu\n", (size_t) (CO3));
+  printf("CP %zu\n", (size_t) (CP));
+  printf("CSZA %zu\n", (size_t) (CSZA));
+  printf("CT %zu\n", (size_t) (CT));
+  printf("CTS %zu\n", (size_t) (CTS));
+  printf("DD_EX_GLOB %zu\n", (size_t) (DD_EX_GLOB));
+  printf("DD_EY_GLOB %zu\n", (size_t) (DD_EY_GLOB));
   printf("%zu\n", sizeof(cache_t));
   FIELD(iso_ps, NP, 0);
   FIELD(iso_ts, NP, 0);
@@ -342,7 +319,9 @@ EOF
 cat > data/cache_layout.f90 <<'EOF'
 program cache_layout
   use iso_c_binding
-  use mptrac_struct, only: cache_t
+  use mptrac_struct, only: cache_t, &
+       ex, ey, ep, metvar, npp, nqq, length, cyy, co3, cp, csza, ct, cts, &
+       ex_glob, ey_glob
   implicit none
   type(cache_t), target, save :: cache
   interface
@@ -353,6 +332,22 @@ program cache_layout
     end function
   end interface
   type(c_ptr) :: base
+
+  print '(a,1x,i0)', 'EX', ex
+  print '(a,1x,i0)', 'EY', ey
+  print '(a,1x,i0)', 'EP', ep
+  print '(a,1x,i0)', 'METVAR', metvar
+  print '(a,1x,i0)', 'NP', npp
+  print '(a,1x,i0)', 'NQ', nqq
+  print '(a,1x,i0)', 'LEN', length
+  print '(a,1x,i0)', 'CY', cyy
+  print '(a,1x,i0)', 'CO3', co3
+  print '(a,1x,i0)', 'CP', cp
+  print '(a,1x,i0)', 'CSZA', csza
+  print '(a,1x,i0)', 'CT', ct
+  print '(a,1x,i0)', 'CTS', cts
+  print '(a,1x,i0)', 'DD_EX_GLOB', ex_glob
+  print '(a,1x,i0)', 'DD_EY_GLOB', ey_glob
 
   base = c_loc(cache)
   print '(i0)', c_sizeof(cache)
@@ -383,7 +378,7 @@ ${CC:-gcc} ${DEFINES} -I ../../src -c \
 data/cache_layout_c > data/cache_layout_c.asc
 data/cache_layout_f > data/cache_layout_f.asc
 if ! diff -w -u data/cache_layout_c.asc data/cache_layout_f.asc; then
-    echo "C/Fortran cache_t layout differs" >&2
+    echo "C/Fortran dimensions or cache_t layout differ" >&2
     exit 1
 fi
-echo "C/Fortran cache_t sizes, offsets, and array shapes are equal"
+echo "C/Fortran dimensions and cache_t sizes, offsets, and array shapes are equal"
