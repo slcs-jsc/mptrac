@@ -41,10 +41,9 @@ See `build.sh` for the exact configuration commands and build options.
 - Parallel HDF5/netCDF builds require a compatible MPI toolchain
   (`mpicc` and `mpicxx`). The optional GPU Thrust wrapper requires
   the CUDA toolkit (`nvcc`); both Thrust wrappers need Thrust headers.
-
-The optional cmultiscale (CMS) library is external, is not bundled or
-built by this script, and must be provided separately via `CMSDIR`
-when building MPTRAC with `CMS=1`.
+- The optional cmultiscale (CMS) library is not bundled or built by
+  this script and must be provided separately via `CMSDIR` when
+  building MPTRAC with `CMS=1`.
 
 ## Building
 
