@@ -324,6 +324,12 @@ as input to radiative transfer models for comparison with satellite
 observations or radiance assimilation. The `PROF_*` parameters configure
 this output; `PROF_OBSFILE` specifies the observation file.
 
+Profiles are written for all grid cells containing valid satellite
+observations, including cells with zero simulated tracer mass. Grid
+cells without valid observations are excluded, ensuring that comparisons
+with satellite observations are not restricted to the simulated tracer
+distribution.
+
 ## Sample data
 
 Sample output calculates tracer column density and VMR at specified
