@@ -29,6 +29,15 @@ These instructions apply to the entire repository rooted at this directory.
 - Do not edit generated build outputs in `src/` such as compiled executables or object files unless the task explicitly involves build artifacts. Edit the corresponding source files instead.
 - When touching `projects/`, keep changes scoped to the relevant project; do not assume scripts there are interchangeable with the core test suite.
 
+## Scientific and Numerical Correctness
+
+- Preserve physical consistency, units, coordinate conventions, and numerical accuracy.
+- Check conservation properties and physical bounds where applicable.
+- Consider missing values, NaNs, boundary conditions, and numerical edge cases.
+- Validate changes to physical parameterizations and numerical algorithms against analytical solutions, independent calculations, or established scientific references where feasible.
+- Do not interpret passing regression tests as proof of scientific correctness.
+- Preserve numerical precision and stability when optimizing computational performance.
+
 ## Build And Test
 
 Standard local workflow:
@@ -46,8 +55,8 @@ The main CI test workflow on Ubuntu 24.04 builds with optional compression and G
 ```bash
 cd src
 make ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
-make check
-make grib_test
+make check ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
+make grib_test ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
 make wrapper ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
 make wrapper_test ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
 ```
@@ -64,12 +73,14 @@ make coverage ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
 - Core builds expect GSL, netCDF, HDF5, and GNU Make.
 - Optional CI-tested features depend on `zstd`, `lz4`, `zfp`, and `ecCodes`. The Fortran wrapper also needs a Fortran compiler.
 - Repository-local libraries are typically built under `libs/build/`, and `src/Makefile` links against that location by default.
+- Use the existing library installation where possible. See `libs/README.md` and `libs/build.sh` for dependency builds. Avoid unnecessary full rebuilds or changes to the system environment.
 
 ## Optional Features
 
 - Besides the CI-tested options above, `src/Makefile` supports SZ3 compression (`SZ3=1`), experimental cmultiscale compression (`CMS=1`, external library located via `CMSDIR`), and experimental KPP chemistry (`KPP=1`).
 - netCDF-4 quantization and Zstandard filter support (`NC4_FILTERS=1`) is enabled by default. Keep it distinct from the separate `ZSTD=1` compression option. Static linking requires `NC4_FILTERS=0` and is not supported with CMS.
 - When modifying shared interfaces, compression, meteorological I/O, or chemistry, inspect the affected optional code paths and build or test relevant configurations where dependencies are available. Do not assume the standard CI covers every optional feature. Report configurations that could not be verified.
+- Optional features also include cuRAND (`CURAND=1`) for GPU random number generation and CPU/GPU Thrust sorting (`THRUST=1`). Check their dependencies and compiler requirements when modifying random number generation or particle sorting.
 - Use `make kpp_test` with the corresponding KPP-enabled build for relevant chemistry changes.
 
 ## Parallelization and Domain Decomposition
@@ -83,9 +94,11 @@ make coverage ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
 ## Testing Notes
 
 - `make check` runs the main regression tests listed in `src/Makefile`. Individual tests can be run from `src/` with targets such as `make trac_test`.
-- Additional targets include `grib_test`, `wrapper_test`, `dd_test`, and `kpp_test`; their scripts are under `tests/`.
+- Additional targets include `grib_test`, `wrapper_test`, `dd_test`, `gpu_test`, `cms_test`, and `kpp_test`; their scripts are under `tests/`. See `tests/README.md` for the test catalog and configuration requirements.
 - Prefer running the narrowest relevant test first, then the broader `make check` pass when your change affects shared core logic.
 - Investigate test failures against the intended behavior. Update reference data only when the new results are understood and verified as correct.
+- Account for architecture-specific regression references (`data.ref/` and `data.ref.arm/`). Update only verified reference sets and report platforms that could not be tested.
+- Do not weaken regression comparisons or adjust tolerances merely to make failing tests pass.
 
 ## Change Expectations
 
@@ -93,6 +106,14 @@ make coverage ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
 - For new or revised Doxygen API comments, follow the established `/** ... */` blocks in `src/mptrac.h`: use `@brief` plus a substantive description, document parameters, return values, and behavior where relevant, and always include `@author` with the responsible author's name. Do not invent attribution. Preserve the surrounding style for other comments.
 - If a change affects command-line behavior or file formats, inspect related scripts in `tests/` and `projects/` for necessary updates.
 - Keep paths and commands portable; CI uses non-interactive shell execution on Linux.
+- When completing an issue, update its task checklist and document the scientific or technical rationale, relevant commits, validation results, and remaining limitations. Avoid redundant comments and unsupported completion claims.
+
+## Version Control
+
+- Preserve unrelated local changes and user-generated files.
+- Keep commits focused, logically consistent, and reviewable.
+- Use concise and descriptive commit messages.
+- Review the final diff for unintended changes, generated artifacts, and unrelated formatting changes.
 
 ## Avoid
 
