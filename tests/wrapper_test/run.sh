@@ -1,5 +1,9 @@
-#! /bin/bash
+#!/bin/bash
 set -euo pipefail
+
+# Compare C and Fortran transport output using the standard wrapper fixture.
+# Run from tests/wrapper_test after building MPTRAC and its Fortran wrapper.
+# DD=1 selects the separate MPI domain-decomposition test instead.
 
 if [[ ${DD:-0} == 1 ]]; then
     exec ./run_dd.sh
@@ -20,12 +24,11 @@ rm -rf data && mkdir -p data
 mkdir -p data/c
 mkdir -p data/fortran
 
-# Test order and missing variables between C and Fortran structure...
+# Check C and Fortran interface consistency...
 ./find-vars.sh
 
 # Set timestep and timerange of simulation...
 t0=$($trac/time2jsec 2011 6 5 0 0 0 0)
-#t1=$($trac/time2jsec 2011 6 6 0 0 0 0)
 t1=$($trac/time2jsec 2011 6 8 0 0 0 0)
 
 # Create control parameter file...
@@ -61,10 +64,6 @@ TDEC_TROP = 259200.0
 TDEC_STRAT = 259200.0
 DRY_DEPO_VDEP = 0.15
 DRY_DEPO_MODE = 1
-DRY_DEPO_DZ = 30
-MIXING_TAU_TROP = 3598199.699849905
-MIXING_TAU_STRAT = 3599998199.9996996
-DRY_DEPO_VDEP = 0.15
 DRY_DEPO_DZ = 30
 MIXING_TAU_TROP = 3598199.699849905
 MIXING_TAU_STRAT = 3599998199.9996996
@@ -135,31 +134,6 @@ $trac/trac_fortran data/dirlist trac.ctl atm_split.tab \
 mv data/*00.tab data/*.vtk data/fortran/
 
 # Compare files...
-## Legacy comparison path kept for reference from the earlier advection-only wrapper phase.
-#echo -e "\nCompare results..."
-#error=0
-#for f in $(ls data/c/atm*00.tab ) ; do
-#    f2=data/fortran/"$(basename "$f")"
-#    a=$(awk '{printf $1}' "$f")
-#    aa=$(awk '{printf $1}' "$f2")
-#    rm -f x y
-#    if [ $a == "#" ]; then
-#	cut -d' ' -f1-5 $f >> x
-#    else
-#	cut -d' ' -f1-4 $f >> x
-#    fi
-#    if [ $aa == "#" ]; then
-#	cut -d' ' -f1-5 $f2 >> y
-#    else
-#	cut -d' ' -f1-4 $f2 >> y
-#    fi
-#    mv x $f
-#    mv y $f2
-#    diff -q -s $f $f2 || error=1
-#done
-#exit $error
-
-# Compare files...
 echo -e "\nCompare results..."
 shopt -s nullglob
 c_outputs=(data/c/*.tab data/c/*.vtk)
@@ -170,13 +144,4 @@ if (( ${#c_outputs[@]} == 0 || ${#c_outputs[@]} != ${#fortran_outputs[@]} )); th
 fi
 for f in "${c_outputs[@]}" ; do
     diff -q -s data/fortran/"$(basename "$f")" "$f"
-    #    xxdiff data/fortran/"$(basename "$f")" "$f" || error=1
 done
-
-## Compare files...
-#echo -e "\nCompare results..."
-#error=0
-#for f in $(ls data.ref/*.tab data.ref/*.vtk) ; do
-#    diff -q -s data/"$(basename "$f")" "$f" || error=1
-#done
-#exit $error
