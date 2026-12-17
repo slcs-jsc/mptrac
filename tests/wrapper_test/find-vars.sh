@@ -50,7 +50,7 @@ compare_structure() {
 
     # Extract the matching Fortran bind(c) declaration after preprocessing.
     awk -v name="$name" '
-        $0 ~ "^[[:space:]]*TYPE,[[:space:]]*bind\(c\)[[:space:]]*::[[:space:]]*" name "[[:space:]]*$" {
+        $0 ~ "^[[:space:]]*TYPE,[[:space:]]*bind[(]c[)][[:space:]]*::[[:space:]]*" name "[[:space:]]*$" {
             inside=1; found=1; next
         }
         inside && $0 ~ "^[[:space:]]*END TYPE[[:space:]]+" name "[[:space:]]*$" {
