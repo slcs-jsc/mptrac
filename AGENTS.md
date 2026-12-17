@@ -76,7 +76,7 @@ make coverage ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
 
 - Consider MPI, OpenMP, and OpenACC execution paths when changing shared model logic. GPU builds use `GPU=1`; check compiler and feature requirements in `src/Makefile`.
 - Distinguish ordinary MPI task parallelism from experimental spatial domain decomposition (`MPI=1 DD=1`); domain decomposition requires MPI.
-- For relevant changes, check meteorological subdomains and halos, interpolation near domain boundaries, particle migration, and global particle conservation. Consider both meteorological input modes (`MET_NC_READ_MODE=0` and `1`).
+- For relevant changes, check meteorological subdomains and halos, interpolation near domain boundaries, particle migration, and global particle conservation.
 - Preserve thread safety, MPI communication consistency, and OpenACC host/device data synchronization. When changing data layouts, inspect the affected particle exchange and device data management paths.
 - Check CPU/GPU consistency where applicable. Use targeted `dd_test` and `gpu_test` configurations as appropriate; see `tests/dd_test/README.md` and `docs/manual/parallelization.md` for details. Report untested configurations rather than assuming serial regression tests validate parallel behavior.
 
