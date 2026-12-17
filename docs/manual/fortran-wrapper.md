@@ -97,18 +97,19 @@ The Fortran `dd_t` contains only the common prefix of the C structure. C
 allocates and frees the full structure, including the DD-only fields; Fortran
 passes its pointer to C and does not access those fields.
 
-### Checking order and array sizes
+### Checking structures and dimensions
 
-The shared field order, types, alignment and array sizes must match the C ABI. The structures in MPTRAC
-consist of extensive variable lists (up to O100 for the control
-parameter list) and data types that may also depend on self-defined
-structures (struct of struct). A shell script `find-vars.sh` (in
-`tests/wrapper_test/`) can be used to check differences in the
-structures and variable dimensions. This script is automatically
-executed when the wrapper test is performed. The wrapper test also
-checks `cache_t` size, offsets and array shapes and compares C and
-Fortran simulation output. With `DD=1 MPI=1`, it runs a separate DD
-comparison using meteorological reader mode 1; this does not compare
+The shared field order, types, alignment and array sizes must match the C ABI.
+The `find-vars.sh` script in `tests/wrapper_test/` runs during
+`make wrapper_test`. It compares member names and order for all ten mirrored
+structures and evaluates all 15 shared compile-time dimensions numerically.
+It also compares total C and Fortran sizes for the nine fully mirrored
+structures. The Fortran `dd_t` contains only the common prefix, so its total
+size is not compared. The member checks do not verify individual types,
+offsets, or array shapes; equal total sizes do not prove an identical layout.
+The wrapper test also compares C and Fortran simulation output. With
+`DD=1 MPI=1`, it runs a separate DD comparison using meteorological
+reader mode 1; this does not compare
 against the direct DD test's reference files. See the
 [test catalog](https://github.com/slcs-jsc/mptrac/blob/master/tests/README.md).
 
