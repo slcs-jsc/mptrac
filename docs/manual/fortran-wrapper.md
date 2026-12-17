@@ -103,10 +103,9 @@ The shared field order, types, alignment and array sizes must match the C ABI.
 The `find-vars.sh` script in `tests/wrapper_test/` runs during
 `make wrapper_test`. It compares member names and order for all ten mirrored
 structures and evaluates all 15 shared compile-time dimensions numerically.
-It also compares total C and Fortran sizes for the nine fully mirrored
-structures. The Fortran `dd_t` contains only the common prefix, so its total
-size is not compared. The member checks do not verify individual types,
-offsets, or array shapes; equal total sizes do not prove an identical layout.
+The Fortran `dd_t` contains only the common prefix, so only that prefix is
+compared. These checks do not verify member types, total sizes, offsets,
+or array shapes.
 The wrapper test also compares C and Fortran simulation output. With
 `DD=1 MPI=1`, it runs a separate DD comparison using meteorological
 reader mode 1; this does not compare

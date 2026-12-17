@@ -31,7 +31,7 @@ observations, or application-specific scientific validation.
 | [`tools_test`](tools_test/) | Small numerical and physical utilities | Time conversion, sedimentation, and NAT-related calculations over parameter grids. | Yes |
 | [`trac_test`](trac_test/) | Main serial/shared-memory transport regression | Model-level and pressure-level trajectories and the associated particle, gridded, ensemble, diagnostic, and VTK outputs. | Yes |
 | [`tropo_test`](tropo_test/) | Tropopause diagnosis and derived products | Cold-point, dynamical, and first/second WMO tropopause definitions; sampling, climatology, and zonal means. | Yes |
-| [`wrapper_test`](wrapper_test/) | C/Fortran interface consistency | Checks member names and order in ten mirrored structures, all 15 shared compile-time dimensions, and total C/Fortran sizes for the nine fully mirrored structures. `dd_t` is excluded from the total size comparison because Fortran mirrors only its common prefix. Also compares C and Fortran transport output; with `DD=1 MPI=1`, compares DD output in reader mode 1. Requires the wrapper build. | No |
+| [`wrapper_test`](wrapper_test/) | C/Fortran interface consistency | Checks member names and order in ten mirrored structures and all 15 shared compile-time dimensions. Only the common prefix of `dd_t` is compared; types, sizes, offsets, and array shapes are not checked. Also compares C and Fortran transport output; with `DD=1 MPI=1`, compares DD output in reader mode 1. Requires the wrapper build. | No |
 
 The shared [`tests/data/`](data/) directory contains meteorological input
 files, including ERA-Interim, ERA5 model-level, and projected ERA5 examples,
