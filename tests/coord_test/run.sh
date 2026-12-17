@@ -1,12 +1,12 @@
 #! /bin/bash
 
 # Set environment...
-export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=../../libs/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export OMP_NUM_THREADS=4
 
 # Setup...
 trac=../../src
-set -e errexit
+set -e
 
 # Create directories...
 rm -rf data && mkdir -p data
@@ -34,8 +34,6 @@ $trac/atm_init data/trac.ctl data/atm_init.tab \
 	       INIT_Z0 2.0 INIT_Z1 2.0 \
 	       INIT_LON0 691090 INIT_LON1 691090 \
          INIT_LAT0 5336247 INIT_LAT1 5336247
-#         INIT_LON0 11.5692782 INIT_LON1 11.5692782 \
-#         INIT_LAT0 48.1507476 INIT_LAT1 48.1507476
 
 # Split air parcels...
 $trac/atm_split data/trac.ctl data/atm_init.tab data/atm_split.tab \

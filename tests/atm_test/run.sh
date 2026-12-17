@@ -1,7 +1,7 @@
 #! /bin/bash
 
 # Set environment...
-export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=../../libs/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export OMP_NUM_THREADS=4
 
 # Setup...
@@ -63,8 +63,7 @@ for param in mean stddev min max skew kurt median absdev mad ; do
 done
 
 # Distances...
-#for param in mean stddev min max skew kurt median absdev mad ; do
-# TODO: disabled tests of stddev, skew, and kurt because of numerical differences with different compilers
+# Omit stddev, skew, and kurt because their results vary between compilers.
 for param in mean min max median absdev mad ; do
     extra=""
     if [ "$param" = mean ] ; then
