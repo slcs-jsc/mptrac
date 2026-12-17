@@ -65,6 +65,21 @@ make coverage ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
 - Optional CI-tested features depend on `zstd`, `lz4`, `zfp`, and `ecCodes`. The Fortran wrapper also needs a Fortran compiler.
 - Repository-local libraries are typically built under `libs/build/`, and `src/Makefile` links against that location by default.
 
+## Optional Features
+
+- Besides the CI-tested options above, `src/Makefile` supports SZ3 compression (`SZ3=1`), experimental cmultiscale compression (`CMS=1`, external library located via `CMSDIR`), and experimental KPP chemistry (`KPP=1`).
+- netCDF-4 quantization and Zstandard filter support (`NC4_FILTERS=1`) is enabled by default. Keep it distinct from the separate `ZSTD=1` compression option. Static linking requires `NC4_FILTERS=0` and is not supported with CMS.
+- When modifying shared interfaces, compression, meteorological I/O, or chemistry, inspect the affected optional code paths and build or test relevant configurations where dependencies are available. Do not assume the standard CI covers every optional feature. Report configurations that could not be verified.
+- Use `make kpp_test` with the corresponding KPP-enabled build for relevant chemistry changes.
+
+## Parallelization and Domain Decomposition
+
+- Consider MPI, OpenMP, and OpenACC execution paths when changing shared model logic. GPU builds use `GPU=1`; check compiler and feature requirements in `src/Makefile`.
+- Distinguish ordinary MPI task parallelism from experimental spatial domain decomposition (`MPI=1 DD=1`); domain decomposition requires MPI.
+- For relevant changes, check meteorological subdomains and halos, interpolation near domain boundaries, particle migration, and global particle conservation. Consider both meteorological input modes (`MET_NC_READ_MODE=0` and `1`).
+- Preserve thread safety, MPI communication consistency, and OpenACC host/device data synchronization. When changing data layouts, inspect the affected particle exchange and device data management paths.
+- Check CPU/GPU consistency where applicable. Use targeted `dd_test` and `gpu_test` configurations as appropriate; see `tests/dd_test/README.md` and `docs/manual/parallelization.md` for details. Report untested configurations rather than assuming serial regression tests validate parallel behavior.
+
 ## Testing Notes
 
 - `make check` runs the main regression tests listed in `src/Makefile`. Individual tests can be run from `src/` with targets such as `make trac_test`.
