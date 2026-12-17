@@ -3,7 +3,7 @@
 # Run one (scenario, particle-count) cell of the exchange-mode I/O campaign.
 # Runs benchmark.sh for layouts 1x4,2x2,4x1 x modes 0,1 x 3 repeats with the
 # locked campaign configuration, then merges the case summary into
-# $DD_CAMPAIGN_ROOT/campaign_summary.csv.
+# $DD_CAMPAIGN_ROOT/campaign_summary.csv, using a sibling .lock file.
 #
 # Submit from the campaign root directory (job logs land in the submit dir):
 #   sbatch --export=ALL,DD_CAMPAIGN_ROOT=$PWD,DD_CAMPAIGN_SCENARIO=A,DD_CAMPAIGN_COUNT=10000000 \
@@ -98,7 +98,7 @@ echo "[INFO] Disk guard: ${DD_BENCH_MAX_DISK_GIB} GiB"
 DD_BENCH_WORK_DIR=$work_dir bash "$mptrac_dir/tests/dd_test/benchmark.sh"
 
 python3 - "$work_dir/summary.csv" "$root/campaign_summary.csv" "$scenario" "$count" <<'PY'
-import csv, sys
+import csv, fcntl, sys
 from pathlib import Path
 src, dst, scenario, count = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4]
 with open(src, newline="") as stream:
@@ -107,13 +107,16 @@ if not rows:
     raise SystemExit(f"[ERROR] Empty summary: {src}")
 extra = {"scenario": scenario, "campaign_count": count}
 fields = list(extra) + list(rows[0])
-write_header = not dst.exists()
-with open(dst, "a", newline="") as stream:
-    writer = csv.DictWriter(stream, fieldnames=fields)
-    if write_header:
-        writer.writeheader()
-    for row in rows:
-        writer.writerow({**extra, **row})
+# Serialize the short append across jobs on the shared GPFS file system.
+with open(f"{dst}.lock", "a") as lock:
+    fcntl.lockf(lock, fcntl.LOCK_EX)
+    write_header = not dst.exists() or dst.stat().st_size == 0
+    with open(dst, "a", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        if write_header:
+            writer.writeheader()
+        for row in rows:
+            writer.writerow({**extra, **row})
 print(f"[INFO] Appended {len(rows)} rows to {dst}")
 PY
 
