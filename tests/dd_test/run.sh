@@ -259,7 +259,7 @@ export OMP_PLACES=${OMP_PLACES:-sockets}
 #export LANG=C
 #export LC_ALL=C
 
-defs="-DNP=${npmax} -DEX_GLOB=${dex_glob} -DEY_GLOB=${dey_glob} -DEP=${dez_glob} -DEX=${dex} -DEY=${dey} -DNQ=${nq}"
+defs="-DNP=${npmax} -DDD_EX_GLOB=${dex_glob} -DDD_EY_GLOB=${dey_glob} -DEP=${dez_glob} -DEX=${dex} -DEY=${dey} -DNQ=${nq}"
 trac_defs=$defs
 
 echo "[INFO] defs: $defs"

@@ -23,7 +23,7 @@ echo "[INFO] Meteorological reader test directory: $work"
     bash "$script_dir/run.sh" compile skip_run skip_compare > setup.log 2>&1
 )
 
-defs=(-DMPI -DDD -DNP=8 -DEX_GLOB=24 -DEY_GLOB=16
+defs=(-DMPI -DDD -DNP=8 -DDD_EX_GLOB=24 -DDD_EY_GLOB=16
       -DEP=90 -DEX=20 -DEY=15 -DNQ=5)
 "$mpi_cc" -O2 -Werror -Wall -Wextra -fopenmp \
     -I "$repo/src" -I "$repo/libs/build/include" "${defs[@]}" \

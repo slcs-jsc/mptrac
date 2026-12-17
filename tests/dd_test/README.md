@@ -374,6 +374,6 @@ C and Fortran MPI compiler wrappers:
 ```bash
 make clean
 make DD=1 MPI=1 MPIFC=mpifort \
-  DEFINES='-DNP=32 -DEX_GLOB=364 -DEY_GLOB=186 -DEP=90 -DEX=130 -DEY=70 -DNQ=5' \
+  DEFINES='-DNP=32 -DDD_EX_GLOB=364 -DDD_EY_GLOB=186 -DEP=90 -DEX=130 -DEY=70 -DNQ=5' \
   wrapper_test
 ```
