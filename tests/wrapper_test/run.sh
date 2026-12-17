@@ -1,37 +1,36 @@
 #!/bin/bash
 set -euo pipefail
 
-# Compare C and Fortran transport output using the standard wrapper fixture.
-# Run from tests/wrapper_test after building MPTRAC and its Fortran wrapper.
-# DD=1 selects the separate MPI domain-decomposition test instead.
-
+# Compare serial C and Fortran wrapper output after checking their shared
+# structures and dimensions. Run from tests/wrapper_test after building both
+# executables, with the test meteorology and local libraries available.
+# DD=1 dispatches to run_dd.sh for the MPI comparison.
 if [[ ${DD:-0} == 1 ]]; then
     exec ./run_dd.sh
 fi
 
-# Set environment...
+# Set the runtime environment.
 ulimit -s unlimited
 export LD_LIBRARY_PATH=../../libs/build/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=4
 export LANG=C
 export LC_ALL=C
 
-# Setup...
 trac=../../src
 
-# Create directories...
+# Prepare separate output directories for C and Fortran.
 rm -rf data && mkdir -p data
 mkdir -p data/c
 mkdir -p data/fortran
 
-# Check C and Fortran interface consistency...
+# Check mirrored structures and compile-time dimensions.
 ./find-vars.sh
 
-# Set timestep and timerange of simulation...
+# Set the simulation time range.
 t0=$($trac/time2jsec 2011 6 5 0 0 0 0)
 t1=$($trac/time2jsec 2011 6 8 0 0 0 0)
 
-# Create control parameter file...
+# Create the control parameter file.
 cat > data/trac.ctl <<EOF
 NQ = 13
 QNT_NAME[0] = t
@@ -83,7 +82,7 @@ STAT_LAT = -40
 INIT_MASS = 1e9
 EOF
 
-# Create observation file...
+# Create the observation file.
 echo | awk -v tobs="$($trac/time2jsec 2011 6 7 0 0 0 0)" '{
   for(lon=-25; lon<=-15; lon+=0.5)
     for(lat=-50; lat<=-25; lat+=1) {
@@ -95,18 +94,18 @@ echo | awk -v tobs="$($trac/time2jsec 2011 6 7 0 0 0 0)" '{
     }
 }' > data/obs.tab
 
-# Set initial air parcel positions...
+# Set initial air parcel positions.
 $trac/atm_init data/trac.ctl data/atm_init.tab \
 	       INIT_T0 "$t0" INIT_T1 "$t0" \
 	       INIT_Z0 10.0 INIT_Z1 10.0 \
 	       INIT_LON0 -72.117 INIT_LON1 -72.117 \
 	       INIT_LAT0 -40.59 INIT_LAT1 -40.59
 
-# Split air parcels...
+# Split air parcels.
 $trac/atm_split data/trac.ctl data/atm_init.tab data/atm_split.tab \
 		SPLIT_N 10000 SPLIT_M 1e9 SPLIT_DX 30.0 SPLIT_DZ 5.0
 
-# Calculate trajectories with original C code...
+# Calculate trajectories with the C executable.
 echo "C Code..."
 echo "data" > data/dirlist
 $trac/trac data/dirlist trac.ctl atm_split.tab \
@@ -117,10 +116,10 @@ $trac/trac data/dirlist trac.ctl atm_split.tab \
            SAMPLE_BASENAME sample SAMPLE_OBSFILE data/obs.tab \
 	   VTK_BASENAME atm
 
-# trac.c produces the reference data set for the Fortran wrapper
+# Save the C output for comparison.
 mv data/*00.tab data/*.vtk data/c/
 
-# Calculate trajectories with Fortran Wrapper...
+# Calculate trajectories with the Fortran wrapper.
 echo "Fortran Wrapper..."
 echo "data" > data/dirlist
 $trac/trac_fortran data/dirlist trac.ctl atm_split.tab \
@@ -133,7 +132,7 @@ $trac/trac_fortran data/dirlist trac.ctl atm_split.tab \
 
 mv data/*00.tab data/*.vtk data/fortran/
 
-# Compare files...
+# Compare every generated table and VTK file.
 echo -e "\nCompare results..."
 shopt -s nullglob
 c_outputs=(data/c/*.tab data/c/*.vtk)
@@ -142,6 +141,6 @@ if (( ${#c_outputs[@]} == 0 || ${#c_outputs[@]} != ${#fortran_outputs[@]} )); th
     echo "Missing or unequal numbers of C and Fortran outputs" >&2
     exit 1
 fi
-for f in "${c_outputs[@]}" ; do
+for f in "${c_outputs[@]}"; do
     diff -q -s data/fortran/"$(basename "$f")" "$f"
 done

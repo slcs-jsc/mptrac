@@ -1,10 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-# Compare C and Fortran domain-decomposition output on nine MPI ranks.
-# Run from tests/wrapper_test with an MPI/DD-enabled build and mpirun.
-# Generate the fixture in a temporary tree and remove it on exit.
-
+# Compare C and Fortran DD output on nine ranks using generated meteorology.
+# Run from tests/wrapper_test with MPI=1 after building the MPI/DD executables;
+# the MPI launcher, C compiler, and local libraries must be available. The
+# fixture and both runs live in a temporary tree, which is removed on exit.
 if [[ ${MPI:-0} != 1 ]]; then
     echo "Run DD wrapper test with MPI=1" >&2
     exit 1
@@ -14,7 +14,7 @@ repo_dir=$(cd ../.. && pwd)
 test_root=$(mktemp -d)
 trap 'rm -rf "$test_root"' EXIT
 
-# Generate the DD fixture in an isolated tree so existing test data stays intact.
+# Prepare an isolated fixture tree so existing test data stays intact.
 mkdir -p "$test_root/tests/dd_test" "$test_root/tests/wrapper_test/data"
 ln -s "$repo_dir/src" "$test_root/src"
 ln -s "$repo_dir/libs" "$test_root/libs"
@@ -70,7 +70,7 @@ if ! (cd "$data_dir" && mpirun --oversubscribe -np 9 "$repo_dir/src/trac_fortran
     exit 1
 fi
 
-# Sort particle tables because MPI exchange can change particle order.
+# Sort particle tables because MPI exchange can change their order.
 echo "Compare particle tables..."
 count=0
 for reference in "$test_root"/reference/data.*/atm_*.tab; do
