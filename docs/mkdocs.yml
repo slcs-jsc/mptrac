@@ -5,6 +5,7 @@ docs_dir: manual
 theme:
   name: material
   logo: img/MPTRAC_320px.png
+  favicon: img/MPTRAC_320px.png
 
 markdown_extensions:
   - pymdownx.arithmatex:
