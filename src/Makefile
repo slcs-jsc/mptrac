@@ -310,7 +310,7 @@ endif
 # Targets...
 # -----------------------------------------------------------------------------
 
-.PHONY: all check clean coverage cppcheck dist doxygen indent install lib lizard mkdocs print-exc strip uninstall wrapper
+.PHONY: all check clean coverage coverage_report cppcheck dist doxygen indent install lib lizard mkdocs print-exc strip uninstall wrapper
 
 all: $(EXC)
 	rm -f *~
@@ -349,9 +349,12 @@ coverage:
 	$(MAKE) clean
 	$(MAKE) COV=1 ZSTD=$(ZSTD) NC4_FILTERS=$(NC4_FILTERS) LZ4=$(LZ4) ZFP=$(ZFP) SZ3=$(SZ3) ECCODES=$(ECCODES) all
 	$(MAKE) COV=1 ZSTD=$(ZSTD) NC4_FILTERS=$(NC4_FILTERS) LZ4=$(LZ4) ZFP=$(ZFP) SZ3=$(SZ3) ECCODES=$(ECCODES) check
-	lcov --capture --directory . --output-file=coverage.info
-	genhtml coverage.info --legend --frames --output-directory=coverage
+	$(MAKE) coverage_report
+	genhtml coverage.info --branch-coverage --legend --frames --output-directory=coverage
 	gcov -abcfu *.c || true
+
+coverage_report:
+	lcov --capture --branch-coverage --directory . --output-file=coverage.info
 
 cppcheck:
 	cppcheck --enable=all ./

@@ -70,6 +70,9 @@ make coverage
 
 The coverage target cleans and rebuilds the code with `COV=1`, runs the
 default tests, and generates a report using lcov, genhtml and gcov.
+To include additional suites in the same LCOV report, build with `COV=1`,
+run the suites, then use `make coverage_report`. This captures the existing
+coverage data without cleaning or rerunning tests.
 
 If you find that parts of the code are not covered by the coverage
 analysis, please consider adding a new test.
