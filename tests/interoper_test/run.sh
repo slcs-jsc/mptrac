@@ -370,7 +370,7 @@ awk -v m1="$mass_interior" -v m2="$mass_surface" '
 
 # The same observations in netCDF must give the same sample diagnostics.
 # A descending time vector must be rejected by the common observation reader.
-cc -std=c99 -Wall -Wextra -Werror -pedantic \
+"${CC:-cc}" -std=c99 -Wall -Wextra -Werror -pedantic \
   -I ../../libs/build/include make_obs_nc.c -o "$sample_dir/make_obs_nc" \
   -L ../../libs/build/lib -L ../../libs/build/lib64 -lnetcdf
 "$sample_dir/make_obs_nc" "$sample_dir/obs.tab" "$sample_dir/obs.nc"

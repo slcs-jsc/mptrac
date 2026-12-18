@@ -68,8 +68,10 @@ cd tests/met_test
 ./run.sh
 ```
 
-For `met_test`, build its direct numerical probe with
-`make -C src met_test_probe` before running the script directly.
+Direct invocation of `met_test/run.sh` delegates to `make -C src met_test`
+so its numerical probe is compiled with the current Makefile configuration.
+Pass the same build options to `make` if the existing executables were built
+with nondefault options. The generated probe stays in `tests/met_test/data/`.
 
 The scripts generally assume their test directory as the working directory
 and refer to executables under `../../src/` and libraries under

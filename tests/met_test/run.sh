@@ -8,6 +8,11 @@ export OMP_NUM_THREADS=4
 
 trac=../../src
 
+# Direct invocation delegates to Make to obtain the current build settings.
+if [[ -z ${MPTRAC_TEST_CFLAGS+x} ]]; then
+    exec make -C ../../src met_test
+fi
+
 # Clear prior output before comparing with the references.
 rm -rf data && mkdir -p data
 
@@ -75,12 +80,30 @@ done
 
 # Direct checks avoid a transport run: packed 2-D/3-D scaling and missing
 # values, the moist-adiabatic lapse formula, and Gaussian meteo detrending.
-$trac/met_test_probe data/packed_probe.nc > data/packed_probe.log 2>&1 || error=1
-if $trac/met_test_probe data/packed_probe.nc invalid \
-    > data/packed_invalid.log 2>&1; then
-    echo "Accepted unsupported packed netCDF layout" >&2
+# Use the same build configuration as mptrac.o. Compile in src/ so its
+# relative include/library paths work, but keep both outputs in local data/.
+read -r -a build_flags <<< "$MPTRAC_TEST_CFLAGS"
+read -r -a link_flags <<< "$MPTRAC_TEST_LDFLAGS"
+probe_flags=()
+for flag in "${build_flags[@]}"; do
+    [[ $flag == --coverage ]] || probe_flags+=("$flag")
+done
+if ( cd ../../src &&
+     "$CC" "${probe_flags[@]}" "-DVERSION=\"$MPTRAC_TEST_VERSION\"" \
+         -c -o ../tests/met_test/data/met_test_probe.o \
+         ../tests/met_test/met_test_probe.c &&
+     "$CC" "${build_flags[@]}" "-DVERSION=\"$MPTRAC_TEST_VERSION\"" \
+         -o ../tests/met_test/data/met_test_probe \
+         ../tests/met_test/data/met_test_probe.o mptrac.o "${link_flags[@]}" ); then
+    data/met_test_probe data/packed_probe.nc > data/packed_probe.log 2>&1 || error=1
+    if data/met_test_probe data/packed_probe.nc invalid \
+        > data/packed_invalid.log 2>&1; then
+        echo "Accepted unsupported packed netCDF layout" >&2
+        error=1
+    fi
+    grep -q 'Meteo data layout not implemented for packed netCDF files' \
+        data/packed_invalid.log || error=1
+else
     error=1
 fi
-grep -q 'Meteo data layout not implemented for packed netCDF files' \
-    data/packed_invalid.log || error=1
 exit $error

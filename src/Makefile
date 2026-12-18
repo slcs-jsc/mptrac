@@ -306,6 +306,13 @@ ifeq ($(DD),1)
   endif
 endif
 
+# Pass the effective build configuration to test-local helper programs.
+# VERSION is passed separately to avoid reparsing its quoted C string in Bash.
+MPTRAC_TEST_CFLAGS = $(filter-out -DVERSION=%,$(CFLAGS))
+MPTRAC_TEST_LDFLAGS = $(LDFLAGS)
+MPTRAC_TEST_VERSION = $(VERSION)
+export MPTRAC_TEST_CFLAGS MPTRAC_TEST_LDFLAGS MPTRAC_TEST_VERSION
+
 # -----------------------------------------------------------------------------
 # Targets...
 # -----------------------------------------------------------------------------
@@ -317,14 +324,6 @@ all: $(EXC)
 
 $(EXC): %: %.c mptrac.o
 	$(CC) $(CFLAGS) -o $@ $< mptrac.o $(LDFLAGS)
-
-met_test_probe.o: ../tests/met_test/met_test_probe.c
-	$(CC) $(filter-out --coverage,$(CFLAGS)) -c -o $@ $<
-
-met_test_probe: met_test_probe.o mptrac.o
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
-
-met_test: met_test_probe
 
 mptrac.o: mptrac.c mptrac.h Makefile
 	$(CC) $(CFLAGS) -c -o mptrac.o mptrac.c
