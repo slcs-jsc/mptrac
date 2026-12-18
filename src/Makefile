@@ -318,6 +318,14 @@ all: $(EXC)
 $(EXC): %: %.c mptrac.o
 	$(CC) $(CFLAGS) -o $@ $< mptrac.o $(LDFLAGS)
 
+met_test_probe.o: ../tests/met_test/met_test_probe.c
+	$(CC) $(filter-out --coverage,$(CFLAGS)) -c -o $@ $<
+
+met_test_probe: met_test_probe.o mptrac.o
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+met_test: met_test_probe
+
 mptrac.o: mptrac.c mptrac.h Makefile
 	$(CC) $(CFLAGS) -c -o mptrac.o mptrac.c
 
@@ -343,7 +351,7 @@ $(TESTS) cms_test dd_test gpu_test grib_test kpp_test wrapper_test: all
 check: $(TESTS)
 
 clean:
-	rm -rf $(EXC) trac_fortran lib* *.o *.mod *.gcda *.gcno *.gcov coverage* *~
+	rm -rf $(EXC) met_test_probe trac_fortran lib* *.o *.mod *.gcda *.gcno *.gcov coverage* *~
 
 coverage:
 	$(MAKE) clean

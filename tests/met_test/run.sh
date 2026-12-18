@@ -72,4 +72,15 @@ error=0
 for f in "$refdir"/*.tab ; do
     diff -q -s data/"$(basename "$f")" "$f" || error=1
 done
+
+# Direct checks avoid a transport run: packed 2-D/3-D scaling and missing
+# values, the moist-adiabatic lapse formula, and Gaussian meteo detrending.
+$trac/met_test_probe data/packed_probe.nc > data/packed_probe.log 2>&1 || error=1
+if $trac/met_test_probe data/packed_probe.nc invalid \
+    > data/packed_invalid.log 2>&1; then
+    echo "Accepted unsupported packed netCDF layout" >&2
+    error=1
+fi
+grep -q 'Meteo data layout not implemented for packed netCDF files' \
+    data/packed_invalid.log || error=1
 exit $error
