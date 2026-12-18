@@ -70,6 +70,64 @@ for f in "$refdir"/*.tab ; do
     diff -q -s data/"$(basename "$f")" "$f" || error=1
 done
 
+# Exercise density and potential-temperature surfaces with delayed release
+# across a meteorological file boundary. Reverse input order so sorting must
+# move particles, and compare the sorted transport with the unsorted one by ID.
+iso_t0=$($trac/time2jsec 2011 6 5 23 50 0 0)
+iso_td=$($trac/time2jsec 2011 6 6 0 5 0 0)
+iso_t1=$($trac/time2jsec 2011 6 6 0 10 0 0)
+cat > data/iso.ctl <<EOF
+NQ = 4
+QNT_NAME[0] = idx
+QNT_NAME[1] = m
+QNT_NAME[2] = iso_var
+QNT_NAME[3] = t
+METBASE = ../data/ei
+DT_MET = 86400
+DT_MOD = 300
+T_START = $iso_t0
+T_STOP = $iso_t1
+ATM_DT_OUT = 300
+MET_DT_OUT = 300
+ADVECT = 2
+DIFFUSION = 0
+CONV_CAPE = -1
+EOF
+$trac/atm_init data/iso.ctl data/iso_generated.tab \
+    INIT_T0 "$iso_t0" INIT_T1 "$iso_td" INIT_DT 900 \
+    INIT_Z0 10 INIT_Z1 10 \
+    INIT_LON0 -80 INIT_LON1 -70 INIT_DLON 10 \
+    INIT_LAT0 10 INIT_LAT1 20 INIT_DLAT 10 INIT_MASS 800 || error=1
+awk '/^#/ {print; next} NF {rows[++n]=$0} END {for (i=n; i>=1; i--) print rows[i]}' \
+    data/iso_generated.tab > data/iso_init.tab
+echo data > data/iso_dirlist
+for mode in 2 3; do
+    $trac/trac data/iso_dirlist iso.ctl iso_init.tab \
+        ISOSURF "$mode" SORT_DT 300 ATM_BASENAME "iso${mode}_sort" || error=1
+    awk -v mode="$mode" -v start="$iso_t0" -v delayed="$iso_td" \
+        -f check_isosurf_sort.awk data/iso_init.tab data/iso${mode}_sort_*.tab || error=1
+done
+$trac/trac data/iso_dirlist iso.ctl iso_init.tab \
+    ISOSURF 3 SORT_DT -999 ATM_BASENAME iso3_plain || error=1
+for sorted in data/iso3_sort_*.tab; do
+    plain=${sorted/iso3_sort_/iso3_plain_}
+    awk '
+        FNR == NR && $1 !~ /^#/ && NF {
+            for (i = 1; i <= 8; i++) ref[$5, i] = $i
+            order[n] = $5
+            n++
+            next
+        }
+        $1 !~ /^#/ && NF {
+            for (i = 1; i <= 8; i++)
+                if (ref[$5, i] != $i) bad = 1
+            if (order[m] != $5) reordered = 1
+            m++
+        }
+        END {if (n != 8 || m != 8 || bad || !reordered) exit 1}
+    ' "$plain" "$sorted" || error=1
+done
+
 # Enabled periodic outputs require a finite, positive interval. Disabled
 # basenames may retain unused interval values.
 for pair in \
