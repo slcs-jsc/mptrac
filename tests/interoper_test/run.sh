@@ -368,6 +368,30 @@ awk -v m1="$mass_interior" -v m2="$mass_surface" '
   END { if (n != 2) exit 1 }
 ' "$sample_dir/sample.tab"
 
+# The same observations in netCDF must give the same sample diagnostics.
+# A descending time vector must be rejected by the common observation reader.
+cc -std=c99 -Wall -Wextra -Werror -pedantic \
+  -I ../../libs/build/include make_obs_nc.c -o "$sample_dir/make_obs_nc" \
+  -L ../../libs/build/lib -L ../../libs/build/lib64 -lnetcdf
+"$sample_dir/make_obs_nc" "$sample_dir/obs.tab" "$sample_dir/obs.nc"
+cp "$sample_dir/sample.tab" "$sample_dir/sample_ascii.tab"
+"$trac/trac" "$base/sample_list" trac.ctl atm.tab \
+  ATM_BASENAME - GRID_BASENAME - ENS_BASENAME - BUDGET_BASENAME - \
+  CSI_BASENAME - PROF_BASENAME - SAMPLE_OBSFILE "$sample_dir/obs.nc" \
+  OBS_TYPE 1 SAMPLE_KERNEL - SAMPLE_DZ 0.5 > "$sample_dir/netcdf.log" 2>&1
+cmp "$sample_dir/sample_ascii.tab" "$sample_dir/sample.tab"
+"$sample_dir/make_obs_nc" "$sample_dir/obs.tab" \
+  "$sample_dir/obs_descending.nc" --descending
+if "$trac/trac" "$base/sample_list" trac.ctl atm.tab \
+    ATM_BASENAME - GRID_BASENAME - ENS_BASENAME - BUDGET_BASENAME - \
+    CSI_BASENAME - PROF_BASENAME - \
+    SAMPLE_OBSFILE "$sample_dir/obs_descending.nc" OBS_TYPE 1 \
+    > "$sample_dir/descending.log" 2>&1; then
+  echo 'Accepted descending netCDF observation times' >&2
+  exit 1
+fi
+grep -q 'Time must be ascending' "$sample_dir/descending.log"
+
 # A staggered, unreleased first particle must not define snapshot time.
 clock_dir="$base/clams_clock"
 mkdir -p "$clock_dir"

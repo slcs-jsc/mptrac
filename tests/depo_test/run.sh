@@ -204,4 +204,18 @@ error=0
 for f in "$refdir"/*.tab ; do
     diff -q -s data/"$(basename "$f")" "$f" || error=1
 done
+
+# Reuse the verified dry-deposition inventory on a 2x2 netCDF grid. The
+# existing ASCII and airborne outputs independently constrain the deposited
+# activity, while the finer grid exposes latitude/longitude transposition.
+$trac/trac data/dirlist radio.ctl radio_dry_init.tab \
+    RADIO_DECAY 0 RADIO_DEPO 1 ATM_BASENAME - \
+    DEPO_BASENAME depo_radio_dry_nc DEPO_TYPE 1 GRID_NX 2 GRID_NY 2 \
+    > data/depo_radio_dry_nc.log 2>&1 || error=1
+cc -std=c99 -Wall -Wextra -Werror -pedantic \
+    -I ../../libs/build/include check_depo_nc.c -o data/check_depo_nc \
+    -L ../../libs/build/lib -L ../../libs/build/lib64 -lnetcdf -lm || error=1
+data/check_depo_nc data/depo_radio_dry_nc_2011_06_05_00_03_00.nc \
+    data/depo_radio_dry_2011_06_05_00_03_00.tab \
+    data/atm_radio_dry_2011_06_05_00_03_00.tab || error=1
 exit $error
