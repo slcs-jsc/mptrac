@@ -20,9 +20,9 @@ jobs:
     - name: make
       run: cd src ; make ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
     - name: make check
-      run: cd src ; make check
+      run: cd src ; make check ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
     - name: make grib_test
-      run: cd src ; make grib_test
+      run: cd src ; make grib_test ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
     - name: make wrapper
       run: cd src ; make wrapper ZSTD=1 LZ4=1 ZFP=1 ECCODES=1
     - name: make wrapper_test
