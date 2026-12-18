@@ -1192,8 +1192,11 @@ code are covered by tests:</p>
 <pre><code class="language-bash">make coverage
 </code></pre>
 <p>The coverage target cleans and rebuilds the code with <code>COV=1</code>, runs the
-default tests, and generates a report using lcov, genhtml and gcov.
-To include additional suites in the same LCOV report, build with <code>COV=1</code>,
+default tests, and generates <code>coverage.info</code> with lcov and a local HTML
+report with genhtml. lcov uses gcov internally to read GCC coverage data;
+individual <code>.gcov</code> files are not needed. The LCOV report includes line,
+function, and branch coverage for MPTRAC source files.</p>
+<p>To include additional suites in the same LCOV report, build with <code>COV=1</code>,
 run the suites, then use <code>make coverage_report</code>. This captures the existing
 coverage data without cleaning or rerunning tests.</p>
 <p>If you find that parts of the code are not covered by the coverage
