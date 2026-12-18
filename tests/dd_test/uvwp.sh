@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
+# Check parcel migration through DD sort, push, and compaction paths.
 # Run on a GPU node with DD_USE_GPU=1 DD_COMPILER=nvc DD_MPICC=mpicc.
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
@@ -23,6 +24,7 @@ else
     if [[ $gpu -eq 1 ]]; then cflags+=(-fopenacc -foffload=-lm); fi
 fi
 
+# Build the DD object and the migration probe with matching dimensions.
 make -C "$mptrac_dir/src" clean > "$work_dir/build.log" 2>&1
 make -C "$mptrac_dir/src" mptrac.o DD=1 MPI=1 GPU="$gpu" \
     COMPILER="$compiler" MPICC="$mpi_cc" STATIC=0 DEFINES="$defs" \
@@ -38,6 +40,7 @@ if [[ ${DD_UVWP_COMPILE_ONLY:-0} == 1 ]]; then
     exit 0
 fi
 
+# Exercise each migration path with two MPI ranks.
 export LD_LIBRARY_PATH="$mptrac_dir/libs/build/lib:${LD_LIBRARY_PATH:-}"
 export OMP_NUM_THREADS=1
 for path in sort push compact; do

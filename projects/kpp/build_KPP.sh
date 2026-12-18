@@ -1,6 +1,8 @@
 #! /bin/bash
 set -e
 
+# Generate and build the selected KPP chemistry mechanism.
+
 # Check arguments...
 if [ $# -ne 2 ] || { [ "$2" != 0 ] && [ "$2" != 1 ]; } ; then
     echo "Usage: $0 <kppdir> <1:GPU on; 0:GPU off>"
@@ -20,7 +22,7 @@ target=$(cd "$script_dir/../../libs/build" && pwd)
 export KPP_HOME="$target"/src/KPP
 export KPP_FLEX_LIB_DIR="$target"/src/KPP
 
-# Build KPP code... 
+# Generate the mechanism, then install its library and headers.
 cd "$script_dir/$kppdir"
 [ $REBUILD -eq 1 ] && cp "$script_dir/Makefile" ./Makefile \
     && cp "$script_dir/kpp_chem.h" ./kpp_chem.h \

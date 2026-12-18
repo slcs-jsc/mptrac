@@ -1,16 +1,17 @@
 #! /bin/bash
 
-# Set environment...
+# Check serial transport products against reference output.
+
+# Use the local build and fixed runtime settings for reproducible results.
 export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
 export OMP_NUM_THREADS=4
 export LANG=C
 export LC_ALL=C
 export GSL_RNG_SEED=123
 
-# Setup...
 trac=../../src
 
-# Create directories...
+# Clear prior output before comparing with the references.
 rm -rf data && mkdir -p data
 
 # Set timestep and timerange of simulation...

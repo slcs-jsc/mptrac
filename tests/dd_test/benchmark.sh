@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
+# Benchmark DD exchange modes across particle counts, layouts, and repeats.
 # Run inside a JUWELS Booster allocation, or set DD_USE_GPU=0 for a local
 # CPU smoke test. All output lives below DD_BENCH_WORK_DIR.
 script_dir=$(cd "$(dirname "$0")" && pwd)
@@ -44,6 +45,7 @@ if (( met_nx < 2 || met_ny < 2 || met_nz < 2 || met_ep < met_nz )); then
 fi
 export DD_MET_NX=$met_nx DD_MET_NY=$met_ny DD_MET_NZ=$met_nz DD_MET_EP=$met_ep
 
+# Select the benchmark matrix and reject unsupported resource requests.
 counts=${DD_BENCH_COUNTS:-100000,1000000,10000000}
 modes=${DD_BENCH_MODES:-${DD_EXCHANGE_MODE:-0,1}}
 repeats=${DD_BENCH_REPEATS:-1}
@@ -108,6 +110,7 @@ if [[ -n ${DD_BENCH_INIT_SOURCE:-} ]]; then
     fi
     DD_BENCH_INIT_SOURCE=$(cd "$DD_BENCH_INIT_SOURCE" && pwd)
 fi
+# Require every layout to fit the same MPI allocation.
 declare -a layout_lon layout_lat
 ranks=0
 lcm_lon=1
@@ -251,6 +254,7 @@ if [[ ${DD_BENCH_DRY_RUN:-0} == 1 ]]; then
     exit 0
 fi
 
+# Reuse one compatible wind dataset across benchmark cases.
 wind_external=0
 if [[ -n ${DD_WIND_DIR:-} ]]; then wind_external=1; fi
 wind_dir=${DD_WIND_DIR:-$work_root/wind_data}
@@ -309,6 +313,7 @@ if (( generate_wind )); then
 fi
 
 summary=$work_root/summary.csv
+# Run each particle count, layout, repeat, and exchange mode.
 compiled_key=""
 met_validated=0
 for index in "${!count_list[@]}"; do
@@ -511,6 +516,7 @@ PY
                 if [[ ${DD_IO_CHECK_FINITE:-0} == 1 ]]; then
                     report_args+=(--check-finite-coordinates)
                 fi
+                # Validate each case before adding its measurements to the summary.
                 python3 "$script_dir/benchmark_report.py" --case "$case_dir" \
                     --log "$case_dir/trac.log" --ranks "$ranks" \
                     --nodes "$nodes" --ranks-per-node "$ranks_per_node" \

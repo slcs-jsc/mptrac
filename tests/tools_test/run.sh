@@ -1,15 +1,17 @@
 #! /bin/bash
 
-# Set environment...
+# Check time conversion and small physical utility programs.
+
+# Use the local build and fixed runtime settings for reproducible results.
 export LD_LIBRARY_PATH=../../libs/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export OMP_NUM_THREADS=4
 
-# Setup...
 trac=../../src
 
-# Create directories...
+# Clear prior output before comparing with the references.
 rm -rf data && mkdir -p data
 
+# Check calendar and day-of-year conversions over representative dates.
 echo "checking time..."
 (for year in 1900 1980 2000 2020 2100 ; do
     for mon in 1 7 12 ; do
@@ -24,6 +26,7 @@ echo "checking time..."
     done
 done) > data/time.tab
 
+# Check sedimentation across pressure, temperature, size, and density.
 echo "checking sedi..."
 (for p in 1000 100 10 1 ; do
     for t in 200 250 300 ; do
@@ -36,6 +39,7 @@ echo "checking sedi..."
     done
 done) > data/sedi.tab
 
+# Check NAT thresholds across water and nitric-acid concentrations.
 echo "checking tnat..."
 (for p in 1000 100 10 1 ; do
     for h2o in 2e-6 4e-6 6e-6 ; do
@@ -46,7 +50,7 @@ echo "checking tnat..."
     done
 done) > data/tnat.tab
 
-# Compare files...
+# Compare generated tables with the checked-in references.
 echo -e "\nCompare results..."
 error=0
 shopt -s nullglob

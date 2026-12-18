@@ -1,13 +1,14 @@
 #! /bin/bash
 
-# Set environment...
+# Generate planar and spherical VTK particle trajectories for ParaView.
+
+# Use the local build and fixed runtime settings for reproducible results.
 export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
 export OMP_NUM_THREADS=4
 
-# Setup...
 trac=../../src
 
-# Create directories...
+# Clear prior output before generating trajectories.
 rm -rf data && mkdir -p data
 
 # Set time range of simulation...

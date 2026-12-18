@@ -1,6 +1,7 @@
 #! /bin/bash
 set -e
 
+# Generate DD meteorology and particles, run MPI transport, and compare output.
 # Usage: ./run.sh [compile] [skip_wind] [skip_run] [skip_compare]
 # Arguments:
 #   compile: Enable compilation step (default is to skip compilation)
@@ -229,7 +230,7 @@ dey=$((met_grid_ny/domains_lat + 10))
 grid_nx=$dex
 grid_ny=$dey
 
-#print parameters
+# Report derived domain sizes and particle capacity.
 echo "[INFO] ntasks: $ntasks"
 echo "[INFO] use_evenly_distributed: $use_evenly_distributed"
 echo "[INFO] use_gpu: $use_gpu"

@@ -1,14 +1,15 @@
 #! /bin/bash
 set -o pipefail
 
-# Set environment...
+# Check meteorology compression round trips, metadata, and checksums.
+
+# Use the local build and fixed runtime settings for reproducible results.
 export LD_LIBRARY_PATH=../../libs/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export OMP_NUM_THREADS=4
 if [ -d ../../libs/build/share/netcdf-plugins ]; then
     export HDF5_PLUGIN_PATH=../../libs/build/share/netcdf-plugins${HDF5_PLUGIN_PATH:+:$HDF5_PLUGIN_PATH}
 fi
 
-# Setup...
 trac=../../src
 error=0
 skipped_outputs=()
@@ -41,7 +42,7 @@ convert_optional() {
     fi
 }
 
-# Create directories...
+# Clear prior output before comparing with the references.
 rm -rf data && mkdir -p data
 
 # Downsampling and conversion from netCDF to binary...

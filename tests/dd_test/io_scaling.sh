@@ -30,6 +30,7 @@ case ",${resolutions}," in
 esac
 mkdir -p "$work_root"
 work_root=$(cd "$work_root" && pwd)
+# Report partial results even when a later resolution fails.
 report_results() {
     if [[ -f $work_root/plan.csv ]]; then
         python3 "$script_dir/io_scaling_report.py" "$work_root" \
@@ -40,6 +41,7 @@ report_results() {
     fi
 }
 trap report_results EXIT
+# Build optional read tracing and wind validation for executed runs.
 if [[ ${DD_IO_RUN:-0} == 1 && $DD_IO_PROFILE != 1 && -z ${DD_IO_TRACE_LIB:-} ]]; then
     export DD_IO_TRACE_LIB=$work_root/libnetcdf_read_trace.so
     "${DD_MPICC:-mpicc}" -O2 -fPIC -shared \
@@ -57,6 +59,7 @@ fi
 plan=$work_root/plan.csv
 printf '%s\n' 'resolution,nx,ny,nz,ex_global,ey_global,ep,wind_met_gib,wind_buffer_gib,largest_local_ex,largest_local_ey,two_local_met_gib,estimated_gpu_gib,wind_files_gib' > "$plan"
 
+# Check resource limits before running or planning each grid resolution.
 IFS=, read -r -a resolution_list <<< "$resolutions"
 for resolution in "${resolution_list[@]}"; do
     case $resolution in

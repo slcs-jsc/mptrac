@@ -2,6 +2,8 @@
 
 set -e
 
+# Render batch plots from the example and meteorology data.
+
 # Create a local virtual environment on first use and reuse it afterwards.
 if [ ! -d venv ]; then
   python3 -m venv venv

@@ -1,6 +1,8 @@
 #! /bin/bash
 set -euo pipefail
 
+# Download IFS or AIFS forecasts and prepare MPTRAC netCDF input.
+
 # Check arguments...
 if [ $# -ne 5 ] ; then
     cat <<EOF
@@ -68,33 +70,30 @@ outdir=${dir}/"${model}_${year}_${mon}_${day}"
 tmp=$(mktemp -d tmp.XXXXXXXX)
 rm -rf "$tmp" && mkdir -p "$tmp" "$outdir" || exit
 
-# Loop over forecast steps...
+# Download each forecast step and attach step-zero geopotential.
 for step in $step_seq ; do
     
-    # Write info...
     echo "Downloading HRES forecast: ${date}${hour}Z + ${step}h"
     
-    # Download...
     root="https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com"
     url="${root}/${date}/${hour}z/${model}/0p25/oper/${date}${hour}0000-${step}h-oper-fc.grib2"
     wget -c --show-progress -O "$tmp/${step}.grib2" "$url" || exit
     sleep 2
     
-    # Get time...
+    # Derive the valid time used in the output filename.
     t2=$($trac/time2jsec $year $mon $day $hour 0 0 0 | awk -v step=$step '{printf("%.2f", $1 + step * 3600.)}')
     year2=$($trac/jsec2time "$t2" | awk '{print $1}')
     mon2=$($trac/jsec2time "$t2" | awk '{printf("%02d", $2)}')
     day2=$($trac/jsec2time "$t2" | awk '{printf("%02d", $3)}')
     hour2=$($trac/jsec2time "$t2" | awk '{printf("%02d", $4)}')
     
-    # Convert to netCDF...
     outfile="$outdir/${model}_${year2}_${mon2}_${day2}_${hour2}.nc"
     cdo -f nc4 copy "$tmp/${step}.grib2" "$outfile" || exit
     
-    # Copy geopotential...
+    # Preserve the step-zero geopotential in every forecast file.
     if [ "$step" -eq 0 ]; then
 	
-	# Fix for AIFS data...
+	# AIFS stores step-zero geopotential under z_2.
 	if [ "$model" = "aifs-single" ] ; then
 	    
 	    # Rename z_2 to z and delete original z...

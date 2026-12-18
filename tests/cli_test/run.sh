@@ -1,16 +1,17 @@
 #! /bin/bash
 
-# Set environment...
+# Check command-line error and help behavior for every built executable.
+
+# Use the local build and fixed runtime settings for reproducible results.
 export LD_LIBRARY_PATH=../../libs/build/lib:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=4
 export LANG=C
 export LC_ALL=C
 set -euo pipefail
 
-# Setup...
 trac=../../src
 
-# Create directory...
+# Clear prior output before checking generated diagnostics.
 rm -rf data && mkdir -p data
 
 # Test common CLI behavior for every executable listed in src/Makefile.

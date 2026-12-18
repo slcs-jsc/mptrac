@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+# Package and verify Linux CPU binaries with their required shared libraries.
+
 readonly root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly src_dir="${root_dir}/src"
 readonly platform="linux-x86_64"
@@ -37,6 +39,7 @@ require_command() {
   }
 }
 
+# Stage executables, their non-system dependencies, and package metadata.
 create_bundle() {
   local output_dir="${1:-${root_dir}}"
   local commit package stage archive library target count_before count_after
@@ -100,6 +103,7 @@ create_bundle() {
     [[ "${count_before}" == "${count_after}" ]] && break
   done
 
+  # Make bundled programs and libraries resolve dependencies inside the archive.
   while IFS= read -r -d '' target; do
     patchelf --set-rpath '$ORIGIN/../lib' "${target}"
   done < <(find "${stage}/${package}/bin" -maxdepth 1 -type f -print0)
@@ -108,6 +112,7 @@ create_bundle() {
     patchelf --set-rpath '$ORIGIN' "${target}"
   done < <(find "${stage}/${package}/lib" -maxdepth 1 -type f -print0)
 
+  # Record the build configuration and usage alongside bundled licenses.
   {
     echo "MPTRAC working binaries"
     echo "Commit: $(git -C "${root_dir}" rev-parse HEAD)"
@@ -136,6 +141,7 @@ create_bundle() {
   find "${stage}/${package}/lib" -maxdepth 1 -type f -printf '%f\n' |
     sort >"${stage}/${package}/THIRD-PARTY-LIBRARIES.txt"
 
+  # Archive the staged bundle and write a checksum for distribution.
   archive="${output_dir}/${package}.tar.gz"
   tar -C "${stage}" -czf "${archive}" "${package}"
   (
@@ -150,6 +156,7 @@ create_bundle() {
   fi
 }
 
+# Check archive integrity and resolve every bundled executable's dependencies.
 verify_bundle() {
   local archive="$1"
   local stage package executable library

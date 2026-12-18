@@ -1,16 +1,17 @@
 #! /bin/bash
 
-# Set environment...
+# Check particle initialization, conversion, statistics, and gridding against references.
+
+# Use the local build and fixed runtime settings for reproducible results.
 export LD_LIBRARY_PATH=../../libs/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export OMP_NUM_THREADS=4
 
-# Setup...
 trac=../../src
 
-# Create directories...
+# Clear prior output before comparing with the references.
 rm -rf data && mkdir -p data
 
-# Init...
+# Create paired particle populations for conversion and statistics checks.
 qnt="NQ 3 QNT_NAME[0] aoa QNT_NAME[1] m QNT_NAME[2] vmr"
 $trac/atm_init - data/atm_2000_01_01_00_00_00.tab \
 	       INIT_Z0 30 INIT_Z1 30 INIT_UZ 60 \
@@ -35,7 +36,7 @@ $trac/atm_init - data/atm2_2000_01_02_00_00_00.tab \
 	       INIT_ULON 360 INIT_ULAT 180 \
 	       INIT_EVENLY 1 INIT_REP 10000 INIT_MASS 4e9 INIT_VMR 4e-9 $qnt
 
-# Convert...
+# Check particle round trips through binary and netCDF formats.
 $trac/atm_conv - data/atm_2000_01_01_00_00_00.tab 0 data/atm.bin 1 $qnt
 $trac/atm_conv - data/atm.bin 1 data/atm_ascii_from_bin.tab 0 $qnt
 diff -s data/atm_ascii_from_bin.tab data/atm_2000_01_01_00_00_00.tab || exit 1
@@ -44,7 +45,7 @@ $trac/atm_conv - data/atm_2000_01_01_00_00_00.tab 0 data/atm.nc 2 $qnt
 $trac/atm_conv - data/atm.nc 2 data/atm_ascii_from_nc.tab 0 $qnt
 diff -s data/atm_ascii_from_nc.tab data/atm_2000_01_01_00_00_00.tab || exit 1
 
-# Select...
+# Filter particles by index, location, and distance.
 $trac/atm_select - data/atm_select.tab data/atm_2000_01_01_00_00_00.tab \
 		 SELECT_IP0 1000 SELECT_IP1 9000 SELECT_STRIDE 2 \
 		 SELECT_Z0 10 SELECT_Z1 50 \
@@ -53,7 +54,7 @@ $trac/atm_select - data/atm_select.tab data/atm_2000_01_01_00_00_00.tab \
 		 SELECT_RLON 20 SELECT_RLAT 10 \
 		 SELECT_R0 2000 SELECT_R1 5000 $qnt
 
-# Statistics...
+# Check spatial statistics for the initial population.
 for param in mean stddev min max skew kurt median absdev mad ; do
     $trac/atm_stat - data/stat_$param.tab $param \
 		   data/atm_2000_01_01_00_00_00.tab \
@@ -62,7 +63,7 @@ for param in mean stddev min max skew kurt median absdev mad ; do
 		   STAT_LON0 -150 STAT_LON1 150 $qnt
 done
 
-# Distances...
+# Compare paired populations at two times.
 # Omit stddev, skew, and kurt because their results vary between compilers.
 for param in mean min max median absdev mad ; do
     extra=""
@@ -79,13 +80,13 @@ for param in mean min max median absdev mad ; do
 		   DIST_LON0 -150 DIST_LON1 150 $extra $qnt
 done
 
-# Convert to grid data...
+# Check both grid output types from the initial particles.
 $trac/atm2grid - data/atm_2000_01_01_00_00_00.tab \
 	       GRID_BASENAME data/grid GRID_NX 72 GRID_NY 36 $qnt MOLMASS 64.066
 $trac/atm2grid - data/atm_2000_01_01_00_00_00.tab \
 	       GRID_BASENAME data/grid GRID_NX 72 GRID_NY 36 $qnt MOLMASS 64.066 GRID_TYPE 1
 
-# Compare files...
+# Compare generated tables with architecture-specific references.
 echo -e "\nCompare results..."
 refdir=data.ref
 if [ "$(uname -m)" = aarch64 ]; then

@@ -1,13 +1,16 @@
 #! /bin/bash
 
-# Set environment...
+# Check dry and wet deposition, decay, and ground inventories.
+
+# Use the local build and fixed runtime settings for reproducible results.
 export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
 export OMP_NUM_THREADS=4
 export LANG=C
 export LC_ALL=C
 
-# Setup...
 trac=../../src
+
+# Clear prior output before comparing with the references.
 rm -rf data && mkdir -p data
 t0=$($trac/time2jsec 2011 6 5 0 0 0 0)
 t1=$($trac/time2jsec 2011 6 5 0 3 0 0)

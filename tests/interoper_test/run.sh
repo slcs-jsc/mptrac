@@ -1,7 +1,7 @@
 #! /bin/bash
 set -euo pipefail
 
-# Testing components for interoperable use between CLaMS and MPTRAC...
+# Check CLaMS file exchange, diabatic transport, and task isolation.
 
 # ------------------------------------------------------------
 # (1) Test reading and writing CLaMS position files...

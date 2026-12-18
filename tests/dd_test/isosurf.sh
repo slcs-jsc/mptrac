@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-# Run from any directory. Keep the temporary files when a check fails.
+# Compare isosurface transport across both DD exchange modes and serial runs.
+# Run from any directory; keep temporary files when a check fails.
 script_dir=$(cd "$(dirname "$0")" && pwd)
 mptrac_dir=$(cd "$script_dir/../.." && pwd)
 work_dir=${DD_ISOSURF_WORK_DIR:-$(mktemp -d /tmp/mptrac_dd_isosurf.XXXXXX)}
@@ -21,6 +22,7 @@ else
     cp "$mptrac_dir/src/wind" "$work_dir/wind"
 fi
 
+# Generate comparable DD snapshots with each exchange mode.
 for mode in 0 1; do
     cd "$work_dir/mode$mode"
     run_wind_arg=("${wind_arg[@]}")
@@ -57,6 +59,7 @@ for rank in 0 1; do
         ATM_BASENAME atm > "$work_dir/serial-rank$rank.log" 2>&1)
 done
 
+# Require the isosurface quantity in the serial control file.
 sed -e 's/^NQ = 6$/NQ = 5/' -e '/^QNT_NAME\[5\] = iso_var$/d' \
     "$work_dir/serial/data.0/config.ctl" > "$work_dir/serial/data.0/missing_iso.ctl"
 if (cd "$work_dir/serial/data.0" && "$mptrac_dir/src/trac" dirlist.tab missing_iso.ctl \

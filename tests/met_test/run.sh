@@ -1,16 +1,17 @@
 #! /bin/bash
 
-# Set environment...
+# Check meteorological analysis and sampling tools against references.
+
+# Use the local build and fixed runtime settings for reproducible results.
 export LD_LIBRARY_PATH=../../libs/build/lib:$LD_LIBRARY_PATH
 export OMP_NUM_THREADS=4
 
-# Setup...
 trac=../../src
 
-# Create directories...
+# Clear prior output before comparing with the references.
 rm -rf data && mkdir -p data
 
-# Loop over meteo files...
+# Compare diagnostics from pressure-level and model-level input.
 for metfile in ../data/ei_2011_06_05_00.nc ../data/era5ml_2011_06_05_00.nc ; do
 
     # Set variables...

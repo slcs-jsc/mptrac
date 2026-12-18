@@ -1,7 +1,9 @@
 #! /bin/bash
 
+# Build MPTRAC's required and optional third-party libraries.
+
 # --------------------------------------------------
-# Presets...
+# Select build targets and prepare the local library prefix.
 # --------------------------------------------------
 
 # Build flags...
@@ -23,7 +25,7 @@ export CFLAGS="-fPIC"
 export CXXFLAGS="-fPIC"
 
 # --------------------------------------------------
-# Functions...
+# Handle usage and source archive extraction.
 # --------------------------------------------------
 
 # Print help message and exit...
@@ -101,7 +103,7 @@ unpack() {
 }
 
 # --------------------------------------------------
-# Compile...
+# Resolve selected libraries and build them into libs/build.
 # --------------------------------------------------
 
 [[ $# -lt 1 ]] && print_help

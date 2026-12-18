@@ -1,5 +1,7 @@
 #! /bin/bash
 
+# Download ERA5 analysis fields and prepare MPTRAC netCDF input.
+
 # Check arguments...
 if [ $# -ne 6 ] ; then
     cat <<EOF
@@ -51,7 +53,7 @@ dt=$6
     && dataset="reanalysis-era5.1-complete" \
 	|| dataset="reanalysis-era5-complete"
 
-# Create Python environment...
+# Prepare the CDS API client for data retrieval.
 python3 -m venv venv
 source ./venv/bin/activate
 pip install "cdsapi>=0.7.2"
@@ -63,7 +65,7 @@ tstr=$(seq 0 "$dt" 23 | awk '{printf("%02d:00:00/", $1)}' | awk '{print substr($
 mkdir -p "$dir" || exit
 tmp=$(mktemp -d tmp.XXXXXXXX)
 
-# Download data...
+# Retrieve surface and model-level fields for the requested date.
 source ./venv/bin/activate
 cd "$tmp" || exit
 python3 <<EOF
@@ -133,16 +135,14 @@ c.retrieve(dataset, {
 EOF
 cd - || exit
 
-# Convert to netCDF...
+# Combine the retrieved fields with full-level pressure for MPTRAC.
 cdo -f nc copy "$tmp/ml.grib" "$tmp/ml.nc" && cdo -f nc copy "$tmp/sf.grib" "$tmp/sf.nc" || exit
 
-# Merge netCDF files...
 cdo merge "$tmp/sf.nc" "$tmp/ml.nc" "$tmp/all.nc" || exit
 
-# Calculate pressure...
 cdo -pressure_full "$tmp/all.nc" "$tmp/p.nc" && cdo merge "$tmp/all.nc" "$tmp/p.nc" "$tmp/allp.nc" || exit
 
-# Split timesteps...
+# Write one netCDF file per requested analysis time.
 n=0
 for t in $(seq 0 "$dt" 23) ; do
     let n=$n+1

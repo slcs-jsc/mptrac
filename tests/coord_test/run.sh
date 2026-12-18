@@ -1,14 +1,15 @@
 #! /bin/bash
 
-# Set environment...
+# Check projected-coordinate transport against reference trajectories.
+
+# Use the local build and fixed runtime settings for reproducible results.
 export LD_LIBRARY_PATH=../../libs/build/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export OMP_NUM_THREADS=4
 
-# Setup...
 trac=../../src
 set -e
 
-# Create directories...
+# Clear prior output before comparing with the references.
 rm -rf data && mkdir -p data
 
 # Set timestep and timerange of simulation...
