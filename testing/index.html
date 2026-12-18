@@ -1192,7 +1192,10 @@ code are covered by tests:</p>
 <pre><code class="language-bash">make coverage
 </code></pre>
 <p>The coverage target cleans and rebuilds the code with <code>COV=1</code>, runs the
-default tests, and generates a report using lcov, genhtml and gcov.</p>
+default tests, and generates a report using lcov, genhtml and gcov.
+To include additional suites in the same LCOV report, build with <code>COV=1</code>,
+run the suites, then use <code>make coverage_report</code>. This captures the existing
+coverage data without cleaning or rerunning tests.</p>
 <p>If you find that parts of the code are not covered by the coverage
 analysis, please consider adding a new test.</p>
 <h2 id="automated-testing-and-code-analysis">Automated testing and code analysis</h2>
