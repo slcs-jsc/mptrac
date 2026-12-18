@@ -351,10 +351,9 @@ coverage:
 	$(MAKE) COV=1 ZSTD=$(ZSTD) NC4_FILTERS=$(NC4_FILTERS) LZ4=$(LZ4) ZFP=$(ZFP) SZ3=$(SZ3) ECCODES=$(ECCODES) check
 	$(MAKE) coverage_report
 	genhtml coverage.info --branch-coverage --legend --frames --output-directory=coverage
-	gcov -abcfu *.c || true
 
 coverage_report:
-	lcov --capture --branch-coverage --directory . --output-file=coverage.info
+	lcov --capture --branch-coverage --no-external --directory . --output-file=coverage.info
 
 cppcheck:
 	cppcheck --enable=all ./

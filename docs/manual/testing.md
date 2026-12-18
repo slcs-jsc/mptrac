@@ -69,7 +69,11 @@ make coverage
 ```
 
 The coverage target cleans and rebuilds the code with `COV=1`, runs the
-default tests, and generates a report using lcov, genhtml and gcov.
+default tests, and generates `coverage.info` with lcov and a local HTML
+report with genhtml. lcov uses gcov internally to read GCC coverage data;
+individual `.gcov` files are not needed. The LCOV report includes line,
+function, and branch coverage for MPTRAC source files.
+
 To include additional suites in the same LCOV report, build with `COV=1`,
 run the suites, then use `make coverage_report`. This captures the existing
 coverage data without cleaning or rerunning tests.
