@@ -101,14 +101,23 @@ $trac/atm_init data/iso.ctl data/iso_generated.tab \
 awk '/^#/ {print; next} NF {rows[++n]=$0} END {for (i=n; i>=1; i--) print rows[i]}' \
     data/iso_generated.tab > data/iso_init.tab
 echo data > data/iso_dirlist
+# The original timestep case above still tests netCDF meteorology. Process
+# these identical pressure-level fields once for the three short transports.
+for day in 05 06 07; do
+    $trac/met_conv data/iso.ctl ../data/ei_2011_06_${day}_00.nc 0 \
+        data/iso_met_2011_06_${day}_00.bin 1 \
+        > "data/iso_met_${day}.log" 2>&1 || error=1
+done
 for mode in 2 3; do
     $trac/trac data/iso_dirlist iso.ctl iso_init.tab \
-        ISOSURF "$mode" SORT_DT 300 ATM_BASENAME "iso${mode}_sort" || error=1
+        METBASE data/iso_met MET_TYPE 1 ISOSURF "$mode" SORT_DT 300 \
+        ATM_BASENAME "iso${mode}_sort" || error=1
     awk -v mode="$mode" -v start="$iso_t0" -v delayed="$iso_td" \
         -f check_isosurf_sort.awk data/iso_init.tab data/iso${mode}_sort_*.tab || error=1
 done
 $trac/trac data/iso_dirlist iso.ctl iso_init.tab \
-    ISOSURF 3 SORT_DT -999 ATM_BASENAME iso3_plain || error=1
+    METBASE data/iso_met MET_TYPE 1 ISOSURF 3 SORT_DT -999 \
+    ATM_BASENAME iso3_plain || error=1
 for sorted in data/iso3_sort_*.tab; do
     plain=${sorted/iso3_sort_/iso3_plain_}
     awk '
@@ -127,6 +136,7 @@ for sorted in data/iso3_sort_*.tab; do
         END {if (n != 8 || m != 8 || bad || !reordered) exit 1}
     ' "$plain" "$sorted" || error=1
 done
+rm -f data/iso_met_*.bin
 
 # Enabled periodic outputs require a finite, positive interval. Disabled
 # basenames may retain unused interval values.

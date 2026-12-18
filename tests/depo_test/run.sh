@@ -94,17 +94,27 @@ $trac/trac data/dirlist wet.ctl wet_init.tab \
     'WET_DEPO_IC_H[0]' 1000 'WET_DEPO_IC_H[1]' 3000 \
     'WET_DEPO_BC_H[0]' 1000 'WET_DEPO_BC_H[1]' 3000 \
     ATM_BASENAME atm_wet_gas BUDGET_BASENAME budget_wet_gas
+# Keep the first cloud-regime case on netCDF input, then reuse the same
+# preprocessed model-level fields for the four remaining wet-deposition cases.
+for day in 07 08; do
+    $trac/met_conv data/wet.ctl ../data/era5ml_2011_06_${day}_00.nc 0 \
+        data/wet_met_2011_06_${day}_00.bin 1 \
+        > "data/wet_met_${day}.log" 2>&1 || exit 1
+done
 $trac/trac data/dirlist wet.ctl wet_init.tab \
     WET_DEPO_IC_A 0.0001 WET_DEPO_IC_B 1 \
     WET_DEPO_BC_A 0.0002 WET_DEPO_BC_B 1 \
+    METBASE data/wet_met MET_TYPE 1 \
     ATM_BASENAME atm_wet_aerosol BUDGET_BASENAME budget_wet_aerosol
 $trac/trac data/dirlist wet.ctl wet_init.tab \
     WET_DEPO_IC_A 0.0001 WET_DEPO_IC_B 1 \
-    ATM_BASENAME atm_wet_ic_only
+    METBASE data/wet_met MET_TYPE 1 ATM_BASENAME atm_wet_ic_only
 $trac/trac data/dirlist wet.ctl wet_init.tab \
     WET_DEPO_BC_A 0.0002 WET_DEPO_BC_B 1 \
-    ATM_BASENAME atm_wet_bc_only
-$trac/trac data/dirlist wet.ctl wet_init.tab ATM_BASENAME atm_wet_off
+    METBASE data/wet_met MET_TYPE 1 ATM_BASENAME atm_wet_bc_only
+$trac/trac data/dirlist wet.ctl wet_init.tab \
+    METBASE data/wet_met MET_TYPE 1 ATM_BASENAME atm_wet_off
+rm -f data/wet_met_*.bin
 
 # Test radioactive decay, dry deposition, and ground inventories...
 cat > data/radio.ctl <<EOF
