@@ -306,13 +306,6 @@ ifeq ($(DD),1)
   endif
 endif
 
-# Pass the effective build configuration to test-local helper programs.
-# VERSION is passed separately to avoid reparsing its quoted C string in Bash.
-MPTRAC_TEST_CFLAGS = $(filter-out -DVERSION=%,$(CFLAGS))
-MPTRAC_TEST_LDFLAGS = $(LDFLAGS)
-MPTRAC_TEST_VERSION = $(VERSION)
-export MPTRAC_TEST_CFLAGS MPTRAC_TEST_LDFLAGS MPTRAC_TEST_VERSION
-
 # -----------------------------------------------------------------------------
 # Targets...
 # -----------------------------------------------------------------------------
@@ -350,7 +343,7 @@ $(TESTS) cms_test dd_test gpu_test grib_test kpp_test wrapper_test: all
 check: $(TESTS)
 
 clean:
-	rm -rf $(EXC) met_test_probe trac_fortran lib* *.o *.mod *.gcda *.gcno *.gcov coverage* *~
+	rm -rf $(EXC) trac_fortran lib* *.o *.mod *.gcda *.gcno *.gcov coverage* *~
 
 coverage:
 	$(MAKE) clean

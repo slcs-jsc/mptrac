@@ -27,7 +27,7 @@ observations, or application-specific scientific validation.
 | [`grib_test`](grib_test/) | Reading GRIB meteorological data | Map and zonal-mean extraction from GRIB test inputs; requires the GRIB data and support expected by `run.sh`. | No |
 | [`interoper_test`](interoper_test/) | CLaMS interoperability and selected transport/output edge cases | CLaMS position files, diabatic transport, missing-coordinate diagnostics, task isolation, ensemble IDs, sample VMR, and end-of-run outputs. | Yes |
 | [`kpp_test`](kpp_test/) | Chemical integration through KPP | Trajectory calculations with the KPP configuration and comparison with particle references. Requires the corresponding KPP-enabled build. | No |
-| [`met_test`](met_test/) | Meteorological analysis and sampling tools | Maps, profiles, zonal means, spectra, subgrid variability, and sampling using ERA-Interim and ERA5 input; direct packed-input, moist lapse, and detrending checks. | Yes |
+| [`met_test`](met_test/) | Meteorological analysis and sampling tools | Maps, profiles, zonal means, spectra, lapse rates, subgrid variability, and sampling using ERA-Interim and ERA5 input. | Yes |
 | [`tools_test`](tools_test/) | Small numerical and physical utilities | Time conversion, sedimentation, and NAT-related calculations over parameter grids. | Yes |
 | [`trac_test`](trac_test/) | Main serial/shared-memory transport regression | Model-level and pressure-level trajectories and the associated particle, gridded, ensemble, diagnostic, and VTK outputs. | Yes |
 | [`tropo_test`](tropo_test/) | Tropopause diagnosis and derived products | Cold-point, dynamical, and first/second WMO tropopause definitions; sampling, climatology, and zonal means. | Yes |
@@ -67,11 +67,6 @@ the required executables:
 cd tests/met_test
 ./run.sh
 ```
-
-Direct invocation of `met_test/run.sh` delegates to `make -C src met_test`
-so its numerical probe is compiled with the current Makefile configuration.
-Pass the same build options to `make` if the existing executables were built
-with nondefault options. The generated probe stays in `tests/met_test/data/`.
 
 The scripts generally assume their test directory as the working directory
 and refer to executables under `../../src/` and libraries under
