@@ -1,0 +1,111 @@
+{
+ "store": "/media/corde/32/tracsimu/v2beta_baseline10d/zarr/probe",
+ "variable": "T",
+ "array_shape": [
+  1,
+  37,
+  721,
+  1440
+ ],
+ "dtype": "float32",
+ "chunk_shape": [
+  1,
+  37,
+  16,
+  16
+ ],
+ "shard_shape": [
+  1,
+  37,
+  736,
+  1440
+ ],
+ "chunks_per_shard": [
+  1,
+  1,
+  46,
+  90
+ ],
+ "shard": "0",
+ "shard_path": "/media/corde/32/tracsimu/v2beta_baseline10d/zarr/probe/T/c/0/0/0/0",
+ "shard_file_mb": 120.88,
+ "shard_index_entries": 4140,
+ "n_chunks": 4140,
+ "skipped_nonfull": 0,
+ "uncompressed_bytes": 156856320,
+ "compressed_bytes": 120816983,
+ "ratio": 0.77,
+ "chunk_uncompressed_mean": 37888,
+ "chunk_compressed_mean": 29182,
+ "cpu_decode_s": 0.196,
+ "cpu_zstd_gb_s": 0.802,
+ "runs": [
+  {
+   "batch": 32,
+   "decode_s": 0.1472,
+   "decode_gb_s": 1.066,
+   "e2e_gb_s": 0.985,
+   "d2h_ms": 12.15,
+   "temp_mb": 3.68,
+   "bit_equal": true,
+   "diff_chunks": 0,
+   "size_mismatch": 0,
+   "launch_failures": 0,
+   "speedup_vs_cpu": 1.33
+  },
+  {
+   "batch": 64,
+   "decode_s": 0.0808,
+   "decode_gb_s": 1.942,
+   "e2e_gb_s": 1.688,
+   "d2h_ms": 12.17,
+   "temp_mb": 7.36,
+   "bit_equal": true,
+   "diff_chunks": 0,
+   "size_mismatch": 0,
+   "launch_failures": 0,
+   "speedup_vs_cpu": 2.42
+  },
+  {
+   "batch": 128,
+   "decode_s": 0.0436,
+   "decode_gb_s": 3.596,
+   "e2e_gb_s": 2.802,
+   "d2h_ms": 12.36,
+   "temp_mb": 14.72,
+   "bit_equal": true,
+   "diff_chunks": 0,
+   "size_mismatch": 0,
+   "launch_failures": 0,
+   "speedup_vs_cpu": 4.48
+  },
+  {
+   "batch": 256,
+   "decode_s": 0.0252,
+   "decode_gb_s": 6.227,
+   "e2e_gb_s": 4.235,
+   "d2h_ms": 11.85,
+   "temp_mb": 29.44,
+   "bit_equal": true,
+   "diff_chunks": 0,
+   "size_mismatch": 0,
+   "launch_failures": 0,
+   "speedup_vs_cpu": 7.76
+  },
+  {
+   "batch": 512,
+   "decode_s": 0.0156,
+   "decode_gb_s": 10.031,
+   "e2e_gb_s": 5.697,
+   "d2h_ms": 11.9,
+   "temp_mb": 58.89,
+   "bit_equal": true,
+   "diff_chunks": 0,
+   "size_mismatch": 0,
+   "launch_failures": 0,
+   "speedup_vs_cpu": 12.51
+  }
+ ],
+ "all_bit_equal": true,
+ "ok": true
+}
