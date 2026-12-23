@@ -48,6 +48,8 @@ Eight CPU suites (`atm_test`, `compress_test`, `coord_test`, `depo_test`,
 both sets after verified code changes; comparisons remain exact. Four
 optional ARM64 netCDF filter checksums in `compress_test` remain unverified
 and require validation before those filter cases can pass.
+The GPU suite uses its shared `data.ref/` references on both x86-64 and
+ARM64 hosts; it does not select the CPU `trac_test` ARM64 references.
 
 ## Static code analysis
 

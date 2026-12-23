@@ -118,7 +118,8 @@ $trac/trac data/dirlist trac.ctl atm_init.tab \
 # Compare files...
 echo -e "\nCompare results..."
 refdir=data.ref
-if [ "$(uname -m)" = aarch64 ]; then
+# gpu_test reuses this script but shares its GPU references across hosts.
+if [ "$(uname -m)" = aarch64 ] && [ "${PWD##*/}" = trac_test ]; then
     refdir=data.ref.arm
 fi
 error=0

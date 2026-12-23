@@ -99,6 +99,10 @@ reference set only after verifying the affected outputs. The ARM64
 `UNVERIFIED_ARM64`: they are skipped with `NC4_FILTERS=0`, and a produced
 output fails until its ARM64 checksum is verified and recorded.
 
+`gpu_test` reuses the `trac_test` script but compares against its own
+`data.ref/` on both x86-64 and ARM64 hosts. All 44 outputs retained from
+JUPITER Booster job 3264013 matched these GPU references byte for byte.
+
 The individual `run.sh` files are the authoritative description of the
 commands, input parameters, generated files, and comparison procedures.
 Checked-in references preserve expected results for regression detection;
