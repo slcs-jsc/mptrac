@@ -1179,7 +1179,9 @@ Regression agreement is not a substitute for scientific validation.</p>
 <code>data.ref.arm/</code> references on <code>aarch64</code> and <code>data.ref/</code> elsewhere. Maintain
 both sets after verified code changes; comparisons remain exact. Four
 optional ARM64 netCDF filter checksums in <code>compress_test</code> remain unverified
-and require validation before those filter cases can pass.</p>
+and require validation before those filter cases can pass.
+The GPU suite uses its shared <code>data.ref/</code> references on both x86-64 and
+ARM64 hosts; it does not select the CPU <code>trac_test</code> ARM64 references.</p>
 <h2 id="static-code-analysis">Static code analysis</h2>
 <p>You can use static code analysis to automatically detect potential
 problems in the code:</p>
