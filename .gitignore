@@ -15,6 +15,7 @@ projects/benchmarking/slurm-*
 projects/example/data/
 projects/example/plots/
 !projects/fortran_wrapper/
+!projects/gpu_zarr_decode/
 !projects/kpp/
 projects/kpp/chem/*.a
 projects/kpp/chem/*.c
