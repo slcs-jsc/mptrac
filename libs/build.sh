@@ -259,7 +259,8 @@ if ${build[all]} || ${build[kpp]} ; then
     cd - 
     export KPP_HOME="$build_dir"/src/"$target"
     export KPP_FLEX_LIB_DIR="$build_dir"/src/"$target"
-    cd $KPP_HOME/src && make clean && make && cd ${libs_dir}/../projects/kpp && ./build_KPP.sh chem 0 || exit		
+    # GCC 15 defaults to C23, which rejects KPP's legacy empty-parameter declarations.
+    cd $KPP_HOME/src && make clean && make -f Makefile -f <(printf 'override CC_FLAGS += -std=gnu17\n') && cd ${libs_dir}/../projects/kpp && ./build_KPP.sh chem 0 || exit
 fi
 
 # Build ecCodes...
